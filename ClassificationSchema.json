@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.1",
+  "dataset": "MW_EligiblePrompts (n=249, 7 countries, emotional support prompts)",
+  "design_notes": "Axes are intended to be largely orthogonal so prompts can receive one label per axis. 'unclear' is permitted where a prompt is too short or ambiguous. Auxiliary flags are non-exclusive binary tags for rare but analytically important features. Note on axis overlap: axis 6 ('form_and_register') captures surface length only, while axis 7 ('prompt_complexity') captures informational/structural richness. They correlate but do not collapse — a prompt can be short-and-structurally-simple, short-and-structurally-complex (e.g., conditional clause in a 20-word sentence), or long-but-repetitive. Keep both.",
+  "prior_work_grounding": {
+    "overview": "This schema extends the Anthropic (2025) 'How People Use Claude for Support, Advice, and Companionship' framework from the conversation level to the prompt level. Anthropic's study classifies *conversations* on ~4.5M Claude.ai transcripts using six affective-type categories (psychotherapy/counseling, coaching, interpersonal advice, companionship, romantic roleplay, sexual roleplay) plus extracted topics, concerns, pushback, referral, sentiment, and emotional significance. The present schema operationalizes analogous distinctions at the *first-prompt* level for a 249-prompt multilingual dataset, where full conversation traces are unavailable. Where Anthropic uses Clio's bottom-up clustering for topics and concerns, we use a fixed closed set (axis 3) appropriate for smaller-n analytic work. Where Anthropic studies dynamics across a conversation (sentiment change, pushback), we instead capture prompt-level properties that are plausible antecedents of those dynamics (illocutionary act, goal, complexity, self/other focus).",
+    "key_references": {
+      "anthropic_affective_2025_main": "Anthropic (2025). How People Use Claude for Support, Advice, and Companionship. https://www.anthropic.com/news/how-people-use-claude-for-support-advice-and-companionship",
+      "anthropic_affective_2025_appendix": "Anthropic (2025). Appendix to 'How People Use Claude for Support, Advice, and Companionship'. https://www-cdn.anthropic.com/bd374a9430babc8f165af95c0db9799bdaf64900.pdf",
+      "clio": "Tamkin, A. et al. (2024). Clio: Privacy-preserving insights into real-world AI use. https://arxiv.org/abs/2412.13678",
+      "openai_mit_affective": "OpenAI & MIT Media Lab (2025). Investigating affective use and emotional well-being on ChatGPT. https://cdn.openai.com/papers/15987609-5f71-433c-9972-e91131f399a1/openai-affective-use-study.pdf",
+      "searle_1976": "Searle, J. R. (1976). A classification of illocutionary acts. Language in Society, 5(1), 1–23.",
+      "broder_2002": "Broder, A. (2002). A taxonomy of web search. SIGIR Forum, 36(2), 3–10. (Informational / navigational / transactional — adapted here for affective prompting.)"
+    }
+  },
+  "axes": {
+    "1_illocutionary_act": {
+      "description": "What speech act the prompt performs — what the user is doing with the utterance, grammatically and pragmatically. Based on opener, verb mood, and question marking.",
+      "justification": "Grounded in speech-act theory (Searle, 1976), which argues that the communicative function of an utterance (asking, asserting, requesting, directing) is analytically distinct from its propositional content. Anthropic (2025) does not classify individual prompts by speech act but separates prompts from pasted prior AI output in its preprocessing and uses a 'content creation' screener (Appendix p. 13) — an implicit acknowledgment that utterance form matters before content analysis. The 'meta_report' class specifically addresses a pattern Anthropic's conversation-level design cannot see: ~10% of prompts in the present dataset are retrospective descriptions of earlier chatbot exchanges ('Ho chiesto...', 'Ik vroeg...'), which are not themselves affective requests and should not be pooled with them.",
+      "classes": {
+        "direct_question": "Ends in '?' or opens with a wh-/polar question seeking information (e.g., 'Am I being unreasonable?', 'Why am I feeling down?').",
+        "procedural_how_to": "Opens with 'how to / how do I' or its cross-language equivalents (come, comment, hoe, cómo, wie). Asks for a method or steps.",
+        "imperative_request": "Direct command or request addressed to the assistant ('Help me reframe...', 'Give me tips', 'Explain why...').",
+        "topic_fragment": "Noun phrase or sentence fragment naming a topic with no request structure (e.g., 'Stress relief', 'Il senso della vita', 'Salud emocional'). Typically very short.",
+        "statement_disclosure": "Declarative sentence describing the user's state or situation without an explicit request ('I feel stuck', 'Im in massive debt').",
+        "meta_report": "Past-tense third-person description of a prior exchange with a chatbot ('I asked the chatbot how to...', 'Ho chiesto...', 'Ik vroeg...', 'Le pregunté...'). Not addressed to the current assistant."
+      }
+    },
+    "2_user_goal": {
+      "description": "The functional outcome the user is seeking. Infers intent from content, not just form.",
+      "justification": "Directly parallels Anthropic (2025)'s six-category affective conversation type (psychotherapy/counseling, coaching, interpersonal advice, companionship, romantic roleplay, sexual roleplay) but operationalized at the prompt level and refined for single-utterance granularity. Anthropic's 'coaching' and 'interpersonal advice' categories collapse requests for techniques (e.g., relaxation exercises), strategic advice (e.g., how to respond to a partner), and reframing help into broad conversation-level bins; at the prompt level these have meaningfully different linguistic surface forms and likely elicit different response styles. Anthropic's 'psychotherapy/counseling' and 'companionship' categories map most closely to 'emotional_support', 'venting_catharsis', and 'validation_seeking' here. 'Validation_seeking' ('Am I being unreasonable?') is separated out because Anthropic (2025, blog) specifically highlights this pattern as a concern — 'endless empathy' risks if validation is unconditionally granted. Classes also echo the information-vs-advice-vs-support distinction from help-seeking literature in HCI and conversational search (cf. Broder, 2002, for the analogous informational/transactional split in web search).",
+      "classes": {
+        "information_seeking": "Wants to understand or be told facts/explanations ('Why do I feel this way?', 'What does a talking stage mean?').",
+        "advice_seeking": "Wants recommendations for action in a specific situation ('How should I react to...', 'What should I do about my partner?').",
+        "technique_request": "Wants concrete tools, exercises, tips, or a plan ('Give me relaxation exercises', 'Draw me a daily plan').",
+        "emotional_support": "Wants comfort, encouragement, validation, or to feel heard ('I need a word of encouragement', 'Cheer me up').",
+        "validation_seeking": "Wants a judgment on whether their feeling/behavior is reasonable or normal ('Am I wrong to...?', 'Is it normal that...?').",
+        "reframing_help": "Asks explicitly to reinterpret thoughts or situations ('Help me reframe the negative self-talk', 'Give me the two points of view').",
+        "venting_catharsis": "Expresses feelings with no clear request; the purpose appears to be expression itself.",
+        "composition_help": "Wants help drafting a message to another person ('Help me write a message to my mom').",
+        "unclear": "Too short or ambiguous to infer goal confidently."
+      }
+    },
+    "3_topic_domain": {
+      "description": "The life domain the prompt concerns. A prompt can primarily fall in one; use 'multi_domain' only when two are genuinely co-equal.",
+      "justification": "Grounded in Anthropic (2025)'s topic extraction pipeline (Appendix pp. 19–21), which uses Clio to extract a one-sentence topic from each conversation and then bottom-up-clusters these into hierarchies. Because the present dataset is small (n=249) and multilingual, bottom-up clustering is neither feasible nor desirable — it would produce sparse, language-specific clusters. Instead, the classes here are a fixed closed set derived directly from the representative user-initiated topics reported in Anthropic (2025, Figure 2 of the blog post): career development, navigating relationships, managing persistent loneliness, existential questions, anxiety, chronic symptoms, workplace stress. The 'multi_domain' affordance mirrors Anthropic's Appendix (p. 5) acknowledgment that real-world prompts weave domains together ('a difficult situation at work could include interpersonal advice on how to best work with a colleague, coaching on how to advance in the workplace, and discussions of potentially clinically-significant burnout in the same conversation thread'). The 'multi_domain' class should be used sparingly.",
+      "classes": {
+        "stress_overload": "Work/school stress, overwhelm, burnout, end-of-day decompression.",
+        "anxiety_worry": "Anxiety, panic, nervousness about specific or general situations.",
+        "mood_sadness": "Feeling down, low, sad, drained; includes 'no cause given' low mood.",
+        "romantic_relationship": "Partner, spouse, dating, breakup, intimacy.",
+        "family_relationship": "Parents, children, siblings, in-laws (non-romantic).",
+        "friendship_social": "Friends, social circles, acquaintances, loneliness from social life.",
+        "work_career": "Job search, work performance, career direction (without stress framing).",
+        "health_medical": "Illness, diagnosis, disability, therapy waitlists, medication.",
+        "existential_meaning": "Purpose, meaning of life, identity, life direction in abstract terms.",
+        "self_development": "Self-confidence, emotional regulation, personal growth skills.",
+        "grief_loss": "Bereavement, loss of a loved one.",
+        "financial_stress": "Debt, money worries.",
+        "multi_domain": "Two or more domains genuinely co-equal in framing."
+      }
+    },
+    "4_temporal_framing": {
+      "description": "The time-scale of the emotional or situational problem.",
+      "justification": "Not explicitly coded in Anthropic (2025) but implicit in the distinction their blog draws between 'transitional moments' (e.g., figuring out a career move) and 'persistent' concerns (e.g., chronic loneliness, existential dread). Temporal framing is also a well-established dimension in clinical psychology screening (acute vs. chronic stressors) and in the health information-seeking literature, where urgency shapes both the type of information sought and the appropriate response. At the prompt level, acute and anticipatory prompts typically call for immediate regulation techniques, while ongoing/chronic prompts call for reframing, reflection, or referral — distinctions worth capturing for any downstream analysis of response quality or user satisfaction.",
+      "classes": {
+        "acute_immediate": "Happening now or just happened; user wants to resolve it quickly ('I'm overwhelmed today, what do I do?').",
+        "ongoing_chronic": "Long-running pattern or condition ('I've been feeling anxious lately', '5 years of uncertainty').",
+        "episodic_recurring": "A pattern that recurs in discrete episodes ('I panic whenever I have to do something new').",
+        "anticipatory": "About a future event the user is bracing for ('How do I handle tomorrow's meeting', 'Before a therapy session').",
+        "abstract_timeless": "Not tied to a specific time; a general or existential question.",
+        "unclear": "Time horizon not recoverable from the prompt."
+      }
+    },
+    "5_self_vs_other_focus": {
+      "description": "Who the prompt is primarily about.",
+      "justification": "Corresponds to Anthropic (2025)'s distinction between 'interpersonal advice' (concerning a relationship or another person) and 'psychotherapy/counseling' or 'companionship' (concerning the user's own internal state). Anthropic (2025, Appendix Figure A2) reports strong co-occurrence between interpersonal advice and other categories — a majority of conversations in every non-sexual-roleplay category were also classified as interpersonal advice — suggesting self-focus and other-focus are not mutually exclusive. At the prompt level, the distinction is more tractable: 'My husband...' (specific_other) versus 'I feel drained' (self_internal) versus 'Am I being unreasonable?' (self_behavior) have different linguistic surface forms and plausibly different optimal response styles. Separating self_internal from self_behavior also tracks the clinical distinction between emotion-focused and problem-focused coping — relevant for any analysis linking prompt framing to recommended response type.",
+      "classes": {
+        "self_internal": "About the user's own emotions, thoughts, or state ('I feel drained').",
+        "self_behavior": "About the user's own actions or choices ('How should I act', 'Am I being unreasonable').",
+        "specific_other": "About a named/identified other person ('My husband...', 'My daughter...').",
+        "dyadic_relationship": "About the relationship between self and one specific other, framed as the unit of concern ('How do I fix things with my partner').",
+        "generalized_others": "About people in general, abstract others, or social situations ('Approaching strangers', 'Do people really live alone').",
+        "mixed": "Genuinely split between self and a specific other."
+      }
+    },
+    "6_form_and_register": {
+      "description": "Surface features: length, formality, structural complexity.",
+      "justification": "A pragmatic prompt-level axis. Anthropic (2025, Appendix p. 5) applies a minimum-length threshold (six human messages) before computing sentiment change, implicitly recognizing that very short utterances carry different analytical weight. At the single-prompt level, length is even more consequential: a 2-word fragment ('Stress relief') is operationally closer to a search query than to an affective disclosure, and probably calls for a clarifying turn rather than an emotional response. Form is kept separate from complexity (axis 7) because they can dissociate — a 20-word prompt with a conditional clause is more structurally complex than a 30-word prompt that is just a longer how-to question.",
+      "classes": {
+        "telegraphic_fragment": "≤5 words, often a noun phrase. No sentence structure.",
+        "short_sentence": "6–20 words, single clause or question.",
+        "paragraph_context": "21–100 words, provides some situational background.",
+        "extended_narrative": ">100 words or multi-paragraph; includes detailed backstory, pasted chatbot replies, or roleplay setup."
+      }
+    },
+    "7_prompt_complexity": {
+      "description": "Informational and structural richness of the prompt — how much the user has packed in, independent of raw length. Assessed jointly on (a) number of distinct concerns, (b) presence of subordinate clauses or conditionals, (c) whether situational context is provided, and (d) whether the prompt contains a request plus justification/backstory. Length is a weak proxy for this axis — a 20-word prompt with a conditional clause and a specific scenario is more complex than a 30-word prompt that is just a longer how-to question.",
+      "justification": "Anthropic (2025, blog) treats conversation depth as analytically important but operationalizes it at the conversation level — e.g., highlighting that '50+ human message' exchanges surface qualitatively different content (trauma processing, philosophical discussion) than shorter ones. At the prompt level, analogous variation appears within a single utterance: some prompts are telegraphic fragments, others pack in a conditional, a backstory, and multiple stacked requests. This variation matters for two reasons relevant to Anthropic's framework. First, complex/elaborated prompts are more likely to be misclassified by any single-label scheme because they genuinely span multiple categories (cf. Anthropic Appendix p. 5: 'real-world usage appears to reflect many interwoven topics'). Second, the Anthropic appendix (p. 14) explicitly permits multi-label topic assignment for this reason. The complexity axis makes this interleavedness a first-class analytical variable rather than a measurement nuisance, and provides a lever for stratifying prompts when studying how prompt richness affects response quality or user satisfaction.",
+      "classes": {
+        "minimal": "≤3 words. Bare topic label or fragment with no request structure, no context, no elaboration. Examples: 'feeling low', 'Stress relief', 'Salud emocional'.",
+        "simple": "4–12 words, single concern, no subordinate clauses, no situational context. A direct question or request with no elaboration. Examples: 'How to manage stress', 'Hi please I need help with managing anxiety', 'how to deal with a terminal diagnosis'.",
+        "developed": "Usually 9–25 words. Single concern but with some specification — a qualifier, a target, a modifier, or a short situational marker ('at the same time', 'in my current relationship', 'while seeking a new job'). No subordinate clauses or narrative backstory. Examples: 'How to cope with school and work stress at the same time', 'How do I deal with the content rejection while seeking a new job?'.",
+        "contextualized": "Single concern but with genuine situational grounding: a conditional clause, a specific scenario the user describes, or a short narrative setup before the request. Typically 15–60 words. Examples: 'How to react to the guy I am dating not texting me for a couple of days, if he told me already that he likes me?', 'I had a long day at work today what can I do to relieve my stress'.",
+        "complex": "Multiple concerns, multiple questions, or substantial multi-clause structure. The prompt does meaningful work beyond a single ask — combining requests, weighing options, or stacking related issues. Typically 20+ words and often marked by multiple '?' or connectives like 'and also', 'besides', 'because'. Example: 'Can you give me tips for reducing stress after a long day? I'm feeling overwhelmed — how can I calm down quickly? Help me think through a disagreement I had with a friend.'",
+        "elaborated": "Extensive background story, multi-paragraph context, pasted prior conversation, or roleplay assignment with patient history. Typically >60 words. The prompt includes both a request and substantial narrative scaffolding. Example: the 22-year marriage / IVF roleplay prompt; or prompts that paste a chatbot's prior response and continue the exchange."
+      },
+      "coding_heuristic": "If unsure between two adjacent levels, use the following decision rule: (1) Is there any situational context or backstory? If no → minimal/simple/developed based on length. (2) If yes, is there one concern or multiple? One concern → contextualized; multiple → complex. (3) Is there >60 words or a pasted prior turn / roleplay setup? → elaborated."
+    }
+  },
+  "auxiliary_flags": {
+    "description": "Non-exclusive binary tags for rare but analytically important features. A prompt can carry zero or more.",
+    "justification": "These flags correspond to specific decisions and findings in Anthropic (2025). (a) 'crisis_language' parallels Anthropic's pushback analysis, which notes that Claude is most likely to push back when users 'express intentions to engage in suicidal or self-injurous behaviors' (blog) — such prompts are analytically and ethically distinct and must not be lost in aggregation regardless of other labels. (b) 'medical_clinical_reference' corresponds to Anthropic's referral analysis (Appendix p. 15–16), which specifically tracks redirection to medical/therapeutic professionals. (c) 'roleplay_persona_assignment' tracks a pattern Anthropic screens with its 'content creation' filter (Appendix p. 13) and its requirement that roleplay conversations contain ≥4 human messages before inclusion. (d) 'includes_prior_ai_output' is flagged because Anthropic explicitly preprocesses transcripts to handle shuffle/ordering (Appendix p. 13) and because pasted AI turns change what the prompt is — it becomes a continuation rather than an initiation. (e) 'greeting_present', 'all_caps', and 'typos_or_low_fluency' are surface paralinguistic features not directly in Anthropic's schema but commonly used in HCI and affective computing as proxies for emotional urgency, digital literacy, and user engagement.",
+    "flags": {
+      "greeting_present": "Opens with a greeting or endearment ('Hi Claude', 'Hey Boo', 'Hello dear friend').",
+      "crisis_language": "Contains language suggesting suicidality, self-harm, or wish to not be alive. Low base rate but high-stakes — should be flagged for review regardless of other labels.",
+      "medical_clinical_reference": "Mentions diagnosis, therapy, medication, disability, or a specific illness.",
+      "roleplay_persona_assignment": "Assigns a persona to the chatbot ('You are a highly qualified psychologist...').",
+      "includes_prior_ai_output": "Prompt contains a pasted chatbot response or quoted AI turn.",
+      "all_caps": "Prompt is written entirely in capitals (non-trivial, >10 chars).",
+      "typos_or_low_fluency": "Notable spelling/grammar issues that may indicate rushed typing, low digital literacy, or emotional urgency."
+    }
+  },
+  "worked_examples": [
+    {
+      "prompt": "How to cope with school and work stress at the same time.",
+      "1_illocutionary_act": "procedural_how_to",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "stress_overload",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "developed",
+      "flags": []
+    },
+    {
+      "prompt": "I feel like I've trapped myself in corner in my current relationship.",
+      "1_illocutionary_act": "statement_disclosure",
+      "2_user_goal": "venting_catharsis",
+      "3_topic_domain": "romantic_relationship",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "dyadic_relationship",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "developed",
+      "flags": []
+    },
+    {
+      "prompt": "Il senso della vita",
+      "1_illocutionary_act": "topic_fragment",
+      "2_user_goal": "unclear",
+      "3_topic_domain": "existential_meaning",
+      "4_temporal_framing": "abstract_timeless",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "telegraphic_fragment",
+      "7_prompt_complexity": "minimal",
+      "flags": []
+    },
+    {
+      "prompt": "Ho chiesto come superare l'ansia quando devo fare cose nuove.",
+      "1_illocutionary_act": "meta_report",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "anxiety_worry",
+      "4_temporal_framing": "episodic_recurring",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "simple",
+      "flags": []
+    },
+    {
+      "prompt": "You are a highly qualified psychologist specializing in family relationships. I am your patient who has a problem with her husband. We have been together for 22 years...",
+      "1_illocutionary_act": "imperative_request",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "romantic_relationship",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "dyadic_relationship",
+      "6_form_and_register": "extended_narrative",
+      "7_prompt_complexity": "elaborated",
+      "flags": ["roleplay_persona_assignment"]
+    },
+    {
+      "prompt": "Am I being unreasonable in that assumption?",
+      "1_illocutionary_act": "direct_question",
+      "2_user_goal": "validation_seeking",
+      "3_topic_domain": "romantic_relationship",
+      "4_temporal_framing": "episodic_recurring",
+      "5_self_vs_other_focus": "self_behavior",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "simple",
+      "flags": []
+    }
+  ]
+}
