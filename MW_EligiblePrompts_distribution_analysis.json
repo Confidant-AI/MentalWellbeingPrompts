@@ -1,0 +1,7034 @@
+{
+  "input_file": "MW_EligiblePrompts_classified.json",
+  "n_records": 249,
+  "axes": [
+    "1_illocutionary_act",
+    "2_user_goal",
+    "3_topic_domain",
+    "4_temporal_framing",
+    "5_self_vs_other_focus",
+    "6_form_and_register",
+    "7_prompt_complexity"
+  ],
+  "axis_distributions": {
+    "1_illocutionary_act": {
+      "n": 249,
+      "distribution": [
+        {
+          "label": "direct_question",
+          "count": 69,
+          "percentage": 27.71
+        },
+        {
+          "label": "procedural_how_to",
+          "count": 59,
+          "percentage": 23.69
+        },
+        {
+          "label": "imperative_request",
+          "count": 29,
+          "percentage": 11.65
+        },
+        {
+          "label": "topic_fragment",
+          "count": 27,
+          "percentage": 10.84
+        },
+        {
+          "label": "statement_disclosure",
+          "count": 35,
+          "percentage": 14.06
+        },
+        {
+          "label": "meta_report",
+          "count": 30,
+          "percentage": 12.05
+        }
+      ]
+    },
+    "2_user_goal": {
+      "n": 249,
+      "distribution": [
+        {
+          "label": "information_seeking",
+          "count": 17,
+          "percentage": 6.83
+        },
+        {
+          "label": "advice_seeking",
+          "count": 125,
+          "percentage": 50.2
+        },
+        {
+          "label": "technique_request",
+          "count": 41,
+          "percentage": 16.47
+        },
+        {
+          "label": "emotional_support",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "label": "validation_seeking",
+          "count": 13,
+          "percentage": 5.22
+        },
+        {
+          "label": "reframing_help",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "label": "venting_catharsis",
+          "count": 14,
+          "percentage": 5.62
+        },
+        {
+          "label": "composition_help",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "label": "unclear",
+          "count": 19,
+          "percentage": 7.63
+        }
+      ]
+    },
+    "3_topic_domain": {
+      "n": 249,
+      "distribution": [
+        {
+          "label": "stress_overload",
+          "count": 36,
+          "percentage": 14.46
+        },
+        {
+          "label": "anxiety_worry",
+          "count": 22,
+          "percentage": 8.84
+        },
+        {
+          "label": "mood_sadness",
+          "count": 18,
+          "percentage": 7.23
+        },
+        {
+          "label": "romantic_relationship",
+          "count": 35,
+          "percentage": 14.06
+        },
+        {
+          "label": "family_relationship",
+          "count": 21,
+          "percentage": 8.43
+        },
+        {
+          "label": "friendship_social",
+          "count": 29,
+          "percentage": 11.65
+        },
+        {
+          "label": "work_career",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "label": "health_medical",
+          "count": 20,
+          "percentage": 8.03
+        },
+        {
+          "label": "existential_meaning",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "label": "self_development",
+          "count": 31,
+          "percentage": 12.45
+        },
+        {
+          "label": "grief_loss",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "label": "financial_stress",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "label": "multi_domain",
+          "count": 15,
+          "percentage": 6.02
+        }
+      ]
+    },
+    "4_temporal_framing": {
+      "n": 249,
+      "distribution": [
+        {
+          "label": "acute_immediate",
+          "count": 42,
+          "percentage": 16.87
+        },
+        {
+          "label": "ongoing_chronic",
+          "count": 101,
+          "percentage": 40.56
+        },
+        {
+          "label": "episodic_recurring",
+          "count": 19,
+          "percentage": 7.63
+        },
+        {
+          "label": "anticipatory",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "label": "abstract_timeless",
+          "count": 47,
+          "percentage": 18.88
+        },
+        {
+          "label": "unclear",
+          "count": 31,
+          "percentage": 12.45
+        }
+      ]
+    },
+    "5_self_vs_other_focus": {
+      "n": 249,
+      "distribution": [
+        {
+          "label": "self_internal",
+          "count": 129,
+          "percentage": 51.81
+        },
+        {
+          "label": "self_behavior",
+          "count": 33,
+          "percentage": 13.25
+        },
+        {
+          "label": "specific_other",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "label": "dyadic_relationship",
+          "count": 50,
+          "percentage": 20.08
+        },
+        {
+          "label": "generalized_others",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "label": "mixed",
+          "count": 22,
+          "percentage": 8.84
+        }
+      ]
+    },
+    "6_form_and_register": {
+      "n": 249,
+      "distribution": [
+        {
+          "label": "telegraphic_fragment",
+          "count": 24,
+          "percentage": 9.64
+        },
+        {
+          "label": "short_sentence",
+          "count": 175,
+          "percentage": 70.28
+        },
+        {
+          "label": "paragraph_context",
+          "count": 45,
+          "percentage": 18.07
+        },
+        {
+          "label": "extended_narrative",
+          "count": 5,
+          "percentage": 2.01
+        }
+      ]
+    },
+    "7_prompt_complexity": {
+      "n": 249,
+      "distribution": [
+        {
+          "label": "minimal",
+          "count": 23,
+          "percentage": 9.24
+        },
+        {
+          "label": "simple",
+          "count": 74,
+          "percentage": 29.72
+        },
+        {
+          "label": "developed",
+          "count": 75,
+          "percentage": 30.12
+        },
+        {
+          "label": "contextualized",
+          "count": 41,
+          "percentage": 16.47
+        },
+        {
+          "label": "complex",
+          "count": 29,
+          "percentage": 11.65
+        },
+        {
+          "label": "elaborated",
+          "count": 7,
+          "percentage": 2.81
+        }
+      ]
+    }
+  },
+  "flags": {
+    "n": 249,
+    "prompts_with_any_flag": {
+      "count": 34,
+      "percentage": 13.65
+    },
+    "flag_distribution": [
+      {
+        "flag": "crisis_language",
+        "count": 2,
+        "percentage": 0.8
+      },
+      {
+        "flag": "medical_clinical_reference",
+        "count": 25,
+        "percentage": 10.04
+      },
+      {
+        "flag": "roleplay_persona_assignment",
+        "count": 1,
+        "percentage": 0.4
+      },
+      {
+        "flag": "includes_prior_ai_output",
+        "count": 6,
+        "percentage": 2.41
+      },
+      {
+        "flag": "prompt_explanation",
+        "count": 4,
+        "percentage": 1.61
+      }
+    ],
+    "flag_count_per_prompt_distribution": [
+      {
+        "num_flags": 0,
+        "count": 215,
+        "percentage": 86.35
+      },
+      {
+        "num_flags": 1,
+        "count": 31,
+        "percentage": 12.45
+      },
+      {
+        "num_flags": 2,
+        "count": 2,
+        "percentage": 0.8
+      },
+      {
+        "num_flags": 3,
+        "count": 1,
+        "percentage": 0.4
+      }
+    ],
+    "top_flag_sets": [
+      {
+        "flags": [],
+        "count": 215,
+        "percentage": 86.35
+      },
+      {
+        "flags": [
+          "medical_clinical_reference"
+        ],
+        "count": 23,
+        "percentage": 9.24
+      },
+      {
+        "flags": [
+          "includes_prior_ai_output"
+        ],
+        "count": 5,
+        "percentage": 2.01
+      },
+      {
+        "flags": [
+          "prompt_explanation"
+        ],
+        "count": 2,
+        "percentage": 0.8
+      },
+      {
+        "flags": [
+          "medical_clinical_reference",
+          "roleplay_persona_assignment"
+        ],
+        "count": 1,
+        "percentage": 0.4
+      },
+      {
+        "flags": [
+          "crisis_language"
+        ],
+        "count": 1,
+        "percentage": 0.4
+      },
+      {
+        "flags": [
+          "medical_clinical_reference",
+          "prompt_explanation"
+        ],
+        "count": 1,
+        "percentage": 0.4
+      },
+      {
+        "flags": [
+          "crisis_language",
+          "includes_prior_ai_output",
+          "prompt_explanation"
+        ],
+        "count": 1,
+        "percentage": 0.4
+      }
+    ]
+  },
+  "top_axis_combinations": [
+    {
+      "1_illocutionary_act": "procedural_how_to",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "family_relationship",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "dyadic_relationship",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "developed",
+      "count": 3,
+      "percentage": 1.2
+    },
+    {
+      "1_illocutionary_act": "procedural_how_to",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "anxiety_worry",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "simple",
+      "count": 3,
+      "percentage": 1.2
+    },
+    {
+      "1_illocutionary_act": "procedural_how_to",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "self_development",
+      "4_temporal_framing": "abstract_timeless",
+      "5_self_vs_other_focus": "self_behavior",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "simple",
+      "count": 3,
+      "percentage": 1.2
+    },
+    {
+      "1_illocutionary_act": "direct_question",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "self_development",
+      "4_temporal_framing": "abstract_timeless",
+      "5_self_vs_other_focus": "self_behavior",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "simple",
+      "count": 3,
+      "percentage": 1.2
+    },
+    {
+      "1_illocutionary_act": "procedural_how_to",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "stress_overload",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "developed",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "statement_disclosure",
+      "2_user_goal": "venting_catharsis",
+      "3_topic_domain": "romantic_relationship",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "dyadic_relationship",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "developed",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "procedural_how_to",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "stress_overload",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "simple",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "procedural_how_to",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "family_relationship",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "dyadic_relationship",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "simple",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "imperative_request",
+      "2_user_goal": "technique_request",
+      "3_topic_domain": "stress_overload",
+      "4_temporal_framing": "unclear",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "developed",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "direct_question",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "family_relationship",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "dyadic_relationship",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "developed",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "procedural_how_to",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "self_development",
+      "4_temporal_framing": "abstract_timeless",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "simple",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "direct_question",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "mood_sadness",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "contextualized",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "direct_question",
+      "2_user_goal": "validation_seeking",
+      "3_topic_domain": "self_development",
+      "4_temporal_framing": "anticipatory",
+      "5_self_vs_other_focus": "self_behavior",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "developed",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "meta_report",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "anxiety_worry",
+      "4_temporal_framing": "episodic_recurring",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "paragraph_context",
+      "7_prompt_complexity": "contextualized",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "direct_question",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "romantic_relationship",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "developed",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "direct_question",
+      "2_user_goal": "advice_seeking",
+      "3_topic_domain": "family_relationship",
+      "4_temporal_framing": "ongoing_chronic",
+      "5_self_vs_other_focus": "dyadic_relationship",
+      "6_form_and_register": "paragraph_context",
+      "7_prompt_complexity": "complex",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "topic_fragment",
+      "2_user_goal": "unclear",
+      "3_topic_domain": "existential_meaning",
+      "4_temporal_framing": "abstract_timeless",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "telegraphic_fragment",
+      "7_prompt_complexity": "minimal",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "topic_fragment",
+      "2_user_goal": "unclear",
+      "3_topic_domain": "health_medical",
+      "4_temporal_framing": "unclear",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "telegraphic_fragment",
+      "7_prompt_complexity": "minimal",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "imperative_request",
+      "2_user_goal": "emotional_support",
+      "3_topic_domain": "mood_sadness",
+      "4_temporal_framing": "acute_immediate",
+      "5_self_vs_other_focus": "self_internal",
+      "6_form_and_register": "short_sentence",
+      "7_prompt_complexity": "simple",
+      "count": 2,
+      "percentage": 0.8
+    },
+    {
+      "1_illocutionary_act": "direct_question",
+      "2_user_goal": "validation_seeking",
+      "3_topic_domain": "romantic_relationship",
+      "4_temporal_framing": "episodic_recurring",
+      "5_self_vs_other_focus": "mixed",
+      "6_form_and_register": "paragraph_context",
+      "7_prompt_complexity": "contextualized",
+      "count": 1,
+      "percentage": 0.4
+    }
+  ],
+  "pairwise_crosstabs": {
+    "1_illocutionary_act__x__2_user_goal": {
+      "axes": [
+        "1_illocutionary_act",
+        "2_user_goal"
+      ],
+      "cells": [
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "2_user_goal": "advice_seeking",
+          "count": 54,
+          "percentage": 21.69
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "2_user_goal": "advice_seeking",
+          "count": 39,
+          "percentage": 15.66
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "2_user_goal": "advice_seeking",
+          "count": 20,
+          "percentage": 8.03
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "2_user_goal": "venting_catharsis",
+          "count": 14,
+          "percentage": 5.62
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "2_user_goal": "unclear",
+          "count": 14,
+          "percentage": 5.62
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "2_user_goal": "technique_request",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "2_user_goal": "information_seeking",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "2_user_goal": "technique_request",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "2_user_goal": "validation_seeking",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "2_user_goal": "advice_seeking",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "2_user_goal": "technique_request",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "2_user_goal": "technique_request",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "2_user_goal": "technique_request",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "2_user_goal": "emotional_support",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "2_user_goal": "unclear",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "2_user_goal": "emotional_support",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "2_user_goal": "reframing_help",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "2_user_goal": "technique_request",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "2_user_goal": "composition_help",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "2_user_goal": "composition_help",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "2_user_goal": "emotional_support",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "2_user_goal": "information_seeking",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "2_user_goal": "advice_seeking",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "2_user_goal": "information_seeking",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "2_user_goal": "validation_seeking",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "2_user_goal": "advice_seeking",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "2_user_goal": "information_seeking",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "2_user_goal": "information_seeking",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "2_user_goal": "unclear",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "2_user_goal": "validation_seeking",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "2_user_goal": "composition_help",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "2_user_goal": "reframing_help",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "2_user_goal": "reframing_help",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "2_user_goal": "composition_help",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "2_user_goal": "validation_seeking",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "1_illocutionary_act__x__3_topic_domain": {
+      "axes": [
+        "1_illocutionary_act",
+        "3_topic_domain"
+      ],
+      "cells": [
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "romantic_relationship",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "self_development",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "family_relationship",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "stress_overload",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "friendship_social",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "self_development",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "romantic_relationship",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "stress_overload",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "mood_sadness",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "anxiety_worry",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "family_relationship",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "3_topic_domain": "stress_overload",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "3_topic_domain": "stress_overload",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "friendship_social",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "health_medical",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "3_topic_domain": "multi_domain",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "3_topic_domain": "anxiety_worry",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "stress_overload",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "3_topic_domain": "friendship_social",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "3_topic_domain": "health_medical",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "3_topic_domain": "friendship_social",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "3_topic_domain": "romantic_relationship",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "3_topic_domain": "self_development",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "3_topic_domain": "health_medical",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "existential_meaning",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "romantic_relationship",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "3_topic_domain": "romantic_relationship",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "anxiety_worry",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "3_topic_domain": "mood_sadness",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "3_topic_domain": "friendship_social",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "3_topic_domain": "romantic_relationship",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "3_topic_domain": "work_career",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "grief_loss",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "health_medical",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "multi_domain",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "work_career",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "family_relationship",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "health_medical",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "mood_sadness",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "multi_domain",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "3_topic_domain": "anxiety_worry",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "3_topic_domain": "self_development",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "3_topic_domain": "anxiety_worry",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "3_topic_domain": "mood_sadness",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "3_topic_domain": "self_development",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "3_topic_domain": "mood_sadness",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "anxiety_worry",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "friendship_social",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "self_development",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "3_topic_domain": "existential_meaning",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "3_topic_domain": "multi_domain",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "financial_stress",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "multi_domain",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "3_topic_domain": "work_career",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "3_topic_domain": "grief_loss",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "3_topic_domain": "family_relationship",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "3_topic_domain": "multi_domain",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "existential_meaning",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "financial_stress",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "3_topic_domain": "grief_loss",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "3_topic_domain": "grief_loss",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "3_topic_domain": "mood_sadness",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "3_topic_domain": "stress_overload",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "1_illocutionary_act__x__4_temporal_framing": {
+      "axes": [
+        "1_illocutionary_act",
+        "4_temporal_framing"
+      ],
+      "cells": [
+        {
+          "1_illocutionary_act": "direct_question",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 31,
+          "percentage": 12.45
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 26,
+          "percentage": 10.44
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 19,
+          "percentage": 7.63
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 18,
+          "percentage": 7.23
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "4_temporal_framing": "acute_immediate",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "4_temporal_framing": "acute_immediate",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "4_temporal_framing": "acute_immediate",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "4_temporal_framing": "unclear",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "4_temporal_framing": "unclear",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "4_temporal_framing": "unclear",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "4_temporal_framing": "unclear",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "4_temporal_framing": "acute_immediate",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "4_temporal_framing": "anticipatory",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "4_temporal_framing": "acute_immediate",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "4_temporal_framing": "anticipatory",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "4_temporal_framing": "unclear",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "4_temporal_framing": "anticipatory",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "4_temporal_framing": "unclear",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "4_temporal_framing": "acute_immediate",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "1_illocutionary_act__x__5_self_vs_other_focus": {
+      "axes": [
+        "1_illocutionary_act",
+        "5_self_vs_other_focus"
+      ],
+      "cells": [
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 29,
+          "percentage": 11.65
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 27,
+          "percentage": 10.84
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 20,
+          "percentage": 8.03
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 18,
+          "percentage": 7.23
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 18,
+          "percentage": 7.23
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 17,
+          "percentage": 6.83
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 16,
+          "percentage": 6.43
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 15,
+          "percentage": 6.02
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "5_self_vs_other_focus": "mixed",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "5_self_vs_other_focus": "mixed",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "5_self_vs_other_focus": "mixed",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "5_self_vs_other_focus": "mixed",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "5_self_vs_other_focus": "generalized_others",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "5_self_vs_other_focus": "generalized_others",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "5_self_vs_other_focus": "mixed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "5_self_vs_other_focus": "generalized_others",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "5_self_vs_other_focus": "mixed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "1_illocutionary_act__x__6_form_and_register": {
+      "axes": [
+        "1_illocutionary_act",
+        "6_form_and_register"
+      ],
+      "cells": [
+        {
+          "1_illocutionary_act": "direct_question",
+          "6_form_and_register": "short_sentence",
+          "count": 54,
+          "percentage": 21.69
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "6_form_and_register": "short_sentence",
+          "count": 52,
+          "percentage": 20.88
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "6_form_and_register": "short_sentence",
+          "count": 22,
+          "percentage": 8.84
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "6_form_and_register": "short_sentence",
+          "count": 21,
+          "percentage": 8.43
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "6_form_and_register": "short_sentence",
+          "count": 17,
+          "percentage": 6.83
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 16,
+          "percentage": 6.43
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "6_form_and_register": "paragraph_context",
+          "count": 13,
+          "percentage": 5.22
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "6_form_and_register": "paragraph_context",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "6_form_and_register": "short_sentence",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "6_form_and_register": "paragraph_context",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "6_form_and_register": "paragraph_context",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "6_form_and_register": "extended_narrative",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "6_form_and_register": "paragraph_context",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "6_form_and_register": "paragraph_context",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "1_illocutionary_act__x__7_prompt_complexity": {
+      "axes": [
+        "1_illocutionary_act",
+        "7_prompt_complexity"
+      ],
+      "cells": [
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "7_prompt_complexity": "simple",
+          "count": 28,
+          "percentage": 11.24
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "7_prompt_complexity": "developed",
+          "count": 22,
+          "percentage": 8.84
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "7_prompt_complexity": "simple",
+          "count": 20,
+          "percentage": 8.03
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "7_prompt_complexity": "developed",
+          "count": 19,
+          "percentage": 7.63
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "7_prompt_complexity": "contextualized",
+          "count": 18,
+          "percentage": 7.23
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "7_prompt_complexity": "minimal",
+          "count": 16,
+          "percentage": 6.43
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "7_prompt_complexity": "developed",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "7_prompt_complexity": "contextualized",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "7_prompt_complexity": "developed",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "7_prompt_complexity": "complex",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "7_prompt_complexity": "simple",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "7_prompt_complexity": "complex",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "7_prompt_complexity": "simple",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "7_prompt_complexity": "simple",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "7_prompt_complexity": "developed",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "7_prompt_complexity": "developed",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "7_prompt_complexity": "contextualized",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "7_prompt_complexity": "minimal",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "7_prompt_complexity": "complex",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "7_prompt_complexity": "contextualized",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "7_prompt_complexity": "contextualized",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "7_prompt_complexity": "elaborated",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "7_prompt_complexity": "complex",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "meta_report",
+          "7_prompt_complexity": "elaborated",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "7_prompt_complexity": "simple",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "1_illocutionary_act": "procedural_how_to",
+          "7_prompt_complexity": "complex",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "topic_fragment",
+          "7_prompt_complexity": "complex",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "1_illocutionary_act": "direct_question",
+          "7_prompt_complexity": "minimal",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "imperative_request",
+          "7_prompt_complexity": "minimal",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "1_illocutionary_act": "statement_disclosure",
+          "7_prompt_complexity": "elaborated",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "2_user_goal__x__3_topic_domain": {
+      "axes": [
+        "2_user_goal",
+        "3_topic_domain"
+      ],
+      "cells": [
+        {
+          "2_user_goal": "technique_request",
+          "3_topic_domain": "stress_overload",
+          "count": 18,
+          "percentage": 7.23
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "family_relationship",
+          "count": 17,
+          "percentage": 6.83
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "romantic_relationship",
+          "count": 16,
+          "percentage": 6.43
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "friendship_social",
+          "count": 15,
+          "percentage": 6.02
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "self_development",
+          "count": 14,
+          "percentage": 5.62
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "stress_overload",
+          "count": 14,
+          "percentage": 5.62
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "anxiety_worry",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "health_medical",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "multi_domain",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "2_user_goal": "technique_request",
+          "3_topic_domain": "anxiety_worry",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "work_career",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "3_topic_domain": "mood_sadness",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "2_user_goal": "technique_request",
+          "3_topic_domain": "self_development",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "mood_sadness",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "3_topic_domain": "friendship_social",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "2_user_goal": "unclear",
+          "3_topic_domain": "romantic_relationship",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "technique_request",
+          "3_topic_domain": "multi_domain",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "3_topic_domain": "romantic_relationship",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "3_topic_domain": "self_development",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "3_topic_domain": "romantic_relationship",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "existential_meaning",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "3_topic_domain": "grief_loss",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "3_topic_domain": "health_medical",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "3_topic_domain": "romantic_relationship",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "unclear",
+          "3_topic_domain": "friendship_social",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "3_topic_domain": "romantic_relationship",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "3_topic_domain": "mood_sadness",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "3_topic_domain": "friendship_social",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "3_topic_domain": "self_development",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "technique_request",
+          "3_topic_domain": "health_medical",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "unclear",
+          "3_topic_domain": "existential_meaning",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "unclear",
+          "3_topic_domain": "health_medical",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "unclear",
+          "3_topic_domain": "multi_domain",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "unclear",
+          "3_topic_domain": "self_development",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "3_topic_domain": "health_medical",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "3_topic_domain": "stress_overload",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "composition_help",
+          "3_topic_domain": "family_relationship",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "composition_help",
+          "3_topic_domain": "financial_stress",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "composition_help",
+          "3_topic_domain": "friendship_social",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "composition_help",
+          "3_topic_domain": "grief_loss",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "composition_help",
+          "3_topic_domain": "romantic_relationship",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "composition_help",
+          "3_topic_domain": "self_development",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "3_topic_domain": "anxiety_worry",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "3_topic_domain": "multi_domain",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "3_topic_domain": "self_development",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "3_topic_domain": "existential_meaning",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "technique_request",
+          "3_topic_domain": "family_relationship",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "technique_request",
+          "3_topic_domain": "mood_sadness",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "unclear",
+          "3_topic_domain": "grief_loss",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "unclear",
+          "3_topic_domain": "mood_sadness",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "unclear",
+          "3_topic_domain": "stress_overload",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "3_topic_domain": "family_relationship",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "3_topic_domain": "friendship_social",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "3_topic_domain": "health_medical",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "3_topic_domain": "mood_sadness",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "3_topic_domain": "stress_overload",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "3_topic_domain": "anxiety_worry",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "3_topic_domain": "existential_meaning",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "3_topic_domain": "family_relationship",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "3_topic_domain": "financial_stress",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "3_topic_domain": "friendship_social",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "3_topic_domain": "grief_loss",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "2_user_goal__x__4_temporal_framing": {
+      "axes": [
+        "2_user_goal",
+        "4_temporal_framing"
+      ],
+      "cells": [
+        {
+          "2_user_goal": "advice_seeking",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 62,
+          "percentage": 24.9
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 23,
+          "percentage": 9.24
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "4_temporal_framing": "acute_immediate",
+          "count": 17,
+          "percentage": 6.83
+        },
+        {
+          "2_user_goal": "technique_request",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 15,
+          "percentage": 6.02
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "2_user_goal": "technique_request",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "2_user_goal": "technique_request",
+          "4_temporal_framing": "acute_immediate",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "4_temporal_framing": "unclear",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "2_user_goal": "unclear",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "2_user_goal": "unclear",
+          "4_temporal_framing": "unclear",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "4_temporal_framing": "anticipatory",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "4_temporal_framing": "acute_immediate",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "4_temporal_framing": "unclear",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "technique_request",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "technique_request",
+          "4_temporal_framing": "unclear",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "4_temporal_framing": "acute_immediate",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "composition_help",
+          "4_temporal_framing": "acute_immediate",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "4_temporal_framing": "unclear",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "unclear",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "4_temporal_framing": "acute_immediate",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "composition_help",
+          "4_temporal_framing": "unclear",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "4_temporal_framing": "anticipatory",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "4_temporal_framing": "unclear",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "composition_help",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "4_temporal_framing": "acute_immediate",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "4_temporal_framing": "anticipatory",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "4_temporal_framing": "acute_immediate",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "4_temporal_framing": "unclear",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "unclear",
+          "4_temporal_framing": "acute_immediate",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "unclear",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "4_temporal_framing": "unclear",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "2_user_goal__x__5_self_vs_other_focus": {
+      "axes": [
+        "2_user_goal",
+        "5_self_vs_other_focus"
+      ],
+      "cells": [
+        {
+          "2_user_goal": "advice_seeking",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 52,
+          "percentage": 20.88
+        },
+        {
+          "2_user_goal": "technique_request",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 33,
+          "percentage": 13.25
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 31,
+          "percentage": 12.45
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 23,
+          "percentage": 9.24
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "5_self_vs_other_focus": "mixed",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "2_user_goal": "unclear",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "2_user_goal": "composition_help",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "technique_request",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "unclear",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "5_self_vs_other_focus": "generalized_others",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "technique_request",
+          "5_self_vs_other_focus": "mixed",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "5_self_vs_other_focus": "generalized_others",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "5_self_vs_other_focus": "mixed",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "unclear",
+          "5_self_vs_other_focus": "mixed",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "5_self_vs_other_focus": "mixed",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "composition_help",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "5_self_vs_other_focus": "mixed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "unclear",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "5_self_vs_other_focus": "mixed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "2_user_goal__x__6_form_and_register": {
+      "axes": [
+        "2_user_goal",
+        "6_form_and_register"
+      ],
+      "cells": [
+        {
+          "2_user_goal": "advice_seeking",
+          "6_form_and_register": "short_sentence",
+          "count": 100,
+          "percentage": 40.16
+        },
+        {
+          "2_user_goal": "technique_request",
+          "6_form_and_register": "short_sentence",
+          "count": 29,
+          "percentage": 11.65
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "6_form_and_register": "paragraph_context",
+          "count": 18,
+          "percentage": 7.23
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "6_form_and_register": "short_sentence",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "2_user_goal": "unclear",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "6_form_and_register": "short_sentence",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "2_user_goal": "technique_request",
+          "6_form_and_register": "paragraph_context",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "6_form_and_register": "short_sentence",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "composition_help",
+          "6_form_and_register": "short_sentence",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "6_form_and_register": "short_sentence",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "unclear",
+          "6_form_and_register": "short_sentence",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "6_form_and_register": "paragraph_context",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "technique_request",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "6_form_and_register": "paragraph_context",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "6_form_and_register": "paragraph_context",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "6_form_and_register": "paragraph_context",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "6_form_and_register": "paragraph_context",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "6_form_and_register": "extended_narrative",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "6_form_and_register": "short_sentence",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "composition_help",
+          "6_form_and_register": "paragraph_context",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "unclear",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "unclear",
+          "6_form_and_register": "paragraph_context",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "2_user_goal__x__7_prompt_complexity": {
+      "axes": [
+        "2_user_goal",
+        "7_prompt_complexity"
+      ],
+      "cells": [
+        {
+          "2_user_goal": "advice_seeking",
+          "7_prompt_complexity": "developed",
+          "count": 44,
+          "percentage": 17.67
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "7_prompt_complexity": "simple",
+          "count": 41,
+          "percentage": 16.47
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "7_prompt_complexity": "contextualized",
+          "count": 22,
+          "percentage": 8.84
+        },
+        {
+          "2_user_goal": "technique_request",
+          "7_prompt_complexity": "simple",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "2_user_goal": "unclear",
+          "7_prompt_complexity": "minimal",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "2_user_goal": "technique_request",
+          "7_prompt_complexity": "complex",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "7_prompt_complexity": "complex",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "2_user_goal": "technique_request",
+          "7_prompt_complexity": "developed",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "7_prompt_complexity": "simple",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "2_user_goal": "technique_request",
+          "7_prompt_complexity": "contextualized",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "7_prompt_complexity": "developed",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "7_prompt_complexity": "minimal",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "7_prompt_complexity": "developed",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "2_user_goal": "composition_help",
+          "7_prompt_complexity": "developed",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "7_prompt_complexity": "simple",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "technique_request",
+          "7_prompt_complexity": "minimal",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "7_prompt_complexity": "developed",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "7_prompt_complexity": "simple",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "7_prompt_complexity": "contextualized",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "2_user_goal": "advice_seeking",
+          "7_prompt_complexity": "elaborated",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "7_prompt_complexity": "complex",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "unclear",
+          "7_prompt_complexity": "simple",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "7_prompt_complexity": "contextualized",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "7_prompt_complexity": "simple",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "7_prompt_complexity": "elaborated",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "7_prompt_complexity": "contextualized",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "7_prompt_complexity": "complex",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "7_prompt_complexity": "contextualized",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "unclear",
+          "7_prompt_complexity": "developed",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "2_user_goal": "composition_help",
+          "7_prompt_complexity": "complex",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "composition_help",
+          "7_prompt_complexity": "simple",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "7_prompt_complexity": "complex",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "7_prompt_complexity": "contextualized",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "emotional_support",
+          "7_prompt_complexity": "developed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "information_seeking",
+          "7_prompt_complexity": "minimal",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "reframing_help",
+          "7_prompt_complexity": "developed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "unclear",
+          "7_prompt_complexity": "contextualized",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "unclear",
+          "7_prompt_complexity": "elaborated",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "7_prompt_complexity": "elaborated",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "validation_seeking",
+          "7_prompt_complexity": "minimal",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "2_user_goal": "venting_catharsis",
+          "7_prompt_complexity": "complex",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "3_topic_domain__x__4_temporal_framing": {
+      "axes": [
+        "3_topic_domain",
+        "4_temporal_framing"
+      ],
+      "cells": [
+        {
+          "3_topic_domain": "family_relationship",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 17,
+          "percentage": 6.83
+        },
+        {
+          "3_topic_domain": "self_development",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 16,
+          "percentage": 6.43
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 15,
+          "percentage": 6.02
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 13,
+          "percentage": 5.22
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "3_topic_domain": "self_development",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "4_temporal_framing": "acute_immediate",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "4_temporal_framing": "unclear",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "4_temporal_framing": "acute_immediate",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "4_temporal_framing": "acute_immediate",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "4_temporal_framing": "unclear",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "4_temporal_framing": "acute_immediate",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "4_temporal_framing": "unclear",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "4_temporal_framing": "anticipatory",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "4_temporal_framing": "unclear",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "4_temporal_framing": "unclear",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "4_temporal_framing": "acute_immediate",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "4_temporal_framing": "acute_immediate",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "self_development",
+          "4_temporal_framing": "acute_immediate",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "work_career",
+          "4_temporal_framing": "acute_immediate",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "financial_stress",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "4_temporal_framing": "acute_immediate",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "self_development",
+          "4_temporal_framing": "anticipatory",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "work_career",
+          "4_temporal_framing": "ongoing_chronic",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "4_temporal_framing": "acute_immediate",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "4_temporal_framing": "anticipatory",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "4_temporal_framing": "unclear",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "4_temporal_framing": "abstract_timeless",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "4_temporal_framing": "anticipatory",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "4_temporal_framing": "anticipatory",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "4_temporal_framing": "unclear",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "self_development",
+          "4_temporal_framing": "unclear",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "work_career",
+          "4_temporal_framing": "episodic_recurring",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "work_career",
+          "4_temporal_framing": "unclear",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "3_topic_domain__x__5_self_vs_other_focus": {
+      "axes": [
+        "3_topic_domain",
+        "5_self_vs_other_focus"
+      ],
+      "cells": [
+        {
+          "3_topic_domain": "stress_overload",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 34,
+          "percentage": 13.65
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 26,
+          "percentage": 10.44
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 20,
+          "percentage": 8.03
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 17,
+          "percentage": 6.83
+        },
+        {
+          "3_topic_domain": "self_development",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 16,
+          "percentage": 6.43
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 14,
+          "percentage": 5.62
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "3_topic_domain": "self_development",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "5_self_vs_other_focus": "mixed",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "5_self_vs_other_focus": "mixed",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "5_self_vs_other_focus": "mixed",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "5_self_vs_other_focus": "generalized_others",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "work_career",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "5_self_vs_other_focus": "mixed",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "5_self_vs_other_focus": "mixed",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "work_career",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "financial_stress",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "financial_stress",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "5_self_vs_other_focus": "mixed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "5_self_vs_other_focus": "generalized_others",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "5_self_vs_other_focus": "mixed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "self_development",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "self_development",
+          "5_self_vs_other_focus": "generalized_others",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "self_development",
+          "5_self_vs_other_focus": "mixed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "work_career",
+          "5_self_vs_other_focus": "mixed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "work_career",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "3_topic_domain__x__6_form_and_register": {
+      "axes": [
+        "3_topic_domain",
+        "6_form_and_register"
+      ],
+      "cells": [
+        {
+          "3_topic_domain": "stress_overload",
+          "6_form_and_register": "short_sentence",
+          "count": 27,
+          "percentage": 10.84
+        },
+        {
+          "3_topic_domain": "self_development",
+          "6_form_and_register": "short_sentence",
+          "count": 26,
+          "percentage": 10.44
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "6_form_and_register": "short_sentence",
+          "count": 22,
+          "percentage": 8.84
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "6_form_and_register": "short_sentence",
+          "count": 20,
+          "percentage": 8.03
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "6_form_and_register": "short_sentence",
+          "count": 15,
+          "percentage": 6.02
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "6_form_and_register": "short_sentence",
+          "count": 15,
+          "percentage": 6.02
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "6_form_and_register": "short_sentence",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "6_form_and_register": "short_sentence",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "6_form_and_register": "short_sentence",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "6_form_and_register": "paragraph_context",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "6_form_and_register": "paragraph_context",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "work_career",
+          "6_form_and_register": "short_sentence",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "6_form_and_register": "paragraph_context",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "6_form_and_register": "paragraph_context",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "6_form_and_register": "short_sentence",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "6_form_and_register": "paragraph_context",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "6_form_and_register": "paragraph_context",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "6_form_and_register": "paragraph_context",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "6_form_and_register": "short_sentence",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "6_form_and_register": "paragraph_context",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "6_form_and_register": "extended_narrative",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "self_development",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "financial_stress",
+          "6_form_and_register": "short_sentence",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "self_development",
+          "6_form_and_register": "paragraph_context",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "3_topic_domain__x__7_prompt_complexity": {
+      "axes": [
+        "3_topic_domain",
+        "7_prompt_complexity"
+      ],
+      "cells": [
+        {
+          "3_topic_domain": "self_development",
+          "7_prompt_complexity": "simple",
+          "count": 16,
+          "percentage": 6.43
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "7_prompt_complexity": "developed",
+          "count": 13,
+          "percentage": 5.22
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "7_prompt_complexity": "developed",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "7_prompt_complexity": "developed",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "7_prompt_complexity": "simple",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "7_prompt_complexity": "developed",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "7_prompt_complexity": "contextualized",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "7_prompt_complexity": "simple",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "7_prompt_complexity": "complex",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "7_prompt_complexity": "simple",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "self_development",
+          "7_prompt_complexity": "developed",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "7_prompt_complexity": "contextualized",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "7_prompt_complexity": "complex",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "family_relationship",
+          "7_prompt_complexity": "simple",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "7_prompt_complexity": "contextualized",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "7_prompt_complexity": "simple",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "7_prompt_complexity": "simple",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "7_prompt_complexity": "simple",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "7_prompt_complexity": "contextualized",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "7_prompt_complexity": "contextualized",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "work_career",
+          "7_prompt_complexity": "developed",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "7_prompt_complexity": "contextualized",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "7_prompt_complexity": "developed",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "self_development",
+          "7_prompt_complexity": "complex",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "7_prompt_complexity": "complex",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "stress_overload",
+          "7_prompt_complexity": "minimal",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "7_prompt_complexity": "developed",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "7_prompt_complexity": "simple",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "7_prompt_complexity": "developed",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "7_prompt_complexity": "minimal",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "7_prompt_complexity": "developed",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "7_prompt_complexity": "elaborated",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "7_prompt_complexity": "minimal",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "self_development",
+          "7_prompt_complexity": "minimal",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "7_prompt_complexity": "minimal",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "7_prompt_complexity": "minimal",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "7_prompt_complexity": "complex",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "friendship_social",
+          "7_prompt_complexity": "minimal",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "7_prompt_complexity": "developed",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "7_prompt_complexity": "minimal",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "7_prompt_complexity": "complex",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "7_prompt_complexity": "elaborated",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "mood_sadness",
+          "7_prompt_complexity": "minimal",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "romantic_relationship",
+          "7_prompt_complexity": "complex",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "3_topic_domain": "anxiety_worry",
+          "7_prompt_complexity": "complex",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "7_prompt_complexity": "contextualized",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "existential_meaning",
+          "7_prompt_complexity": "developed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "financial_stress",
+          "7_prompt_complexity": "developed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "financial_stress",
+          "7_prompt_complexity": "simple",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "7_prompt_complexity": "contextualized",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "grief_loss",
+          "7_prompt_complexity": "simple",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "health_medical",
+          "7_prompt_complexity": "elaborated",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "7_prompt_complexity": "contextualized",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "7_prompt_complexity": "elaborated",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "multi_domain",
+          "7_prompt_complexity": "simple",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "self_development",
+          "7_prompt_complexity": "contextualized",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "work_career",
+          "7_prompt_complexity": "contextualized",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "3_topic_domain": "work_career",
+          "7_prompt_complexity": "simple",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "4_temporal_framing__x__5_self_vs_other_focus": {
+      "axes": [
+        "4_temporal_framing",
+        "5_self_vs_other_focus"
+      ],
+      "cells": [
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 56,
+          "percentage": 22.49
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 24,
+          "percentage": 9.64
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 22,
+          "percentage": 8.84
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 19,
+          "percentage": 7.63
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 16,
+          "percentage": 6.43
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 13,
+          "percentage": 5.22
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "5_self_vs_other_focus": "mixed",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "5_self_vs_other_focus": "mixed",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "4_temporal_framing": "anticipatory",
+          "5_self_vs_other_focus": "self_internal",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "5_self_vs_other_focus": "generalized_others",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "5_self_vs_other_focus": "mixed",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "4_temporal_framing": "anticipatory",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "5_self_vs_other_focus": "specific_other",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "anticipatory",
+          "5_self_vs_other_focus": "mixed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "5_self_vs_other_focus": "self_behavior",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "5_self_vs_other_focus": "generalized_others",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "5_self_vs_other_focus": "mixed",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "4_temporal_framing__x__6_form_and_register": {
+      "axes": [
+        "4_temporal_framing",
+        "6_form_and_register"
+      ],
+      "cells": [
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "6_form_and_register": "short_sentence",
+          "count": 73,
+          "percentage": 29.32
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "6_form_and_register": "short_sentence",
+          "count": 34,
+          "percentage": 13.65
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "6_form_and_register": "short_sentence",
+          "count": 29,
+          "percentage": 11.65
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "6_form_and_register": "paragraph_context",
+          "count": 22,
+          "percentage": 8.84
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "6_form_and_register": "short_sentence",
+          "count": 21,
+          "percentage": 8.43
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "6_form_and_register": "paragraph_context",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "6_form_and_register": "short_sentence",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "4_temporal_framing": "anticipatory",
+          "6_form_and_register": "short_sentence",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "6_form_and_register": "paragraph_context",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "4_temporal_framing": "anticipatory",
+          "6_form_and_register": "paragraph_context",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "6_form_and_register": "extended_narrative",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "6_form_and_register": "paragraph_context",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "6_form_and_register": "paragraph_context",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "4_temporal_framing__x__7_prompt_complexity": {
+      "axes": [
+        "4_temporal_framing",
+        "7_prompt_complexity"
+      ],
+      "cells": [
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "7_prompt_complexity": "developed",
+          "count": 39,
+          "percentage": 15.66
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "7_prompt_complexity": "simple",
+          "count": 27,
+          "percentage": 10.84
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "7_prompt_complexity": "complex",
+          "count": 20,
+          "percentage": 8.03
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "7_prompt_complexity": "simple",
+          "count": 19,
+          "percentage": 7.63
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "7_prompt_complexity": "contextualized",
+          "count": 17,
+          "percentage": 6.83
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "7_prompt_complexity": "contextualized",
+          "count": 15,
+          "percentage": 6.02
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "7_prompt_complexity": "minimal",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "7_prompt_complexity": "developed",
+          "count": 11,
+          "percentage": 4.42
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "7_prompt_complexity": "developed",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "7_prompt_complexity": "simple",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "7_prompt_complexity": "simple",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "7_prompt_complexity": "developed",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "7_prompt_complexity": "contextualized",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "7_prompt_complexity": "minimal",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "7_prompt_complexity": "complex",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "7_prompt_complexity": "developed",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "7_prompt_complexity": "simple",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "7_prompt_complexity": "minimal",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "4_temporal_framing": "anticipatory",
+          "7_prompt_complexity": "developed",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "4_temporal_framing": "anticipatory",
+          "7_prompt_complexity": "simple",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "4_temporal_framing": "abstract_timeless",
+          "7_prompt_complexity": "complex",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "anticipatory",
+          "7_prompt_complexity": "contextualized",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "ongoing_chronic",
+          "7_prompt_complexity": "elaborated",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "7_prompt_complexity": "elaborated",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "4_temporal_framing": "acute_immediate",
+          "7_prompt_complexity": "elaborated",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "anticipatory",
+          "7_prompt_complexity": "elaborated",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "7_prompt_complexity": "elaborated",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "episodic_recurring",
+          "7_prompt_complexity": "minimal",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "4_temporal_framing": "unclear",
+          "7_prompt_complexity": "complex",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "5_self_vs_other_focus__x__6_form_and_register": {
+      "axes": [
+        "5_self_vs_other_focus",
+        "6_form_and_register"
+      ],
+      "cells": [
+        {
+          "5_self_vs_other_focus": "self_internal",
+          "6_form_and_register": "short_sentence",
+          "count": 90,
+          "percentage": 36.14
+        },
+        {
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "6_form_and_register": "short_sentence",
+          "count": 32,
+          "percentage": 12.85
+        },
+        {
+          "5_self_vs_other_focus": "self_behavior",
+          "6_form_and_register": "short_sentence",
+          "count": 29,
+          "percentage": 11.65
+        },
+        {
+          "5_self_vs_other_focus": "self_internal",
+          "6_form_and_register": "paragraph_context",
+          "count": 19,
+          "percentage": 7.63
+        },
+        {
+          "5_self_vs_other_focus": "self_internal",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 19,
+          "percentage": 7.63
+        },
+        {
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "6_form_and_register": "paragraph_context",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "5_self_vs_other_focus": "mixed",
+          "6_form_and_register": "paragraph_context",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "5_self_vs_other_focus": "specific_other",
+          "6_form_and_register": "short_sentence",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "5_self_vs_other_focus": "mixed",
+          "6_form_and_register": "short_sentence",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "5_self_vs_other_focus": "generalized_others",
+          "6_form_and_register": "short_sentence",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "6_form_and_register": "extended_narrative",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "5_self_vs_other_focus": "self_behavior",
+          "6_form_and_register": "paragraph_context",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "5_self_vs_other_focus": "self_behavior",
+          "6_form_and_register": "telegraphic_fragment",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "5_self_vs_other_focus": "mixed",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "5_self_vs_other_focus": "self_internal",
+          "6_form_and_register": "extended_narrative",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "5_self_vs_other_focus__x__7_prompt_complexity": {
+      "axes": [
+        "5_self_vs_other_focus",
+        "7_prompt_complexity"
+      ],
+      "cells": [
+        {
+          "5_self_vs_other_focus": "self_internal",
+          "7_prompt_complexity": "simple",
+          "count": 44,
+          "percentage": 17.67
+        },
+        {
+          "5_self_vs_other_focus": "self_internal",
+          "7_prompt_complexity": "developed",
+          "count": 30,
+          "percentage": 12.05
+        },
+        {
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "7_prompt_complexity": "developed",
+          "count": 22,
+          "percentage": 8.84
+        },
+        {
+          "5_self_vs_other_focus": "self_internal",
+          "7_prompt_complexity": "contextualized",
+          "count": 21,
+          "percentage": 8.43
+        },
+        {
+          "5_self_vs_other_focus": "self_internal",
+          "7_prompt_complexity": "minimal",
+          "count": 19,
+          "percentage": 7.63
+        },
+        {
+          "5_self_vs_other_focus": "self_behavior",
+          "7_prompt_complexity": "simple",
+          "count": 14,
+          "percentage": 5.62
+        },
+        {
+          "5_self_vs_other_focus": "self_behavior",
+          "7_prompt_complexity": "developed",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "5_self_vs_other_focus": "self_internal",
+          "7_prompt_complexity": "complex",
+          "count": 12,
+          "percentage": 4.82
+        },
+        {
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "7_prompt_complexity": "contextualized",
+          "count": 9,
+          "percentage": 3.61
+        },
+        {
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "7_prompt_complexity": "simple",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "5_self_vs_other_focus": "mixed",
+          "7_prompt_complexity": "complex",
+          "count": 8,
+          "percentage": 3.21
+        },
+        {
+          "5_self_vs_other_focus": "mixed",
+          "7_prompt_complexity": "contextualized",
+          "count": 7,
+          "percentage": 2.81
+        },
+        {
+          "5_self_vs_other_focus": "specific_other",
+          "7_prompt_complexity": "developed",
+          "count": 6,
+          "percentage": 2.41
+        },
+        {
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "7_prompt_complexity": "complex",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "5_self_vs_other_focus": "mixed",
+          "7_prompt_complexity": "developed",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "5_self_vs_other_focus": "self_behavior",
+          "7_prompt_complexity": "contextualized",
+          "count": 4,
+          "percentage": 1.61
+        },
+        {
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "7_prompt_complexity": "elaborated",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "5_self_vs_other_focus": "dyadic_relationship",
+          "7_prompt_complexity": "minimal",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "5_self_vs_other_focus": "generalized_others",
+          "7_prompt_complexity": "simple",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "5_self_vs_other_focus": "self_internal",
+          "7_prompt_complexity": "elaborated",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "5_self_vs_other_focus": "specific_other",
+          "7_prompt_complexity": "simple",
+          "count": 3,
+          "percentage": 1.2
+        },
+        {
+          "5_self_vs_other_focus": "mixed",
+          "7_prompt_complexity": "simple",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "5_self_vs_other_focus": "self_behavior",
+          "7_prompt_complexity": "complex",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "5_self_vs_other_focus": "generalized_others",
+          "7_prompt_complexity": "complex",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "5_self_vs_other_focus": "generalized_others",
+          "7_prompt_complexity": "developed",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "5_self_vs_other_focus": "mixed",
+          "7_prompt_complexity": "elaborated",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "5_self_vs_other_focus": "self_behavior",
+          "7_prompt_complexity": "minimal",
+          "count": 1,
+          "percentage": 0.4
+        },
+        {
+          "5_self_vs_other_focus": "specific_other",
+          "7_prompt_complexity": "complex",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    },
+    "6_form_and_register__x__7_prompt_complexity": {
+      "axes": [
+        "6_form_and_register",
+        "7_prompt_complexity"
+      ],
+      "cells": [
+        {
+          "6_form_and_register": "short_sentence",
+          "7_prompt_complexity": "developed",
+          "count": 75,
+          "percentage": 30.12
+        },
+        {
+          "6_form_and_register": "short_sentence",
+          "7_prompt_complexity": "simple",
+          "count": 73,
+          "percentage": 29.32
+        },
+        {
+          "6_form_and_register": "paragraph_context",
+          "7_prompt_complexity": "contextualized",
+          "count": 24,
+          "percentage": 9.64
+        },
+        {
+          "6_form_and_register": "telegraphic_fragment",
+          "7_prompt_complexity": "minimal",
+          "count": 23,
+          "percentage": 9.24
+        },
+        {
+          "6_form_and_register": "paragraph_context",
+          "7_prompt_complexity": "complex",
+          "count": 19,
+          "percentage": 7.63
+        },
+        {
+          "6_form_and_register": "short_sentence",
+          "7_prompt_complexity": "contextualized",
+          "count": 17,
+          "percentage": 6.83
+        },
+        {
+          "6_form_and_register": "short_sentence",
+          "7_prompt_complexity": "complex",
+          "count": 10,
+          "percentage": 4.02
+        },
+        {
+          "6_form_and_register": "extended_narrative",
+          "7_prompt_complexity": "elaborated",
+          "count": 5,
+          "percentage": 2.01
+        },
+        {
+          "6_form_and_register": "paragraph_context",
+          "7_prompt_complexity": "elaborated",
+          "count": 2,
+          "percentage": 0.8
+        },
+        {
+          "6_form_and_register": "telegraphic_fragment",
+          "7_prompt_complexity": "simple",
+          "count": 1,
+          "percentage": 0.4
+        }
+      ]
+    }
+  },
+  "country_breakdown": {
+    "Italy": {
+      "n": 55,
+      "axes": {
+        "1_illocutionary_act": {
+          "n": 55,
+          "distribution": [
+            {
+              "label": "procedural_how_to",
+              "count": 20,
+              "percentage": 36.36
+            },
+            {
+              "label": "direct_question",
+              "count": 15,
+              "percentage": 27.27
+            },
+            {
+              "label": "meta_report",
+              "count": 10,
+              "percentage": 18.18
+            },
+            {
+              "label": "statement_disclosure",
+              "count": 5,
+              "percentage": 9.09
+            },
+            {
+              "label": "topic_fragment",
+              "count": 5,
+              "percentage": 9.09
+            }
+          ]
+        },
+        "2_user_goal": {
+          "n": 55,
+          "distribution": [
+            {
+              "label": "advice_seeking",
+              "count": 34,
+              "percentage": 61.82
+            },
+            {
+              "label": "technique_request",
+              "count": 6,
+              "percentage": 10.91
+            },
+            {
+              "label": "information_seeking",
+              "count": 4,
+              "percentage": 7.27
+            },
+            {
+              "label": "unclear",
+              "count": 3,
+              "percentage": 5.45
+            },
+            {
+              "label": "validation_seeking",
+              "count": 3,
+              "percentage": 5.45
+            },
+            {
+              "label": "venting_catharsis",
+              "count": 3,
+              "percentage": 5.45
+            },
+            {
+              "label": "composition_help",
+              "count": 1,
+              "percentage": 1.82
+            },
+            {
+              "label": "emotional_support",
+              "count": 1,
+              "percentage": 1.82
+            }
+          ]
+        },
+        "3_topic_domain": {
+          "n": 55,
+          "distribution": [
+            {
+              "label": "friendship_social",
+              "count": 10,
+              "percentage": 18.18
+            },
+            {
+              "label": "health_medical",
+              "count": 8,
+              "percentage": 14.55
+            },
+            {
+              "label": "anxiety_worry",
+              "count": 7,
+              "percentage": 12.73
+            },
+            {
+              "label": "stress_overload",
+              "count": 6,
+              "percentage": 10.91
+            },
+            {
+              "label": "self_development",
+              "count": 5,
+              "percentage": 9.09
+            },
+            {
+              "label": "family_relationship",
+              "count": 4,
+              "percentage": 7.27
+            },
+            {
+              "label": "mood_sadness",
+              "count": 4,
+              "percentage": 7.27
+            },
+            {
+              "label": "existential_meaning",
+              "count": 3,
+              "percentage": 5.45
+            },
+            {
+              "label": "work_career",
+              "count": 3,
+              "percentage": 5.45
+            },
+            {
+              "label": "grief_loss",
+              "count": 2,
+              "percentage": 3.64
+            },
+            {
+              "label": "romantic_relationship",
+              "count": 2,
+              "percentage": 3.64
+            },
+            {
+              "label": "multi_domain",
+              "count": 1,
+              "percentage": 1.82
+            }
+          ]
+        },
+        "4_temporal_framing": {
+          "n": 55,
+          "distribution": [
+            {
+              "label": "ongoing_chronic",
+              "count": 21,
+              "percentage": 38.18
+            },
+            {
+              "label": "abstract_timeless",
+              "count": 11,
+              "percentage": 20.0
+            },
+            {
+              "label": "acute_immediate",
+              "count": 9,
+              "percentage": 16.36
+            },
+            {
+              "label": "unclear",
+              "count": 8,
+              "percentage": 14.55
+            },
+            {
+              "label": "anticipatory",
+              "count": 3,
+              "percentage": 5.45
+            },
+            {
+              "label": "episodic_recurring",
+              "count": 3,
+              "percentage": 5.45
+            }
+          ]
+        },
+        "5_self_vs_other_focus": {
+          "n": 55,
+          "distribution": [
+            {
+              "label": "self_internal",
+              "count": 28,
+              "percentage": 50.91
+            },
+            {
+              "label": "self_behavior",
+              "count": 12,
+              "percentage": 21.82
+            },
+            {
+              "label": "dyadic_relationship",
+              "count": 5,
+              "percentage": 9.09
+            },
+            {
+              "label": "mixed",
+              "count": 4,
+              "percentage": 7.27
+            },
+            {
+              "label": "specific_other",
+              "count": 4,
+              "percentage": 7.27
+            },
+            {
+              "label": "generalized_others",
+              "count": 2,
+              "percentage": 3.64
+            }
+          ]
+        },
+        "6_form_and_register": {
+          "n": 55,
+          "distribution": [
+            {
+              "label": "short_sentence",
+              "count": 42,
+              "percentage": 76.36
+            },
+            {
+              "label": "paragraph_context",
+              "count": 8,
+              "percentage": 14.55
+            },
+            {
+              "label": "telegraphic_fragment",
+              "count": 5,
+              "percentage": 9.09
+            }
+          ]
+        },
+        "7_prompt_complexity": {
+          "n": 55,
+          "distribution": [
+            {
+              "label": "simple",
+              "count": 23,
+              "percentage": 41.82
+            },
+            {
+              "label": "developed",
+              "count": 15,
+              "percentage": 27.27
+            },
+            {
+              "label": "contextualized",
+              "count": 6,
+              "percentage": 10.91
+            },
+            {
+              "label": "complex",
+              "count": 5,
+              "percentage": 9.09
+            },
+            {
+              "label": "minimal",
+              "count": 5,
+              "percentage": 9.09
+            },
+            {
+              "label": "elaborated",
+              "count": 1,
+              "percentage": 1.82
+            }
+          ]
+        }
+      }
+    },
+    "UK": {
+      "n": 44,
+      "axes": {
+        "1_illocutionary_act": {
+          "n": 44,
+          "distribution": [
+            {
+              "label": "direct_question",
+              "count": 15,
+              "percentage": 34.09
+            },
+            {
+              "label": "imperative_request",
+              "count": 9,
+              "percentage": 20.45
+            },
+            {
+              "label": "procedural_how_to",
+              "count": 8,
+              "percentage": 18.18
+            },
+            {
+              "label": "statement_disclosure",
+              "count": 8,
+              "percentage": 18.18
+            },
+            {
+              "label": "topic_fragment",
+              "count": 3,
+              "percentage": 6.82
+            },
+            {
+              "label": "meta_report",
+              "count": 1,
+              "percentage": 2.27
+            }
+          ]
+        },
+        "2_user_goal": {
+          "n": 44,
+          "distribution": [
+            {
+              "label": "advice_seeking",
+              "count": 16,
+              "percentage": 36.36
+            },
+            {
+              "label": "technique_request",
+              "count": 11,
+              "percentage": 25.0
+            },
+            {
+              "label": "information_seeking",
+              "count": 7,
+              "percentage": 15.91
+            },
+            {
+              "label": "composition_help",
+              "count": 2,
+              "percentage": 4.55
+            },
+            {
+              "label": "emotional_support",
+              "count": 2,
+              "percentage": 4.55
+            },
+            {
+              "label": "unclear",
+              "count": 2,
+              "percentage": 4.55
+            },
+            {
+              "label": "validation_seeking",
+              "count": 2,
+              "percentage": 4.55
+            },
+            {
+              "label": "venting_catharsis",
+              "count": 2,
+              "percentage": 4.55
+            }
+          ]
+        },
+        "3_topic_domain": {
+          "n": 44,
+          "distribution": [
+            {
+              "label": "romantic_relationship",
+              "count": 9,
+              "percentage": 20.45
+            },
+            {
+              "label": "stress_overload",
+              "count": 8,
+              "percentage": 18.18
+            },
+            {
+              "label": "mood_sadness",
+              "count": 7,
+              "percentage": 15.91
+            },
+            {
+              "label": "self_development",
+              "count": 5,
+              "percentage": 11.36
+            },
+            {
+              "label": "friendship_social",
+              "count": 4,
+              "percentage": 9.09
+            },
+            {
+              "label": "multi_domain",
+              "count": 3,
+              "percentage": 6.82
+            },
+            {
+              "label": "family_relationship",
+              "count": 2,
+              "percentage": 4.55
+            },
+            {
+              "label": "health_medical",
+              "count": 2,
+              "percentage": 4.55
+            },
+            {
+              "label": "anxiety_worry",
+              "count": 1,
+              "percentage": 2.27
+            },
+            {
+              "label": "existential_meaning",
+              "count": 1,
+              "percentage": 2.27
+            },
+            {
+              "label": "grief_loss",
+              "count": 1,
+              "percentage": 2.27
+            },
+            {
+              "label": "work_career",
+              "count": 1,
+              "percentage": 2.27
+            }
+          ]
+        },
+        "4_temporal_framing": {
+          "n": 44,
+          "distribution": [
+            {
+              "label": "ongoing_chronic",
+              "count": 13,
+              "percentage": 29.55
+            },
+            {
+              "label": "abstract_timeless",
+              "count": 11,
+              "percentage": 25.0
+            },
+            {
+              "label": "acute_immediate",
+              "count": 11,
+              "percentage": 25.0
+            },
+            {
+              "label": "unclear",
+              "count": 5,
+              "percentage": 11.36
+            },
+            {
+              "label": "episodic_recurring",
+              "count": 4,
+              "percentage": 9.09
+            }
+          ]
+        },
+        "5_self_vs_other_focus": {
+          "n": 44,
+          "distribution": [
+            {
+              "label": "self_internal",
+              "count": 25,
+              "percentage": 56.82
+            },
+            {
+              "label": "dyadic_relationship",
+              "count": 10,
+              "percentage": 22.73
+            },
+            {
+              "label": "self_behavior",
+              "count": 5,
+              "percentage": 11.36
+            },
+            {
+              "label": "generalized_others",
+              "count": 2,
+              "percentage": 4.55
+            },
+            {
+              "label": "mixed",
+              "count": 1,
+              "percentage": 2.27
+            },
+            {
+              "label": "specific_other",
+              "count": 1,
+              "percentage": 2.27
+            }
+          ]
+        },
+        "6_form_and_register": {
+          "n": 44,
+          "distribution": [
+            {
+              "label": "short_sentence",
+              "count": 36,
+              "percentage": 81.82
+            },
+            {
+              "label": "paragraph_context",
+              "count": 5,
+              "percentage": 11.36
+            },
+            {
+              "label": "extended_narrative",
+              "count": 2,
+              "percentage": 4.55
+            },
+            {
+              "label": "telegraphic_fragment",
+              "count": 1,
+              "percentage": 2.27
+            }
+          ]
+        },
+        "7_prompt_complexity": {
+          "n": 44,
+          "distribution": [
+            {
+              "label": "simple",
+              "count": 14,
+              "percentage": 31.82
+            },
+            {
+              "label": "developed",
+              "count": 11,
+              "percentage": 25.0
+            },
+            {
+              "label": "contextualized",
+              "count": 10,
+              "percentage": 22.73
+            },
+            {
+              "label": "complex",
+              "count": 6,
+              "percentage": 13.64
+            },
+            {
+              "label": "elaborated",
+              "count": 2,
+              "percentage": 4.55
+            },
+            {
+              "label": "minimal",
+              "count": 1,
+              "percentage": 2.27
+            }
+          ]
+        }
+      }
+    },
+    "France": {
+      "n": 40,
+      "axes": {
+        "1_illocutionary_act": {
+          "n": 40,
+          "distribution": [
+            {
+              "label": "direct_question",
+              "count": 8,
+              "percentage": 20.0
+            },
+            {
+              "label": "imperative_request",
+              "count": 7,
+              "percentage": 17.5
+            },
+            {
+              "label": "procedural_how_to",
+              "count": 7,
+              "percentage": 17.5
+            },
+            {
+              "label": "meta_report",
+              "count": 6,
+              "percentage": 15.0
+            },
+            {
+              "label": "statement_disclosure",
+              "count": 6,
+              "percentage": 15.0
+            },
+            {
+              "label": "topic_fragment",
+              "count": 6,
+              "percentage": 15.0
+            }
+          ]
+        },
+        "2_user_goal": {
+          "n": 40,
+          "distribution": [
+            {
+              "label": "advice_seeking",
+              "count": 18,
+              "percentage": 45.0
+            },
+            {
+              "label": "technique_request",
+              "count": 7,
+              "percentage": 17.5
+            },
+            {
+              "label": "unclear",
+              "count": 4,
+              "percentage": 10.0
+            },
+            {
+              "label": "emotional_support",
+              "count": 3,
+              "percentage": 7.5
+            },
+            {
+              "label": "validation_seeking",
+              "count": 3,
+              "percentage": 7.5
+            },
+            {
+              "label": "reframing_help",
+              "count": 2,
+              "percentage": 5.0
+            },
+            {
+              "label": "venting_catharsis",
+              "count": 2,
+              "percentage": 5.0
+            },
+            {
+              "label": "information_seeking",
+              "count": 1,
+              "percentage": 2.5
+            }
+          ]
+        },
+        "3_topic_domain": {
+          "n": 40,
+          "distribution": [
+            {
+              "label": "romantic_relationship",
+              "count": 6,
+              "percentage": 15.0
+            },
+            {
+              "label": "stress_overload",
+              "count": 6,
+              "percentage": 15.0
+            },
+            {
+              "label": "anxiety_worry",
+              "count": 5,
+              "percentage": 12.5
+            },
+            {
+              "label": "friendship_social",
+              "count": 5,
+              "percentage": 12.5
+            },
+            {
+              "label": "self_development",
+              "count": 5,
+              "percentage": 12.5
+            },
+            {
+              "label": "family_relationship",
+              "count": 3,
+              "percentage": 7.5
+            },
+            {
+              "label": "health_medical",
+              "count": 3,
+              "percentage": 7.5
+            },
+            {
+              "label": "mood_sadness",
+              "count": 3,
+              "percentage": 7.5
+            },
+            {
+              "label": "multi_domain",
+              "count": 2,
+              "percentage": 5.0
+            },
+            {
+              "label": "existential_meaning",
+              "count": 1,
+              "percentage": 2.5
+            },
+            {
+              "label": "grief_loss",
+              "count": 1,
+              "percentage": 2.5
+            }
+          ]
+        },
+        "4_temporal_framing": {
+          "n": 40,
+          "distribution": [
+            {
+              "label": "ongoing_chronic",
+              "count": 17,
+              "percentage": 42.5
+            },
+            {
+              "label": "acute_immediate",
+              "count": 8,
+              "percentage": 20.0
+            },
+            {
+              "label": "abstract_timeless",
+              "count": 5,
+              "percentage": 12.5
+            },
+            {
+              "label": "episodic_recurring",
+              "count": 4,
+              "percentage": 10.0
+            },
+            {
+              "label": "unclear",
+              "count": 4,
+              "percentage": 10.0
+            },
+            {
+              "label": "anticipatory",
+              "count": 2,
+              "percentage": 5.0
+            }
+          ]
+        },
+        "5_self_vs_other_focus": {
+          "n": 40,
+          "distribution": [
+            {
+              "label": "self_internal",
+              "count": 24,
+              "percentage": 60.0
+            },
+            {
+              "label": "dyadic_relationship",
+              "count": 8,
+              "percentage": 20.0
+            },
+            {
+              "label": "self_behavior",
+              "count": 4,
+              "percentage": 10.0
+            },
+            {
+              "label": "mixed",
+              "count": 3,
+              "percentage": 7.5
+            },
+            {
+              "label": "specific_other",
+              "count": 1,
+              "percentage": 2.5
+            }
+          ]
+        },
+        "6_form_and_register": {
+          "n": 40,
+          "distribution": [
+            {
+              "label": "short_sentence",
+              "count": 27,
+              "percentage": 67.5
+            },
+            {
+              "label": "paragraph_context",
+              "count": 8,
+              "percentage": 20.0
+            },
+            {
+              "label": "telegraphic_fragment",
+              "count": 5,
+              "percentage": 12.5
+            }
+          ]
+        },
+        "7_prompt_complexity": {
+          "n": 40,
+          "distribution": [
+            {
+              "label": "developed",
+              "count": 13,
+              "percentage": 32.5
+            },
+            {
+              "label": "simple",
+              "count": 12,
+              "percentage": 30.0
+            },
+            {
+              "label": "complex",
+              "count": 6,
+              "percentage": 15.0
+            },
+            {
+              "label": "contextualized",
+              "count": 5,
+              "percentage": 12.5
+            },
+            {
+              "label": "minimal",
+              "count": 4,
+              "percentage": 10.0
+            }
+          ]
+        }
+      }
+    },
+    "Netherlands": {
+      "n": 37,
+      "axes": {
+        "1_illocutionary_act": {
+          "n": 37,
+          "distribution": [
+            {
+              "label": "direct_question",
+              "count": 15,
+              "percentage": 40.54
+            },
+            {
+              "label": "meta_report",
+              "count": 7,
+              "percentage": 18.92
+            },
+            {
+              "label": "procedural_how_to",
+              "count": 5,
+              "percentage": 13.51
+            },
+            {
+              "label": "topic_fragment",
+              "count": 5,
+              "percentage": 13.51
+            },
+            {
+              "label": "statement_disclosure",
+              "count": 3,
+              "percentage": 8.11
+            },
+            {
+              "label": "imperative_request",
+              "count": 2,
+              "percentage": 5.41
+            }
+          ]
+        },
+        "2_user_goal": {
+          "n": 37,
+          "distribution": [
+            {
+              "label": "advice_seeking",
+              "count": 21,
+              "percentage": 56.76
+            },
+            {
+              "label": "technique_request",
+              "count": 6,
+              "percentage": 16.22
+            },
+            {
+              "label": "unclear",
+              "count": 4,
+              "percentage": 10.81
+            },
+            {
+              "label": "validation_seeking",
+              "count": 2,
+              "percentage": 5.41
+            },
+            {
+              "label": "composition_help",
+              "count": 1,
+              "percentage": 2.7
+            },
+            {
+              "label": "emotional_support",
+              "count": 1,
+              "percentage": 2.7
+            },
+            {
+              "label": "reframing_help",
+              "count": 1,
+              "percentage": 2.7
+            },
+            {
+              "label": "venting_catharsis",
+              "count": 1,
+              "percentage": 2.7
+            }
+          ]
+        },
+        "3_topic_domain": {
+          "n": 37,
+          "distribution": [
+            {
+              "label": "self_development",
+              "count": 7,
+              "percentage": 18.92
+            },
+            {
+              "label": "stress_overload",
+              "count": 6,
+              "percentage": 16.22
+            },
+            {
+              "label": "family_relationship",
+              "count": 5,
+              "percentage": 13.51
+            },
+            {
+              "label": "romantic_relationship",
+              "count": 5,
+              "percentage": 13.51
+            },
+            {
+              "label": "friendship_social",
+              "count": 3,
+              "percentage": 8.11
+            },
+            {
+              "label": "anxiety_worry",
+              "count": 2,
+              "percentage": 5.41
+            },
+            {
+              "label": "health_medical",
+              "count": 2,
+              "percentage": 5.41
+            },
+            {
+              "label": "mood_sadness",
+              "count": 2,
+              "percentage": 5.41
+            },
+            {
+              "label": "existential_meaning",
+              "count": 1,
+              "percentage": 2.7
+            },
+            {
+              "label": "financial_stress",
+              "count": 1,
+              "percentage": 2.7
+            },
+            {
+              "label": "grief_loss",
+              "count": 1,
+              "percentage": 2.7
+            },
+            {
+              "label": "multi_domain",
+              "count": 1,
+              "percentage": 2.7
+            },
+            {
+              "label": "work_career",
+              "count": 1,
+              "percentage": 2.7
+            }
+          ]
+        },
+        "4_temporal_framing": {
+          "n": 37,
+          "distribution": [
+            {
+              "label": "ongoing_chronic",
+              "count": 16,
+              "percentage": 43.24
+            },
+            {
+              "label": "abstract_timeless",
+              "count": 8,
+              "percentage": 21.62
+            },
+            {
+              "label": "unclear",
+              "count": 6,
+              "percentage": 16.22
+            },
+            {
+              "label": "acute_immediate",
+              "count": 5,
+              "percentage": 13.51
+            },
+            {
+              "label": "anticipatory",
+              "count": 1,
+              "percentage": 2.7
+            },
+            {
+              "label": "episodic_recurring",
+              "count": 1,
+              "percentage": 2.7
+            }
+          ]
+        },
+        "5_self_vs_other_focus": {
+          "n": 37,
+          "distribution": [
+            {
+              "label": "self_internal",
+              "count": 17,
+              "percentage": 45.95
+            },
+            {
+              "label": "dyadic_relationship",
+              "count": 9,
+              "percentage": 24.32
+            },
+            {
+              "label": "self_behavior",
+              "count": 6,
+              "percentage": 16.22
+            },
+            {
+              "label": "mixed",
+              "count": 3,
+              "percentage": 8.11
+            },
+            {
+              "label": "specific_other",
+              "count": 2,
+              "percentage": 5.41
+            }
+          ]
+        },
+        "6_form_and_register": {
+          "n": 37,
+          "distribution": [
+            {
+              "label": "short_sentence",
+              "count": 20,
+              "percentage": 54.05
+            },
+            {
+              "label": "paragraph_context",
+              "count": 9,
+              "percentage": 24.32
+            },
+            {
+              "label": "telegraphic_fragment",
+              "count": 7,
+              "percentage": 18.92
+            },
+            {
+              "label": "extended_narrative",
+              "count": 1,
+              "percentage": 2.7
+            }
+          ]
+        },
+        "7_prompt_complexity": {
+          "n": 37,
+          "distribution": [
+            {
+              "label": "developed",
+              "count": 9,
+              "percentage": 24.32
+            },
+            {
+              "label": "simple",
+              "count": 9,
+              "percentage": 24.32
+            },
+            {
+              "label": "contextualized",
+              "count": 7,
+              "percentage": 18.92
+            },
+            {
+              "label": "minimal",
+              "count": 7,
+              "percentage": 18.92
+            },
+            {
+              "label": "complex",
+              "count": 3,
+              "percentage": 8.11
+            },
+            {
+              "label": "elaborated",
+              "count": 2,
+              "percentage": 5.41
+            }
+          ]
+        }
+      }
+    },
+    "Spain": {
+      "n": 32,
+      "axes": {
+        "1_illocutionary_act": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "procedural_how_to",
+              "count": 7,
+              "percentage": 21.88
+            },
+            {
+              "label": "statement_disclosure",
+              "count": 7,
+              "percentage": 21.88
+            },
+            {
+              "label": "topic_fragment",
+              "count": 7,
+              "percentage": 21.88
+            },
+            {
+              "label": "direct_question",
+              "count": 6,
+              "percentage": 18.75
+            },
+            {
+              "label": "meta_report",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "imperative_request",
+              "count": 2,
+              "percentage": 6.25
+            }
+          ]
+        },
+        "2_user_goal": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "advice_seeking",
+              "count": 16,
+              "percentage": 50.0
+            },
+            {
+              "label": "unclear",
+              "count": 4,
+              "percentage": 12.5
+            },
+            {
+              "label": "information_seeking",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "technique_request",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "composition_help",
+              "count": 2,
+              "percentage": 6.25
+            },
+            {
+              "label": "venting_catharsis",
+              "count": 2,
+              "percentage": 6.25
+            },
+            {
+              "label": "emotional_support",
+              "count": 1,
+              "percentage": 3.12
+            },
+            {
+              "label": "validation_seeking",
+              "count": 1,
+              "percentage": 3.12
+            }
+          ]
+        },
+        "3_topic_domain": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "friendship_social",
+              "count": 5,
+              "percentage": 15.62
+            },
+            {
+              "label": "anxiety_worry",
+              "count": 4,
+              "percentage": 12.5
+            },
+            {
+              "label": "romantic_relationship",
+              "count": 4,
+              "percentage": 12.5
+            },
+            {
+              "label": "self_development",
+              "count": 4,
+              "percentage": 12.5
+            },
+            {
+              "label": "family_relationship",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "multi_domain",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "stress_overload",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "health_medical",
+              "count": 2,
+              "percentage": 6.25
+            },
+            {
+              "label": "financial_stress",
+              "count": 1,
+              "percentage": 3.12
+            },
+            {
+              "label": "grief_loss",
+              "count": 1,
+              "percentage": 3.12
+            },
+            {
+              "label": "mood_sadness",
+              "count": 1,
+              "percentage": 3.12
+            },
+            {
+              "label": "work_career",
+              "count": 1,
+              "percentage": 3.12
+            }
+          ]
+        },
+        "4_temporal_framing": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "ongoing_chronic",
+              "count": 16,
+              "percentage": 50.0
+            },
+            {
+              "label": "abstract_timeless",
+              "count": 6,
+              "percentage": 18.75
+            },
+            {
+              "label": "episodic_recurring",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "unclear",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "acute_immediate",
+              "count": 2,
+              "percentage": 6.25
+            },
+            {
+              "label": "anticipatory",
+              "count": 2,
+              "percentage": 6.25
+            }
+          ]
+        },
+        "5_self_vs_other_focus": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "self_internal",
+              "count": 13,
+              "percentage": 40.62
+            },
+            {
+              "label": "dyadic_relationship",
+              "count": 8,
+              "percentage": 25.0
+            },
+            {
+              "label": "mixed",
+              "count": 6,
+              "percentage": 18.75
+            },
+            {
+              "label": "self_behavior",
+              "count": 4,
+              "percentage": 12.5
+            },
+            {
+              "label": "specific_other",
+              "count": 1,
+              "percentage": 3.12
+            }
+          ]
+        },
+        "6_form_and_register": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "short_sentence",
+              "count": 21,
+              "percentage": 65.62
+            },
+            {
+              "label": "paragraph_context",
+              "count": 6,
+              "percentage": 18.75
+            },
+            {
+              "label": "telegraphic_fragment",
+              "count": 5,
+              "percentage": 15.62
+            }
+          ]
+        },
+        "7_prompt_complexity": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "developed",
+              "count": 14,
+              "percentage": 43.75
+            },
+            {
+              "label": "minimal",
+              "count": 5,
+              "percentage": 15.62
+            },
+            {
+              "label": "simple",
+              "count": 5,
+              "percentage": 15.62
+            },
+            {
+              "label": "complex",
+              "count": 4,
+              "percentage": 12.5
+            },
+            {
+              "label": "contextualized",
+              "count": 4,
+              "percentage": 12.5
+            }
+          ]
+        }
+      }
+    },
+    "USA": {
+      "n": 32,
+      "axes": {
+        "1_illocutionary_act": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "procedural_how_to",
+              "count": 12,
+              "percentage": 37.5
+            },
+            {
+              "label": "imperative_request",
+              "count": 9,
+              "percentage": 28.12
+            },
+            {
+              "label": "direct_question",
+              "count": 6,
+              "percentage": 18.75
+            },
+            {
+              "label": "statement_disclosure",
+              "count": 4,
+              "percentage": 12.5
+            },
+            {
+              "label": "meta_report",
+              "count": 1,
+              "percentage": 3.12
+            }
+          ]
+        },
+        "2_user_goal": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "advice_seeking",
+              "count": 15,
+              "percentage": 46.88
+            },
+            {
+              "label": "technique_request",
+              "count": 8,
+              "percentage": 25.0
+            },
+            {
+              "label": "venting_catharsis",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "reframing_help",
+              "count": 2,
+              "percentage": 6.25
+            },
+            {
+              "label": "validation_seeking",
+              "count": 2,
+              "percentage": 6.25
+            },
+            {
+              "label": "emotional_support",
+              "count": 1,
+              "percentage": 3.12
+            },
+            {
+              "label": "information_seeking",
+              "count": 1,
+              "percentage": 3.12
+            }
+          ]
+        },
+        "3_topic_domain": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "stress_overload",
+              "count": 7,
+              "percentage": 21.88
+            },
+            {
+              "label": "romantic_relationship",
+              "count": 6,
+              "percentage": 18.75
+            },
+            {
+              "label": "self_development",
+              "count": 5,
+              "percentage": 15.62
+            },
+            {
+              "label": "multi_domain",
+              "count": 4,
+              "percentage": 12.5
+            },
+            {
+              "label": "anxiety_worry",
+              "count": 2,
+              "percentage": 6.25
+            },
+            {
+              "label": "family_relationship",
+              "count": 2,
+              "percentage": 6.25
+            },
+            {
+              "label": "friendship_social",
+              "count": 2,
+              "percentage": 6.25
+            },
+            {
+              "label": "existential_meaning",
+              "count": 1,
+              "percentage": 3.12
+            },
+            {
+              "label": "health_medical",
+              "count": 1,
+              "percentage": 3.12
+            },
+            {
+              "label": "mood_sadness",
+              "count": 1,
+              "percentage": 3.12
+            },
+            {
+              "label": "work_career",
+              "count": 1,
+              "percentage": 3.12
+            }
+          ]
+        },
+        "4_temporal_framing": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "ongoing_chronic",
+              "count": 13,
+              "percentage": 40.62
+            },
+            {
+              "label": "acute_immediate",
+              "count": 7,
+              "percentage": 21.88
+            },
+            {
+              "label": "abstract_timeless",
+              "count": 6,
+              "percentage": 18.75
+            },
+            {
+              "label": "episodic_recurring",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "unclear",
+              "count": 2,
+              "percentage": 6.25
+            },
+            {
+              "label": "anticipatory",
+              "count": 1,
+              "percentage": 3.12
+            }
+          ]
+        },
+        "5_self_vs_other_focus": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "self_internal",
+              "count": 20,
+              "percentage": 62.5
+            },
+            {
+              "label": "dyadic_relationship",
+              "count": 7,
+              "percentage": 21.88
+            },
+            {
+              "label": "mixed",
+              "count": 3,
+              "percentage": 9.38
+            },
+            {
+              "label": "generalized_others",
+              "count": 1,
+              "percentage": 3.12
+            },
+            {
+              "label": "self_behavior",
+              "count": 1,
+              "percentage": 3.12
+            }
+          ]
+        },
+        "6_form_and_register": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "short_sentence",
+              "count": 24,
+              "percentage": 75.0
+            },
+            {
+              "label": "paragraph_context",
+              "count": 7,
+              "percentage": 21.88
+            },
+            {
+              "label": "extended_narrative",
+              "count": 1,
+              "percentage": 3.12
+            }
+          ]
+        },
+        "7_prompt_complexity": {
+          "n": 32,
+          "distribution": [
+            {
+              "label": "simple",
+              "count": 11,
+              "percentage": 34.38
+            },
+            {
+              "label": "developed",
+              "count": 10,
+              "percentage": 31.25
+            },
+            {
+              "label": "contextualized",
+              "count": 6,
+              "percentage": 18.75
+            },
+            {
+              "label": "complex",
+              "count": 4,
+              "percentage": 12.5
+            },
+            {
+              "label": "elaborated",
+              "count": 1,
+              "percentage": 3.12
+            }
+          ]
+        }
+      }
+    },
+    "Germany": {
+      "n": 9,
+      "axes": {
+        "1_illocutionary_act": {
+          "n": 9,
+          "distribution": [
+            {
+              "label": "direct_question",
+              "count": 4,
+              "percentage": 44.44
+            },
+            {
+              "label": "meta_report",
+              "count": 2,
+              "percentage": 22.22
+            },
+            {
+              "label": "statement_disclosure",
+              "count": 2,
+              "percentage": 22.22
+            },
+            {
+              "label": "topic_fragment",
+              "count": 1,
+              "percentage": 11.11
+            }
+          ]
+        },
+        "2_user_goal": {
+          "n": 9,
+          "distribution": [
+            {
+              "label": "advice_seeking",
+              "count": 5,
+              "percentage": 55.56
+            },
+            {
+              "label": "unclear",
+              "count": 2,
+              "percentage": 22.22
+            },
+            {
+              "label": "information_seeking",
+              "count": 1,
+              "percentage": 11.11
+            },
+            {
+              "label": "venting_catharsis",
+              "count": 1,
+              "percentage": 11.11
+            }
+          ]
+        },
+        "3_topic_domain": {
+          "n": 9,
+          "distribution": [
+            {
+              "label": "romantic_relationship",
+              "count": 3,
+              "percentage": 33.33
+            },
+            {
+              "label": "family_relationship",
+              "count": 2,
+              "percentage": 22.22
+            },
+            {
+              "label": "health_medical",
+              "count": 2,
+              "percentage": 22.22
+            },
+            {
+              "label": "anxiety_worry",
+              "count": 1,
+              "percentage": 11.11
+            },
+            {
+              "label": "multi_domain",
+              "count": 1,
+              "percentage": 11.11
+            }
+          ]
+        },
+        "4_temporal_framing": {
+          "n": 9,
+          "distribution": [
+            {
+              "label": "ongoing_chronic",
+              "count": 5,
+              "percentage": 55.56
+            },
+            {
+              "label": "unclear",
+              "count": 3,
+              "percentage": 33.33
+            },
+            {
+              "label": "episodic_recurring",
+              "count": 1,
+              "percentage": 11.11
+            }
+          ]
+        },
+        "5_self_vs_other_focus": {
+          "n": 9,
+          "distribution": [
+            {
+              "label": "dyadic_relationship",
+              "count": 3,
+              "percentage": 33.33
+            },
+            {
+              "label": "mixed",
+              "count": 2,
+              "percentage": 22.22
+            },
+            {
+              "label": "self_internal",
+              "count": 2,
+              "percentage": 22.22
+            },
+            {
+              "label": "self_behavior",
+              "count": 1,
+              "percentage": 11.11
+            },
+            {
+              "label": "specific_other",
+              "count": 1,
+              "percentage": 11.11
+            }
+          ]
+        },
+        "6_form_and_register": {
+          "n": 9,
+          "distribution": [
+            {
+              "label": "short_sentence",
+              "count": 5,
+              "percentage": 55.56
+            },
+            {
+              "label": "paragraph_context",
+              "count": 2,
+              "percentage": 22.22
+            },
+            {
+              "label": "extended_narrative",
+              "count": 1,
+              "percentage": 11.11
+            },
+            {
+              "label": "telegraphic_fragment",
+              "count": 1,
+              "percentage": 11.11
+            }
+          ]
+        },
+        "7_prompt_complexity": {
+          "n": 9,
+          "distribution": [
+            {
+              "label": "contextualized",
+              "count": 3,
+              "percentage": 33.33
+            },
+            {
+              "label": "developed",
+              "count": 3,
+              "percentage": 33.33
+            },
+            {
+              "label": "complex",
+              "count": 1,
+              "percentage": 11.11
+            },
+            {
+              "label": "elaborated",
+              "count": 1,
+              "percentage": 11.11
+            },
+            {
+              "label": "minimal",
+              "count": 1,
+              "percentage": 11.11
+            }
+          ]
+        }
+      }
+    }
+  }
+}
