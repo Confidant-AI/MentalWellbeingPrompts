@@ -1,10 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { SpreadsheetFile, Workbook } from "@oai/artifact-tool";
 
-const projectRoot = path.resolve("../..");
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const projectRoot = path.resolve(scriptDir, "../../..");
 const csvPath = path.join(projectRoot, "MW_EligiblePrompts.csv");
-const outputDir = path.resolve(".");
+const outputDir = scriptDir;
 const outputPath = path.join(
   outputDir,
   "MW_EligiblePrompts_Demographic_Country_Distributions.xlsx",

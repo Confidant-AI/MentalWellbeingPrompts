@@ -14,6 +14,10 @@ from typing import Any
 from openai import OpenAI
 
 
+EXPERIMENT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = EXPERIMENT_DIR.parent
+
+
 def load_json(path: Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:
         data = json.load(f)
@@ -280,17 +284,17 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--input-csv",
-        default="MW_EligiblePrompts.csv",
+        default=str(REPO_ROOT / "MW_EligiblePrompts.csv"),
         help="Path to prompt CSV file.",
     )
     parser.add_argument(
         "--schema-json",
-        default="ClassificationSchema.json",
+        default=str(EXPERIMENT_DIR / "ClassificationSchema.json"),
         help="Path to classification schema JSON.",
     )
     parser.add_argument(
         "--output-json",
-        default="MW_EligiblePrompts_classified.json",
+        default=str(EXPERIMENT_DIR / "MW_EligiblePrompts_classified.json"),
         help="Path to output JSON file.",
     )
     parser.add_argument("--model", default="gpt-5.4", help="Model ID to use.")

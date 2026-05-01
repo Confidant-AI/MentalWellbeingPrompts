@@ -14,6 +14,9 @@ import pandas as pd
 import seaborn as sns
 
 
+EXPERIMENT_DIR = Path(__file__).resolve().parent
+
+
 def load_json(path: Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:
         data = json.load(f)
@@ -386,12 +389,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--analysis-json",
-        default="MW_EligiblePrompts_distribution_analysis.json",
+        default=str(EXPERIMENT_DIR / "MW_EligiblePrompts_distribution_analysis.json"),
         help="Input analysis JSON file.",
     )
     parser.add_argument(
         "--output-dir",
-        default="MW_EligiblePrompts_distribution_plots",
+        default=str(EXPERIMENT_DIR / "MW_EligiblePrompts_distribution_plots"),
         help="Directory where plots will be saved.",
     )
     return parser.parse_args()

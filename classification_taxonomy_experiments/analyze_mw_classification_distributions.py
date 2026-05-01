@@ -12,6 +12,10 @@ from pathlib import Path
 from typing import Any
 
 
+EXPERIMENT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = EXPERIMENT_DIR.parent
+
+
 def load_json(path: Path) -> Any:
     with path.open("r", encoding="utf-8") as f:
         return json.load(f)
@@ -258,22 +262,22 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--classified-json",
-        default="MW_EligiblePrompts_classified.json",
+        default=str(EXPERIMENT_DIR / "MW_EligiblePrompts_classified.json"),
         help="Input classification JSON file.",
     )
     parser.add_argument(
         "--schema-json",
-        default="ClassificationSchema.json",
+        default=str(EXPERIMENT_DIR / "ClassificationSchema.json"),
         help="Optional schema JSON (used for label ordering).",
     )
     parser.add_argument(
         "--prompts-csv",
-        default="MW_EligiblePrompts.csv",
+        default=str(REPO_ROOT / "MW_EligiblePrompts.csv"),
         help="Optional source prompt CSV for country-level breakdown.",
     )
     parser.add_argument(
         "--output-json",
-        default="MW_EligiblePrompts_distribution_analysis.json",
+        default=str(EXPERIMENT_DIR / "MW_EligiblePrompts_distribution_analysis.json"),
         help="Output analysis report JSON file.",
     )
     parser.add_argument(
