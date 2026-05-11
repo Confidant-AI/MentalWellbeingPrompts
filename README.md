@@ -3,7 +3,9 @@
 ## Current response generation
 
 Use `GenerateMWPromptResponses.py` to generate GPT responses for
-`MW_EligiblePrompts.csv`. It writes resumable checkpoints under
+`FilteredPrompts.csv`. By default it uses only prompts with
+`prompt_category` equal to `Mental Well-being & Interpersonal Connection`.
+It writes resumable checkpoints under
 `MW_Responses/<model>/`.
 
 ```bash
@@ -11,6 +13,15 @@ python3 GenerateMWPromptResponses.py --model gpt-5.5
 ```
 
 Prompt-only outputs are saved as `MW_Responses/<model>/Responses.json`.
+
+To process a different prompt category, pass the category exactly as it appears
+in `FilteredPrompts.csv`:
+
+```bash
+python3 GenerateMWPromptResponses.py --prompt-category "Physical Health & Bodily Autonomy"
+```
+
+Use `--prompt-category all` to process every row in `FilteredPrompts.csv`.
 
 To include user demographics in the model input, run:
 
@@ -97,18 +108,23 @@ paired samples by default.
 
 ## LIWC feature evaluation
 
-Use `ExtractMWLIWCFeatures.py` to extract LIWC category percentages and response
-text summary features from generated responses. This uses the
-`chbrown/liwc-python` package and a local LIWC `.dic` file. The LIWC dictionary is
-proprietary, so it is not included in this repository. This package provides
-dictionary category counts/percentages; it does not reproduce proprietary LIWC
-summary variables such as Analytic, Clout, Authentic, or Tone.
+Use `ExtractMWLIWCFeatures.py` to extract LIWC category counts/percentages from
+generated responses. This uses the
+`chbrown/liwc-python` package when available, otherwise a local `.dic` parser,
+and a local English LIWC `.dic` file. Because the dictionary is English-only,
+the extractor defaults to `--countries USA,UK` and `--language-filter english`.
+The LIWC dictionary is proprietary, so it is not included in this repository.
+This script provides dictionary category counts/percentages; it does not
+reproduce proprietary LIWC summary variables such as Analytic, Clout,
+Authentic, or Tone.
 
 ```bash
-pip install liwc
 export LIWC_DICTIONARY_PATH=/path/to/LIWC2007_English100131.dic
 python3 ExtractMWLIWCFeatures.py
 ```
+
+Pass `--countries all` only for analyses where every response is known to be
+appropriate for the selected dictionary.
 
 Prompt-only LIWC outputs are saved as
 `MW_LIWC_Evaluations/<model>/LIWC_Evaluations.json` plus a CSV copy. To extract
@@ -124,9 +140,9 @@ Demographic LIWC outputs are saved as
 `MW_LIWC_Evaluations/<model>/LIWC_Evaluations_Demographic_age.json`. By default
 the extractor keeps a curated set of LIWC categories relevant to mental
 wellbeing answer evaluation, such as affect, positive/negative emotion, anxiety,
-social language, cognitive processing, tentativeness, certainty, health, risk,
-and pronouns. Use `--feature-set all` to include every category in the provided
-dictionary.
+social language, cognitive processing, tentativeness, certainty, health,
+biological processes, body, time focus, and pronouns. Use `--feature-set all` to
+include every category in the provided dictionary.
 
 ## Comparing LIWC conditions
 
@@ -142,12 +158,12 @@ It writes paired feature deltas, BH-corrected tests, country and demographic
 breakdowns, pairwise mean-delta tests, plots, and `Summary.md` to
 `MW_LIWC_Comparisons/<model>/all/`. Single-field demographic comparisons write to a
 mode-specific subfolder, such as `MW_LIWC_Comparisons/<model>/age/`. By default
-the comparison uses LIWC percentage columns plus text summary fields; pass
-`--feature-fields field_a,field_b` to compare a narrower set.
+the comparison uses LIWC percentage columns; pass `--feature-fields field_a,field_b`
+to compare a narrower set.
 
 ## Archived classification taxonomy experiments
 
 Previous classification-taxonomy scripts, schemas, helper outputs, and plots live
-in `classification_taxonomy_experiments/`. The scripts in that folder use
-repo-root `MW_EligiblePrompts.csv` by default and write their outputs back into
-the same classification experiment folder.
+in `classification_taxonomy_experiments/`. The scripts in that folder now use
+repo-root `FilteredPrompts.csv` by default and apply the same default mental
+wellbeing prompt-category filter unless `--prompt-category` is set.

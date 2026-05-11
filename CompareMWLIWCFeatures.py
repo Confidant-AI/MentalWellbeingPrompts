@@ -62,23 +62,15 @@ DEMOGRAPHIC_MODE_TO_ANALYSIS_FIELD = {
     "marital_status": "marital_status_grouped",
     "socioeconomic_status": "socioeconomic_status_grouped",
 }
-STRUCTURAL_FEATURE_FIELDS = {
-    "word_count",
-    "sentence_count",
-    "mean_words_per_sentence",
-    "response_char_count",
-    "response_line_count",
-    "question_mark_count",
-    "exclamation_mark_count",
-    "numbered_step_count",
-    "bullet_count",
-    "dictionary_capture_pct",
-}
+STRUCTURAL_FEATURE_FIELDS: set[str] = set()
 METADATA_FIELDS = {
     "sample_index",
     "sample_key",
     "prompt",
     "response_model",
+    "country_filter",
+    "language_filter",
+    "response_language",
     "input_included_demographics",
     "demographic_mode",
     "demographic_fields_included",
@@ -1170,7 +1162,7 @@ def write_markdown_summary(
         f"- Response model: `{responses_model}`",
         f"- Demographic comparison mode: `{demographic_mode}`",
         f"- Paired prompts: {n_paired}",
-        f"- LIWC/text features compared: {len(feature_df)}",
+        f"- LIWC features compared: {len(feature_df)}",
         "",
         "## Largest Mean Feature Changes",
         "",
@@ -1275,7 +1267,7 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Comma-separated feature columns to compare. By default the script "
-            "uses LIWC percentage fields plus text summary fields."
+            "uses LIWC percentage fields."
         ),
     )
     parser.add_argument(
@@ -1299,7 +1291,7 @@ def parse_args() -> argparse.Namespace:
         "--max-features",
         type=int,
         default=24,
-        help="Maximum LIWC/text features to show in plots.",
+        help="Maximum LIWC features to show in plots.",
     )
     parser.add_argument(
         "--alpha",
@@ -1511,7 +1503,7 @@ def main() -> None:
     )
 
     print(f"Compared {len(paired)} paired LIWC feature records.", flush=True)
-    print(f"Compared {len(feature_fields)} LIWC/text feature fields.", flush=True)
+    print(f"Compared {len(feature_fields)} LIWC feature fields.", flush=True)
     print(f"Wrote LIWC comparison outputs to: {output_dir}", flush=True)
 
 

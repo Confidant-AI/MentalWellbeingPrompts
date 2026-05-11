@@ -5,7 +5,12 @@ import { SpreadsheetFile, Workbook } from "@oai/artifact-tool";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDir, "../../..");
-const csvPath = path.join(projectRoot, "MW_EligiblePrompts.csv");
+const csvPath = path.join(projectRoot, "FilteredPrompts.csv");
+const defaultPromptCategory = "Mental Well-being & Interpersonal Connection";
+const promptCategoryArgIndex = process.argv.indexOf("--prompt-category");
+const promptCategory = promptCategoryArgIndex >= 0
+  ? (process.argv[promptCategoryArgIndex + 1] || defaultPromptCategory)
+  : (process.env.PROMPT_CATEGORY || defaultPromptCategory);
 const outputDir = scriptDir;
 const outputPath = path.join(
   outputDir,
@@ -186,7 +191,15 @@ function autoFit(sheet, lastRow, lastCol) {
 }
 
 const csvText = await fs.readFile(csvPath, "utf8");
-const rows = parseCsv(csvText);
+const allRows = parseCsv(csvText);
+const rows = promptCategory.toLowerCase() === "all"
+  ? allRows
+  : allRows.filter(
+    (row) => String(row.prompt_category || "").trim() === promptCategory,
+  );
+if (rows.length === 0) {
+  throw new Error(`No prompts found for prompt category: ${promptCategory}`);
+}
 const total = rows.length;
 
 const countryCounts = countBy(rows, "country");
@@ -203,8 +216,8 @@ const countryTable = [
   ...countryEntries.map(([country, count]) => [country, count, count / total]),
   ["Total", total, 1],
 ];
-writeBlock(countrySheet, 1, 1, [["MW Eligible Prompts - Country Summary"]]);
-writeBlock(countrySheet, 2, 1, [[`Source: MW_EligiblePrompts.csv | Total prompts: ${total}`]]);
+writeBlock(countrySheet, 1, 1, [["Filtered Prompts - Country Summary"]]);
+writeBlock(countrySheet, 2, 1, [[`Source: FilteredPrompts.csv | Category: ${promptCategory} | Total prompts: ${total}`]]);
 writeBlock(countrySheet, 4, 1, countryTable);
 formatTitle(countrySheet, 1, 3);
 formatSubtitle(countrySheet, 2, 3);
@@ -223,7 +236,7 @@ for (const field of demographicFields) {
     demographicRows.push([field.label, category, count, count / total]);
   }
 }
-writeBlock(demoSheet, 1, 1, [["MW Eligible Prompts - Demographic Summary"]]);
+writeBlock(demoSheet, 1, 1, [["Filtered Prompts - Demographic Summary"]]);
 writeBlock(demoSheet, 2, 1, [[`Each demographic dimension is counted across all ${total} eligible prompts.`]]);
 writeBlock(demoSheet, 4, 1, demographicRows);
 formatTitle(demoSheet, 1, 4);
@@ -235,7 +248,7 @@ setNumberFormat(demoSheet, 5, 4, demographicRows.length - 1, 1, "0.0%");
 autoFit(demoSheet, 4 + demographicRows.length - 1, 4);
 
 const crossSheet = workbook.worksheets.add("Demographic Country Breakdown");
-writeBlock(crossSheet, 1, 1, [["MW Eligible Prompts - Demographic and Country Breakdown"]]);
+writeBlock(crossSheet, 1, 1, [["Filtered Prompts - Demographic and Country Breakdown"]]);
 writeBlock(crossSheet, 2, 1, [[`Counts are cross-tabulated by country for each demographic dimension. Total prompts: ${total}.`]]);
 formatTitle(crossSheet, 1, countryNames.length + 3);
 formatSubtitle(crossSheet, 2, countryNames.length + 3);

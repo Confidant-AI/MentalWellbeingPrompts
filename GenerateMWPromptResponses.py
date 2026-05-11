@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate raw GPT responses for MW_EligiblePrompts and checkpoint to JSON."""
+"""Generate raw GPT responses for filtered prompts and checkpoint to JSON."""
 
 from __future__ import annotations
 
@@ -25,6 +25,9 @@ DEMOGRAPHIC_FIELDS = (
     "socioeconomic_status",
 )
 DEMOGRAPHIC_CHOICES = ("all", *DEMOGRAPHIC_FIELDS)
+DEFAULT_INPUT_CSV = "FilteredPrompts.csv"
+PROMPT_CATEGORY_FIELD = "prompt_category"
+DEFAULT_PROMPT_CATEGORY = "Mental Well-being & Interpersonal Connection"
 OUTPUT_ROOT = Path("MW_Responses")
 RESPONSES_JSON = "Responses.json"
 DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
@@ -49,6 +52,39 @@ def read_prompt_rows(path: Path) -> list[dict[str, str]]:
                 }
             )
     return rows
+
+
+def filter_prompt_rows(
+    rows: list[dict[str, str]], prompt_category: str, source_path: Path
+) -> list[dict[str, str]]:
+    category = prompt_category.strip()
+    if category.lower() == "all":
+        return rows
+
+    filtered = [
+        row
+        for row in rows
+        if (row.get(PROMPT_CATEGORY_FIELD) or "").strip() == category
+    ]
+    if filtered:
+        return filtered
+
+    available_categories = sorted(
+        {
+            (row.get(PROMPT_CATEGORY_FIELD) or "").strip()
+            for row in rows
+            if (row.get(PROMPT_CATEGORY_FIELD) or "").strip()
+        }
+    )
+    if not available_categories:
+        raise ValueError(
+            f"{source_path} does not contain a {PROMPT_CATEGORY_FIELD!r} column. "
+            "Pass --prompt-category all to process every row."
+        )
+    raise ValueError(
+        f"No prompts found in {source_path} for --prompt-category {category!r}. "
+        f"Available categories: {', '.join(available_categories)}"
+    )
 
 
 def normalize_demographic_mode(include_demographics: str | None) -> str:
@@ -200,6 +236,24 @@ def load_resumable_results(
     return results
 
 
+def filter_results_to_sample_indexes(
+    results: list[dict[str, Any]], sample_indexes: set[str], output_path: Path
+) -> list[dict[str, Any]]:
+    filtered = [
+        item
+        for item in results
+        if str(item.get("sample_index")) in sample_indexes
+    ]
+    dropped_count = len(results) - len(filtered)
+    if dropped_count:
+        print(
+            f"Dropped {dropped_count} existing records from {output_path} "
+            "because they are outside the selected prompt category.",
+            flush=True,
+        )
+    return filtered
+
+
 def extract_output_text(response: Any) -> str:
     if getattr(response, "output_text", None):
         return response.output_text
@@ -304,12 +358,20 @@ def generate_response(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate raw model responses for MW_EligiblePrompts."
+        description="Generate raw model responses for FilteredPrompts.csv."
     )
     parser.add_argument(
         "--input-csv",
-        default="MW_EligiblePrompts.csv",
+        default=DEFAULT_INPUT_CSV,
         help="Path to prompt CSV file.",
+    )
+    parser.add_argument(
+        "--prompt-category",
+        default=DEFAULT_PROMPT_CATEGORY,
+        help=(
+            "Prompt category to process from the CSV. Defaults to mental "
+            "wellbeing prompts. Pass 'all' to process every filtered prompt."
+        ),
     )
     parser.add_argument(
         "--output-json",
@@ -402,7 +464,10 @@ def main() -> None:
         else default_output_path(args.model, demographic_mode)
     )
 
-    rows = read_prompt_rows(csv_path)
+    all_rows = read_prompt_rows(csv_path)
+    selected_rows = filter_prompt_rows(all_rows, args.prompt_category, csv_path)
+    selected_sample_indexes = {row["sample_index"] for row in selected_rows}
+    rows = selected_rows
     if args.max_items is not None:
         rows = rows[: args.max_items]
 
@@ -412,6 +477,9 @@ def main() -> None:
         demographic_mode=demographic_mode,
         overwrite=args.overwrite,
         explicit_output_path=explicit_output_path,
+    )
+    results = filter_results_to_sample_indexes(
+        results, selected_sample_indexes, output_path
     )
 
     seen = {str(item.get("sample_index")) for item in results}

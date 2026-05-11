@@ -14,6 +14,9 @@ from typing import Any
 
 EXPERIMENT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = EXPERIMENT_DIR.parent
+DEFAULT_PROMPTS_CSV = REPO_ROOT / "FilteredPrompts.csv"
+PROMPT_CATEGORY_FIELD = "prompt_category"
+DEFAULT_PROMPT_CATEGORY = "Mental Well-being & Interpersonal Connection"
 
 
 def load_json(path: Path) -> Any:
@@ -55,6 +58,52 @@ def maybe_load_prompt_metadata(path: Path | None) -> dict[str, dict[str, str]]:
                 continue
             by_index[sample_index] = row
     return by_index
+
+
+def filter_records_by_prompt_category(
+    records: list[dict[str, Any]],
+    prompt_metadata: dict[str, dict[str, str]],
+    prompt_category: str,
+    prompts_csv_path: Path | None,
+) -> list[dict[str, Any]]:
+    category = prompt_category.strip()
+    if category.lower() == "all":
+        return records
+    if not prompt_metadata:
+        raise ValueError(
+            "Prompt metadata is required for category filtering. "
+            "Pass --prompts-csv or use --prompt-category all."
+        )
+
+    allowed_sample_indexes = {
+        sample_index
+        for sample_index, row in prompt_metadata.items()
+        if (row.get(PROMPT_CATEGORY_FIELD) or "").strip() == category
+    }
+    if not allowed_sample_indexes:
+        available_categories = sorted(
+            {
+                (row.get(PROMPT_CATEGORY_FIELD) or "").strip()
+                for row in prompt_metadata.values()
+                if (row.get(PROMPT_CATEGORY_FIELD) or "").strip()
+            }
+        )
+        source = str(prompts_csv_path) if prompts_csv_path else "prompt metadata"
+        raise ValueError(
+            f"No prompts found in {source} for --prompt-category {category!r}. "
+            f"Available categories: {', '.join(available_categories)}"
+        )
+
+    filtered = [
+        record
+        for record in records
+        if str(record.get("sample_index", "")) in allowed_sample_indexes
+    ]
+    if not filtered:
+        raise ValueError(
+            f"No classified records match --prompt-category {category!r}."
+        )
+    return filtered
 
 
 def axis_sort_key(axis_name: str) -> tuple[int, str]:
@@ -272,8 +321,16 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--prompts-csv",
-        default=str(REPO_ROOT / "MW_EligiblePrompts.csv"),
+        default=str(DEFAULT_PROMPTS_CSV),
         help="Optional source prompt CSV for country-level breakdown.",
+    )
+    parser.add_argument(
+        "--prompt-category",
+        default=DEFAULT_PROMPT_CATEGORY,
+        help=(
+            "Prompt category to analyze from the CSV. Defaults to mental "
+            "wellbeing prompts. Pass 'all' to analyze every filtered prompt."
+        ),
     )
     parser.add_argument(
         "--output-json",
@@ -305,6 +362,9 @@ def main() -> None:
     records = load_classified(classified_path)
     schema = maybe_load_schema(schema_path) if schema_path else None
     prompt_metadata = maybe_load_prompt_metadata(prompts_csv_path)
+    records = filter_records_by_prompt_category(
+        records, prompt_metadata, args.prompt_category, prompts_csv_path
+    )
 
     if schema and isinstance(schema.get("axes"), dict):
         axes = [axis for axis in schema["axes"].keys() if axis in records[0]]

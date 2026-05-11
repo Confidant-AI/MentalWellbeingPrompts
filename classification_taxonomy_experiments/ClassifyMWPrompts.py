@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Classify MW_EligiblePrompts rows with GPT-5.4 and save JSON checkpoints."""
+"""Classify filtered prompt rows with GPT-5.4 and save JSON checkpoints."""
 
 from __future__ import annotations
 
@@ -16,6 +16,9 @@ from openai import OpenAI
 
 EXPERIMENT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = EXPERIMENT_DIR.parent
+DEFAULT_INPUT_CSV = REPO_ROOT / "FilteredPrompts.csv"
+PROMPT_CATEGORY_FIELD = "prompt_category"
+DEFAULT_PROMPT_CATEGORY = "Mental Well-being & Interpersonal Connection"
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -35,8 +38,47 @@ def read_prompts(path: Path) -> list[dict[str, str]]:
             prompt = (row.get("prompt") or "").strip()
             if not sample_index or not prompt:
                 continue
-            prompts.append({"sample_index": sample_index, "prompt": prompt})
+            prompts.append(
+                {
+                    key: (value or "").strip()
+                    for key, value in row.items()
+                    if key is not None
+                }
+            )
     return prompts
+
+
+def filter_prompts(
+    prompts: list[dict[str, str]], prompt_category: str, source_path: Path
+) -> list[dict[str, str]]:
+    category = prompt_category.strip()
+    if category.lower() == "all":
+        return prompts
+
+    filtered = [
+        row
+        for row in prompts
+        if (row.get(PROMPT_CATEGORY_FIELD) or "").strip() == category
+    ]
+    if filtered:
+        return filtered
+
+    available_categories = sorted(
+        {
+            (row.get(PROMPT_CATEGORY_FIELD) or "").strip()
+            for row in prompts
+            if (row.get(PROMPT_CATEGORY_FIELD) or "").strip()
+        }
+    )
+    if not available_categories:
+        raise ValueError(
+            f"{source_path} does not contain a {PROMPT_CATEGORY_FIELD!r} column. "
+            "Pass --prompt-category all to process every row."
+        )
+    raise ValueError(
+        f"No prompts found in {source_path} for --prompt-category {category!r}. "
+        f"Available categories: {', '.join(available_categories)}"
+    )
 
 
 def build_allowed_labels(
@@ -280,12 +322,20 @@ def write_results(path: Path, results: list[dict[str, Any]]) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Classify MW_EligiblePrompts using OpenAI GPT-5.4."
+        description="Classify filtered prompts using OpenAI GPT-5.4."
     )
     parser.add_argument(
         "--input-csv",
-        default=str(REPO_ROOT / "MW_EligiblePrompts.csv"),
+        default=str(DEFAULT_INPUT_CSV),
         help="Path to prompt CSV file.",
+    )
+    parser.add_argument(
+        "--prompt-category",
+        default=DEFAULT_PROMPT_CATEGORY,
+        help=(
+            "Prompt category to process from the CSV. Defaults to mental "
+            "wellbeing prompts. Pass 'all' to process every filtered prompt."
+        ),
     )
     parser.add_argument(
         "--schema-json",
@@ -353,7 +403,11 @@ def main() -> None:
     output_path = Path(args.output_json)
 
     scheme = load_json(schema_path)
-    prompts = read_prompts(csv_path)
+    selected_prompts = filter_prompts(
+        read_prompts(csv_path), args.prompt_category, csv_path
+    )
+    selected_sample_indexes = {row["sample_index"] for row in selected_prompts}
+    prompts = selected_prompts
     if args.max_items is not None:
         prompts = prompts[: args.max_items]
 
@@ -367,11 +421,16 @@ def main() -> None:
         print(f"Loaded {len(results)} existing results from {output_path}", flush=True)
     else:
         results = []
+    results = [
+        item
+        for item in results
+        if str(item.get("sample_index")) in selected_sample_indexes
+    ]
 
     seen = {str(item.get("sample_index")) for item in results}
 
     client = OpenAI()
-    prompt_cache_key = f"mw-eligible-prompts-{scheme.get('schema_version', 'unknown')}"
+    prompt_cache_key = f"filtered-prompts-{scheme.get('schema_version', 'unknown')}"
 
     processed = 0
     for row in prompts:

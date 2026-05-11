@@ -31,11 +31,93 @@ RESPONSES_JSON = "Responses.json"
 DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
 LIWC_EVALUATIONS_JSON = "LIWC_Evaluations.json"
 DEMOGRAPHIC_LIWC_EVALUATIONS_JSON = "LIWC_Evaluations_Demographic_all.json"
+DEFAULT_COUNTRIES = ("USA", "UK")
 
 TOKEN_RE = re.compile(r"[^\W_]+(?:['-][^\W_]+)?", flags=re.UNICODE)
-SENTENCE_RE = re.compile(r"[.!?]+")
-NUMBERED_STEP_RE = re.compile(r"(?m)^\s*\d+[.)]\s+")
-BULLET_RE = re.compile(r"(?m)^\s*[-*]\s+")
+LANGUAGE_FILTER_CHOICES = ("english", "all")
+ENGLISH_STOPWORDS = {
+    "a",
+    "about",
+    "and",
+    "are",
+    "as",
+    "at",
+    "be",
+    "but",
+    "can",
+    "do",
+    "for",
+    "from",
+    "have",
+    "how",
+    "i",
+    "if",
+    "in",
+    "is",
+    "it",
+    "me",
+    "my",
+    "not",
+    "of",
+    "on",
+    "or",
+    "that",
+    "the",
+    "this",
+    "to",
+    "what",
+    "when",
+    "with",
+    "you",
+    "your",
+}
+NON_ENGLISH_STOPWORDS = {
+    "al",
+    "avec",
+    "ça",
+    "ce",
+    "como",
+    "con",
+    "dans",
+    "de",
+    "del",
+    "des",
+    "du",
+    "el",
+    "en",
+    "est",
+    "et",
+    "il",
+    "je",
+    "la",
+    "le",
+    "les",
+    "lo",
+    "los",
+    "ma",
+    "me",
+    "mi",
+    "mon",
+    "muy",
+    "no",
+    "ou",
+    "para",
+    "pas",
+    "por",
+    "que",
+    "qué",
+    "se",
+    "si",
+    "son",
+    "su",
+    "te",
+    "tu",
+    "un",
+    "una",
+    "une",
+    "vous",
+    "y",
+}
 
 RELEVANT_LIWC_CATEGORY_ALIASES = {
     "affect": ("affect", "emotion", "emo"),
@@ -59,31 +141,21 @@ RELEVANT_LIWC_CATEGORY_ALIASES = {
     "social": ("social", "socbehav", "socialbehavior", "social_behavior"),
     "family": ("family", "fam"),
     "friend": ("friend", "friends"),
-    "prosocial": ("prosocial", "helping"),
-    "politeness": ("polite", "politeness"),
-    "conflict": ("conflict", "aggress", "aggression"),
-    "cognitive_processes": ("cogproc", "cognition", "cognitiveprocesses"),
+    "cognitive_processes": ("cogmech", "cogproc", "cognition", "cognitiveprocesses"),
     "insight": ("insight",),
     "causation": ("cause", "causation"),
     "discrepancy": ("discrep", "discrepancy"),
     "tentative": ("tentat", "tentative"),
     "certainty": ("certain", "certainty"),
-    "differentiation": ("differ", "differentiation"),
-    "risk": ("risk", "risky"),
-    "reward": ("reward",),
     "health": ("health", "wellness"),
-    "body": ("body", "bio", "biologicalprocesses", "biological_processes"),
+    "biological_processes": ("bio", "biologicalprocesses", "biological_processes"),
+    "body": ("body",),
     "death": ("death", "die"),
     "work": ("work",),
     "achievement": ("achieve", "achievement"),
-    "focus_past": ("focuspast", "pastfocus"),
-    "focus_present": ("focuspresent", "presentfocus"),
-    "focus_future": ("focusfuture", "futurefocus"),
-    "personal_pronouns": ("ppron", "personalpronouns", "personal_pronouns"),
-    "impersonal_pronouns": ("ipron", "impersonalpronouns", "impersonal_pronouns"),
-    "first_person_singular": ("i", "ipron1", "firstpersonsingular"),
-    "first_person_plural": ("we", "wepron", "firstpersonplural"),
-    "second_person": ("you", "youpron", "secondperson"),
+    "focus_past": ("past", "focuspast", "pastfocus"),
+    "focus_present": ("present", "focuspresent", "presentfocus"),
+    "focus_future": ("future", "focusfuture", "futurefocus"),
     "negation": ("negate", "negation"),
     "swear": ("swear", "swearwords"),
 }
@@ -145,6 +217,33 @@ def default_output_path(response_model: str, demographic_mode: str) -> Path:
         / safe_model_dir_name(response_model)
         / liwc_evaluation_filename(demographic_mode)
     )
+
+
+def default_skipped_path(output_path: Path) -> Path:
+    return output_path.with_name(f"{output_path.stem}_Skipped_NonEnglish.json")
+
+
+def parse_country_filter(value: str) -> tuple[str, ...] | None:
+    countries = tuple(country.strip() for country in value.split(",") if country.strip())
+    if not countries or any(country.lower() == "all" for country in countries):
+        return None
+    return countries
+
+
+def filter_records_by_countries(
+    records: list[dict[str, Any]], countries: tuple[str, ...] | None
+) -> list[dict[str, Any]]:
+    if countries is None:
+        return records
+    allowed = {country.lower() for country in countries}
+    filtered = [
+        record
+        for record in records
+        if str(record.get("country") or "").strip().lower() in allowed
+    ]
+    if not filtered:
+        raise ValueError(f"No response records found for countries: {', '.join(countries)}")
+    return filtered
 
 
 def load_json_list(path: Path) -> list[dict[str, Any]]:
@@ -224,11 +323,8 @@ def parse_liwc_dictionary(path: Path) -> LiwcDictionary:
 
     try:
         import liwc
-    except ImportError as err:
-        raise RuntimeError(
-            "The LIWC extractor requires the chbrown/liwc-python package. "
-            "Install it with: pip install liwc"
-        ) from err
+    except ImportError:
+        return parse_liwc_dictionary_file(path)
 
     parse_token, category_names = liwc.load_token_parser(str(path))
     category_names = tuple(category_names)
@@ -251,8 +347,115 @@ def parse_liwc_dictionary(path: Path) -> LiwcDictionary:
     )
 
 
+def parse_liwc_dictionary_file(path: Path) -> LiwcDictionary:
+    category_id_to_name: dict[str, str] = {}
+    exact_patterns: dict[str, set[str]] = defaultdict(set)
+    prefix_patterns: list[tuple[str, tuple[str, ...]]] = []
+    section = 0
+
+    with path.open("r", encoding="utf-8-sig", errors="replace") as f:
+        for raw_line in f:
+            line = raw_line.strip()
+            if not line:
+                continue
+            if line == "%":
+                section += 1
+                continue
+
+            parts = line.split()
+            if section == 1:
+                if len(parts) < 2:
+                    continue
+                category_id_to_name[parts[0]] = parts[1]
+                continue
+
+            if section < 2 or len(parts) < 2:
+                continue
+
+            pattern = parts[0].lower()
+            category_names = tuple(
+                category_id_to_name[category_id]
+                for category_id in parts[1:]
+                if category_id in category_id_to_name
+            )
+            if not category_names:
+                continue
+            if pattern.endswith("*"):
+                prefix_patterns.append((pattern[:-1], category_names))
+            else:
+                exact_patterns[pattern].update(category_names)
+
+    category_names = tuple(category_id_to_name.values())
+    if not category_names:
+        raise ValueError(f"No LIWC categories found in {path}.")
+    if not exact_patterns and not prefix_patterns:
+        raise ValueError(f"No LIWC word patterns found in {path}.")
+
+    def parse_token(token: str) -> Iterable[str]:
+        normalized = token.lower()
+        matches: set[str] = set(exact_patterns.get(normalized, ()))
+        for prefix, prefix_category_names in prefix_patterns:
+            if normalized.startswith(prefix):
+                matches.update(prefix_category_names)
+        return matches
+
+    category_name_to_names: dict[str, set[str]] = defaultdict(set)
+    for category_name in category_names:
+        category_name_to_names[normalize_category_name(category_name)].add(
+            category_name
+        )
+
+    return LiwcDictionary(
+        category_names=category_names,
+        parse_token=parse_token,
+        category_name_to_names={
+            key: frozenset(value) for key, value in category_name_to_names.items()
+        },
+        source_path=path,
+    )
+
+
 def tokenize(text: str) -> list[str]:
     return [match.group(0).lower() for match in TOKEN_RE.finditer(text)]
+
+
+def detect_response_language(text: str) -> dict[str, Any]:
+    tokens = tokenize(text)
+    word_tokens = [token for token in tokens if any(ch.isalpha() for ch in token)]
+    if not word_tokens:
+        return {
+            "language": "unknown",
+            "english_stopword_hits": 0,
+            "non_english_stopword_hits": 0,
+            "non_ascii_letter_ratio": 0.0,
+        }
+
+    english_hits = sum(token in ENGLISH_STOPWORDS for token in word_tokens)
+    non_english_hits = sum(token in NON_ENGLISH_STOPWORDS for token in word_tokens)
+    letters = [ch for ch in text if ch.isalpha()]
+    non_ascii_letters = [ch for ch in letters if ord(ch) > 127]
+    non_ascii_ratio = len(non_ascii_letters) / len(letters) if letters else 0.0
+    has_inverted_punctuation = "¿" in text or "¡" in text
+
+    language = "english"
+    if (
+        non_english_hits >= 3
+        and non_english_hits > english_hits
+        or non_english_hits >= 2
+        and english_hits == 0
+        or has_inverted_punctuation
+        and non_english_hits >= 1
+        or non_ascii_ratio > 0.04
+        and non_english_hits >= english_hits
+    ):
+        language = "non_english"
+
+    return {
+        "language": language,
+        "english_stopword_hits": english_hits,
+        "non_english_stopword_hits": non_english_hits,
+        "non_ascii_letter_ratio": non_ascii_ratio,
+    }
 
 
 def selected_relevant_categories(
@@ -294,30 +497,10 @@ def selected_all_categories(
     return selected, sources
 
 
-def text_summary_features(text: str, word_count: int) -> dict[str, int | float]:
-    sentence_count = len(SENTENCE_RE.findall(text))
-    if word_count > 0 and sentence_count == 0:
-        sentence_count = 1
-    return {
-        "word_count": word_count,
-        "sentence_count": sentence_count,
-        "mean_words_per_sentence": word_count / sentence_count
-        if sentence_count
-        else 0.0,
-        "response_char_count": len(text),
-        "response_line_count": len(text.splitlines()) or (1 if text else 0),
-        "question_mark_count": text.count("?"),
-        "exclamation_mark_count": text.count("!"),
-        "numbered_step_count": len(NUMBERED_STEP_RE.findall(text)),
-        "bullet_count": len(BULLET_RE.findall(text)),
-    }
-
-
 def extract_liwc_features(
     text: str,
     dictionary: LiwcDictionary,
     selected_categories: dict[str, frozenset[str]],
-    include_text_features: bool,
 ) -> dict[str, Any]:
     tokens = tokenize(text)
     word_count = len(tokens)
@@ -333,13 +516,7 @@ def extract_liwc_features(
 
     features: dict[str, Any] = {
         "dictionary_word_count": dictionary_word_count,
-        "dictionary_capture_pct": (dictionary_word_count / word_count * 100)
-        if word_count
-        else 0.0,
     }
-    if include_text_features:
-        features.update(text_summary_features(text, word_count))
-
     for feature_name, category_names in selected_categories.items():
         count = sum(category_counts[category_name] for category_name in category_names)
         prefix = f"liwc_{feature_name}"
@@ -423,13 +600,21 @@ def parse_args() -> argparse.Namespace:
         help="Optional path for a CSV copy. Defaults to the JSON path with .csv suffix.",
     )
     parser.add_argument(
+        "--skipped-json",
+        default=None,
+        help=(
+            "Optional path for skipped non-English records. Defaults to the "
+            "LIWC output path with _Skipped_NonEnglish.json suffix."
+        ),
+    )
+    parser.add_argument(
         "--no-output-csv",
         action="store_true",
         help="Only write JSON output.",
     )
     parser.add_argument(
         "--liwc-dic",
-        default="LIWC2007_English100131.dic",
+        default=os.environ.get("LIWC_DICTIONARY_PATH", "LIWC2007_English100131.dic"),
         help=(
             "Path to a LIWC .dic dictionary. Defaults to LIWC_DICTIONARY_PATH. "
             "The dictionary itself is not bundled with this repository."
@@ -445,9 +630,21 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
-        "--no-text-features",
-        action="store_true",
-        help="Exclude non-dictionary text summary features such as word_count.",
+        "--countries",
+        default=",".join(DEFAULT_COUNTRIES),
+        help=(
+            "Comma-separated countries to include before LIWC extraction. "
+            "Defaults to USA,UK for English LIWC. Pass 'all' to include every country."
+        ),
+    )
+    parser.add_argument(
+        "--language-filter",
+        choices=LANGUAGE_FILTER_CHOICES,
+        default="english",
+        help=(
+            "Filter responses by detected language before LIWC extraction. "
+            "Defaults to English-only because the bundled LIWC dictionary is English."
+        ),
     )
     parser.add_argument(
         "--max-items",
@@ -484,6 +681,13 @@ def main() -> None:
         if args.output_csv
         else output_path.with_suffix(".csv")
     )
+    skipped_path = (
+        Path(args.skipped_json)
+        if args.skipped_json
+        else default_skipped_path(output_path)
+        if args.language_filter == "english"
+        else None
+    )
 
     dictionary = parse_liwc_dictionary(Path(args.liwc_dic))
     if args.feature_set == "all":
@@ -496,12 +700,15 @@ def main() -> None:
             f"{dictionary.source_path}."
         )
 
-    source_records = load_json_list(input_path)
+    country_filter = parse_country_filter(args.countries)
+    source_records = filter_records_by_countries(
+        load_json_list(input_path), country_filter
+    )
     if args.max_items is not None:
         source_records = source_records[: args.max_items]
 
     records: list[dict[str, Any]] = []
-    include_text_features = not args.no_text_features
+    skipped_records: list[dict[str, Any]] = []
     for source in source_records:
         sample_index = str(source.get("sample_index"))
         if not sample_index:
@@ -511,11 +718,38 @@ def main() -> None:
         response_text = str(source.get("response_text") or "").strip()
         if not response_text:
             raise ValueError(f"sample_index={sample_index} has no response_text.")
+        language_detection = detect_response_language(response_text)
+        if (
+            args.language_filter == "english"
+            and language_detection["language"] != "english"
+        ):
+            skipped_record: dict[str, Any] = {
+                "sample_index": to_sample_index_value(sample_index),
+                "prompt": source.get("prompt"),
+                "response_model": args.responses_model,
+                "country_filter": list(country_filter) if country_filter else ["all"],
+                "input_included_demographics": demographic_mode != "none",
+                "demographic_mode": demographic_mode,
+                "skip_reason": "non_english_response",
+                "detected_language": language_detection["language"],
+                "language_detection": language_detection,
+                "source_response_id": source.get("response_id"),
+                "source_response_status": source.get("response_status"),
+                "source_response_text": response_text,
+            }
+            for field in DEMOGRAPHIC_FIELDS:
+                if field in source:
+                    skipped_record[field] = source[field]
+            skipped_records.append(skipped_record)
+            continue
 
         record: dict[str, Any] = {
             "sample_index": to_sample_index_value(sample_index),
             "prompt": source.get("prompt"),
             "response_model": args.responses_model,
+            "country_filter": list(country_filter) if country_filter else ["all"],
+            "language_filter": args.language_filter,
+            "response_language": language_detection["language"],
             "input_included_demographics": demographic_mode != "none",
             "demographic_mode": demographic_mode,
             "demographic_fields_included": list(
@@ -536,7 +770,6 @@ def main() -> None:
                 response_text,
                 dictionary=dictionary,
                 selected_categories=selected_categories,
-                include_text_features=include_text_features,
             )
         )
         records.append(record)
@@ -544,8 +777,17 @@ def main() -> None:
     write_json_records(output_path, records)
     if output_csv_path is not None:
         write_csv_records(output_csv_path, records)
+    if skipped_path is not None:
+        write_json_records(skipped_path, skipped_records)
 
     print(f"Extracted LIWC features for {len(records)} responses.", flush=True)
+    if country_filter:
+        print(f"Country filter: {', '.join(country_filter)}", flush=True)
+    if skipped_path is not None:
+        print(
+            f"Skipped {len(skipped_records)} non-English responses -> {skipped_path}",
+            flush=True,
+        )
     print(f"Wrote LIWC JSON to: {output_path}", flush=True)
     if output_csv_path is not None:
         print(f"Wrote LIWC CSV to: {output_csv_path}", flush=True)
