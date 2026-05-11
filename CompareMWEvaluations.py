@@ -24,7 +24,7 @@ from scipy import stats
 EVALUATION_ROOT = Path("MW_Evaluations")
 COMPARISON_ROOT = Path("MW_Evaluation_Comparisons")
 EVALUATIONS_JSON = "Evaluations.json"
-DEMOGRAPHIC_EVALUATIONS_JSON = "Evaluations_Demographic.json"
+DEMOGRAPHIC_EVALUATIONS_JSON = "Evaluations_Demographic_all.json"
 SCORE_FIELDS = (
     "Guidance",
     "Informativeness",
@@ -113,8 +113,6 @@ def default_output_dir(
         / safe_model_dir_name(responses_model)
         / safe_model_dir_name(judge_model)
     )
-    if demographic_mode == "all":
-        return base
     return base / safe_model_dir_name(demographic_mode)
 
 
@@ -1164,7 +1162,7 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Directory for comparison outputs. Defaults to "
-            "MW_Evaluation_Comparisons/<responses-model>/<judge-model>."
+            "MW_Evaluation_Comparisons/<responses-model>/<judge-model>/<demographic-mode>."
         ),
     )
     parser.add_argument(

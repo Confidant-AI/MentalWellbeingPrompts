@@ -27,7 +27,7 @@ DEMOGRAPHIC_FIELDS = (
 DEMOGRAPHIC_CHOICES = ("all", *DEMOGRAPHIC_FIELDS)
 OUTPUT_ROOT = Path("MW_Responses")
 RESPONSES_JSON = "Responses.json"
-DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic.json"
+DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
 LEGACY_OUTPUT_JSON = "MW_EligiblePrompts_gpt55_responses.json"
 LEGACY_DEMOGRAPHIC_OUTPUT_JSON = "MW_EligiblePrompts_gpt55_demographic_responses.json"
 

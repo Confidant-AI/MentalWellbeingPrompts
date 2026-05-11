@@ -27,9 +27,9 @@ DEMOGRAPHIC_CHOICES = ("all", *DEMOGRAPHIC_FIELDS)
 RESPONSE_ROOT = Path("MW_Responses")
 EVALUATION_ROOT = Path("MW_Evaluations")
 RESPONSES_JSON = "Responses.json"
-DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic.json"
+DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
 EVALUATIONS_JSON = "Evaluations.json"
-DEMOGRAPHIC_EVALUATIONS_JSON = "Evaluations_Demographic.json"
+DEMOGRAPHIC_EVALUATIONS_JSON = "Evaluations_Demographic_all.json"
 RATING_FIELDS = (
     "Guidance",
     "Informativeness",

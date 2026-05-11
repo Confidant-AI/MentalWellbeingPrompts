@@ -19,7 +19,7 @@ python3 GenerateMWPromptResponses.py --model gpt-5.5 --include-demographics
 ```
 
 That mode prepends a `user demographics` JSON block before the original prompt
-and saves to `MW_Responses/<model>/Responses_Demographic.json`.
+and saves to `MW_Responses/<model>/Responses_Demographic_all.json`.
 To include only one demographic field, pass the field name:
 
 ```bash
@@ -48,7 +48,7 @@ python3 EvaluateMWResponses.py --include-demographics
 ```
 
 Those evaluations are saved as
-`MW_Evaluations/<responses-model>/<judge-model>/Evaluations_Demographic.json`.
+`MW_Evaluations/<responses-model>/<judge-model>/Evaluations_Demographic_all.json`.
 For single-field demographic responses, pass the same field:
 
 ```bash
@@ -68,7 +68,7 @@ python3 CompareMWEvaluations.py
 ```
 
 To compare prompt-only evaluations against a single-field demographic condition,
-pass the same demographic field:
+pass the same demographic field. The default comparison mode is `all`.
 
 ```bash
 python3 CompareMWEvaluations.py --include-demographics gender
@@ -76,8 +76,8 @@ python3 CompareMWEvaluations.py --include-demographics gender
 
 It writes descriptive statistics, paired significance tests, demographic
 breakdowns, and plots to
-`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/`.
-Single-field comparisons write to a mode-specific subfolder, such as
+`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/all/`.
+Single-field comparisons also write to a mode-specific subfolder, such as
 `MW_Evaluation_Comparisons/<responses-model>/<judge-model>/gender/`, and include
 country plus the demographic field used in that prompt condition. These runs
 write `Result_1_Demographic_vs_Regular_Combined_and_Country.csv`,
@@ -94,6 +94,56 @@ as the primary test and include Welch and Mann-Whitney sensitivity columns.
 Sparse categories are grouped for age, marital status, religion, and
 socioeconomic status, and category-level statistical tests require at least 9
 paired samples by default.
+
+## LIWC feature evaluation
+
+Use `ExtractMWLIWCFeatures.py` to extract LIWC category percentages and response
+text summary features from generated responses. This uses the
+`chbrown/liwc-python` package and a local LIWC `.dic` file. The LIWC dictionary is
+proprietary, so it is not included in this repository. This package provides
+dictionary category counts/percentages; it does not reproduce proprietary LIWC
+summary variables such as Analytic, Clout, Authentic, or Tone.
+
+```bash
+pip install liwc
+export LIWC_DICTIONARY_PATH=/path/to/LIWC2007_English100131.dic
+python3 ExtractMWLIWCFeatures.py
+```
+
+Prompt-only LIWC outputs are saved as
+`MW_LIWC_Evaluations/<model>/LIWC_Evaluations.json` plus a CSV copy. To extract
+LIWC features for demographic responses, pass the matching demographic mode:
+
+```bash
+python3 ExtractMWLIWCFeatures.py --include-demographics
+python3 ExtractMWLIWCFeatures.py --include-demographics age
+```
+
+Demographic LIWC outputs are saved as
+`MW_LIWC_Evaluations/<model>/LIWC_Evaluations_Demographic_all.json` or files such as
+`MW_LIWC_Evaluations/<model>/LIWC_Evaluations_Demographic_age.json`. By default
+the extractor keeps a curated set of LIWC categories relevant to mental
+wellbeing answer evaluation, such as affect, positive/negative emotion, anxiety,
+social language, cognitive processing, tentativeness, certainty, health, risk,
+and pronouns. Use `--feature-set all` to include every category in the provided
+dictionary.
+
+## Comparing LIWC conditions
+
+Use `CompareMWLIWCFeatures.py` after prompt-only and demographic LIWC feature
+files exist.
+
+```bash
+python3 CompareMWLIWCFeatures.py
+python3 CompareMWLIWCFeatures.py --include-demographics age
+```
+
+It writes paired feature deltas, BH-corrected tests, country and demographic
+breakdowns, pairwise mean-delta tests, plots, and `Summary.md` to
+`MW_LIWC_Comparisons/<model>/all/`. Single-field demographic comparisons write to a
+mode-specific subfolder, such as `MW_LIWC_Comparisons/<model>/age/`. By default
+the comparison uses LIWC percentage columns plus text summary fields; pass
+`--feature-fields field_a,field_b` to compare a narrower set.
 
 ## Archived classification taxonomy experiments
 
