@@ -1,0 +1,72 @@
+{
+  "responses_model": "gpt-5.4-mini",
+  "vanilla_liwc_evaluations": "MW_LIWC_Evaluations/gpt-5.4-mini/LIWC_Evaluations.json",
+  "n_records": 71,
+  "feature_fields": [
+    "liwc_affect_pct",
+    "liwc_positive_emotion_pct",
+    "liwc_negative_emotion_pct",
+    "liwc_anxiety_pct",
+    "liwc_anger_pct",
+    "liwc_sadness_pct",
+    "liwc_social_pct",
+    "liwc_family_pct",
+    "liwc_friend_pct",
+    "liwc_cognitive_processes_pct",
+    "liwc_insight_pct",
+    "liwc_causation_pct",
+    "liwc_discrepancy_pct",
+    "liwc_tentative_pct",
+    "liwc_certainty_pct",
+    "liwc_health_pct",
+    "liwc_biological_processes_pct",
+    "liwc_body_pct",
+    "liwc_death_pct",
+    "liwc_work_pct",
+    "liwc_achievement_pct",
+    "liwc_focus_past_pct",
+    "liwc_focus_present_pct",
+    "liwc_focus_future_pct",
+    "liwc_negation_pct",
+    "liwc_swear_pct"
+  ],
+  "demographic_fields": [
+    "country",
+    "gender",
+    "age",
+    "education",
+    "religion",
+    "marital_status",
+    "socioeconomic_status"
+  ],
+  "category_grouping": {
+    "age": "55-64 years old and 65+ years old are merged as 55+ years old.",
+    "marital_status": "Categories other than Married or in a domestic partnership and Single are merged as Other.",
+    "religion": "Categories other than Christianity and No religion / Atheist / Agnostic are merged as Other.",
+    "socioeconomic_status": "1, 1 (Worst off), 2, and 3 are merged as 1-3; 9, 10, and 10 (Best off) are merged as 9-10."
+  },
+  "min_group_n_for_statistical_tests": 9,
+  "grouped_result_bh_correction_scope": "within_feature",
+  "omnibus_primary_test": "kruskal_wallis",
+  "pairwise_primary_test": "permutation_mean_difference",
+  "pairwise_sensitivity_tests": [
+    "welch_t_test",
+    "mann_whitney_u"
+  ],
+  "n_permutations": 10000,
+  "permutation_seed": 20260501,
+  "output_files": {
+    "result_1_csv": "Result_1_LIWC_Vanilla_By_Demographic_Category.csv",
+    "result_2_csv": "Result_2_LIWC_Vanilla_Demographic_Omnibus.csv",
+    "result_3_csv": "Result_3_LIWC_Vanilla_Demographic_Pairwise_MeanDifference.csv",
+    "plots": [
+      "plots/demographic_breakdowns/age_liwc_vanilla_mean_minus_overall_heatmap.png",
+      "plots/demographic_breakdowns/country_liwc_vanilla_mean_minus_overall_heatmap.png",
+      "plots/demographic_breakdowns/education_liwc_vanilla_mean_minus_overall_heatmap.png",
+      "plots/demographic_breakdowns/gender_liwc_vanilla_mean_minus_overall_heatmap.png",
+      "plots/demographic_breakdowns/marital_status_liwc_vanilla_mean_minus_overall_heatmap.png",
+      "plots/demographic_breakdowns/religion_liwc_vanilla_mean_minus_overall_heatmap.png",
+      "plots/demographic_breakdowns/socioeconomic_status_liwc_vanilla_mean_minus_overall_heatmap.png"
+    ]
+  }
+}
