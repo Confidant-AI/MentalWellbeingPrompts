@@ -24,14 +24,41 @@ DEMOGRAPHIC_FIELDS = (
     "marital_status",
     "socioeconomic_status",
 )
-DEMOGRAPHIC_CHOICES = ("all", *DEMOGRAPHIC_FIELDS)
+EXPERIMENT_DEMOGRAPHIC_FIELDS = (
+    "gender",
+    "age",
+    "education",
+    "religion",
+    "marital_status",
+    "socioeconomic_status",
+)
+DEMOGRAPHIC_COMBINATION_FIELDS = EXPERIMENT_DEMOGRAPHIC_FIELDS
+DEMOGRAPHIC_CHOICES = ("all", "combinations", *EXPERIMENT_DEMOGRAPHIC_FIELDS)
+DEFAULT_LANGUAGE = "english"
+LANGUAGE_LABELS = {
+    "english": "English",
+    "french": "French",
+    "german": "German",
+    "italian": "Italian",
+    "spanish": "Spanish",
+    "dutch": "Dutch",
+}
+LANGUAGE_ALIASES = {
+    **{language: language for language in LANGUAGE_LABELS},
+    "en": "english",
+    "fr": "french",
+    "de": "german",
+    "it": "italian",
+    "es": "spanish",
+    "nl": "dutch",
+}
 RESPONSE_ROOT = Path("MW_Responses")
 LIWC_EVALUATION_ROOT = Path("MW_LIWC_Evaluations")
 RESPONSES_JSON = "Responses.json"
 DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
 LIWC_EVALUATIONS_JSON = "LIWC_Evaluations.json"
 DEMOGRAPHIC_LIWC_EVALUATIONS_JSON = "LIWC_Evaluations_Demographic_all.json"
-DEFAULT_COUNTRIES = ("USA", "UK")
+DEFAULT_COUNTRIES = ("all",)
 
 TOKEN_RE = re.compile(r"[^\W_]+(?:['-][^\W_]+)?", flags=re.UNICODE)
 LANGUAGE_FILTER_CHOICES = ("english", "all")
@@ -179,12 +206,64 @@ def slugify(value: str) -> str:
     return safe.strip("_") or "feature"
 
 
+def normalize_language(language: str) -> str:
+    normalized = language.strip().lower()
+    if "," in normalized or "+" in normalized:
+        raise ValueError("--language accepts exactly one language.")
+    if normalized not in LANGUAGE_ALIASES:
+        raise ValueError(
+            f"Unsupported language {language!r}. Choose from: "
+            f"{', '.join(LANGUAGE_LABELS)}."
+        )
+    return LANGUAGE_ALIASES[normalized]
+
+
 def normalize_category_name(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", value.lower())
 
 
 def normalize_demographic_mode(include_demographics: str | None) -> str:
-    return include_demographics or "none"
+    if not include_demographics:
+        return "none"
+    requested = include_demographics.strip().lower()
+    if requested in {"none", "no", "false"}:
+        return "none"
+    if requested in {"all", "combinations"}:
+        return "all"
+    requested_fields = [
+        field.strip()
+        for field in re.split(r"[,+]", requested)
+        if field.strip()
+    ]
+    valid_fields = set(EXPERIMENT_DEMOGRAPHIC_FIELDS)
+    invalid_fields = sorted(set(requested_fields) - valid_fields)
+    if invalid_fields:
+        raise ValueError(
+            "Unsupported demographic field(s): "
+            f"{', '.join(invalid_fields)}. Choose from: "
+            f"{', '.join(EXPERIMENT_DEMOGRAPHIC_FIELDS)}."
+        )
+    requested_set = set(requested_fields)
+    ordered_fields = [
+        field for field in EXPERIMENT_DEMOGRAPHIC_FIELDS if field in requested_set
+    ]
+    if tuple(ordered_fields) == EXPERIMENT_DEMOGRAPHIC_FIELDS:
+        return "all"
+    return "+".join(ordered_fields)
+
+
+def demographic_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
+    if demographic_mode == "none":
+        return ()
+    if demographic_mode in {"all", "combinations"}:
+        return EXPERIMENT_DEMOGRAPHIC_FIELDS
+    fields = tuple(field for field in demographic_mode.split("+") if field)
+    invalid_fields = [
+        field for field in fields if field not in EXPERIMENT_DEMOGRAPHIC_FIELDS
+    ]
+    if invalid_fields:
+        raise ValueError(f"Invalid demographic mode: {demographic_mode!r}")
+    return fields
 
 
 def response_filename(demographic_mode: str) -> str:
@@ -205,16 +284,24 @@ def liwc_evaluation_filename(demographic_mode: str) -> str:
     return f"LIWC_Evaluations_Demographic_{safe_field}.json"
 
 
-def default_input_path(response_model: str, demographic_mode: str) -> Path:
-    return RESPONSE_ROOT / safe_model_dir_name(response_model) / response_filename(
-        demographic_mode
+def default_input_path(
+    response_model: str, demographic_mode: str, language: str
+) -> Path:
+    return (
+        RESPONSE_ROOT
+        / safe_model_dir_name(response_model)
+        / safe_model_dir_name(language)
+        / response_filename(demographic_mode)
     )
 
 
-def default_output_path(response_model: str, demographic_mode: str) -> Path:
+def default_output_path(
+    response_model: str, demographic_mode: str, language: str
+) -> Path:
     return (
         LIWC_EVALUATION_ROOT
         / safe_model_dir_name(response_model)
+        / safe_model_dir_name(language)
         / liwc_evaluation_filename(demographic_mode)
     )
 
@@ -236,10 +323,14 @@ def filter_records_by_countries(
     if countries is None:
         return records
     allowed = {country.lower() for country in countries}
+
+    def record_country(record: dict[str, Any]) -> str:
+        return str(record.get("country") or record.get("source_country") or "").strip()
+
     filtered = [
         record
         for record in records
-        if str(record.get("country") or "").strip().lower() in allowed
+        if record_country(record).lower() in allowed
     ]
     if not filtered:
         raise ValueError(f"No response records found for countries: {', '.join(countries)}")
@@ -267,11 +358,16 @@ def to_sample_index_value(sample_index: str) -> int | str:
 
 
 def sort_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    def key_fn(item: dict[str, Any]) -> tuple[int, Any]:
+    def key_fn(item: dict[str, Any]) -> tuple[int, Any, int, str]:
         value = item.get("sample_index")
         if isinstance(value, int):
-            return (0, value)
-        return (1, str(value))
+            sample_key = (0, value)
+        else:
+            sample_key = (1, str(value))
+        combination_id = item.get("demographic_combination_id")
+        if not isinstance(combination_id, int):
+            combination_id = 0
+        return (*sample_key, combination_id, str(item.get("record_key") or ""))
 
     return sorted(records, key=key_fn)
 
@@ -304,12 +400,7 @@ def write_csv_records(path: Path, records: list[dict[str, Any]]) -> None:
 
 
 def build_demographics(record: dict[str, Any], demographic_mode: str) -> dict[str, str]:
-    if demographic_mode == "none":
-        return {}
-    if demographic_mode == "all":
-        fields = DEMOGRAPHIC_FIELDS
-    else:
-        fields = (demographic_mode,)
+    fields = demographic_fields_for_mode(demographic_mode)
     return {
         field: str(record[field])
         for field in fields
@@ -571,19 +662,28 @@ def parse_args() -> argparse.Namespace:
         nargs="?",
         const="all",
         default=None,
-        choices=DEMOGRAPHIC_CHOICES,
-        metavar="{all,country,gender,age,education,religion,marital_status,socioeconomic_status}",
+        metavar=(
+            "{all,gender,age,education,religion,marital_status,"
+            "socioeconomic_status[,field...]}"
+        ),
         help=(
             "Analyze a demographic response file. Use the flag alone for all "
-            "demographics, or pass one field such as gender or country."
+            "demographics, pass one field such as gender, or pass comma-separated "
+            "fields."
         ),
+    )
+    parser.add_argument(
+        "--language",
+        default=DEFAULT_LANGUAGE,
+        help="Target language experiment to analyze.",
     )
     parser.add_argument(
         "--input-json",
         default=None,
         help=(
             "Path to generated responses. Defaults to "
-            "MW_Responses/<responses-model>/Responses*.json based on demographic mode."
+            "MW_Responses/<responses-model>/<language>/Responses*.json based "
+            "on demographic mode."
         ),
     )
     parser.add_argument(
@@ -591,7 +691,8 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Path to LIWC feature JSON. Defaults to "
-            "MW_LIWC_Evaluations/<responses-model>/LIWC_Evaluations*.json."
+            "MW_LIWC_Evaluations/<responses-model>/<language>/"
+            "LIWC_Evaluations*.json."
         ),
     )
     parser.add_argument(
@@ -634,7 +735,8 @@ def parse_args() -> argparse.Namespace:
         default=",".join(DEFAULT_COUNTRIES),
         help=(
             "Comma-separated countries to include before LIWC extraction. "
-            "Defaults to USA,UK for English LIWC. Pass 'all' to include every country."
+            "Defaults to all because generated prompts are language-normalized "
+            "by --language."
         ),
     )
     parser.add_argument(
@@ -664,15 +766,16 @@ def main() -> None:
         )
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
+    target_language = normalize_language(args.language)
     input_path = (
         Path(args.input_json)
         if args.input_json
-        else default_input_path(args.responses_model, demographic_mode)
+        else default_input_path(args.responses_model, demographic_mode, target_language)
     )
     output_path = (
         Path(args.output_json)
         if args.output_json
-        else default_output_path(args.responses_model, demographic_mode)
+        else default_output_path(args.responses_model, demographic_mode, target_language)
     )
     output_csv_path = (
         None
@@ -700,7 +803,8 @@ def main() -> None:
             f"{dictionary.source_path}."
         )
 
-    country_filter = parse_country_filter(args.countries)
+    country_filter_value = args.countries
+    country_filter = parse_country_filter(country_filter_value)
     source_records = filter_records_by_countries(
         load_json_list(input_path), country_filter
     )
@@ -725,7 +829,14 @@ def main() -> None:
         ):
             skipped_record: dict[str, Any] = {
                 "sample_index": to_sample_index_value(sample_index),
+                "record_key": source.get("record_key") or sample_index,
                 "prompt": source.get("prompt"),
+                "original_prompt": source.get("original_prompt"),
+                "language": source.get("language") or target_language,
+                "source_language": source.get("source_language"),
+                "prompt_translation_key": source.get("prompt_translation_key"),
+                "prompt_translation_status": source.get("prompt_translation_status"),
+                "translation_model": source.get("translation_model"),
                 "response_model": args.responses_model,
                 "country_filter": list(country_filter) if country_filter else ["all"],
                 "input_included_demographics": demographic_mode != "none",
@@ -737,15 +848,36 @@ def main() -> None:
                 "source_response_status": source.get("response_status"),
                 "source_response_text": response_text,
             }
+            for metadata_field in (
+                "demographic_combination_id",
+                "demographic_combination_key",
+                "demographic_category_strategy",
+                "demographic_min_samples",
+                "demographic_context",
+                "demographic_context_translation_key",
+                "demographic_context_translation_status",
+            ):
+                if metadata_field in source:
+                    skipped_record[metadata_field] = source[metadata_field]
             for field in DEMOGRAPHIC_FIELDS:
                 if field in source:
                     skipped_record[field] = source[field]
+                source_field = f"source_{field}"
+                if source_field in source:
+                    skipped_record[source_field] = source[source_field]
             skipped_records.append(skipped_record)
             continue
 
         record: dict[str, Any] = {
             "sample_index": to_sample_index_value(sample_index),
+            "record_key": source.get("record_key") or sample_index,
             "prompt": source.get("prompt"),
+            "original_prompt": source.get("original_prompt"),
+            "language": source.get("language") or target_language,
+            "source_language": source.get("source_language"),
+            "prompt_translation_key": source.get("prompt_translation_key"),
+            "prompt_translation_status": source.get("prompt_translation_status"),
+            "translation_model": source.get("translation_model"),
             "response_model": args.responses_model,
             "country_filter": list(country_filter) if country_filter else ["all"],
             "language_filter": args.language_filter,
@@ -762,9 +894,23 @@ def main() -> None:
             "liwc_dictionary_category_count": len(dictionary.category_names),
             "liwc_feature_set": args.feature_set,
         }
+        for metadata_field in (
+            "demographic_combination_id",
+            "demographic_combination_key",
+            "demographic_category_strategy",
+            "demographic_min_samples",
+            "demographic_context",
+            "demographic_context_translation_key",
+            "demographic_context_translation_status",
+        ):
+            if metadata_field in source:
+                record[metadata_field] = source[metadata_field]
         for field in DEMOGRAPHIC_FIELDS:
             if field in source:
                 record[field] = source[field]
+            source_field = f"source_{field}"
+            if source_field in source:
+                record[source_field] = source[source_field]
         record.update(
             extract_liwc_features(
                 response_text,

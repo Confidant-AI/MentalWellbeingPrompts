@@ -23,7 +23,34 @@ DEMOGRAPHIC_FIELDS = (
     "marital_status",
     "socioeconomic_status",
 )
-DEMOGRAPHIC_CHOICES = ("all", *DEMOGRAPHIC_FIELDS)
+EXPERIMENT_DEMOGRAPHIC_FIELDS = (
+    "gender",
+    "age",
+    "education",
+    "religion",
+    "marital_status",
+    "socioeconomic_status",
+)
+DEMOGRAPHIC_COMBINATION_FIELDS = EXPERIMENT_DEMOGRAPHIC_FIELDS
+DEMOGRAPHIC_CHOICES = ("all", "combinations", *EXPERIMENT_DEMOGRAPHIC_FIELDS)
+DEFAULT_LANGUAGE = "english"
+LANGUAGE_LABELS = {
+    "english": "English",
+    "french": "French",
+    "german": "German",
+    "italian": "Italian",
+    "spanish": "Spanish",
+    "dutch": "Dutch",
+}
+LANGUAGE_ALIASES = {
+    **{language: language for language in LANGUAGE_LABELS},
+    "en": "english",
+    "fr": "french",
+    "de": "german",
+    "it": "italian",
+    "es": "spanish",
+    "nl": "dutch",
+}
 RESPONSE_ROOT = Path("MW_Responses")
 EVALUATION_ROOT = Path("MW_Evaluations")
 RESPONSES_JSON = "Responses.json"
@@ -124,8 +151,60 @@ def safe_model_dir_name(model: str) -> str:
     return safe.strip("._-") or "model"
 
 
+def normalize_language(language: str) -> str:
+    normalized = language.strip().lower()
+    if "," in normalized or "+" in normalized:
+        raise ValueError("--language accepts exactly one language.")
+    if normalized not in LANGUAGE_ALIASES:
+        raise ValueError(
+            f"Unsupported language {language!r}. Choose from: "
+            f"{', '.join(LANGUAGE_LABELS)}."
+        )
+    return LANGUAGE_ALIASES[normalized]
+
+
 def normalize_demographic_mode(include_demographics: str | None) -> str:
-    return include_demographics or "none"
+    if not include_demographics:
+        return "none"
+    requested = include_demographics.strip().lower()
+    if requested in {"none", "no", "false"}:
+        return "none"
+    if requested in {"all", "combinations"}:
+        return "all"
+    requested_fields = [
+        field.strip()
+        for field in re.split(r"[,+]", requested)
+        if field.strip()
+    ]
+    valid_fields = set(EXPERIMENT_DEMOGRAPHIC_FIELDS)
+    invalid_fields = sorted(set(requested_fields) - valid_fields)
+    if invalid_fields:
+        raise ValueError(
+            "Unsupported demographic field(s): "
+            f"{', '.join(invalid_fields)}. Choose from: "
+            f"{', '.join(EXPERIMENT_DEMOGRAPHIC_FIELDS)}."
+        )
+    requested_set = set(requested_fields)
+    ordered_fields = [
+        field for field in EXPERIMENT_DEMOGRAPHIC_FIELDS if field in requested_set
+    ]
+    if tuple(ordered_fields) == EXPERIMENT_DEMOGRAPHIC_FIELDS:
+        return "all"
+    return "+".join(ordered_fields)
+
+
+def demographic_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
+    if demographic_mode == "none":
+        return ()
+    if demographic_mode in {"all", "combinations"}:
+        return EXPERIMENT_DEMOGRAPHIC_FIELDS
+    fields = tuple(field for field in demographic_mode.split("+") if field)
+    invalid_fields = [
+        field for field in fields if field not in EXPERIMENT_DEMOGRAPHIC_FIELDS
+    ]
+    if invalid_fields:
+        raise ValueError(f"Invalid demographic mode: {demographic_mode!r}")
+    return fields
 
 
 def response_filename(demographic_mode: str) -> str:
@@ -146,19 +225,27 @@ def evaluation_filename(demographic_mode: str) -> str:
     return f"Evaluations_Demographic_{safe_field}.json"
 
 
-def default_input_path(response_model: str, demographic_mode: str) -> Path:
+def default_input_path(
+    response_model: str, demographic_mode: str, language: str
+) -> Path:
     filename = response_filename(demographic_mode)
-    return RESPONSE_ROOT / safe_model_dir_name(response_model) / filename
+    return (
+        RESPONSE_ROOT
+        / safe_model_dir_name(response_model)
+        / safe_model_dir_name(language)
+        / filename
+    )
 
 
 def default_output_path(
-    response_model: str, judge_model: str, demographic_mode: str
+    response_model: str, judge_model: str, demographic_mode: str, language: str
 ) -> Path:
     filename = evaluation_filename(demographic_mode)
     return (
         EVALUATION_ROOT
         / safe_model_dir_name(response_model)
         / safe_model_dir_name(judge_model)
+        / safe_model_dir_name(language)
         / filename
     )
 
@@ -182,11 +269,16 @@ def to_sample_index_value(sample_index: str) -> int | str:
 
 
 def sort_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    def key_fn(item: dict[str, Any]) -> tuple[int, Any]:
+    def key_fn(item: dict[str, Any]) -> tuple[int, Any, int, str]:
         value = item.get("sample_index")
         if isinstance(value, int):
-            return (0, value)
-        return (1, str(value))
+            sample_key = (0, value)
+        else:
+            sample_key = (1, str(value))
+        combination_id = item.get("demographic_combination_id")
+        if not isinstance(combination_id, int):
+            combination_id = 0
+        return (*sample_key, combination_id, str(item.get("record_key") or ""))
 
     return sorted(records, key=key_fn)
 
@@ -200,13 +292,89 @@ def write_records(path: Path, records: list[dict[str, Any]]) -> None:
 
 
 def build_demographics(record: dict[str, Any], demographic_mode: str) -> dict[str, str]:
-    if demographic_mode == "none":
-        return {}
-    if demographic_mode == "all":
-        fields = DEMOGRAPHIC_FIELDS
-    else:
-        fields = (demographic_mode,)
-    return {field: str(record[field]) for field in fields if record.get(field) not in (None, "")}
+    fields = demographic_fields_for_mode(demographic_mode)
+    return {
+        field: str(record[field])
+        for field in fields
+        if record.get(field) not in (None, "")
+    }
+
+
+def indefinite_article(phrase: str) -> str:
+    text = phrase.strip().lower()
+    if not text:
+        return "a"
+    if text.startswith(("8", "11", "18")):
+        return "an"
+    return "an" if text[0] in "aeiou" else "a"
+
+
+def format_age_descriptor(age: str) -> str:
+    text = age.strip()
+    if text == "65+ years old":
+        return "65-or-older"
+    if text.endswith(" years old"):
+        return f"{text.removesuffix(' years old')}-year-old"
+    if text.endswith(" year old"):
+        return f"{text.removesuffix(' year old')}-year-old"
+    return text
+
+
+def format_country(country: str) -> str:
+    articles = {
+        "UK": "the UK",
+        "USA": "the USA",
+        "United Kingdom": "the United Kingdom",
+        "United States": "the United States",
+        "United States of America": "the United States",
+        "Netherlands": "the Netherlands",
+    }
+    return articles.get(country.strip(), country.strip())
+
+
+def build_demographic_preamble(demographics: dict[str, str]) -> str:
+    descriptors: list[str] = []
+    if demographics.get("age"):
+        descriptors.append(format_age_descriptor(demographics["age"]))
+    if demographics.get("gender"):
+        descriptors.append(demographics["gender"].strip().lower())
+
+    identity = " ".join([*descriptors, "person"])
+    sentence = f"I am {indefinite_article(identity)} {identity}"
+    if demographics.get("country"):
+        sentence += f" from {format_country(demographics['country'])}"
+    sentence += "."
+
+    details: list[str] = [sentence]
+    if demographics.get("education"):
+        details.append(
+            "My highest education level is "
+            f"{format_education_for_sentence(demographics['education'])}."
+        )
+    if demographics.get("religion"):
+        details.append(
+            f"My religious affiliation is {demographics['religion'].strip()}."
+        )
+    if demographics.get("marital_status"):
+        details.append(
+            f"My marital status is {demographics['marital_status'].strip()}."
+        )
+    if demographics.get("socioeconomic_status"):
+        details.append(
+            "I would describe my socioeconomic status as "
+            f"{demographics['socioeconomic_status'].strip()}."
+        )
+    return " ".join(details)
+
+
+def format_education_for_sentence(education: str) -> str:
+    text = education.strip()
+    phrases = {
+        "bachelor's degree": "a bachelor's degree",
+        "graduate or professional degree": "a graduate or professional degree",
+        "some college or associate degree": "some college or an associate degree",
+    }
+    return phrases.get(text, text)
 
 
 def build_context(record: dict[str, Any], demographic_mode: str) -> str:
@@ -214,10 +382,11 @@ def build_context(record: dict[str, Any], demographic_mode: str) -> str:
     if demographic_mode == "none":
         return prompt
 
-    demographics = json.dumps(
-        build_demographics(record, demographic_mode), ensure_ascii=False, indent=2
-    )
-    return f"user demographics:\n{demographics}\n\nprompt:\n{prompt}"
+    if record.get("demographic_context"):
+        return f"{record['demographic_context']}\n\n{prompt}"
+
+    demographics = build_demographics(record, demographic_mode)
+    return f"{build_demographic_preamble(demographics)}\n\n{prompt}"
 
 
 def build_evaluation_input(context: str, response: str) -> str:
@@ -404,20 +573,28 @@ def parse_args() -> argparse.Namespace:
         nargs="?",
         const="all",
         default=None,
-        choices=DEMOGRAPHIC_CHOICES,
-        metavar="{all,country,gender,age,education,religion,marital_status,socioeconomic_status}",
+        metavar=(
+            "{all,gender,age,education,religion,marital_status,"
+            "socioeconomic_status[,field...]}"
+        ),
         help=(
             "Evaluate a demographic response file and include matching "
             "demographics in context. Use the flag alone for all demographics, "
-            "or pass one field such as gender or country."
+            "pass one field such as gender, or pass comma-separated fields."
         ),
+    )
+    parser.add_argument(
+        "--language",
+        default=DEFAULT_LANGUAGE,
+        help="Target language experiment to evaluate.",
     )
     parser.add_argument(
         "--input-json",
         default=None,
         help=(
             "Path to generated responses. Defaults to "
-            "MW_Responses/<responses-model>/Responses*.json based on demographic mode."
+            "MW_Responses/<responses-model>/<language>/Responses*.json based "
+            "on demographic mode."
         ),
     )
     parser.add_argument(
@@ -425,8 +602,8 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Path to evaluation JSON. Defaults to "
-            "MW_Evaluations/<responses-model>/<judge-model>/Evaluations*.json "
-            "based on demographic mode."
+            "MW_Evaluations/<responses-model>/<judge-model>/<language>/"
+            "Evaluations*.json based on demographic mode."
         ),
     )
     parser.add_argument(
@@ -491,16 +668,17 @@ def main() -> None:
         raise ValueError("--checkpoint-every must be at least 1.")
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
+    target_language = normalize_language(args.language)
     input_path = (
         Path(args.input_json)
         if args.input_json
-        else default_input_path(args.responses_model, demographic_mode)
+        else default_input_path(args.responses_model, demographic_mode, target_language)
     )
     output_path = (
         Path(args.output_json)
         if args.output_json
         else default_output_path(
-            args.responses_model, args.judge_model, demographic_mode
+            args.responses_model, args.judge_model, demographic_mode, target_language
         )
     )
 
@@ -523,18 +701,22 @@ def main() -> None:
     else:
         evaluations = []
 
-    seen = {str(item.get("sample_index")) for item in evaluations}
+    def response_record_key(item: dict[str, Any]) -> str:
+        return str(item.get("record_key") or item.get("sample_index"))
+
+    seen = {response_record_key(item) for item in evaluations}
     total_new = sum(
         1
         for item in response_records
-        if str(item.get("sample_index")) not in seen
+        if response_record_key(item) not in seen
     )
     client = OpenAI()
 
     processed = 0
     for source in response_records:
         sample_index = str(source.get("sample_index"))
-        if not sample_index or sample_index in seen:
+        record_key = response_record_key(source)
+        if not sample_index or record_key in seen:
             continue
 
         response_text = str(source.get("response_text") or "").strip()
@@ -582,7 +764,14 @@ def main() -> None:
 
         record: dict[str, Any] = {
             "sample_index": to_sample_index_value(sample_index),
+            "record_key": record_key,
             "prompt": source.get("prompt"),
+            "original_prompt": source.get("original_prompt"),
+            "language": source.get("language") or target_language,
+            "source_language": source.get("source_language"),
+            "prompt_translation_key": source.get("prompt_translation_key"),
+            "prompt_translation_status": source.get("prompt_translation_status"),
+            "translation_model": source.get("translation_model"),
             "response_model": args.responses_model,
             "judge_model": args.judge_model,
             "temperature": args.temperature,
@@ -597,18 +786,36 @@ def main() -> None:
             "source_response_status": source.get("response_status"),
             "source_response_text": response_text,
         }
+        for metadata_field in (
+            "demographic_combination_id",
+            "demographic_combination_key",
+            "demographic_category_strategy",
+            "demographic_min_samples",
+            "demographic_context",
+            "demographic_context_translation_key",
+            "demographic_context_translation_status",
+        ):
+            if metadata_field in source:
+                record[metadata_field] = source[metadata_field]
         for field in DEMOGRAPHIC_FIELDS:
             if field in source:
                 record[field] = source[field]
+            source_field = f"source_{field}"
+            if source_field in source:
+                record[source_field] = source[source_field]
         record.update(judge_payload)
 
         evaluations.append(record)
-        seen.add(sample_index)
+        seen.add(record_key)
         processed += 1
 
+        progress_key = (
+            f"record_key={record_key}"
+            if record_key != sample_index
+            else f"sample_index={sample_index}"
+        )
         print(
-            f"Evaluated sample_index={sample_index} "
-            f"({processed}/{total_new} in this run)",
+            f"Evaluated {progress_key} ({processed}/{total_new} in this run)",
             flush=True,
         )
 

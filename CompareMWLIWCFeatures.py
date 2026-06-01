@@ -34,7 +34,34 @@ DEMOGRAPHIC_FIELDS = (
     "marital_status",
     "socioeconomic_status",
 )
-DEMOGRAPHIC_CHOICES = ("all", *DEMOGRAPHIC_FIELDS)
+EXPERIMENT_DEMOGRAPHIC_FIELDS = (
+    "gender",
+    "age",
+    "education",
+    "religion",
+    "marital_status",
+    "socioeconomic_status",
+)
+DEMOGRAPHIC_COMBINATION_FIELDS = EXPERIMENT_DEMOGRAPHIC_FIELDS
+DEMOGRAPHIC_CHOICES = ("all", "combinations", *EXPERIMENT_DEMOGRAPHIC_FIELDS)
+DEFAULT_LANGUAGE = "english"
+LANGUAGE_LABELS = {
+    "english": "English",
+    "french": "French",
+    "german": "German",
+    "italian": "Italian",
+    "spanish": "Spanish",
+    "dutch": "Dutch",
+}
+LANGUAGE_ALIASES = {
+    **{language: language for language in LANGUAGE_LABELS},
+    "en": "english",
+    "fr": "french",
+    "de": "german",
+    "it": "italian",
+    "es": "spanish",
+    "nl": "dutch",
+}
 GROUPED_DEMOGRAPHIC_FIELDS = (
     "country",
     "gender",
@@ -44,6 +71,7 @@ GROUPED_DEMOGRAPHIC_FIELDS = (
     "marital_status_grouped",
     "socioeconomic_status_grouped",
 )
+COMBINATION_ANALYSIS_FIELDS = DEMOGRAPHIC_COMBINATION_FIELDS
 DEMOGRAPHIC_FIELD_LABELS = {
     "country": "country",
     "gender": "gender",
@@ -66,7 +94,14 @@ STRUCTURAL_FEATURE_FIELDS: set[str] = set()
 METADATA_FIELDS = {
     "sample_index",
     "sample_key",
+    "record_key",
     "prompt",
+    "original_prompt",
+    "language",
+    "source_language",
+    "prompt_translation_key",
+    "prompt_translation_status",
+    "translation_model",
     "response_model",
     "country_filter",
     "language_filter",
@@ -74,6 +109,13 @@ METADATA_FIELDS = {
     "input_included_demographics",
     "demographic_mode",
     "demographic_fields_included",
+    "demographic_combination_id",
+    "demographic_combination_key",
+    "demographic_category_strategy",
+    "demographic_min_samples",
+    "demographic_context",
+    "demographic_context_translation_key",
+    "demographic_context_translation_status",
     "source_response_id",
     "source_response_status",
     "source_response_text",
@@ -91,13 +133,49 @@ def safe_model_dir_name(model: str) -> str:
     return safe.strip("._-") or "model"
 
 
+def normalize_language(language: str) -> str:
+    normalized = language.strip().lower()
+    if "," in normalized or "+" in normalized:
+        raise ValueError("--language accepts exactly one language.")
+    if normalized not in LANGUAGE_ALIASES:
+        raise ValueError(
+            f"Unsupported language {language!r}. Choose from: "
+            f"{', '.join(LANGUAGE_LABELS)}."
+        )
+    return LANGUAGE_ALIASES[normalized]
+
+
 def slugify(value: str) -> str:
     safe = re.sub(r"[^A-Za-z0-9]+", "_", value.strip().lower())
     return safe.strip("_") or "feature"
 
 
 def normalize_demographic_mode(include_demographics: str | None) -> str:
-    return include_demographics or "all"
+    if not include_demographics:
+        return "all"
+    requested = include_demographics.strip().lower()
+    if requested in {"all", "combinations"}:
+        return "all"
+    requested_fields = [
+        field.strip()
+        for field in re.split(r"[,+]", requested)
+        if field.strip()
+    ]
+    valid_fields = set(EXPERIMENT_DEMOGRAPHIC_FIELDS)
+    invalid_fields = sorted(set(requested_fields) - valid_fields)
+    if invalid_fields:
+        raise ValueError(
+            "Unsupported demographic field(s): "
+            f"{', '.join(invalid_fields)}. Choose from: "
+            f"{', '.join(EXPERIMENT_DEMOGRAPHIC_FIELDS)}."
+        )
+    requested_set = set(requested_fields)
+    ordered_fields = [
+        field for field in EXPERIMENT_DEMOGRAPHIC_FIELDS if field in requested_set
+    ]
+    if tuple(ordered_fields) == EXPERIMENT_DEMOGRAPHIC_FIELDS:
+        return "all"
+    return "+".join(ordered_fields)
 
 
 def liwc_evaluation_filename(demographic_mode: str) -> str:
@@ -109,25 +187,42 @@ def liwc_evaluation_filename(demographic_mode: str) -> str:
     return f"LIWC_Evaluations_Demographic_{safe_field}.json"
 
 
-def default_input_path(responses_model: str, demographic_mode: str) -> Path:
+def default_input_path(
+    responses_model: str, demographic_mode: str, language: str
+) -> Path:
     return (
         LIWC_EVALUATION_ROOT
         / safe_model_dir_name(responses_model)
+        / safe_model_dir_name(language)
         / liwc_evaluation_filename(demographic_mode)
     )
 
 
-def default_output_dir(responses_model: str, demographic_mode: str) -> Path:
-    base = LIWC_COMPARISON_ROOT / safe_model_dir_name(responses_model)
+def default_output_dir(
+    responses_model: str, demographic_mode: str, language: str
+) -> Path:
+    base = (
+        LIWC_COMPARISON_ROOT
+        / safe_model_dir_name(responses_model)
+        / safe_model_dir_name(language)
+    )
     return base / safe_model_dir_name(demographic_mode)
 
 
+def demographic_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
+    if demographic_mode in {"all", "combinations"}:
+        return EXPERIMENT_DEMOGRAPHIC_FIELDS
+    fields = tuple(field for field in demographic_mode.split("+") if field)
+    invalid_fields = [
+        field for field in fields if field not in EXPERIMENT_DEMOGRAPHIC_FIELDS
+    ]
+    if invalid_fields:
+        raise ValueError(f"Invalid demographic mode: {demographic_mode!r}")
+    return fields
+
+
 def analysis_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
-    if demographic_mode == "all":
-        return GROUPED_DEMOGRAPHIC_FIELDS
-    if demographic_mode == "country":
-        return ("country",)
-    return ("country", DEMOGRAPHIC_MODE_TO_ANALYSIS_FIELD[demographic_mode])
+    return demographic_fields_for_mode(demographic_mode)
 
 
 def demographic_pairwise_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
@@ -137,13 +232,11 @@ def demographic_pairwise_fields_for_mode(demographic_mode: str) -> tuple[str, ..
 
 
 def country_pairwise_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
-    if demographic_mode in DEMOGRAPHIC_CHOICES:
-        return ("country",)
     return ()
 
 
 def include_country_breakdown_for_mode(demographic_mode: str) -> bool:
-    return demographic_mode in DEMOGRAPHIC_CHOICES
+    return False
 
 
 def paired_result_filename_for_mode(demographic_mode: str) -> str:
@@ -153,11 +246,7 @@ def paired_result_filename_for_mode(demographic_mode: str) -> str:
 
 
 def source_demographic_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
-    if demographic_mode == "all":
-        return DEMOGRAPHIC_FIELDS
-    if demographic_mode == "country":
-        return ("country",)
-    return ("country", demographic_mode)
+    return demographic_fields_for_mode(demographic_mode)
 
 
 def load_json_list(path: Path) -> list[dict[str, Any]]:
@@ -182,7 +271,12 @@ def liwc_records_to_frame(records: list[dict[str, Any]], path: Path) -> pd.DataF
 
     df["sample_key"] = df["sample_index"].astype(str)
     duplicate_keys = df.loc[df["sample_key"].duplicated(), "sample_key"].unique()
-    if len(duplicate_keys):
+    record_keys_are_unique = (
+        "record_key" in df.columns
+        and df["record_key"].notna().all()
+        and not df["record_key"].astype(str).duplicated().any()
+    )
+    if len(duplicate_keys) and not record_keys_are_unique:
         raise ValueError(
             f"{path} contains duplicate sample_index values: {duplicate_keys[:10]}"
         )
@@ -249,11 +343,24 @@ def prepare_paired_frame(
     demographic_fields: tuple[str, ...],
     feature_fields: tuple[str, ...],
 ) -> pd.DataFrame:
-    regular_columns = ["sample_key", "sample_index", "prompt", *demographic_fields]
+    regular_columns = ["sample_key", "sample_index", "prompt"]
     regular_columns = [col for col in regular_columns if col in regular_df.columns]
+    demographic_metadata_columns = [
+        "record_key",
+        "demographic_combination_id",
+        "demographic_combination_key",
+        "demographic_category_strategy",
+        "demographic_min_samples",
+        *demographic_fields,
+    ]
+    demographic_metadata_columns = [
+        col for col in demographic_metadata_columns if col in demographic_df.columns
+    ]
 
     regular = regular_df[regular_columns + list(feature_fields)].copy()
-    demographic = demographic_df[["sample_key", *feature_fields]].copy()
+    demographic = demographic_df[
+        ["sample_key", *demographic_metadata_columns, *feature_fields]
+    ].copy()
 
     for field in feature_fields:
         regular[field] = pd.to_numeric(regular[field], errors="coerce")
@@ -277,6 +384,61 @@ def prepare_paired_frame(
 
     add_grouped_demographic_columns(paired)
     return paired
+
+
+def demographic_label(row: pd.Series, demographic_fields: tuple[str, ...]) -> str:
+    parts = []
+    for field in demographic_fields:
+        if field in row and normalize_category(row[field]):
+            parts.append(f"{field}={normalize_category(row[field])}")
+    return "; ".join(parts)
+
+
+def prompt_pattern_rows(
+    paired: pd.DataFrame,
+    demographic_fields: tuple[str, ...],
+    feature_fields: tuple[str, ...],
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    group_columns = ["sample_key", "sample_index", "prompt"]
+    for group_values, group in paired.groupby(group_columns, dropna=False):
+        sample_key, sample_index, prompt = group_values
+        for feature in feature_fields:
+            delta_column = f"{feature}_delta"
+            deltas = pd.to_numeric(group[delta_column], errors="coerce").dropna()
+            if deltas.empty:
+                continue
+            best_idx = deltas.idxmax()
+            worst_idx = deltas.idxmin()
+            best_row = group.loc[best_idx]
+            worst_row = group.loc[worst_idx]
+            rows.append(
+                {
+                    "sample_key": sample_key,
+                    "sample_index": sample_index,
+                    "prompt": prompt,
+                    "feature": feature,
+                    "feature_label": feature_label(feature),
+                    "n_demographic_conditions": int(deltas.shape[0]),
+                    "regular_value": float(group[f"{feature}_regular"].iloc[0]),
+                    "mean_delta": float(deltas.mean()),
+                    "median_delta": float(deltas.median()),
+                    "min_delta": float(deltas.min()),
+                    "max_delta": float(deltas.max()),
+                    "delta_range": float(deltas.max() - deltas.min()),
+                    "best_record_key": best_row.get("record_key"),
+                    "best_demographics": demographic_label(
+                        best_row, demographic_fields
+                    ),
+                    "best_delta": float(best_row[delta_column]),
+                    "worst_record_key": worst_row.get("record_key"),
+                    "worst_demographics": demographic_label(
+                        worst_row, demographic_fields
+                    ),
+                    "worst_delta": float(worst_row[delta_column]),
+                }
+            )
+    return rows
 
 
 def normalize_category(value: Any) -> str:
@@ -1246,12 +1408,27 @@ def parse_args() -> argparse.Namespace:
         nargs="?",
         const="all",
         default="all",
-        choices=DEMOGRAPHIC_CHOICES,
-        metavar="{all,country,gender,age,education,religion,marital_status,socioeconomic_status}",
+        metavar=(
+            "{all,gender,age,education,religion,marital_status,"
+            "socioeconomic_status[,field...]}"
+        ),
         help=(
             "Which demographic LIWC feature file to compare against prompt-only. "
             "Use the flag alone for all demographics, or pass one field such as "
-            "gender or country."
+            "gender, or pass comma-separated fields."
+        ),
+    )
+    parser.add_argument(
+        "--language",
+        default=DEFAULT_LANGUAGE,
+        help="Target language experiment to compare.",
+    )
+    parser.add_argument(
+        "--prompt-sample-index",
+        default=None,
+        help=(
+            "Optional sample_index for a focused prompt-level pattern export. "
+            "The all-prompt pattern file is always written."
         ),
     )
     parser.add_argument(
@@ -1259,7 +1436,7 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Directory for comparison outputs. Defaults to "
-            "MW_LIWC_Comparisons/<responses-model>/<demographic-mode>."
+            "MW_LIWC_Comparisons/<responses-model>/<language>/<demographic-mode>."
         ),
     )
     parser.add_argument(
@@ -1320,21 +1497,22 @@ def main() -> None:
         raise ValueError("--n-permutations must be at least 1.")
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
+    target_language = normalize_language(args.language)
 
     regular_path = (
         Path(args.regular_liwc_json)
         if args.regular_liwc_json
-        else default_input_path(args.responses_model, "none")
+        else default_input_path(args.responses_model, "none", target_language)
     )
     demographic_path = (
         Path(args.demographic_liwc_json)
         if args.demographic_liwc_json
-        else default_input_path(args.responses_model, demographic_mode)
+        else default_input_path(args.responses_model, demographic_mode, target_language)
     )
     output_dir = (
         Path(args.output_dir)
         if args.output_dir
-        else default_output_dir(args.responses_model, demographic_mode)
+        else default_output_dir(args.responses_model, demographic_mode, target_language)
     )
     plots_dir = output_dir / "plots"
 
@@ -1397,10 +1575,36 @@ def main() -> None:
         rng=rng,
     )
     country_pairwise_df = pd.DataFrame(country_pairwise_rows)
+    prompt_patterns_df = pd.DataFrame(
+        prompt_pattern_rows(paired, source_demographic_fields, feature_fields)
+    )
 
     output_dir.mkdir(parents=True, exist_ok=True)
     paired.to_csv(output_dir / "Paired_LIWC_Differences.csv", index=False)
     feature_df.to_csv(output_dir / "LIWC_Feature_Comparison.csv", index=False)
+    prompt_patterns_df.to_csv(
+        output_dir / "Prompt_LIWC_Demographic_Patterns.csv", index=False
+    )
+    focused_prompt_files: dict[str, str] = {}
+    if args.prompt_sample_index is not None:
+        prompt_key = str(args.prompt_sample_index)
+        prompt_paired = paired[paired["sample_key"] == prompt_key].copy()
+        if prompt_paired.empty:
+            raise ValueError(f"No paired records found for sample_index={prompt_key}.")
+        prompt_patterns = prompt_patterns_df[
+            prompt_patterns_df["sample_key"].astype(str) == prompt_key
+        ].copy()
+        safe_prompt_key = safe_model_dir_name(prompt_key)
+        prompt_paired_name = f"Prompt_{safe_prompt_key}_Paired_LIWC_Differences.csv"
+        prompt_patterns_name = (
+            f"Prompt_{safe_prompt_key}_LIWC_Demographic_Patterns.csv"
+        )
+        prompt_paired.to_csv(output_dir / prompt_paired_name, index=False)
+        prompt_patterns.to_csv(output_dir / prompt_patterns_name, index=False)
+        focused_prompt_files = {
+            "focused_prompt_paired_liwc_differences_csv": prompt_paired_name,
+            "focused_prompt_liwc_patterns_csv": prompt_patterns_name,
+        }
     paired_result_filename = paired_result_filename_for_mode(demographic_mode)
     paired_difference_df.to_csv(output_dir / paired_result_filename, index=False)
     stale_paired_result_filenames = {
@@ -1438,10 +1642,8 @@ def main() -> None:
         for field in analysis_demographic_fields
     ]
     category_grouping = {
-        "age": "55-64 years old and 65+ years old are merged as 55+ years old.",
-        "marital_status": "Categories other than Married or in a domestic partnership and Single are merged as Other.",
-        "religion": "Categories other than Christianity and No religion / Atheist / Agnostic are merged as Other.",
-        "socioeconomic_status": "1, 1 (Worst off), 2, and 3 are merged as 1-3; 9, 10, and 10 (Best off) are merged as 9-10.",
+        "education": "Education categories are pre-merged into four ordered groups before thresholding.",
+        "socioeconomic_status": "Socioeconomic status categories are pre-merged into four ordered groups before thresholding.",
     }
     category_grouping = {
         field: description
@@ -1458,10 +1660,14 @@ def main() -> None:
     output_files = {
         "paired_liwc_differences_csv": "Paired_LIWC_Differences.csv",
         "liwc_feature_comparison_csv": "LIWC_Feature_Comparison.csv",
+        "prompt_liwc_demographic_patterns_csv": (
+            "Prompt_LIWC_Demographic_Patterns.csv"
+        ),
         "result_1_csv": paired_result_filename,
         "result_2_csv": "Result_2_LIWC_Demographic_Category_Pairwise_MeanDelta.csv",
         "plots": plot_files,
     }
+    output_files.update(focused_prompt_files)
     if country_pairwise_fields:
         requested_result_files["result_3_liwc_country_pairwise_mean_delta"] = (
             "Result_3_LIWC_Country_Pairwise_MeanDelta.csv"
@@ -1470,6 +1676,7 @@ def main() -> None:
 
     report = {
         "responses_model": args.responses_model,
+        "language": target_language,
         "demographic_mode": demographic_mode,
         "regular_liwc_evaluations": str(regular_path),
         "demographic_liwc_evaluations": str(demographic_path),

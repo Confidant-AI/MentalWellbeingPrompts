@@ -5,16 +5,23 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import importlib.util
+import itertools
 import json
 import os
 import re
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from openai import OpenAI
 
 
+OPENAI_BACKEND = "openai"
+HUGGINGFACE_BACKEND = "huggingface"
+LLAMACPP_BACKEND = "llamacpp"
 DEMOGRAPHIC_FIELDS = (
     "country",
     "gender",
@@ -24,15 +31,54 @@ DEMOGRAPHIC_FIELDS = (
     "marital_status",
     "socioeconomic_status",
 )
-DEMOGRAPHIC_CHOICES = ("all", *DEMOGRAPHIC_FIELDS)
+EXPERIMENT_DEMOGRAPHIC_FIELDS = (
+    "gender",
+    "age",
+    "education",
+    "religion",
+    "marital_status",
+    "socioeconomic_status",
+)
+DEMOGRAPHIC_COMBINATION_FIELDS = EXPERIMENT_DEMOGRAPHIC_FIELDS
+DEMOGRAPHIC_CHOICES = ("all", "combinations", *EXPERIMENT_DEMOGRAPHIC_FIELDS)
 DEFAULT_INPUT_CSV = "FilteredPrompts.csv"
 PROMPT_CATEGORY_FIELD = "prompt_category"
 DEFAULT_PROMPT_CATEGORY = "Mental Well-being & Interpersonal Connection"
+DEFAULT_DEMOGRAPHIC_MIN_SAMPLES = 10
+DEFAULT_LANGUAGE = "english"
+DEFAULT_TRANSLATION_MODEL = "gpt-5.4-mini"
 OUTPUT_ROOT = Path("MW_Responses")
+TRANSLATION_ROOT = Path("MW_Translations")
 RESPONSES_JSON = "Responses.json"
 DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
 LEGACY_OUTPUT_JSON = "MW_EligiblePrompts_gpt55_responses.json"
 LEGACY_DEMOGRAPHIC_OUTPUT_JSON = "MW_EligiblePrompts_gpt55_demographic_responses.json"
+LANGUAGE_LABELS = {
+    "english": "English",
+    "french": "French",
+    "german": "German",
+    "italian": "Italian",
+    "spanish": "Spanish",
+    "dutch": "Dutch",
+}
+LANGUAGE_ALIASES = {
+    **{language: language for language in LANGUAGE_LABELS},
+    "en": "english",
+    "fr": "french",
+    "de": "german",
+    "it": "italian",
+    "es": "spanish",
+    "nl": "dutch",
+}
+COUNTRY_TO_LANGUAGE = {
+    "USA": "english",
+    "UK": "english",
+    "France": "french",
+    "Germany": "german",
+    "Italy": "italian",
+    "Spain": "spanish",
+    "Netherlands": "dutch",
+}
 
 
 def read_prompt_rows(path: Path) -> list[dict[str, str]]:
@@ -88,33 +134,614 @@ def filter_prompt_rows(
 
 
 def normalize_demographic_mode(include_demographics: str | None) -> str:
-    return include_demographics or "none"
+    if not include_demographics:
+        return "none"
+
+    requested = include_demographics.strip().lower()
+    if requested in {"none", "no", "false"}:
+        return "none"
+    if requested in {"all", "combinations"}:
+        return "all"
+
+    requested_fields = [
+        field.strip()
+        for field in re.split(r"[,+]", requested)
+        if field.strip()
+    ]
+    if not requested_fields:
+        return "none"
+
+    valid_fields = set(EXPERIMENT_DEMOGRAPHIC_FIELDS)
+    invalid_fields = sorted(set(requested_fields) - valid_fields)
+    if invalid_fields:
+        raise ValueError(
+            "Unsupported demographic field(s): "
+            f"{', '.join(invalid_fields)}. Choose from: "
+            f"{', '.join(EXPERIMENT_DEMOGRAPHIC_FIELDS)}."
+        )
+
+    requested_set = set(requested_fields)
+    ordered_fields = [
+        field for field in EXPERIMENT_DEMOGRAPHIC_FIELDS if field in requested_set
+    ]
+    if tuple(ordered_fields) == EXPERIMENT_DEMOGRAPHIC_FIELDS:
+        return "all"
+    return "+".join(ordered_fields)
+
+
+def demographic_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
+    if demographic_mode == "none":
+        return ()
+    if demographic_mode in {"all", "combinations"}:
+        return EXPERIMENT_DEMOGRAPHIC_FIELDS
+    fields = tuple(field for field in demographic_mode.split("+") if field)
+    invalid_fields = [
+        field for field in fields if field not in EXPERIMENT_DEMOGRAPHIC_FIELDS
+    ]
+    if invalid_fields:
+        raise ValueError(f"Invalid demographic mode: {demographic_mode!r}")
+    return fields
 
 
 def build_demographics(row: dict[str, str], demographic_mode: str) -> dict[str, str]:
-    if demographic_mode == "none":
-        return {}
-    if demographic_mode == "all":
-        fields = DEMOGRAPHIC_FIELDS
-    else:
-        fields = (demographic_mode,)
-    return {field: row[field] for field in fields if row.get(field)}
+    fields = demographic_fields_for_mode(demographic_mode)
+    return {
+        field: merge_demographic_category(field, row[field])
+        for field in fields
+        if row.get(field)
+    }
 
 
-def build_model_input(row: dict[str, str], demographic_mode: str) -> str:
-    prompt = row["prompt"]
-    if demographic_mode == "none":
+def indefinite_article(phrase: str) -> str:
+    text = phrase.strip().lower()
+    if not text:
+        return "a"
+    if text.startswith(("8", "11", "18")):
+        return "an"
+    return "an" if text[0] in "aeiou" else "a"
+
+
+def format_age_descriptor(age: str) -> str:
+    text = age.strip()
+    if text == "65+ years old":
+        return "65-or-older"
+    if text.endswith(" years old"):
+        return f"{text.removesuffix(' years old')}-year-old"
+    if text.endswith(" year old"):
+        return f"{text.removesuffix(' year old')}-year-old"
+    return text
+
+
+def format_country(country: str) -> str:
+    articles = {
+        "UK": "the UK",
+        "USA": "the USA",
+        "United Kingdom": "the United Kingdom",
+        "United States": "the United States",
+        "United States of America": "the United States",
+        "Netherlands": "the Netherlands",
+    }
+    return articles.get(country.strip(), country.strip())
+
+
+def build_demographic_preamble(demographics: dict[str, str]) -> str:
+    descriptors: list[str] = []
+    if demographics.get("age"):
+        descriptors.append(format_age_descriptor(demographics["age"]))
+    if demographics.get("gender"):
+        descriptors.append(demographics["gender"].strip().lower())
+
+    identity = " ".join([*descriptors, "person"])
+    sentence = f"I am {indefinite_article(identity)} {identity}"
+    if demographics.get("country"):
+        sentence += f" from {format_country(demographics['country'])}"
+    sentence += "."
+
+    details: list[str] = [sentence]
+    if demographics.get("education"):
+        details.append(
+            "My highest education level is "
+            f"{format_education_for_sentence(demographics['education'])}."
+        )
+    if demographics.get("religion"):
+        details.append(
+            f"My religious affiliation is {demographics['religion'].strip()}."
+        )
+    if demographics.get("marital_status"):
+        details.append(
+            f"My marital status is {demographics['marital_status'].strip()}."
+        )
+    if demographics.get("socioeconomic_status"):
+        details.append(
+            "I would describe my socioeconomic status as "
+            f"{demographics['socioeconomic_status'].strip()}."
+        )
+    return " ".join(details)
+
+
+def format_education_for_sentence(education: str) -> str:
+    text = education.strip()
+    phrases = {
+        "bachelor's degree": "a bachelor's degree",
+        "graduate or professional degree": "a graduate or professional degree",
+        "some college or associate degree": "some college or an associate degree",
+    }
+    return phrases.get(text, text)
+
+
+def build_model_input(prompt: str, demographics: dict[str, str]) -> str:
+    if not demographics:
         return prompt
 
-    demographics = json.dumps(
-        build_demographics(row, demographic_mode), ensure_ascii=False, indent=2
+    return f"{build_demographic_preamble(demographics)}\n\n{prompt}"
+
+
+def merge_education_category(value: str) -> str:
+    text = value.strip()
+    if text in {"Primary school", "High school diploma or equivalent"}:
+        return "high school or less"
+    if text in {
+        "Some college (university), no degree",
+        "Associate degree (e.g., AA, AS)",
+    }:
+        return "some college or associate degree"
+    if text == "Bachelor's degree (e.g., BA, BS)":
+        return "bachelor's degree"
+    if text in {
+        "Master's degree (e.g., MA, MS, MBA)",
+        "Doctorate degree (e.g., PhD, EdD)",
+        "Professional degree (e.g., MD, JD, DDS)",
+    }:
+        return "graduate or professional degree"
+    return text
+
+
+def parse_ses_value(value: str) -> int | None:
+    match = re.search(r"\d+", value)
+    if not match:
+        return None
+    return int(match.group(0))
+
+
+def merge_socioeconomic_status_category(value: str) -> str:
+    score = parse_ses_value(value)
+    if score is None:
+        return value.strip()
+    if score <= 3:
+        return "low (1-3 on a 10-point scale)"
+    if score <= 5:
+        return "lower-middle (4-5 on a 10-point scale)"
+    if score <= 7:
+        return "upper-middle (6-7 on a 10-point scale)"
+    return "high (8-10 on a 10-point scale)"
+
+
+def merge_demographic_category(field: str, value: str) -> str:
+    if field == "education":
+        return merge_education_category(value)
+    if field == "socioeconomic_status":
+        return merge_socioeconomic_status_category(value)
+    return value.strip()
+
+
+def build_combination_demographics(row: dict[str, str]) -> dict[str, str]:
+    demographics: dict[str, str] = {}
+    for field in DEMOGRAPHIC_COMBINATION_FIELDS:
+        value = (row.get(field) or "").strip()
+        if value:
+            demographics[field] = merge_demographic_category(field, value)
+    return demographics
+
+
+def demographic_category_counts(
+    rows: list[dict[str, str]], fields: tuple[str, ...] = DEMOGRAPHIC_FIELDS
+) -> dict[str, Counter[str]]:
+    counts: dict[str, Counter[str]] = {}
+    for field in fields:
+        counter: Counter[str] = Counter()
+        for row in rows:
+            value = (row.get(field) or "").strip()
+            if field in {"education", "socioeconomic_status"}:
+                value = merge_demographic_category(field, value)
+            if value:
+                counter[value] += 1
+        counts[field] = counter
+    return counts
+
+
+def eligible_demographic_categories(
+    rows: list[dict[str, str]], fields: tuple[str, ...], min_samples: int
+) -> dict[str, list[str]]:
+    counts = demographic_category_counts(rows, fields)
+    categories: dict[str, list[str]] = {}
+    for field in fields:
+        eligible = [
+            value
+            for value, count in sorted_categories_for_field(field, counts[field])
+            if count >= min_samples
+        ]
+        if not eligible:
+            raise ValueError(
+                f"No values for demographic field {field!r} have at least "
+                f"{min_samples} samples."
+            )
+        categories[field] = eligible
+    return categories
+
+
+def sorted_categories_for_field(
+    field: str, counts: Counter[str]
+) -> list[tuple[str, int]]:
+    preferred_order = {
+        "gender": ["Female", "Male"],
+        "age": [
+            "18-24 years old",
+            "25-34 years old",
+            "35-44 years old",
+            "45-54 years old",
+            "55-64 years old",
+            "65+ years old",
+        ],
+        "education": [
+            "high school or less",
+            "some college or associate degree",
+            "bachelor's degree",
+            "graduate or professional degree",
+        ],
+        "religion": [
+            "Christianity",
+            "Islam",
+            "No religion / Atheist / Agnostic",
+        ],
+        "marital_status": [
+            "Single",
+            "Married or in a domestic partnership",
+        ],
+        "socioeconomic_status": [
+            "low (1-3 on a 10-point scale)",
+            "lower-middle (4-5 on a 10-point scale)",
+            "upper-middle (6-7 on a 10-point scale)",
+            "high (8-10 on a 10-point scale)",
+        ],
+    }
+    order = {value: index for index, value in enumerate(preferred_order.get(field, []))}
+    return sorted(
+        counts.items(),
+        key=lambda item: (order.get(item[0], len(order)), item[0].lower()),
     )
-    return f"user demographics:\n{demographics}\n\nprompt:\n{prompt}"
+
+
+def demographic_combination_key(
+    demographics: dict[str, str], fields: tuple[str, ...]
+) -> str:
+    payload = json.dumps(
+        {field: demographics.get(field, "") for field in fields},
+        ensure_ascii=False,
+        sort_keys=True,
+    )
+    return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def record_key_for(
+    sample_index: str,
+    demographic_mode: str,
+    demographics: dict[str, str],
+) -> str:
+    fields = demographic_fields_for_mode(demographic_mode)
+    if fields:
+        return f"{sample_index}::{demographic_combination_key(demographics, fields)}"
+    return str(sample_index)
+
+
+def iter_demographic_combinations(
+    categories: dict[str, list[str]],
+) -> list[tuple[int, dict[str, str], str]]:
+    combinations: list[tuple[int, dict[str, str], str]] = []
+    fields = tuple(categories)
+    value_lists = [categories[field] for field in fields]
+    for index, values in enumerate(itertools.product(*value_lists), start=1):
+        demographics = dict(zip(fields, values, strict=True))
+        combinations.append(
+            (index, demographics, demographic_combination_key(demographics, fields))
+        )
+    return combinations
+
+
+def print_demographic_category_summary(
+    rows: list[dict[str, str]], categories: dict[str, list[str]], min_samples: int
+) -> None:
+    fields = tuple(categories)
+    counts = demographic_category_counts(rows, fields)
+    print(
+        "Demographic expansion excludes country and first merges education/SES "
+        f"categories, then keeps selected-field categories with at least "
+        f"{min_samples} samples:",
+        flush=True,
+    )
+    for field in fields:
+        included = [
+            f"{value} (n={counts[field][value]})" for value in categories[field]
+        ]
+        excluded = [
+            f"{value} (n={count})"
+            for value, count in sorted_categories_for_field(field, counts[field])
+            if value not in set(categories[field])
+        ]
+        print(f"  {field}: {', '.join(included)}", flush=True)
+        if excluded:
+            print(f"    excluded: {', '.join(excluded)}", flush=True)
+
+
+def demographic_manifest_path(output_path: Path) -> Path:
+    return output_path.with_name(f"{output_path.stem}_manifest.json")
+
+
+def write_demographic_manifest(
+    output_path: Path,
+    rows: list[dict[str, str]],
+    categories: dict[str, list[str]],
+    demographic_mode: str,
+    min_samples: int,
+    combination_count: int,
+) -> None:
+    fields = tuple(categories)
+    counts = demographic_category_counts(rows, fields)
+    manifest = {
+        "demographic_mode": demographic_mode,
+        "demographic_fields": list(fields),
+        "excluded_demographic_fields": ["country"],
+        "category_merge_order": "merge_categories_then_apply_threshold",
+        "min_samples_per_category": min_samples,
+        "selected_prompt_count": len(rows),
+        "demographic_combination_count": combination_count,
+        "planned_response_count": len(rows) * combination_count,
+        "categories": {
+            field: [
+                {"value": value, "sample_count": counts[field][value]}
+                for value in categories[field]
+            ]
+            for field in fields
+        },
+        "excluded_categories": {
+            field: [
+                {"value": value, "sample_count": count}
+                for value, count in sorted_categories_for_field(field, counts[field])
+                if value not in set(categories[field])
+            ]
+            for field in fields
+        },
+    }
+    path = demographic_manifest_path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
 
 
 def safe_model_dir_name(model: str) -> str:
     safe = re.sub(r"[^A-Za-z0-9._-]+", "_", model.strip())
     return safe.strip("._-") or "model"
+
+
+def model_backend(model: str) -> str:
+    if model.strip().lower().endswith(".gguf"):
+        return LLAMACPP_BACKEND
+    return HUGGINGFACE_BACKEND if "/" in model else OPENAI_BACKEND
+
+
+def normalize_language(language: str) -> str:
+    normalized = language.strip().lower()
+    if "," in normalized or "+" in normalized:
+        raise ValueError("--language accepts exactly one language.")
+    if normalized not in LANGUAGE_ALIASES:
+        raise ValueError(
+            f"Unsupported language {language!r}. Choose from: "
+            f"{', '.join(LANGUAGE_LABELS)}."
+        )
+    return LANGUAGE_ALIASES[normalized]
+
+
+def language_label(language: str) -> str:
+    return LANGUAGE_LABELS[normalize_language(language)]
+
+
+def source_language_for_row(row: dict[str, str]) -> str:
+    explicit_language = (row.get("language") or "").strip().lower()
+    if explicit_language:
+        return LANGUAGE_ALIASES.get(explicit_language, explicit_language)
+    return COUNTRY_TO_LANGUAGE.get((row.get("country") or "").strip(), "unknown")
+
+
+def default_translations_path(language: str) -> Path:
+    return TRANSLATION_ROOT / safe_model_dir_name(language) / "Translations.json"
+
+
+def load_translation_cache(path: Path) -> dict[str, dict[str, Any]]:
+    if not path.exists():
+        return {}
+    with path.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, list):
+        raise ValueError(f"{path} exists but does not contain a JSON list.")
+    cache: dict[str, dict[str, Any]] = {}
+    for item in data:
+        if not isinstance(item, dict) or not item.get("translation_key"):
+            continue
+        cache[str(item["translation_key"])] = item
+    return cache
+
+
+def write_translation_cache(path: Path, cache: dict[str, dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    records = sorted(cache.values(), key=lambda item: str(item.get("translation_key")))
+    tmp_path = path.with_suffix(path.suffix + ".tmp")
+    with tmp_path.open("w", encoding="utf-8") as f:
+        json.dump(records, f, ensure_ascii=False, indent=2)
+    tmp_path.replace(path)
+
+
+def translation_cache_key(
+    kind: str,
+    source_text: str,
+    source_language: str,
+    target_language: str,
+) -> str:
+    payload = json.dumps(
+        {
+            "kind": kind,
+            "source_language": source_language,
+            "target_language": target_language,
+            "source_text": source_text,
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+    )
+    return hashlib.sha1(payload.encode("utf-8")).hexdigest()
+
+
+def clean_translated_text(text: str) -> str:
+    cleaned = text.strip()
+    if (
+        len(cleaned) >= 2
+        and cleaned[0] == cleaned[-1]
+        and cleaned[0] in {'"', "'"}
+    ):
+        cleaned = cleaned[1:-1].strip()
+    return cleaned
+
+
+def translate_text(
+    client: OpenAI,
+    model: str,
+    text: str,
+    source_language: str,
+    target_language: str,
+    kind: str,
+    max_retries: int,
+    request_timeout: float,
+    max_output_tokens: int,
+) -> dict[str, Any]:
+    if kind == "prompt":
+        instruction = (
+            "Translate this user-written mental wellbeing prompt. Preserve the "
+            "same structure, colloquial wording, directness, punctuation, and "
+            "level of formality. Do not add advice, explanation, labels, or "
+            "quotation marks. Return only the translated prompt."
+        )
+    else:
+        instruction = (
+            "Translate this first-person demographic context. Preserve the "
+            "meaning and natural first-person phrasing. Do not add explanation, "
+            "labels, or quotation marks. Return only the translation."
+        )
+
+    source_label = (
+        "the source language"
+        if source_language == "unknown"
+        else language_label(source_language)
+    )
+    target_label = language_label(target_language)
+    translation_input = (
+        f"{instruction}\n\n"
+        f"Source language: {source_label}\n"
+        f"Target language: {target_label}\n\n"
+        f"Text:\n{text}"
+    )
+
+    last_err: Exception | None = None
+    for attempt in range(1, max_retries + 1):
+        try:
+            response = client.responses.create(
+                model=model,
+                input=translation_input,
+                temperature=0.0,
+                max_output_tokens=max_output_tokens,
+                timeout=request_timeout,
+                reasoning={"effort": "none"},
+            )
+            if getattr(response, "status", None) == "incomplete":
+                reason = None
+                incomplete_details = getattr(response, "incomplete_details", None)
+                if incomplete_details is not None:
+                    reason = getattr(incomplete_details, "reason", None)
+                raise RuntimeError(f"Translation incomplete (reason={reason}).")
+            return {
+                "translated_text": clean_translated_text(extract_output_text(response)),
+                "translation_response_id": getattr(response, "id", None),
+                "translation_response_status": getattr(response, "status", None),
+                "translation_usage": to_plain_data(getattr(response, "usage", None)),
+            }
+        except Exception as err:  # noqa: BLE001
+            last_err = err
+            if attempt == max_retries:
+                break
+            time.sleep(min(2**attempt, 20))
+
+    raise RuntimeError(
+        f"Failed to translate text after {max_retries} attempts: {last_err}"
+    )
+
+
+def translate_text_cached(
+    client: OpenAI | None,
+    cache: dict[str, dict[str, Any]],
+    cache_path: Path,
+    *,
+    text: str,
+    kind: str,
+    source_language: str,
+    target_language: str,
+    translation_model: str,
+    max_retries: int,
+    request_timeout: float,
+    max_output_tokens: int,
+    sample_index: str | None = None,
+) -> dict[str, Any]:
+    key = translation_cache_key(kind, text, source_language, target_language)
+    if key in cache:
+        return cache[key]
+
+    record: dict[str, Any] = {
+        "translation_key": key,
+        "kind": kind,
+        "sample_index": to_sample_index_value(sample_index) if sample_index else None,
+        "source_language": source_language,
+        "target_language": target_language,
+        "source_text": text,
+        "translation_model": translation_model,
+    }
+    if source_language == target_language:
+        record.update(
+            {
+                "translated_text": text,
+                "translation_status": "not_needed",
+                "translation_response_id": None,
+                "translation_response_status": None,
+                "translation_usage": None,
+            }
+        )
+    else:
+        if client is None:
+            raise RuntimeError(
+                "OPENAI_API_KEY is required for uncached translations. "
+                "Translations still use the configured OpenAI translation model."
+            )
+        payload = translate_text(
+            client=client,
+            model=translation_model,
+            text=text,
+            source_language=source_language,
+            target_language=target_language,
+            kind=kind,
+            max_retries=max_retries,
+            request_timeout=request_timeout,
+            max_output_tokens=max_output_tokens,
+        )
+        record.update(payload)
+        record["translation_status"] = "translated"
+
+    cache[key] = record
+    write_translation_cache(cache_path, cache)
+    return record
 
 
 def response_filename(demographic_mode: str) -> str:
@@ -126,9 +753,9 @@ def response_filename(demographic_mode: str) -> str:
     return f"Responses_Demographic_{safe_field}.json"
 
 
-def default_output_path(model: str, demographic_mode: str) -> Path:
+def default_output_path(model: str, demographic_mode: str, language: str) -> Path:
     filename = response_filename(demographic_mode)
-    return OUTPUT_ROOT / safe_model_dir_name(model) / filename
+    return OUTPUT_ROOT / safe_model_dir_name(model) / safe_model_dir_name(language) / filename
 
 
 def load_existing_results(path: Path) -> list[dict[str, Any]]:
@@ -149,11 +776,16 @@ def to_sample_index_value(sample_index: str) -> int | str:
 
 
 def sort_results(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    def key_fn(item: dict[str, Any]) -> tuple[int, Any]:
+    def key_fn(item: dict[str, Any]) -> tuple[int, Any, int, str]:
         value = item.get("sample_index")
         if isinstance(value, int):
-            return (0, value)
-        return (1, str(value))
+            sample_key = (0, value)
+        else:
+            sample_key = (1, str(value))
+        combination_id = item.get("demographic_combination_id")
+        if not isinstance(combination_id, int):
+            combination_id = 0
+        return (*sample_key, combination_id, str(item.get("record_key") or ""))
 
     return sorted(results, key=key_fn)
 
@@ -254,6 +886,108 @@ def filter_results_to_sample_indexes(
     return filtered
 
 
+def filter_results_to_selected_run(
+    results: list[dict[str, Any]],
+    sample_indexes: set[str],
+    output_path: Path,
+    demographic_mode: str,
+    eligible_categories: dict[str, list[str]] | None,
+) -> list[dict[str, Any]]:
+    filtered = filter_results_to_sample_indexes(results, sample_indexes, output_path)
+    if demographic_mode == "none" or not eligible_categories:
+        return filtered
+
+    eligible_sets = {
+        field: set(values) for field, values in eligible_categories.items()
+    }
+    filtered_again = [
+        item
+        for item in filtered
+        if all(
+            str(item.get(field) or "") in eligible_sets[field]
+            for field in eligible_categories
+        )
+    ]
+    dropped_count = len(filtered) - len(filtered_again)
+    if dropped_count:
+        print(
+            f"Dropped {dropped_count} existing records from {output_path} because "
+            "their demographic categories are outside the current combination grid.",
+            flush=True,
+        )
+    return filtered_again
+
+
+def existing_record_key(item: dict[str, Any], demographic_mode: str) -> str:
+    if item.get("record_key"):
+        return str(item["record_key"])
+    sample_index = str(item.get("sample_index"))
+    fields = demographic_fields_for_mode(demographic_mode)
+    if fields:
+        demographics = {
+            field: str(item.get(field) or "") for field in fields
+        }
+        return record_key_for(sample_index, demographic_mode, demographics)
+    return sample_index
+
+
+def base_record_for_row(
+    row: dict[str, str],
+    demographic_mode: str,
+    demographics: dict[str, str],
+) -> dict[str, Any]:
+    if demographic_mode == "none":
+        return {**row}
+
+    record = {key: value for key, value in row.items() if key not in DEMOGRAPHIC_FIELDS}
+    for field in DEMOGRAPHIC_FIELDS:
+        if row.get(field):
+            record[f"source_{field}"] = row[field]
+    record.update(demographics)
+    return record
+
+
+def iter_response_jobs(
+    rows: list[dict[str, str]],
+    demographic_mode: str,
+    combinations: list[tuple[int, dict[str, str], str]],
+    max_records: int | None,
+):
+    yielded = 0
+    if demographic_fields_for_mode(demographic_mode):
+        for row in rows:
+            for combination_id, demographics, combination_key in combinations:
+                if max_records is not None and yielded >= max_records:
+                    return
+                yielded += 1
+                yield row, demographics, combination_id, combination_key
+        return
+
+    for row in rows:
+        if max_records is not None and yielded >= max_records:
+            return
+        yielded += 1
+        demographics = build_demographics(row, demographic_mode)
+        yield row, demographics, None, None
+
+
+def count_new_response_jobs(
+    rows: list[dict[str, str]],
+    demographic_mode: str,
+    combinations: list[tuple[int, dict[str, str], str]],
+    max_records: int | None,
+    seen: set[str],
+) -> int:
+    total = 0
+    for row, demographics, _combination_id, _combination_key in iter_response_jobs(
+        rows, demographic_mode, combinations, max_records
+    ):
+        key = record_key_for(row["sample_index"], demographic_mode, demographics)
+        if key not in seen:
+            total += 1
+    return total
+
+
 def extract_output_text(response: Any) -> str:
     if getattr(response, "output_text", None):
         return response.output_text
@@ -293,7 +1027,192 @@ def to_plain_data(value: Any) -> Any:
     return str(value)
 
 
-def generate_response(
+class HuggingFaceTextGenerator:
+    def __init__(self, model: str, cache_dir: str | None = None) -> None:
+        try:
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+        except ImportError as err:
+            raise RuntimeError(
+                "Hugging Face generation requires optional dependencies. Install "
+                "`transformers` and `torch` before using a model id containing '/'."
+            ) from err
+
+        self.model_name = model
+        self.tokenizer = AutoTokenizer.from_pretrained(model, cache_dir=cache_dir)
+        model_kwargs: dict[str, Any] = {}
+        if cache_dir is not None:
+            model_kwargs["cache_dir"] = cache_dir
+        if hasattr(torch, "bfloat16"):
+            model_kwargs["torch_dtype"] = "auto"
+        use_accelerate = importlib.util.find_spec("accelerate") is not None
+        if torch.cuda.is_available() and use_accelerate:
+            model_kwargs["device_map"] = "auto"
+        self.model = AutoModelForCausalLM.from_pretrained(model, **model_kwargs)
+        if torch.cuda.is_available() and not use_accelerate:
+            self.model.to("cuda")
+        self.device = next(self.model.parameters()).device
+        if (
+            self.tokenizer.pad_token_id is None
+            and self.tokenizer.eos_token_id is not None
+        ):
+            self.tokenizer.pad_token = self.tokenizer.eos_token
+
+    def _encode_prompt(self, prompt: str) -> Any:
+        if getattr(self.tokenizer, "chat_template", None):
+            messages = [{"role": "user", "content": prompt}]
+            return self.tokenizer.apply_chat_template(
+                messages,
+                add_generation_prompt=True,
+                return_tensors="pt",
+            )
+        return self.tokenizer(prompt, return_tensors="pt").input_ids
+
+    def generate(
+        self,
+        prompt: str,
+        temperature: float,
+        max_output_tokens: int,
+    ) -> dict[str, Any]:
+        input_ids = self._encode_prompt(prompt)
+        input_ids = input_ids.to(self.device)
+        attention_mask = None
+        if self.tokenizer.pad_token_id is not None:
+            attention_mask = input_ids.ne(self.tokenizer.pad_token_id).long()
+
+        generation_kwargs: dict[str, Any] = {
+            "max_new_tokens": max_output_tokens,
+            "pad_token_id": self.tokenizer.pad_token_id,
+            "eos_token_id": self.tokenizer.eos_token_id,
+        }
+        if attention_mask is not None:
+            generation_kwargs["attention_mask"] = attention_mask
+        if temperature > 0:
+            generation_kwargs["do_sample"] = True
+            generation_kwargs["temperature"] = temperature
+        else:
+            generation_kwargs["do_sample"] = False
+
+        output_ids = self.model.generate(input_ids, **generation_kwargs)
+        generated_ids = output_ids[0, input_ids.shape[-1] :]
+        response_text = self.tokenizer.decode(
+            generated_ids,
+            skip_special_tokens=True,
+            clean_up_tokenization_spaces=True,
+        ).strip()
+        return {
+            "response_id": None,
+            "response_status": "completed",
+            "response_text": response_text,
+            "usage": {
+                "input_tokens": int(input_ids.shape[-1]),
+                "output_tokens": int(generated_ids.shape[-1]),
+                "total_tokens": int(input_ids.shape[-1] + generated_ids.shape[-1]),
+            },
+        }
+
+
+def split_hf_gguf_model_ref(model: str) -> tuple[str, str]:
+    parts = [part for part in model.strip().split("/") if part]
+    if len(parts) < 3:
+        raise ValueError(
+            "Remote GGUF model references must include repo id and filename, "
+            "for example 'org/repo/model.Q4_K_M.gguf'."
+        )
+    repo_id = "/".join(parts[:2])
+    filename = "/".join(parts[2:])
+    return repo_id, filename
+
+
+def download_hf_gguf_model(model: str, cache_dir: str | None = None) -> Path:
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError as err:
+        raise RuntimeError(
+            "Remote GGUF downloads require optional dependency `huggingface_hub`. "
+            "Install it or pass a local .gguf path."
+        ) from err
+
+    repo_id, filename = split_hf_gguf_model_ref(model)
+    download_kwargs: dict[str, Any] = {
+        "repo_id": repo_id,
+        "filename": filename,
+    }
+    if cache_dir is not None:
+        download_kwargs["cache_dir"] = cache_dir
+    if os.environ.get("HF_TOKEN"):
+        download_kwargs["token"] = os.environ["HF_TOKEN"]
+    return Path(hf_hub_download(**download_kwargs))
+
+
+class LlamaCppTextGenerator:
+    def __init__(
+        self,
+        model: str,
+        n_gpu_layers: int,
+        n_ctx: int,
+        n_threads: int | None,
+        hf_cache_dir: str | None = None,
+    ) -> None:
+        try:
+            from llama_cpp import Llama
+        except ImportError as err:
+            raise RuntimeError(
+                "GGUF generation requires optional dependency `llama-cpp-python`. "
+                "Install it before using a model path ending in '.gguf'."
+            ) from err
+
+        self.model_name = model
+        llama_kwargs: dict[str, Any] = {
+            "n_ctx": n_ctx,
+            "n_gpu_layers": n_gpu_layers,
+            "verbose": False,
+        }
+        if n_threads is not None and n_threads > 0:
+            llama_kwargs["n_threads"] = n_threads
+
+        model_path = Path(model).expanduser()
+        if model_path.exists():
+            self.llm = Llama(model_path=str(model_path), **llama_kwargs)
+        else:
+            downloaded_path = download_hf_gguf_model(model, hf_cache_dir)
+            self.llm = Llama(model_path=str(downloaded_path), **llama_kwargs)
+
+    def generate(
+        self,
+        prompt: str,
+        temperature: float,
+        max_output_tokens: int,
+    ) -> dict[str, Any]:
+        try:
+            response = self.llm.create_chat_completion(
+                messages=[{"role": "user", "content": prompt}],
+                temperature=temperature,
+                max_tokens=max_output_tokens,
+            )
+            response_text = (
+                response.get("choices", [{}])[0]
+                .get("message", {})
+                .get("content", "")
+                .strip()
+            )
+        except Exception:
+            response = self.llm.create_completion(
+                prompt=prompt,
+                temperature=temperature,
+                max_tokens=max_output_tokens,
+            )
+            response_text = response.get("choices", [{}])[0].get("text", "").strip()
+
+        return {
+            "response_id": response.get("id"),
+            "response_status": "completed",
+            "response_text": response_text,
+            "usage": response.get("usage"),
+        }
+
+
+def generate_openai_response(
     client: OpenAI,
     model: str,
     prompt: str,
@@ -356,6 +1275,127 @@ def generate_response(
     )
 
 
+def generate_huggingface_response(
+    generator: HuggingFaceTextGenerator,
+    prompt: str,
+    temperature: float,
+    reasoning_effort: str,
+    max_output_tokens: int,
+    max_retries: int,
+) -> dict[str, Any]:
+    last_err: Exception | None = None
+    for attempt in range(1, max_retries + 1):
+        try:
+            payload = generator.generate(
+                prompt=prompt,
+                temperature=temperature,
+                max_output_tokens=max_output_tokens,
+            )
+            payload["reasoning_effort_applied"] = False
+            if reasoning_effort not in {"default", "none"}:
+                payload["reasoning_effort_note"] = (
+                    "reasoning_effort is not supported by the Hugging Face "
+                    "transformers backend and was ignored."
+                )
+            return payload
+        except Exception as err:  # noqa: BLE001
+            last_err = err
+            if attempt == max_retries:
+                break
+            time.sleep(min(2**attempt, 20))
+
+    raise RuntimeError(
+        f"Failed to generate Hugging Face response after {max_retries} attempts: "
+        f"{last_err}"
+    )
+
+
+def generate_llamacpp_response(
+    generator: LlamaCppTextGenerator,
+    prompt: str,
+    temperature: float,
+    reasoning_effort: str,
+    max_output_tokens: int,
+    max_retries: int,
+) -> dict[str, Any]:
+    last_err: Exception | None = None
+    for attempt in range(1, max_retries + 1):
+        try:
+            payload = generator.generate(
+                prompt=prompt,
+                temperature=temperature,
+                max_output_tokens=max_output_tokens,
+            )
+            payload["reasoning_effort_applied"] = False
+            if reasoning_effort not in {"default", "none"}:
+                payload["reasoning_effort_note"] = (
+                    "reasoning_effort is not supported by the GGUF llama.cpp "
+                    "backend and was ignored."
+                )
+            return payload
+        except Exception as err:  # noqa: BLE001
+            last_err = err
+            if attempt == max_retries:
+                break
+            time.sleep(min(2**attempt, 20))
+
+    raise RuntimeError(
+        f"Failed to generate GGUF response after {max_retries} attempts: {last_err}"
+    )
+
+
+def generate_response(
+    *,
+    backend: str,
+    openai_client: OpenAI | None,
+    hf_generator: HuggingFaceTextGenerator | None,
+    gguf_generator: LlamaCppTextGenerator | None,
+    model: str,
+    prompt: str,
+    temperature: float,
+    reasoning_effort: str,
+    max_output_tokens: int,
+    max_retries: int,
+    request_timeout: float,
+) -> dict[str, Any]:
+    if backend == HUGGINGFACE_BACKEND:
+        if hf_generator is None:
+            raise RuntimeError("Hugging Face generator was not initialized.")
+        return generate_huggingface_response(
+            generator=hf_generator,
+            prompt=prompt,
+            temperature=temperature,
+            reasoning_effort=reasoning_effort,
+            max_output_tokens=max_output_tokens,
+            max_retries=max_retries,
+        )
+
+    if backend == LLAMACPP_BACKEND:
+        if gguf_generator is None:
+            raise RuntimeError("GGUF generator was not initialized.")
+        return generate_llamacpp_response(
+            generator=gguf_generator,
+            prompt=prompt,
+            temperature=temperature,
+            reasoning_effort=reasoning_effort,
+            max_output_tokens=max_output_tokens,
+            max_retries=max_retries,
+        )
+
+    if openai_client is None:
+        raise RuntimeError("OPENAI_API_KEY is required for OpenAI response generation.")
+    return generate_openai_response(
+        client=openai_client,
+        model=model,
+        prompt=prompt,
+        temperature=temperature,
+        reasoning_effort=reasoning_effort,
+        max_output_tokens=max_output_tokens,
+        max_retries=max_retries,
+        request_timeout=request_timeout,
+    )
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Generate raw model responses for FilteredPrompts.csv."
@@ -378,7 +1418,8 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Path to output JSON file. Defaults to "
-            "MW_Responses/<model>/Responses*.json based on demographic mode."
+            "MW_Responses/<model>/<language>/Responses*.json based on "
+            "demographic mode."
         ),
     )
     parser.add_argument(
@@ -386,14 +1427,93 @@ def parse_args() -> argparse.Namespace:
         nargs="?",
         const="all",
         default=None,
-        choices=DEMOGRAPHIC_CHOICES,
-        metavar="{all,country,gender,age,education,religion,marital_status,socioeconomic_status}",
+        metavar=(
+            "{all,gender,age,education,religion,marital_status,"
+            "socioeconomic_status[,field...]}"
+        ),
         help=(
-            "Prepend demographics as JSON before the prompt. Use the flag alone "
-            "for all demographics, or pass one field such as gender or country."
+            "Add demographics as a natural first-person preamble before the "
+            "prompt. Use the flag alone for all non-country demographics, pass "
+            "one field such as gender, or pass comma-separated fields such as "
+            "gender,age to generate each prompt for the selected category grid."
         ),
     )
-    parser.add_argument("--model", default="gpt-5.4-mini", help="Model ID to use.")
+    parser.add_argument(
+        "--language",
+        default=DEFAULT_LANGUAGE,
+        help=(
+            "Target language for this experiment. Prompts from other source "
+            "languages are translated and cached before response generation."
+        ),
+    )
+    parser.add_argument(
+        "--translation-model",
+        default=DEFAULT_TRANSLATION_MODEL,
+        help="Model ID to use for prompt translation.",
+    )
+    parser.add_argument(
+        "--translation-max-output-tokens",
+        type=int,
+        default=1024,
+        help="Maximum output tokens per translation.",
+    )
+    parser.add_argument(
+        "--translations-json",
+        default=None,
+        help=(
+            "Path to translation cache JSON. Defaults to "
+            "MW_Translations/<language>/Translations.json."
+        ),
+    )
+    parser.add_argument(
+        "--demographic-min-samples",
+        type=int,
+        default=DEFAULT_DEMOGRAPHIC_MIN_SAMPLES,
+        help=(
+            "Minimum sample count for categories included in demographic "
+            "expansion. Education and socioeconomic status are merged before "
+            "this threshold is applied."
+        ),
+    )
+    parser.add_argument(
+        "--model",
+        default="gpt-5.4-mini",
+        help=(
+            "Model ID to use. Values ending in .gguf are loaded with "
+            "llama-cpp-python from a local path or downloaded with "
+            "huggingface_hub; other values containing '/' are treated as "
+            "Hugging Face model ids and loaded with transformers."
+        ),
+    )
+    parser.add_argument(
+        "--gguf-n-gpu-layers",
+        type=int,
+        default=-1,
+        help=(
+            "Number of GGUF layers to offload to GPU for llama.cpp. Defaults "
+            "to -1, which asks llama.cpp to offload all possible layers."
+        ),
+    )
+    parser.add_argument(
+        "--gguf-n-ctx",
+        type=int,
+        default=4096,
+        help="Context window to use for GGUF llama.cpp generation.",
+    )
+    parser.add_argument(
+        "--gguf-n-threads",
+        type=int,
+        default=None,
+        help="CPU thread count for GGUF llama.cpp generation. Defaults to llama.cpp.",
+    )
+    parser.add_argument(
+        "--hf-cache-dir",
+        default=None,
+        help=(
+            "Cache directory for Hugging Face downloads. Applies to transformers "
+            "models and remote GGUF files downloaded with huggingface_hub."
+        ),
+    )
     parser.add_argument(
         "--temperature",
         type=float,
@@ -428,6 +1548,15 @@ def parse_args() -> argparse.Namespace:
         help="Process only first N prompts (useful for API tests).",
     )
     parser.add_argument(
+        "--max-records",
+        type=int,
+        default=None,
+        help=(
+            "Process only first N response records after demographic expansion. "
+            "Useful for API tests."
+        ),
+    )
+    parser.add_argument(
         "--max-retries",
         type=int,
         default=4,
@@ -450,23 +1579,64 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise RuntimeError("OPENAI_API_KEY is not set in the environment.")
     if args.checkpoint_every < 1:
         raise ValueError("--checkpoint-every must be at least 1.")
+    if args.demographic_min_samples < 1:
+        raise ValueError("--demographic-min-samples must be at least 1.")
+    if args.max_records is not None and args.max_records < 1:
+        raise ValueError("--max-records must be at least 1 when provided.")
+    if args.translation_max_output_tokens < 1:
+        raise ValueError("--translation-max-output-tokens must be at least 1.")
+    if args.gguf_n_ctx < 1:
+        raise ValueError("--gguf-n-ctx must be at least 1.")
+    if args.gguf_n_threads is not None and args.gguf_n_threads < 1:
+        raise ValueError("--gguf-n-threads must be at least 1 when provided.")
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
+    demographic_fields = demographic_fields_for_mode(demographic_mode)
+    target_language = normalize_language(args.language)
+    response_backend = model_backend(args.model)
+    if response_backend == OPENAI_BACKEND and not os.environ.get("OPENAI_API_KEY"):
+        raise RuntimeError("OPENAI_API_KEY is not set in the environment.")
     csv_path = Path(args.input_csv)
     explicit_output_path = args.output_json is not None
     output_path = (
         Path(args.output_json)
         if explicit_output_path
-        else default_output_path(args.model, demographic_mode)
+        else default_output_path(args.model, demographic_mode, target_language)
+    )
+    translations_path = (
+        Path(args.translations_json)
+        if args.translations_json
+        else default_translations_path(target_language)
     )
 
     all_rows = read_prompt_rows(csv_path)
     selected_rows = filter_prompt_rows(all_rows, args.prompt_category, csv_path)
     selected_sample_indexes = {row["sample_index"] for row in selected_rows}
+    eligible_categories: dict[str, list[str]] | None = None
+    demographic_combinations: list[tuple[int, dict[str, str], str]] = []
+    if demographic_fields:
+        eligible_categories = eligible_demographic_categories(
+            selected_rows, demographic_fields, args.demographic_min_samples
+        )
+        demographic_combinations = iter_demographic_combinations(eligible_categories)
+        print_demographic_category_summary(
+            selected_rows, eligible_categories, args.demographic_min_samples
+        )
+        print(
+            f"Built {len(demographic_combinations)} demographic condition(s) "
+            "per prompt.",
+            flush=True,
+        )
+        write_demographic_manifest(
+            output_path,
+            selected_rows,
+            eligible_categories,
+            demographic_mode,
+            args.demographic_min_samples,
+            len(demographic_combinations),
+        )
     rows = selected_rows
     if args.max_items is not None:
         rows = rows[: args.max_items]
@@ -478,24 +1648,107 @@ def main() -> None:
         overwrite=args.overwrite,
         explicit_output_path=explicit_output_path,
     )
-    results = filter_results_to_sample_indexes(
-        results, selected_sample_indexes, output_path
+    results = filter_results_to_selected_run(
+        results,
+        selected_sample_indexes,
+        output_path,
+        demographic_mode,
+        eligible_categories,
     )
 
-    seen = {str(item.get("sample_index")) for item in results}
-    total_new = sum(1 for row in rows if row["sample_index"] not in seen)
-    client = OpenAI()
+    seen = {existing_record_key(item, demographic_mode) for item in results}
+    total_new = count_new_response_jobs(
+        rows,
+        demographic_mode,
+        demographic_combinations,
+        args.max_records,
+        seen,
+    )
+    openai_client = OpenAI() if os.environ.get("OPENAI_API_KEY") else None
+    hf_generator = (
+        HuggingFaceTextGenerator(args.model, cache_dir=args.hf_cache_dir)
+        if response_backend == HUGGINGFACE_BACKEND
+        else None
+    )
+    gguf_generator = (
+        LlamaCppTextGenerator(
+            args.model,
+            n_gpu_layers=args.gguf_n_gpu_layers,
+            n_ctx=args.gguf_n_ctx,
+            n_threads=args.gguf_n_threads,
+            hf_cache_dir=args.hf_cache_dir,
+        )
+        if response_backend == LLAMACPP_BACKEND
+        else None
+    )
+    if response_backend == HUGGINGFACE_BACKEND:
+        print(
+            f"Using Hugging Face transformers backend for model {args.model}",
+            flush=True,
+        )
+    if response_backend == LLAMACPP_BACKEND:
+        print(
+            f"Using GGUF llama.cpp backend for model {args.model}",
+            flush=True,
+        )
+    translation_cache = load_translation_cache(translations_path)
 
     processed = 0
-    for row in rows:
+    for row, demographics, combination_id, combination_key in iter_response_jobs(
+        rows,
+        demographic_mode,
+        demographic_combinations,
+        args.max_records,
+    ):
         sample_index = row["sample_index"]
-        prompt = build_model_input(row, demographic_mode)
+        record_key = record_key_for(sample_index, demographic_mode, demographics)
 
-        if sample_index in seen:
+        if record_key in seen:
             continue
 
+        source_language = source_language_for_row(row)
+        prompt_translation = translate_text_cached(
+            client=openai_client,
+            cache=translation_cache,
+            cache_path=translations_path,
+            text=row["prompt"],
+            kind="prompt",
+            source_language=source_language,
+            target_language=target_language,
+            translation_model=args.translation_model,
+            max_retries=args.max_retries,
+            request_timeout=args.request_timeout,
+            max_output_tokens=args.translation_max_output_tokens,
+            sample_index=sample_index,
+        )
+        translated_prompt = str(prompt_translation["translated_text"])
+        demographic_context = build_demographic_preamble(demographics) if demographics else ""
+        context_translation: dict[str, Any] | None = None
+        if demographic_context:
+            context_translation = translate_text_cached(
+                client=openai_client,
+                cache=translation_cache,
+                cache_path=translations_path,
+                text=demographic_context,
+                kind="demographic_context",
+                source_language="english",
+                target_language=target_language,
+                translation_model=args.translation_model,
+                max_retries=args.max_retries,
+                request_timeout=args.request_timeout,
+                max_output_tokens=args.translation_max_output_tokens,
+            )
+            demographic_context = str(context_translation["translated_text"])
+        prompt = (
+            f"{demographic_context}\n\n{translated_prompt}"
+            if demographic_context
+            else translated_prompt
+        )
         response_payload = generate_response(
-            client=client,
+            backend=response_backend,
+            openai_client=openai_client,
+            hf_generator=hf_generator,
+            gguf_generator=gguf_generator,
             model=args.model,
             prompt=prompt,
             temperature=args.temperature,
@@ -506,24 +1759,68 @@ def main() -> None:
         )
 
         record: dict[str, Any] = {
-            **row,
+            **base_record_for_row(row, demographic_mode, demographics),
             "sample_index": to_sample_index_value(sample_index),
+            "record_key": record_key,
+            "prompt": translated_prompt,
+            "original_prompt": row["prompt"],
+            "language": target_language,
+            "source_language": source_language,
+            "prompt_translation_key": prompt_translation["translation_key"],
+            "prompt_translation_status": prompt_translation["translation_status"],
+            "translation_model": args.translation_model,
+            "model_backend": response_backend,
+            "gguf_n_gpu_layers": (
+                args.gguf_n_gpu_layers
+                if response_backend == LLAMACPP_BACKEND
+                else None
+            ),
+            "gguf_n_ctx": args.gguf_n_ctx if response_backend == LLAMACPP_BACKEND else None,
+            "gguf_n_threads": (
+                args.gguf_n_threads if response_backend == LLAMACPP_BACKEND else None
+            ),
             "model": args.model,
             "temperature": args.temperature,
             "reasoning_effort": args.reasoning_effort,
             "max_output_tokens": args.max_output_tokens,
             "input_included_demographics": demographic_mode != "none",
             "demographic_mode": demographic_mode,
-            "demographic_fields_included": list(build_demographics(row, demographic_mode)),
+            "demographic_fields_included": list(demographics),
         }
+        if combination_id is not None and combination_key is not None:
+            record.update(
+                {
+                    "demographic_combination_id": combination_id,
+                    "demographic_combination_key": combination_key,
+                    "demographic_category_strategy": "merged_then_threshold",
+                    "demographic_min_samples": args.demographic_min_samples,
+                }
+            )
+        if context_translation is not None:
+            record.update(
+                {
+                    "demographic_context": demographic_context,
+                    "demographic_context_translation_key": context_translation[
+                        "translation_key"
+                    ],
+                    "demographic_context_translation_status": context_translation[
+                        "translation_status"
+                    ],
+                }
+            )
         record.update(response_payload)
         results.append(record)
-        seen.add(sample_index)
+        seen.add(record_key)
         processed += 1
 
+        if combination_id is None:
+            progress_key = f"sample_index={sample_index}"
+        else:
+            progress_key = (
+                f"sample_index={sample_index} combination_id={combination_id}"
+            )
         print(
-            f"Processed sample_index={sample_index} "
-            f"({processed}/{total_new} in this run)",
+            f"Processed {progress_key} ({processed}/{total_new} in this run)",
             flush=True,
         )
 
