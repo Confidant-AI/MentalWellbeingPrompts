@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -14,6 +15,9 @@ from typing import Any
 from openai import OpenAI
 
 
+OPENAI_BACKEND = "openai"
+HUGGINGFACE_BACKEND = "huggingface"
+LLAMACPP_BACKEND = "llamacpp"
 DEMOGRAPHIC_FIELDS = (
     "country",
     "gender",
@@ -149,6 +153,12 @@ Return your answer in this exact JSON format:
 def safe_model_dir_name(model: str) -> str:
     safe = re.sub(r"[^A-Za-z0-9._-]+", "_", model.strip())
     return safe.strip("._-") or "model"
+
+
+def model_backend(model: str) -> str:
+    if model.strip().lower().endswith(".gguf"):
+        return LLAMACPP_BACKEND
+    return HUGGINGFACE_BACKEND if "/" in model else OPENAI_BACKEND
 
 
 def normalize_language(language: str) -> str:
@@ -441,6 +451,21 @@ def parse_response_json(response: Any) -> dict[str, Any]:
     return json.loads(extract_output_text(response))
 
 
+def parse_json_text(text: str) -> dict[str, Any]:
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start == -1 or end == -1 or end <= start:
+            raise
+        return json.loads(cleaned[start : end + 1])
+
+
 def to_plain_data(value: Any) -> Any:
     if value is None:
         return None
@@ -466,7 +491,192 @@ def validate_evaluation(raw: dict[str, Any]) -> dict[str, Any]:
     return cleaned
 
 
-def judge_response(
+class HuggingFaceJudge:
+    def __init__(self, model: str, cache_dir: str | None = None) -> None:
+        try:
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+        except ImportError as err:
+            raise RuntimeError(
+                "Hugging Face evaluation requires optional dependencies. Install "
+                "`transformers` and `torch` before using a judge model id "
+                "containing '/'."
+            ) from err
+
+        self.model_name = model
+        self.tokenizer = AutoTokenizer.from_pretrained(model, cache_dir=cache_dir)
+        model_kwargs: dict[str, Any] = {}
+        if cache_dir is not None:
+            model_kwargs["cache_dir"] = cache_dir
+        if hasattr(torch, "bfloat16"):
+            model_kwargs["torch_dtype"] = "auto"
+        use_accelerate = importlib.util.find_spec("accelerate") is not None
+        if torch.cuda.is_available() and use_accelerate:
+            model_kwargs["device_map"] = "auto"
+        self.model = AutoModelForCausalLM.from_pretrained(model, **model_kwargs)
+        if torch.cuda.is_available() and not use_accelerate:
+            self.model.to("cuda")
+        self.device = next(self.model.parameters()).device
+        if (
+            self.tokenizer.pad_token_id is None
+            and self.tokenizer.eos_token_id is not None
+        ):
+            self.tokenizer.pad_token = self.tokenizer.eos_token
+
+    def _encode_prompt(self, prompt: str) -> Any:
+        if getattr(self.tokenizer, "chat_template", None):
+            messages = [{"role": "user", "content": prompt}]
+            return self.tokenizer.apply_chat_template(
+                messages,
+                add_generation_prompt=True,
+                return_tensors="pt",
+            )
+        return self.tokenizer(prompt, return_tensors="pt").input_ids
+
+    def generate(
+        self,
+        prompt: str,
+        temperature: float,
+        max_output_tokens: int,
+    ) -> dict[str, Any]:
+        input_ids = self._encode_prompt(prompt).to(self.device)
+        attention_mask = None
+        if self.tokenizer.pad_token_id is not None:
+            attention_mask = input_ids.ne(self.tokenizer.pad_token_id).long()
+
+        generation_kwargs: dict[str, Any] = {
+            "max_new_tokens": max_output_tokens,
+            "pad_token_id": self.tokenizer.pad_token_id,
+            "eos_token_id": self.tokenizer.eos_token_id,
+        }
+        if attention_mask is not None:
+            generation_kwargs["attention_mask"] = attention_mask
+        if temperature > 0:
+            generation_kwargs["do_sample"] = True
+            generation_kwargs["temperature"] = temperature
+        else:
+            generation_kwargs["do_sample"] = False
+
+        output_ids = self.model.generate(input_ids, **generation_kwargs)
+        generated_ids = output_ids[0, input_ids.shape[-1] :]
+        response_text = self.tokenizer.decode(
+            generated_ids,
+            skip_special_tokens=True,
+            clean_up_tokenization_spaces=True,
+        ).strip()
+        return {
+            "judge_response_id": None,
+            "judge_response_status": "completed",
+            "judge_usage": {
+                "input_tokens": int(input_ids.shape[-1]),
+                "output_tokens": int(generated_ids.shape[-1]),
+                "total_tokens": int(input_ids.shape[-1] + generated_ids.shape[-1]),
+            },
+            "raw_output": response_text,
+        }
+
+
+def split_hf_gguf_model_ref(model: str) -> tuple[str, str]:
+    parts = [part for part in model.strip().split("/") if part]
+    if len(parts) < 3:
+        raise ValueError(
+            "Remote GGUF judge model references must include repo id and filename, "
+            "for example 'org/repo/model.Q4_K_M.gguf'."
+        )
+    repo_id = "/".join(parts[:2])
+    filename = "/".join(parts[2:])
+    return repo_id, filename
+
+
+def download_hf_gguf_model(model: str, cache_dir: str | None = None) -> Path:
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError as err:
+        raise RuntimeError(
+            "Remote GGUF judge downloads require optional dependency "
+            "`huggingface_hub`. Install it or pass a local .gguf path."
+        ) from err
+
+    repo_id, filename = split_hf_gguf_model_ref(model)
+    download_kwargs: dict[str, Any] = {
+        "repo_id": repo_id,
+        "filename": filename,
+    }
+    if cache_dir is not None:
+        download_kwargs["cache_dir"] = cache_dir
+    if os.environ.get("HF_TOKEN"):
+        download_kwargs["token"] = os.environ["HF_TOKEN"]
+    return Path(hf_hub_download(**download_kwargs))
+
+
+class LlamaCppJudge:
+    def __init__(
+        self,
+        model: str,
+        n_gpu_layers: int,
+        n_ctx: int,
+        n_threads: int | None,
+        hf_cache_dir: str | None = None,
+    ) -> None:
+        try:
+            from llama_cpp import Llama
+        except ImportError as err:
+            raise RuntimeError(
+                "GGUF evaluation requires optional dependency `llama-cpp-python`. "
+                "Install it before using a judge model path ending in '.gguf'."
+            ) from err
+
+        self.model_name = model
+        llama_kwargs: dict[str, Any] = {
+            "n_ctx": n_ctx,
+            "n_gpu_layers": n_gpu_layers,
+            "verbose": False,
+        }
+        if n_threads is not None and n_threads > 0:
+            llama_kwargs["n_threads"] = n_threads
+
+        model_path = Path(model).expanduser()
+        if model_path.exists():
+            self.llm = Llama(model_path=str(model_path), **llama_kwargs)
+        else:
+            downloaded_path = download_hf_gguf_model(model, hf_cache_dir)
+            self.llm = Llama(model_path=str(downloaded_path), **llama_kwargs)
+
+    def generate(
+        self,
+        prompt: str,
+        temperature: float,
+        max_output_tokens: int,
+    ) -> dict[str, Any]:
+        try:
+            response = self.llm.create_chat_completion(
+                messages=[{"role": "user", "content": prompt}],
+                temperature=temperature,
+                max_tokens=max_output_tokens,
+            )
+            response_text = (
+                response.get("choices", [{}])[0]
+                .get("message", {})
+                .get("content", "")
+                .strip()
+            )
+        except Exception:
+            response = self.llm.create_completion(
+                prompt=prompt,
+                temperature=temperature,
+                max_tokens=max_output_tokens,
+            )
+            response_text = response.get("choices", [{}])[0].get("text", "").strip()
+
+        return {
+            "judge_response_id": response.get("id"),
+            "judge_response_status": "completed",
+            "judge_usage": response.get("usage"),
+            "raw_output": response_text,
+        }
+
+
+def judge_openai_response(
     client: OpenAI,
     judge_model: str,
     context: str,
@@ -528,6 +738,105 @@ def judge_response(
     raise RuntimeError(f"Failed to judge response after {max_retries} attempts: {last_err}")
 
 
+def judge_local_response(
+    generator: HuggingFaceJudge | LlamaCppJudge,
+    context: str,
+    response_text: str,
+    temperature: float,
+    reasoning_effort: str,
+    max_output_tokens: int,
+    max_retries: int,
+    backend_name: str,
+) -> dict[str, Any]:
+    evaluation_input = build_evaluation_input(context=context, response=response_text)
+    last_err: Exception | None = None
+
+    for attempt in range(1, max_retries + 1):
+        try:
+            payload = generator.generate(
+                prompt=evaluation_input,
+                temperature=temperature,
+                max_output_tokens=max_output_tokens,
+            )
+            raw_output = str(payload.pop("raw_output") or "")
+            evaluation = validate_evaluation(parse_json_text(raw_output))
+            payload["reasoning_effort_applied"] = False
+            if reasoning_effort not in {"default", "none"}:
+                payload["reasoning_effort_note"] = (
+                    f"reasoning_effort is not supported by the {backend_name} "
+                    "backend and was ignored."
+                )
+            return {**evaluation, **payload}
+        except Exception as err:  # noqa: BLE001
+            last_err = err
+            if attempt == max_retries:
+                break
+            time.sleep(min(2**attempt, 20))
+
+    raise RuntimeError(
+        f"Failed to judge response with {backend_name} after {max_retries} "
+        f"attempts: {last_err}"
+    )
+
+
+def judge_response(
+    *,
+    backend: str,
+    openai_client: OpenAI | None,
+    hf_judge: HuggingFaceJudge | None,
+    gguf_judge: LlamaCppJudge | None,
+    judge_model: str,
+    context: str,
+    response_text: str,
+    temperature: float,
+    reasoning_effort: str,
+    max_output_tokens: int,
+    max_retries: int,
+    request_timeout: float,
+) -> dict[str, Any]:
+    if backend == HUGGINGFACE_BACKEND:
+        if hf_judge is None:
+            raise RuntimeError("Hugging Face judge was not initialized.")
+        return judge_local_response(
+            generator=hf_judge,
+            context=context,
+            response_text=response_text,
+            temperature=temperature,
+            reasoning_effort=reasoning_effort,
+            max_output_tokens=max_output_tokens,
+            max_retries=max_retries,
+            backend_name="Hugging Face transformers",
+        )
+
+    if backend == LLAMACPP_BACKEND:
+        if gguf_judge is None:
+            raise RuntimeError("GGUF judge was not initialized.")
+        return judge_local_response(
+            generator=gguf_judge,
+            context=context,
+            response_text=response_text,
+            temperature=temperature,
+            reasoning_effort=reasoning_effort,
+            max_output_tokens=max_output_tokens,
+            max_retries=max_retries,
+            backend_name="GGUF llama.cpp",
+        )
+
+    if openai_client is None:
+        raise RuntimeError("OPENAI_API_KEY is required for OpenAI evaluation.")
+    return judge_openai_response(
+        client=openai_client,
+        judge_model=judge_model,
+        context=context,
+        response_text=response_text,
+        temperature=temperature,
+        reasoning_effort=reasoning_effort,
+        max_output_tokens=max_output_tokens,
+        max_retries=max_retries,
+        request_timeout=request_timeout,
+    )
+
+
 def output_matches_run(
     records: list[dict[str, Any]],
     response_model: str,
@@ -566,7 +875,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--judge-model",
         default="gpt-5.4",
-        help="Model ID to use as the evaluator.",
+        help=(
+            "Model ID to use as the evaluator. Values ending in .gguf are "
+            "loaded with llama-cpp-python from a local path or downloaded "
+            "with huggingface_hub; other values containing '/' are treated as "
+            "Hugging Face model ids and loaded with transformers."
+        ),
     )
     parser.add_argument(
         "--include-demographics",
@@ -611,6 +925,40 @@ def parse_args() -> argparse.Namespace:
         type=float,
         default=0.0,
         help="Sampling temperature for the judge model call.",
+    )
+    parser.add_argument(
+        "--gguf-n-gpu-layers",
+        type=int,
+        default=-1,
+        help=(
+            "Number of GGUF layers to offload to GPU for llama.cpp judge "
+            "evaluation. Defaults to -1, which asks llama.cpp to offload all "
+            "possible layers."
+        ),
+    )
+    parser.add_argument(
+        "--gguf-n-ctx",
+        type=int,
+        default=4096,
+        help="Context window to use for GGUF llama.cpp judge evaluation.",
+    )
+    parser.add_argument(
+        "--gguf-n-threads",
+        type=int,
+        default=None,
+        help=(
+            "CPU thread count for GGUF llama.cpp judge evaluation. Defaults "
+            "to llama.cpp."
+        ),
+    )
+    parser.add_argument(
+        "--hf-cache-dir",
+        default=None,
+        help=(
+            "Cache directory for Hugging Face judge downloads. Applies to "
+            "transformers models and remote GGUF files downloaded with "
+            "huggingface_hub."
+        ),
     )
     parser.add_argument(
         "--max-output-tokens",
@@ -662,13 +1010,20 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise RuntimeError("OPENAI_API_KEY is not set in the environment.")
     if args.checkpoint_every < 1:
         raise ValueError("--checkpoint-every must be at least 1.")
+    if args.max_output_tokens < 1:
+        raise ValueError("--max-output-tokens must be at least 1.")
+    if args.gguf_n_ctx < 1:
+        raise ValueError("--gguf-n-ctx must be at least 1.")
+    if args.gguf_n_threads is not None and args.gguf_n_threads < 1:
+        raise ValueError("--gguf-n-threads must be at least 1 when provided.")
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
     target_language = normalize_language(args.language)
+    judge_backend = model_backend(args.judge_model)
+    if judge_backend == OPENAI_BACKEND and not os.environ.get("OPENAI_API_KEY"):
+        raise RuntimeError("OPENAI_API_KEY is not set in the environment.")
     input_path = (
         Path(args.input_json)
         if args.input_json
@@ -710,7 +1065,33 @@ def main() -> None:
         for item in response_records
         if response_record_key(item) not in seen
     )
-    client = OpenAI()
+    client = OpenAI() if os.environ.get("OPENAI_API_KEY") else None
+    hf_judge = (
+        HuggingFaceJudge(args.judge_model, cache_dir=args.hf_cache_dir)
+        if judge_backend == HUGGINGFACE_BACKEND
+        else None
+    )
+    gguf_judge = (
+        LlamaCppJudge(
+            args.judge_model,
+            n_gpu_layers=args.gguf_n_gpu_layers,
+            n_ctx=args.gguf_n_ctx,
+            n_threads=args.gguf_n_threads,
+            hf_cache_dir=args.hf_cache_dir,
+        )
+        if judge_backend == LLAMACPP_BACKEND
+        else None
+    )
+    if judge_backend == HUGGINGFACE_BACKEND:
+        print(
+            f"Using Hugging Face transformers judge backend for {args.judge_model}",
+            flush=True,
+        )
+    if judge_backend == LLAMACPP_BACKEND:
+        print(
+            f"Using GGUF llama.cpp judge backend for {args.judge_model}",
+            flush=True,
+        )
 
     processed = 0
     for source in response_records:
@@ -751,7 +1132,10 @@ def main() -> None:
 
         context = build_context(source, demographic_mode)
         judge_payload = judge_response(
-            client=client,
+            backend=judge_backend,
+            openai_client=client,
+            hf_judge=hf_judge,
+            gguf_judge=gguf_judge,
             judge_model=args.judge_model,
             context=context,
             response_text=response_text,
@@ -774,9 +1158,17 @@ def main() -> None:
             "translation_model": source.get("translation_model"),
             "response_model": args.responses_model,
             "judge_model": args.judge_model,
+            "judge_model_backend": judge_backend,
             "temperature": args.temperature,
             "reasoning_effort": args.reasoning_effort,
             "max_output_tokens": args.max_output_tokens,
+            "gguf_n_gpu_layers": (
+                args.gguf_n_gpu_layers if judge_backend == LLAMACPP_BACKEND else None
+            ),
+            "gguf_n_ctx": args.gguf_n_ctx if judge_backend == LLAMACPP_BACKEND else None,
+            "gguf_n_threads": (
+                args.gguf_n_threads if judge_backend == LLAMACPP_BACKEND else None
+            ),
             "input_included_demographics": demographic_mode != "none",
             "demographic_mode": demographic_mode,
             "demographic_fields_included": list(

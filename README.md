@@ -126,6 +126,26 @@ python3 EvaluateMWResponses.py
 Prompt-only evaluations are saved as
 `MW_Evaluations/<responses-model>/<judge-model>/<language>/Evaluations.json`.
 
+The judge can also be a local Hugging Face or GGUF model. If `--judge-model`
+ends in `.gguf`, the evaluator uses `llama-cpp-python`; remote GGUF references
+are downloaded with `huggingface_hub` as `namespace/repo/filename.gguf`. If
+`--judge-model` contains `/` and does not end in `.gguf`, it is loaded with
+`transformers`.
+
+```bash
+python3 EvaluateMWResponses.py --judge-model TinyLlama/TinyLlama-1.1B-Chat-v1.0
+python3 EvaluateMWResponses.py --judge-model unsloth/gemma-4-E4B-it-GGUF/gemma-4-E4B-it-Q5_K_M.gguf
+```
+
+Local judge evaluation uses `--temperature`, `--max-output-tokens`, and
+`--hf-cache-dir`; GGUF judges also use `--gguf-n-gpu-layers`, `--gguf-n-ctx`,
+and `--gguf-n-threads`. Set `HF_TOKEN` for gated or private Hugging Face repos.
+Install optional dependencies first:
+
+```bash
+python3 -m pip install transformers torch llama-cpp-python huggingface_hub
+```
+
 To evaluate demographic responses, run:
 
 ```bash
