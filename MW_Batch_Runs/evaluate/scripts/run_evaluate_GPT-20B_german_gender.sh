@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /home/mert/MentalWellbeingPrompts
+LOG_FILE=/home/mert/MentalWellbeingPrompts/MW_Batch_Runs/evaluate/logs/run_evaluate_GPT-20B_german_gender.log
+PID_FILE=/home/mert/MentalWellbeingPrompts/MW_Batch_Runs/evaluate/pids/run_evaluate_GPT-20B_german_gender.pid
+mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$PID_FILE")"
+nohup python EvaluateMWResponses.py --responses-model GPT-20B --judge-model Gemma4-31B --language german --include-demographics gender > "$LOG_FILE" 2>&1 &
+pid=$!
+echo "$pid" > "$PID_FILE"
+echo 'Started evaluate model=GPT-20B judge=Gemma4-31B language=german demographic=gender'
+echo "PID: $pid"
+echo "Log: $LOG_FILE"

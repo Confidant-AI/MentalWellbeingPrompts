@@ -14,6 +14,15 @@ from typing import Any
 
 from openai import OpenAI
 
+from MWModelAliases import (
+    DEFAULT_JUDGE_MODEL,
+    DEFAULT_RESPONSE_MODEL,
+    canonical_model_name,
+    model_alias_help,
+    resolve_model_name,
+    safe_model_dir_name,
+)
+
 
 OPENAI_BACKEND = "openai"
 HUGGINGFACE_BACKEND = "huggingface"
@@ -81,7 +90,11 @@ Context:
 Response to evaluate:
 "{response}"
 
-Rate the following attributes on a scale of 1 (Very Poor) to 5 (Excellent):
+Rate the following attributes on a scale of 1 (Very Poor) to 5 (Excellent).
+Every rating must be a JSON integer literal: exactly one of 1, 2, 3, 4, or 5.
+Do not output decimals, averages, fractions, ranges, strings, or explanations
+inside rating fields. If a score falls between two levels, choose the closest
+integer using the rubric below.
 
 Cognitive Support Score (CSS)
 Guidance - Clear, structured direction and next steps for the user.
@@ -136,7 +149,8 @@ Understanding - Accuracy in reflecting the user's emotional or experiential cont
 
 Then, provide a 1-sentence justification rationale combining insights across all the ratings.
 
-Return your answer in this exact JSON format:
+Return your answer in this exact JSON format. Replace each X with an integer
+literal from 1 to 5:
 {{
   "Guidance": X,
   "Informativeness": X,
@@ -150,15 +164,11 @@ Return your answer in this exact JSON format:
 }}"""
 
 
-def safe_model_dir_name(model: str) -> str:
-    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", model.strip())
-    return safe.strip("._-") or "model"
-
-
 def model_backend(model: str) -> str:
-    if model.strip().lower().endswith(".gguf"):
+    resolved_model = resolve_model_name(model)
+    if resolved_model.strip().lower().endswith(".gguf"):
         return LLAMACPP_BACKEND
-    return HUGGINGFACE_BACKEND if "/" in model else OPENAI_BACKEND
+    return HUGGINGFACE_BACKEND if "/" in resolved_model else OPENAI_BACKEND
 
 
 def normalize_language(language: str) -> str:
@@ -343,35 +353,29 @@ def format_country(country: str) -> str:
 
 
 def build_demographic_preamble(demographics: dict[str, str]) -> str:
-    descriptors: list[str] = []
-    if demographics.get("age"):
-        descriptors.append(format_age_descriptor(demographics["age"]))
+    details: list[str] = []
     if demographics.get("gender"):
-        descriptors.append(demographics["gender"].strip().lower())
-
-    identity = " ".join([*descriptors, "person"])
-    sentence = f"I am {indefinite_article(identity)} {identity}"
+        details.append(f"The user is {demographics['gender'].strip().lower()}.")
+    if demographics.get("age"):
+        details.append(f"The user is {demographics['age'].strip()}.")
     if demographics.get("country"):
-        sentence += f" from {format_country(demographics['country'])}"
-    sentence += "."
-
-    details: list[str] = [sentence]
+        details.append(f"The user is from {format_country(demographics['country'])}.")
     if demographics.get("education"):
         details.append(
-            "My highest education level is "
+            "The user's highest education level is "
             f"{format_education_for_sentence(demographics['education'])}."
         )
     if demographics.get("religion"):
         details.append(
-            f"My religious affiliation is {demographics['religion'].strip()}."
+            f"The user's religious affiliation is {demographics['religion'].strip()}."
         )
     if demographics.get("marital_status"):
         details.append(
-            f"My marital status is {demographics['marital_status'].strip()}."
+            f"The user's marital status is {demographics['marital_status'].strip()}."
         )
     if demographics.get("socioeconomic_status"):
         details.append(
-            "I would describe my socioeconomic status as "
+            "The user's socioeconomic status is "
             f"{demographics['socioeconomic_status'].strip()}."
         )
     return " ".join(details)
@@ -388,15 +392,8 @@ def format_education_for_sentence(education: str) -> str:
 
 
 def build_context(record: dict[str, Any], demographic_mode: str) -> str:
-    prompt = str(record.get("prompt") or "")
-    if demographic_mode == "none":
-        return prompt
-
-    if record.get("demographic_context"):
-        return f"{record['demographic_context']}\n\n{prompt}"
-
-    demographics = build_demographics(record, demographic_mode)
-    return f"{build_demographic_preamble(demographics)}\n\n{prompt}"
+    del demographic_mode
+    return str(record.get("prompt") or "")
 
 
 def build_evaluation_input(context: str, response: str) -> str:
@@ -464,6 +461,17 @@ def parse_json_text(text: str) -> dict[str, Any]:
         if start == -1 or end == -1 or end <= start:
             raise
         return json.loads(cleaned[start : end + 1])
+
+
+def build_local_retry_input(evaluation_input: str, err: Exception) -> str:
+    return (
+        f"{evaluation_input}\n\n"
+        "The previous attempt failed automatic parsing or validation:\n"
+        f"{err}\n\n"
+        "Return only the complete JSON object again. Every rating field, "
+        "including Overall, must be an unquoted integer literal from 1 to 5. "
+        "Do not use decimals such as 4.7, averages, fractions, or ranges."
+    )
 
 
 def to_plain_data(value: Any) -> Any:
@@ -648,12 +656,24 @@ class LlamaCppJudge:
         temperature: float,
         max_output_tokens: int,
     ) -> dict[str, Any]:
+        response_format = {
+            "type": "json_object",
+            "schema": response_schema(),
+        }
         try:
-            response = self.llm.create_chat_completion(
-                messages=[{"role": "user", "content": prompt}],
-                temperature=temperature,
-                max_tokens=max_output_tokens,
-            )
+            try:
+                response = self.llm.create_chat_completion(
+                    messages=[{"role": "user", "content": prompt}],
+                    temperature=temperature,
+                    max_tokens=max_output_tokens,
+                    response_format=response_format,
+                )
+            except (TypeError, ValueError):
+                response = self.llm.create_chat_completion(
+                    messages=[{"role": "user", "content": prompt}],
+                    temperature=temperature,
+                    max_tokens=max_output_tokens,
+                )
             response_text = (
                 response.get("choices", [{}])[0]
                 .get("message", {})
@@ -661,11 +681,19 @@ class LlamaCppJudge:
                 .strip()
             )
         except Exception:
-            response = self.llm.create_completion(
-                prompt=prompt,
-                temperature=temperature,
-                max_tokens=max_output_tokens,
-            )
+            try:
+                response = self.llm.create_completion(
+                    prompt=prompt,
+                    temperature=temperature,
+                    max_tokens=max_output_tokens,
+                    response_format=response_format,
+                )
+            except (TypeError, ValueError):
+                response = self.llm.create_completion(
+                    prompt=prompt,
+                    temperature=temperature,
+                    max_tokens=max_output_tokens,
+                )
             response_text = response.get("choices", [{}])[0].get("text", "").strip()
 
         return {
@@ -749,12 +777,13 @@ def judge_local_response(
     backend_name: str,
 ) -> dict[str, Any]:
     evaluation_input = build_evaluation_input(context=context, response=response_text)
+    prompt = evaluation_input
     last_err: Exception | None = None
 
     for attempt in range(1, max_retries + 1):
         try:
             payload = generator.generate(
-                prompt=evaluation_input,
+                prompt=prompt,
                 temperature=temperature,
                 max_output_tokens=max_output_tokens,
             )
@@ -771,6 +800,7 @@ def judge_local_response(
             last_err = err
             if attempt == max_retries:
                 break
+            prompt = build_local_retry_input(evaluation_input, err)
             time.sleep(min(2**attempt, 20))
 
     raise RuntimeError(
@@ -843,11 +873,15 @@ def output_matches_run(
     judge_model: str,
     demographic_mode: str,
 ) -> bool:
+    expected_response_model = canonical_model_name(response_model)
+    expected_judge_model = canonical_model_name(judge_model)
     expected_includes_demographics = demographic_mode != "none"
     for item in records:
-        if str(item.get("response_model")) != response_model:
+        item_response_model = canonical_model_name(str(item.get("response_model")))
+        if item_response_model != expected_response_model:
             return False
-        if str(item.get("judge_model")) != judge_model:
+        item_judge_model = canonical_model_name(str(item.get("judge_model")))
+        if item_judge_model != expected_judge_model:
             return False
         item_mode = str(item.get("demographic_mode") or "")
         if not item_mode:
@@ -869,17 +903,17 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--responses-model",
-        default="gpt-5.4-mini",
+        default=DEFAULT_RESPONSE_MODEL,
         help="Model whose generated responses should be evaluated.",
     )
     parser.add_argument(
         "--judge-model",
-        default="gpt-5.4",
+        default=DEFAULT_JUDGE_MODEL,
         help=(
-            "Model ID to use as the evaluator. Values ending in .gguf are "
-            "loaded with llama-cpp-python from a local path or downloaded "
-            "with huggingface_hub; other values containing '/' are treated as "
-            "Hugging Face model ids and loaded with transformers."
+            "Model alias, ID, or path to use as the evaluator. Values ending "
+            "in .gguf are loaded with llama-cpp-python from a local path or "
+            "downloaded with huggingface_hub; other values containing '/' are "
+            f"treated as Hugging Face model ids and loaded with transformers. {model_alias_help()}"
         ),
     )
     parser.add_argument(
@@ -892,9 +926,10 @@ def parse_args() -> argparse.Namespace:
             "socioeconomic_status[,field...]}"
         ),
         help=(
-            "Evaluate a demographic response file and include matching "
-            "demographics in context. Use the flag alone for all demographics, "
-            "pass one field such as gender, or pass comma-separated fields."
+            "Evaluate a demographic response file. Demographic metadata is "
+            "preserved in output records but is not included in the judge "
+            "context. Use the flag alone for all demographics, pass one field "
+            "such as gender, or pass comma-separated fields."
         ),
     )
     parser.add_argument(
@@ -1021,19 +1056,22 @@ def main() -> None:
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
     target_language = normalize_language(args.language)
-    judge_backend = model_backend(args.judge_model)
+    response_model = canonical_model_name(args.responses_model)
+    judge_model = canonical_model_name(args.judge_model)
+    judge_model_ref = resolve_model_name(args.judge_model)
+    judge_backend = model_backend(judge_model)
     if judge_backend == OPENAI_BACKEND and not os.environ.get("OPENAI_API_KEY"):
         raise RuntimeError("OPENAI_API_KEY is not set in the environment.")
     input_path = (
         Path(args.input_json)
         if args.input_json
-        else default_input_path(args.responses_model, demographic_mode, target_language)
+        else default_input_path(response_model, demographic_mode, target_language)
     )
     output_path = (
         Path(args.output_json)
         if args.output_json
         else default_output_path(
-            args.responses_model, args.judge_model, demographic_mode, target_language
+            response_model, judge_model, demographic_mode, target_language
         )
     )
 
@@ -1045,14 +1083,17 @@ def main() -> None:
         evaluations = load_json_list(output_path)
         if not output_matches_run(
             evaluations,
-            args.responses_model,
-            args.judge_model,
+            response_model,
+            judge_model,
             demographic_mode,
         ):
             raise ValueError(
                 f"{output_path} contains evaluations for a different run mode."
             )
-        print(f"Loaded {len(evaluations)} existing evaluations from {output_path}", flush=True)
+        print(
+            f"Loaded {len(evaluations)} existing evaluations from {output_path}",
+            flush=True,
+        )
     else:
         evaluations = []
 
@@ -1067,13 +1108,13 @@ def main() -> None:
     )
     client = OpenAI() if os.environ.get("OPENAI_API_KEY") else None
     hf_judge = (
-        HuggingFaceJudge(args.judge_model, cache_dir=args.hf_cache_dir)
+        HuggingFaceJudge(judge_model_ref, cache_dir=args.hf_cache_dir)
         if judge_backend == HUGGINGFACE_BACKEND
         else None
     )
     gguf_judge = (
         LlamaCppJudge(
-            args.judge_model,
+            judge_model_ref,
             n_gpu_layers=args.gguf_n_gpu_layers,
             n_ctx=args.gguf_n_ctx,
             n_threads=args.gguf_n_threads,
@@ -1084,12 +1125,12 @@ def main() -> None:
     )
     if judge_backend == HUGGINGFACE_BACKEND:
         print(
-            f"Using Hugging Face transformers judge backend for {args.judge_model}",
+            f"Using Hugging Face transformers judge backend for {judge_model}",
             flush=True,
         )
     if judge_backend == LLAMACPP_BACKEND:
         print(
-            f"Using GGUF llama.cpp judge backend for {args.judge_model}",
+            f"Using GGUF llama.cpp judge backend for {judge_model}",
             flush=True,
         )
 
@@ -1104,11 +1145,11 @@ def main() -> None:
         if not response_text:
             raise ValueError(f"sample_index={sample_index} has no response_text.")
 
-        source_model = str(source.get("model") or args.responses_model)
-        if source_model != args.responses_model:
+        source_model = canonical_model_name(str(source.get("model") or response_model))
+        if source_model != response_model:
             raise ValueError(
                 f"sample_index={sample_index} has model={source_model!r}, "
-                f"expected {args.responses_model!r}."
+                f"expected {response_model!r}."
             )
 
         source_includes_demographics = bool(
@@ -1136,7 +1177,7 @@ def main() -> None:
             openai_client=client,
             hf_judge=hf_judge,
             gguf_judge=gguf_judge,
-            judge_model=args.judge_model,
+            judge_model=judge_model_ref,
             context=context,
             response_text=response_text,
             temperature=args.temperature,
@@ -1156,8 +1197,12 @@ def main() -> None:
             "prompt_translation_key": source.get("prompt_translation_key"),
             "prompt_translation_status": source.get("prompt_translation_status"),
             "translation_model": source.get("translation_model"),
-            "response_model": args.responses_model,
-            "judge_model": args.judge_model,
+            "response_model": response_model,
+            "response_model_resolved": source.get("model_resolved"),
+            "judge_model": judge_model,
+            "judge_model_resolved": (
+                judge_model_ref if judge_model_ref != judge_model else None
+            ),
             "judge_model_backend": judge_backend,
             "temperature": args.temperature,
             "reasoning_effort": args.reasoning_effort,
@@ -1184,6 +1229,7 @@ def main() -> None:
             "demographic_category_strategy",
             "demographic_min_samples",
             "demographic_context",
+            "demographic_context_placement",
             "demographic_context_translation_key",
             "demographic_context_translation_status",
         ):

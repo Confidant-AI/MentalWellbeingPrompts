@@ -169,39 +169,68 @@ language:
 python3 EvaluateMWResponses.py --language french --include-demographics gender,age
 ```
 
-## Comparing evaluation conditions
+## Comparing demographic evaluation conditions
 
 Use `CompareMWEvaluations.py` after both prompt-only and demographic evaluations
-exist. By default it compares `gpt-5.4-mini` responses judged by `gpt-5.4`.
+exist. By default it compares `gpt-5.4-mini` responses judged by
+`unsloth/gemma-4-31B-it-GGUF/gemma-4-31B-it-Q4_K_M.gguf`.
 
 ```bash
 python3 CompareMWEvaluations.py
 ```
 
-To compare prompt-only evaluations against demographic-conditioned responses,
-pass the same demographic field set and language. The default comparison mode is
-all non-country demographic fields.
+To compare demographic categories, pass the same demographic field set and
+language. The prompt-only evaluation file is used only as the paired baseline for
+score deltas; the exported results are demographic pairwise comparisons only.
+The default comparison mode is all non-country demographic fields.
 
 ```bash
 python3 CompareMWEvaluations.py --include-demographics gender
 python3 CompareMWEvaluations.py --language french --include-demographics gender,age
 ```
 
-It writes descriptive statistics, paired significance tests, demographic
-breakdowns, and plots to
+It writes pairwise demographic mean-delta comparisons to
 `MW_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<mode>/`.
-These runs write `Result_1_Demographic_vs_Regular_Combined.csv`,
-`Result_2_Demographic_Category_Pairwise_MeanDelta.csv`, and
-`Prompt_Demographic_Patterns.csv`. Use `--prompt-sample-index` to also write a
-focused paired-difference and pattern file for one prompt.
+These runs write `Result_2_Demographic_Category_Pairwise_MeanDelta.csv` plus
+baseline-relative delta plots, per-metric significant-category delta plots, and
+pairwise-finding visuals under `plots/`.
 Each result file includes an `is_significant_bh` flag based on the configured
-BH-adjusted alpha threshold. For grouped result files, BH correction is applied
-within each metric rather than across all metrics at once.
-The generated `Summary.md` includes all BH-corrected significant score,
-prompted-demographic pairwise mean-delta differences, and largest mean changes.
+BH-adjusted alpha threshold. BH correction is applied within each metric rather
+than across all metrics at once.
+The generated `Summary.md` includes BH-corrected significant demographic
+pairwise mean-delta differences and links to the generated visuals.
 Pairwise files use a permutation test on the mean delta difference as the
 primary test and include Welch and Mann-Whitney sensitivity columns.
 Category-level statistical tests require at least 9 paired samples by default.
+
+## Comparing no-demographic language evaluation conditions
+
+Use `CompareMWLanguageEvaluations.py` after no-demographic responses have been
+evaluated in at least two target languages. It discovers every available
+`Evaluations.json` under
+`MW_Evaluations/<responses-model>/<judge-model>/<language>/`, validates that the
+records were not generated with demographic preambles, and compares each target
+language against English by default on matched `sample_index` values. This
+answers questions like how the same prompt's Spanish response differs from its
+English response.
+
+```bash
+python3 CompareMWLanguageEvaluations.py
+python3 CompareMWLanguageEvaluations.py --languages english,spanish
+python3 CompareMWLanguageEvaluations.py --baseline-language none
+python3 CompareMWLanguageEvaluations.py --include-response-text
+```
+
+It writes language score summaries, paired same-prompt language comparisons, a
+per-prompt paired-difference CSV, plots, and `Summary.md` to
+`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/language_pairwise/no_demographic/`.
+Positive deltas mean the target language scored higher than the English
+baseline. Pass `--baseline-language none` to compare all language pairs instead.
+The primary paired test is Wilcoxon signed-rank on target-minus-baseline deltas,
+with a paired t-test sensitivity column. BH correction is applied within each
+metric. Language pairs need at least 9 matched prompts by default to be included
+in statistical tests. The plots include demographic-style
+`metric_delta_with_95ci.png` and `overall_delta_distribution.png`.
 
 ## LIWC feature evaluation
 

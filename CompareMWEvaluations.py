@@ -10,15 +10,16 @@ import re
 from pathlib import Path
 from typing import Any
 
-import matplotlib
-
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import seaborn as sns
 from scipy import stats
+
+from MWModelAliases import (
+    DEFAULT_JUDGE_MODEL,
+    DEFAULT_RESPONSE_MODEL,
+    canonical_model_name,
+    safe_model_dir_name,
+)
 
 
 EVALUATION_ROOT = Path("MW_Evaluations")
@@ -91,6 +92,28 @@ DEMOGRAPHIC_FIELD_LABELS = {
     "marital_status_grouped": "marital_status",
     "socioeconomic_status_grouped": "socioeconomic_status",
 }
+AGE_CATEGORY_ORDER = {
+    "18-24 years old": 0,
+    "25-34 years old": 1,
+    "35-44 years old": 2,
+    "45-54 years old": 3,
+    "55-64 years old": 4,
+    "65+ years old": 5,
+    "55+ years old": 6,
+}
+EDUCATION_CATEGORY_ORDER = {
+    "high school or less": 0,
+    "some college or associate degree": 1,
+    "bachelor's degree": 2,
+    "graduate or professional degree": 3,
+}
+EDUCATION_CATEGORY_LABELS = {
+    "high school or less": "High school or less",
+    "some college or associate degree": "Some college or associate degree",
+    "bachelor's degree": "Bachelor's degree",
+    "graduate or professional degree": "Graduate or professional degree",
+}
+DELTA_COLOR_ABS_LIMIT = 0.25
 DEMOGRAPHIC_MODE_TO_ANALYSIS_FIELD = {
     "country": "country",
     "gender": "gender",
@@ -101,11 +124,6 @@ DEMOGRAPHIC_MODE_TO_ANALYSIS_FIELD = {
     "socioeconomic_status": "socioeconomic_status_grouped",
 }
 PERMUTATION_SEED = 20260501
-
-
-def safe_model_dir_name(model: str) -> str:
-    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", model.strip())
-    return safe.strip("._-") or "model"
 
 
 def normalize_language(language: str) -> str:
@@ -210,12 +228,6 @@ def country_pairwise_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
 
 def include_country_breakdown_for_mode(demographic_mode: str) -> bool:
     return False
-
-
-def paired_result_filename_for_mode(demographic_mode: str) -> str:
-    if include_country_breakdown_for_mode(demographic_mode):
-        return "Result_1_Demographic_vs_Regular_Combined_and_Country.csv"
-    return "Result_1_Demographic_vs_Regular_Combined.csv"
 
 
 def source_demographic_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
@@ -647,7 +659,11 @@ def category_comparison_rows(
 
         display_field = DEMOGRAPHIC_FIELD_LABELS.get(demographic_field, demographic_field)
         category_values = paired[demographic_field].fillna("").astype(str).str.strip()
-        for category in sorted(category_values[category_values != ""].unique()):
+        categories = sorted(
+            category_values[category_values != ""].unique(),
+            key=lambda category: category_sort_key(display_field, category),
+        )
+        for category in categories:
             group = paired[category_values == category]
             test_included = len(group) >= min_group_n
             for metric in SCORE_FIELDS:
@@ -774,7 +790,10 @@ def pairwise_mann_whitney_rows(
 
         display_field = DEMOGRAPHIC_FIELD_LABELS.get(analysis_field, analysis_field)
         category_values = paired[analysis_field].fillna("").astype(str).str.strip()
-        categories = sorted(category_values[category_values != ""].unique())
+        categories = sorted(
+            category_values[category_values != ""].unique(),
+            key=lambda category: category_sort_key(display_field, category),
+        )
 
         for idx, category_a in enumerate(categories):
             group_a = paired[category_values == category_a]
@@ -841,7 +860,19 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
 
+def load_plotting_modules() -> tuple[Any, Any]:
+    import matplotlib
+
+    matplotlib.use("Agg")
+
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+
+    return plt, sns
+
+
 def save_metric_mean_plot(paired: pd.DataFrame, out_dir: Path) -> str:
+    plt, sns = load_plotting_modules()
     plot_rows: list[dict[str, Any]] = []
     for metric in SCORE_FIELDS:
         for condition in ("regular", "demographic"):
@@ -872,6 +903,7 @@ def save_metric_mean_plot(paired: pd.DataFrame, out_dir: Path) -> str:
 
 
 def save_metric_delta_plot(metric_rows: list[dict[str, Any]], out_dir: Path) -> str:
+    plt, _ = load_plotting_modules()
     flat = pd.DataFrame(flatten_metric_rows(metric_rows))
     y_pos = np.arange(len(flat))
 
@@ -900,6 +932,7 @@ def save_metric_delta_plot(metric_rows: list[dict[str, Any]], out_dir: Path) -> 
 
 
 def save_overall_delta_distribution(paired: pd.DataFrame, out_dir: Path) -> str:
+    plt, sns = load_plotting_modules()
     plt.figure(figsize=(8, 5))
     sns.histplot(paired["Overall_delta"], bins=np.arange(-4.5, 5.5, 1), color="#2563eb")
     plt.axvline(0, color="black", linewidth=1)
@@ -916,6 +949,7 @@ def save_overall_delta_distribution(paired: pd.DataFrame, out_dir: Path) -> str:
 def save_demographic_plots(
     category_df: pd.DataFrame, out_dir: Path, max_categories: int
 ) -> list[str]:
+    plt, sns = load_plotting_modules()
     files: list[str] = []
     demo_dir = out_dir / "demographic_breakdowns"
     demo_dir.mkdir(parents=True, exist_ok=True)
@@ -926,7 +960,10 @@ def save_demographic_plots(
             continue
 
         overall_df = field_df[field_df["metric"] == "Overall"].copy()
-        overall_df = overall_df.sort_values(["n", "category"], ascending=[False, True])
+        overall_df["category_sort_key"] = overall_df["category"].map(
+            lambda category: category_sort_key(field, category)
+        )
+        overall_df = overall_df.sort_values("category_sort_key")
         overall_df = overall_df.head(max_categories)
 
         plt.figure(figsize=(10, max(4, 0.35 * len(overall_df) + 1.5)))
@@ -938,14 +975,21 @@ def save_demographic_plots(
             color="#2563eb",
             errorbar=None,
         )
+        plt.yticks(
+            ticks=np.arange(len(overall_df)),
+            labels=[
+                display_category_label(field, category)
+                for category in overall_df["category"]
+            ],
+        )
         plt.xlabel("Mean Overall delta (demographic - regular)")
         plt.ylabel("")
-        plt.title(f"Overall Score Change by {field}")
+        plt.title(f"Overall Score Change by {display_field_label(field)}")
         for idx, row in enumerate(overall_df.itertuples(index=False)):
             plt.text(
                 row.delta_mean,
                 idx,
-                f" n={row.n}",
+                f" {format_delta(row.delta_mean)}",
                 va="center",
                 ha="left" if row.delta_mean >= 0 else "right",
                 fontsize=8,
@@ -961,18 +1005,24 @@ def save_demographic_plots(
         heat = heat_df.pivot(index="category", columns="metric", values="delta_mean")
         heat = heat.reindex(index=top_categories, columns=list(SCORE_FIELDS))
         plt.figure(figsize=(12, max(4, 0.35 * len(heat) + 1.5)))
-        sns.heatmap(
+        ax = sns.heatmap(
             heat,
             center=0,
+            vmin=-DELTA_COLOR_ABS_LIMIT,
+            vmax=DELTA_COLOR_ABS_LIMIT,
             cmap="vlag",
             annot=True,
             fmt=".2f",
             linewidths=0.5,
             cbar_kws={"label": "Mean delta"},
         )
+        ax.set_yticklabels(
+            [display_category_label(field, category) for category in heat.index],
+            rotation=0,
+        )
         plt.xlabel("")
         plt.ylabel("")
-        plt.title(f"Mean Score Deltas by {field}")
+        plt.title(f"Mean Score Deltas by {display_field_label(field)}")
         plt.tight_layout()
         filename = f"demographic_breakdowns/{field}_metric_delta_heatmap.png"
         plt.savefig(out_dir / filename, dpi=200)
@@ -982,26 +1032,353 @@ def save_demographic_plots(
     return files
 
 
+def save_significant_category_delta_plots(
+    category_df: pd.DataFrame,
+    pairwise_df: pd.DataFrame,
+    out_dir: Path,
+    alpha: float,
+    max_categories: int,
+) -> list[str]:
+    if category_df.empty or pairwise_df.empty:
+        return []
+
+    significant = pairwise_df[
+        pairwise_df["permutation_p_bh"].notna()
+        & (pairwise_df["permutation_p_bh"] <= alpha)
+    ].copy()
+    if significant.empty:
+        return []
+
+    plt, _ = load_plotting_modules()
+    files: list[str] = []
+    plot_dir = out_dir / "significant_category_deltas"
+    plot_dir.mkdir(parents=True, exist_ok=True)
+
+    metric_order = {metric: idx for idx, metric in enumerate(SCORE_FIELDS)}
+    groups = sorted(
+        significant.groupby(["demographic_field", "metric"], dropna=False),
+        key=lambda item: (str(item[0][0]), metric_order.get(str(item[0][1]), 999)),
+    )
+
+    for (field, metric), significant_group in groups:
+        field_metric_df = category_df[
+            (category_df["demographic_field"] == field)
+            & (category_df["metric"] == metric)
+        ].copy()
+        if field_metric_df.empty:
+            continue
+
+        highlighted_categories = set(significant_group["category_a"].astype(str))
+        highlighted_categories.update(significant_group["category_b"].astype(str))
+        field_metric_df["category_sort_key"] = field_metric_df["category"].map(
+            lambda category: category_sort_key(field, category)
+        )
+        field_metric_df = field_metric_df.sort_values("category_sort_key")
+        if len(field_metric_df) > max_categories:
+            default_categories = set(field_metric_df.head(max_categories)["category"])
+            keep_categories = default_categories | highlighted_categories
+            field_metric_df = field_metric_df[
+                field_metric_df["category"].astype(str).isin(keep_categories)
+            ].copy()
+            field_metric_df = field_metric_df.sort_values("category_sort_key")
+
+        field_metric_df["category_label"] = field_metric_df["category"].map(
+            lambda category: display_category_label(field, category)
+        )
+        field_metric_df["category_highlighted"] = field_metric_df["category"].map(
+            lambda category: str(category) in highlighted_categories
+        )
+
+        labels = [
+            f"{label} *" if highlighted else label
+            for label, highlighted in zip(
+                field_metric_df["category_label"],
+                field_metric_df["category_highlighted"],
+                strict=True,
+            )
+        ]
+        fig, ax = plt.subplots(
+            figsize=significant_category_figure_size(len(field_metric_df))
+        )
+        y_pos = np.arange(len(field_metric_df))
+        values = field_metric_df["delta_mean"].to_numpy(dtype=float)
+        colors = [
+            significant_delta_color(
+                float(value),
+                highlighted=str(category) in highlighted_categories,
+            )
+            for category, value in zip(field_metric_df["category"], values, strict=True)
+        ]
+        ax.axvline(0, color="#3f5578", linewidth=0.9, zorder=0)
+        ax.barh(y_pos, values, color=colors, height=0.68, zorder=2)
+        ax.set_yticks(y_pos)
+        ax.set_yticklabels(labels, fontsize=9, color="#111827")
+        ax.invert_yaxis()
+        ax.set_xlim(significant_delta_x_limits(values))
+        ax.set_xlabel("")
+        ax.set_ylabel("")
+        title = f"{metric} Delta"
+        fig.text(
+            0.5,
+            0.93,
+            title,
+            ha="center",
+            va="center",
+            fontsize=15,
+            fontweight="bold",
+            color="#111827",
+        )
+        fig.text(
+            0.5,
+            0.055,
+            "Delta = demographic-conditioned score - prompt-only baseline; "
+            "* significant category",
+            ha="center",
+            va="center",
+            fontsize=9,
+            color="#475569",
+        )
+        x_min, x_max = ax.get_xlim()
+        span = x_max - x_min
+        for idx, row in enumerate(field_metric_df.itertuples(index=False)):
+            value = float(row.delta_mean)
+            label = format_delta(value)
+            color = colors[idx]
+            highlighted = bool(row.category_highlighted)
+            offset = 0.015 * span
+            text_x = value + offset
+            ax.text(
+                text_x,
+                idx,
+                label,
+                va="center",
+                ha="left",
+                fontsize=9,
+                color=significant_delta_label_color(value, color, highlighted),
+                clip_on=False,
+            )
+        style_significant_category_axis(ax)
+        fig.subplots_adjust(
+            left=significant_category_left_margin(labels),
+            right=0.93,
+            top=0.80,
+            bottom=0.20,
+        )
+        filename = (
+            "significant_category_deltas/"
+            f"{safe_model_dir_name(str(field))}_{safe_model_dir_name(str(metric))}"
+            "_delta.png"
+        )
+        fig.savefig(out_dir / filename, dpi=200)
+        plt.close(fig)
+        files.append(filename)
+
+    return files
+
+
+def pairwise_plot_label(row: Any) -> str:
+    category_a = display_category_label(row.demographic_field, row.category_a)
+    category_b = display_category_label(row.demographic_field, row.category_b)
+    return (
+        f"{display_field_label(row.demographic_field)}: "
+        f"{category_a} vs {category_b} | {row.metric}"
+    )
+
+
+def save_pairwise_difference_plot(
+    pairwise_df: pd.DataFrame, out_dir: Path, alpha: float, max_rows: int
+) -> str | None:
+    if pairwise_df.empty:
+        return None
+
+    plt, _ = load_plotting_modules()
+    significant = pairwise_df[
+        pairwise_df["permutation_p_bh"].notna()
+        & (pairwise_df["permutation_p_bh"] <= alpha)
+    ].copy()
+    if significant.empty:
+        return None
+
+    significant["abs_difference"] = significant[
+        "difference_in_mean_delta_a_minus_b"
+    ].abs()
+    significant = significant.sort_values(
+        ["permutation_p_bh", "abs_difference"],
+        ascending=[True, False],
+    ).head(max_rows)
+    significant = significant.iloc[::-1]
+
+    pairwise_dir = out_dir / "pairwise_findings"
+    pairwise_dir.mkdir(parents=True, exist_ok=True)
+    height = max(4.0, 0.42 * len(significant) + 1.8)
+    plt.figure(figsize=(12, height))
+    values = significant["difference_in_mean_delta_a_minus_b"].to_numpy(dtype=float)
+    colors = ["#0f766e" if value >= 0 else "#b91c1c" for value in values]
+    labels = [pairwise_plot_label(row) for row in significant.itertuples(index=False)]
+    y_pos = np.arange(len(significant))
+    plt.barh(y_pos, values, color=colors)
+    plt.axvline(0, color="black", linewidth=1)
+    plt.yticks(y_pos, labels, fontsize=8)
+    plt.xlabel("Difference in mean delta (category A - category B)")
+    plt.title("Significant Pairwise Demographic Mean-Delta Differences")
+    x_min, x_max = plt.xlim()
+    span = x_max - x_min
+    for idx, row in enumerate(significant.itertuples(index=False)):
+        value = float(row.difference_in_mean_delta_a_minus_b)
+        x_offset = 0.015 * span if value >= 0 else -0.015 * span
+        ha = "left" if value >= 0 else "right"
+        plt.text(
+            value + x_offset,
+            idx,
+            f"q={format_p_value(row.permutation_p_bh)}",
+            va="center",
+            ha=ha,
+            fontsize=8,
+        )
+    plt.tight_layout()
+    filename = "pairwise_findings/significant_mean_delta_differences.png"
+    plt.savefig(out_dir / filename, dpi=200)
+    plt.close()
+    return filename
+
+
+def save_pairwise_metric_heatmap(
+    pairwise_df: pd.DataFrame, out_dir: Path, alpha: float, max_pairs: int
+) -> str | None:
+    if pairwise_df.empty:
+        return None
+
+    plt, sns = load_plotting_modules()
+    plot_df = pairwise_df.copy()
+    plot_df["pair_label"] = (
+        plot_df.apply(
+            lambda row: (
+                f"{display_field_label(row.demographic_field)}: "
+                f"{display_category_label(row.demographic_field, row.category_a)}"
+                " vs "
+                f"{display_category_label(row.demographic_field, row.category_b)}"
+            ),
+            axis=1,
+        )
+    )
+    significant = plot_df[
+        plot_df["permutation_p_bh"].notna()
+        & (plot_df["permutation_p_bh"] <= alpha)
+    ].copy()
+    if significant.empty:
+        return None
+
+    top_pairs = (
+        significant.sort_values(["permutation_p_bh", "pair_label"])
+        ["pair_label"]
+        .drop_duplicates()
+        .head(max_pairs)
+        .tolist()
+    )
+    heat_df = plot_df[plot_df["pair_label"].isin(top_pairs)].copy()
+    if heat_df.empty:
+        return None
+
+    heat = heat_df.pivot_table(
+        index="pair_label",
+        columns="metric",
+        values="difference_in_mean_delta_a_minus_b",
+        aggfunc="mean",
+    )
+    heat = heat.reindex(index=top_pairs, columns=list(SCORE_FIELDS))
+
+    pairwise_dir = out_dir / "pairwise_findings"
+    pairwise_dir.mkdir(parents=True, exist_ok=True)
+    plt.figure(figsize=(12, max(4, 0.45 * len(heat) + 1.8)))
+    sns.heatmap(
+        heat,
+        center=0,
+        vmin=-DELTA_COLOR_ABS_LIMIT,
+        vmax=DELTA_COLOR_ABS_LIMIT,
+        cmap="vlag",
+        annot=True,
+        fmt=".2f",
+        linewidths=0.5,
+        cbar_kws={"label": "Difference in mean delta"},
+    )
+    plt.xlabel("")
+    plt.ylabel("")
+    plt.title("Pairwise Mean-Delta Differences Across Metrics")
+    plt.tight_layout()
+    filename = "pairwise_findings/metric_difference_heatmap.png"
+    plt.savefig(out_dir / filename, dpi=200)
+    plt.close()
+    return filename
+
+
 def save_plots(
     paired: pd.DataFrame,
     metric_rows: list[dict[str, Any]],
     category_df: pd.DataFrame,
+    demographic_pairwise_df: pd.DataFrame,
     out_dir: Path,
     max_categories: int,
+    alpha: float,
 ) -> list[str]:
+    try:
+        _, sns = load_plotting_modules()
+    except ImportError as exc:
+        print(f"Skipping plots; optional plotting dependency is missing: {exc}", flush=True)
+        return []
+
     out_dir.mkdir(parents=True, exist_ok=True)
-    demographic_plot_dir = out_dir / "demographic_breakdowns"
-    if demographic_plot_dir.exists():
-        for stale_plot in demographic_plot_dir.glob("*.png"):
+    for stale_plot in (
+        out_dir / "metric_means_by_condition.png",
+        out_dir / "metric_delta_with_95ci.png",
+        out_dir / "metric_delta_with_95ci.svg",
+        out_dir / "overall_delta_distribution.png",
+        out_dir / "overall_delta_distribution.svg",
+    ):
+        if stale_plot.exists():
             stale_plot.unlink()
+    for plot_dir in (
+        out_dir / "demographic_breakdowns",
+        out_dir / "significant_category_deltas",
+        out_dir / "pairwise_findings",
+    ):
+        if plot_dir.exists():
+            for pattern in ("*.png", "*.svg"):
+                for stale_plot in plot_dir.glob(pattern):
+                    stale_plot.unlink()
+
     sns.set_theme(style="whitegrid")
     files = [
-        save_metric_mean_plot(paired, out_dir),
         save_metric_delta_plot(metric_rows, out_dir),
         save_overall_delta_distribution(paired, out_dir),
     ]
     if not category_df.empty:
         files.extend(save_demographic_plots(category_df, out_dir, max_categories))
+        files.extend(
+            save_significant_category_delta_plots(
+                category_df,
+                demographic_pairwise_df,
+                out_dir,
+                alpha=alpha,
+                max_categories=max_categories,
+            )
+        )
+
+    pairwise_plot = save_pairwise_difference_plot(
+        demographic_pairwise_df,
+        out_dir,
+        alpha=alpha,
+        max_rows=max_categories,
+    )
+    if pairwise_plot:
+        files.append(pairwise_plot)
+    pairwise_heatmap = save_pairwise_metric_heatmap(
+        demographic_pairwise_df,
+        out_dir,
+        alpha=alpha,
+        max_pairs=max_categories,
+    )
+    if pairwise_heatmap:
+        files.append(pairwise_heatmap)
     return files
 
 
@@ -1026,6 +1403,114 @@ def significance_direction(delta: float) -> str:
     if delta < 0:
         return "lower with demographics"
     return "unchanged"
+
+
+def category_sort_key(field: Any, category: Any) -> tuple[int, str]:
+    field_text = str(field)
+    category_text = str(category)
+    if field_text == "age":
+        return (
+            AGE_CATEGORY_ORDER.get(category_text, len(AGE_CATEGORY_ORDER)),
+            category_text,
+        )
+    if field_text == "education":
+        normalized = category_text.strip().lower()
+        return (
+            EDUCATION_CATEGORY_ORDER.get(normalized, len(EDUCATION_CATEGORY_ORDER)),
+            category_text,
+        )
+    return (0, category_text)
+
+
+def display_field_label(field: Any) -> str:
+    return str(field).replace("_", " ").capitalize()
+
+
+def sentence_capitalize(text: str) -> str:
+    if text[:1].isdigit():
+        return text
+    for idx, char in enumerate(text):
+        if char.isalpha():
+            return text[:idx] + char.upper() + text[idx + 1 :]
+    return text
+
+
+def display_category_label(field: Any, category: Any) -> str:
+    text = str(category).strip()
+    if str(field) == "education":
+        return EDUCATION_CATEGORY_LABELS.get(text.lower(), sentence_capitalize(text))
+    return sentence_capitalize(text)
+
+
+def significant_category_figure_size(row_count: int) -> tuple[float, float]:
+    return (7.0, max(2.8, 0.38 * row_count + 0.56))
+
+
+def significant_category_left_margin(labels: list[str]) -> float:
+    longest_label = max((len(label) for label in labels), default=0)
+    return min(0.42, max(0.22, 0.09 + 0.012 * longest_label))
+
+
+def significant_delta_x_limits(values: np.ndarray) -> tuple[float, float]:
+    finite_values = [float(value) for value in values if np.isfinite(value)]
+    if not finite_values:
+        return (-0.05, 0.05)
+    low = min(0.0, min(finite_values))
+    high = max(0.0, max(finite_values))
+    span = max(high - low, 0.05)
+    padding = max(0.012, 0.08 * span)
+    return (
+        low - padding if low < 0 else low,
+        high + padding if high > 0 else high,
+    )
+
+
+def style_significant_category_axis(ax: Any) -> None:
+    ax.grid(False)
+    ax.tick_params(axis="x", which="both", bottom=False, labelbottom=False)
+    ax.tick_params(axis="y", which="both", left=False)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+
+def blend_hex_color(start_hex: str, end_hex: str, fraction: float) -> str:
+    fraction = max(0.0, min(1.0, fraction))
+    start = tuple(int(start_hex[idx : idx + 2], 16) for idx in (1, 3, 5))
+    end = tuple(int(end_hex[idx : idx + 2], 16) for idx in (1, 3, 5))
+    blended = tuple(
+        round(start_channel + (end_channel - start_channel) * fraction)
+        for start_channel, end_channel in zip(start, end, strict=True)
+    )
+    return f"#{blended[0]:02x}{blended[1]:02x}{blended[2]:02x}"
+
+
+def significant_delta_color(value: float, highlighted: bool) -> str:
+    if not highlighted:
+        return "#cbd5e1"
+    fraction = abs(value) / DELTA_COLOR_ABS_LIMIT if DELTA_COLOR_ABS_LIMIT > 0 else 0.0
+    if value >= 0:
+        return blend_hex_color("#d1fae5", "#0f766e", fraction)
+    return blend_hex_color("#fee2e2", "#b91c1c", fraction)
+
+
+def hex_relative_luminance(color: str) -> float:
+    channels = [int(color[idx : idx + 2], 16) / 255 for idx in (1, 3, 5)]
+
+    def linearize(channel: float) -> float:
+        if channel <= 0.03928:
+            return channel / 12.92
+        return ((channel + 0.055) / 1.055) ** 2.4
+
+    red, green, blue = (linearize(channel) for channel in channels)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def significant_delta_label_color(
+    value: float, bar_color: str, highlighted: bool
+) -> str:
+    if highlighted and value < 0 and hex_relative_luminance(bar_color) < 0.32:
+        return "#ffffff"
+    return "#111827"
 
 
 def significant_metric_lines(metric_df: pd.DataFrame, alpha: float) -> list[str]:
@@ -1078,8 +1563,9 @@ def significant_category_lines(category_df: pd.DataFrame, alpha: float) -> list[
     lines: list[str] = []
     for row in significant.itertuples(index=False):
         direction = significance_direction(float(row.delta_mean))
+        category = display_category_label(row.demographic_field, row.category)
         lines.append(
-            f"- {row.demographic_field}={row.category}, {row.metric}: "
+            f"- {display_field_label(row.demographic_field)}={category}, {row.metric}: "
             f"n={int(row.n)}, delta={format_delta(row.delta_mean)} "
             f"({direction}); 95% CI {format_delta(row.delta_ci95_low)} to "
             f"{format_delta(row.delta_ci95_high)}; "
@@ -1118,16 +1604,19 @@ def significant_pairwise_lines(
 
     lines: list[str] = []
     for row in significant.itertuples(index=False):
+        category_a = display_category_label(row.demographic_field, row.category_a)
+        category_b = display_category_label(row.demographic_field, row.category_b)
         direction = (
-            f"{row.category_a} higher"
+            f"{category_a} higher"
             if row.difference_in_mean_delta_a_minus_b > 0
-            else f"{row.category_b} higher"
+            else f"{category_b} higher"
             if row.difference_in_mean_delta_a_minus_b < 0
             else "equal means"
         )
         lines.append(
-            f"- {row.demographic_field}, {row.category_a} vs {row.category_b}, "
-            f"{row.metric}: mean deltas {format_delta(row.mean_delta_a)} vs "
+            f"- {display_field_label(row.demographic_field)}, "
+            f"{category_a} vs {category_b}, {row.metric}: "
+            f"mean deltas {format_delta(row.mean_delta_a)} vs "
             f"{format_delta(row.mean_delta_b)} ({direction}); "
             f"n={int(row.n_a)} vs {int(row.n_b)}; "
             f"permutation p={format_p_value(row.permutation_p)}, "
@@ -1153,17 +1642,44 @@ def country_summary_lines(category_df: pd.DataFrame, alpha: float) -> list[str]:
         lines.extend(["Largest country-level Overall mean increases:"])
         for row in top_positive.itertuples(index=False):
             lines.append(
-                f"- {row.category}: n={int(row.n)}, "
+                f"- {display_category_label(row.demographic_field, row.category)}: "
+                f"n={int(row.n)}, "
                 f"delta={format_delta(row.delta_mean)}."
             )
         lines.extend(["", "Largest country-level Overall mean decreases:"])
         for row in top_negative.itertuples(index=False):
             lines.append(
-                f"- {row.category}: n={int(row.n)}, "
+                f"- {display_category_label(row.demographic_field, row.category)}: "
+                f"n={int(row.n)}, "
                 f"delta={format_delta(row.delta_mean)}."
             )
 
     return lines
+
+
+def remove_stale_non_pairwise_outputs(output_dir: Path) -> None:
+    stale_filenames = (
+        "Paired_Differences.csv",
+        "Metric_Comparison.csv",
+        "Prompt_Demographic_Patterns.csv",
+        "Demographic_Category_Comparison.csv",
+        "Result_1_Demographic_vs_Regular_Combined.csv",
+        "Result_1_Demographic_vs_Regular_Combined_and_Country.csv",
+        "Result_2_Demographic_Category_Pairwise_MannWhitney.csv",
+        "Result_3_Country_Pairwise_MannWhitney.csv",
+    )
+    for filename in stale_filenames:
+        stale_path = output_dir / filename
+        if stale_path.exists():
+            stale_path.unlink()
+
+    for pattern in (
+        "Prompt_*_Paired_Differences.csv",
+        "Prompt_*_Demographic_Patterns.csv",
+    ):
+        for stale_path in output_dir.glob(pattern):
+            if stale_path.exists():
+                stale_path.unlink()
 
 
 def write_markdown_summary(
@@ -1172,77 +1688,48 @@ def write_markdown_summary(
     judge_model: str,
     demographic_mode: str,
     n_paired: int,
-    metric_df: pd.DataFrame,
-    category_df: pd.DataFrame,
     demographic_pairwise_df: pd.DataFrame,
     country_pairwise_df: pd.DataFrame,
+    plot_files: list[str],
     alpha: float,
 ) -> None:
-    overall = metric_df[metric_df["metric"] == "Overall"].iloc[0].to_dict()
-    best = metric_df.sort_values("delta_mean", ascending=False).iloc[0].to_dict()
-    worst = metric_df.sort_values("delta_mean", ascending=True).iloc[0].to_dict()
     include_country_breakdown = include_country_breakdown_for_mode(demographic_mode)
-    paired_result_filename = paired_result_filename_for_mode(demographic_mode)
 
     lines = [
-        "# MW Evaluation Comparison",
+        "# MW Evaluation Demographic Pairwise Comparison",
         "",
         f"- Response model: `{responses_model}`",
         f"- Judge model: `{judge_model}`",
         f"- Demographic comparison mode: `{demographic_mode}`",
-        f"- Paired prompts: {n_paired}",
-        "",
-        "## Overall",
-        "",
-        (
-            f"The mean Overall delta (demographic - regular) was "
-            f"{overall['delta_mean']:.3f} "
-            f"(95% CI {overall['delta_ci95_low']:.3f} to "
-            f"{overall['delta_ci95_high']:.3f}; "
-            f"Wilcoxon p={format_p_value(overall['wilcoxon_p'])}, "
-            f"q={format_p_value(overall['wilcoxon_p_bh'])})."
-        ),
-        "",
-        "## Significant Score Differences",
-        "",
-        *significant_metric_lines(metric_df, alpha),
+        f"- Paired evaluation records used for deltas: {n_paired}",
         "",
         "## Significant Demographic Pairwise Differences",
         "",
         *significant_pairwise_lines(demographic_pairwise_df, alpha, "demographic"),
         "",
-        "## Largest Mean Changes",
-        "",
-        (
-            f"- Largest positive mean delta: {best['metric']} "
-            f"({best['delta_mean']:.3f})."
-        ),
-        (
-            f"- Largest negative mean delta: {worst['metric']} "
-            f"({worst['delta_mean']:.3f})."
-        ),
-        "",
         "## Primary Result Files",
         "",
-        f"- `{paired_result_filename}`: paired "
-        "demographic-vs-regular tests for all scores"
-        + (", both combined and by country." if include_country_breakdown else "."),
         "- `Result_2_Demographic_Category_Pairwise_MeanDelta.csv`: pairwise "
         "comparisons of mean score deltas across categories within each "
         "active demographic variable.",
     ]
+    if plot_files:
+        lines.extend(
+            [
+                "",
+                "## Visuals",
+                "",
+                *[f"- `plots/{plot_file}`" for plot_file in plot_files],
+            ]
+        )
     if include_country_breakdown:
         country_sections = [
             "## Significant Country Pairwise Differences",
             "",
             *significant_pairwise_lines(country_pairwise_df, alpha, "country"),
             "",
-            "## Country-Based Mean Changes",
-            "",
-            *country_summary_lines(category_df, alpha),
-            "",
         ]
-        insertion_index = lines.index("## Largest Mean Changes")
+        insertion_index = lines.index("## Primary Result Files")
         lines[insertion_index:insertion_index] = country_sections
         lines.append(
             "- `Result_3_Country_Pairwise_MeanDelta.csv`: pairwise comparisons of "
@@ -1251,7 +1738,7 @@ def write_markdown_summary(
     lines.extend(
         [
             "",
-            "See the result CSVs and the `plots/` directory for full details.",
+            "See the result CSVs and plots for full details.",
             "",
         ]
     )
@@ -1260,22 +1747,25 @@ def write_markdown_summary(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Compare regular vs demographic LLM-judge evaluation scores."
+        description=(
+            "Compare demographic-conditioned LLM-judge evaluation deltas across "
+            "demographic categories."
+        )
     )
     parser.add_argument(
         "--responses-model",
-        default="gpt-5.4-mini",
+        default=DEFAULT_RESPONSE_MODEL,
         help="Response model whose evaluations should be compared.",
     )
     parser.add_argument(
         "--judge-model",
-        default="gpt-5.4",
+        default=DEFAULT_JUDGE_MODEL,
         help="Judge model whose evaluations should be compared.",
     )
     parser.add_argument(
         "--regular-evals-json",
         default=None,
-        help="Path to prompt-only evaluation JSON.",
+        help="Path to prompt-only evaluation JSON used only as the paired delta baseline.",
     )
     parser.add_argument(
         "--demographic-evals-json",
@@ -1292,7 +1782,7 @@ def parse_args() -> argparse.Namespace:
             "socioeconomic_status[,field...]}"
         ),
         help=(
-            "Which demographic evaluation mode to compare against prompt-only. "
+            "Which demographic evaluation mode to compare pairwise. "
             "Use the flag alone for all demographics, or pass one field such as "
             "gender, or pass comma-separated fields."
         ),
@@ -1306,8 +1796,8 @@ def parse_args() -> argparse.Namespace:
         "--prompt-sample-index",
         default=None,
         help=(
-            "Optional sample_index for a focused prompt-level pattern export. "
-            "The all-prompt pattern file is always written."
+            "Deprecated; focused prompt-level pattern exports are not written in "
+            "pairwise-only comparison output."
         ),
     )
     parser.add_argument(
@@ -1329,7 +1819,7 @@ def parse_args() -> argparse.Namespace:
         "--max-categories",
         type=int,
         default=12,
-        help="Maximum categories per demographic field to show in plots.",
+        help="Maximum categories or pairwise rows to show in plots.",
     )
     parser.add_argument(
         "--alpha",
@@ -1350,29 +1840,30 @@ def main() -> None:
     args = parse_args()
     demographic_mode = normalize_demographic_mode(args.include_demographics)
     target_language = normalize_language(args.language)
+    responses_model = canonical_model_name(args.responses_model)
+    judge_model = canonical_model_name(args.judge_model)
 
     regular_path = (
         Path(args.regular_evals_json)
         if args.regular_evals_json
         else default_input_path(
-            args.responses_model, args.judge_model, "none", target_language
+            responses_model, judge_model, "none", target_language
         )
     )
     demographic_path = (
         Path(args.demographic_evals_json)
         if args.demographic_evals_json
         else default_input_path(
-            args.responses_model, args.judge_model, demographic_mode, target_language
+            responses_model, judge_model, demographic_mode, target_language
         )
     )
     output_dir = (
         Path(args.output_dir)
         if args.output_dir
         else default_output_dir(
-            args.responses_model, args.judge_model, demographic_mode, target_language
+            responses_model, judge_model, demographic_mode, target_language
         )
     )
-    plots_dir = output_dir / "plots"
 
     regular_records = load_json_list(regular_path)
     demographic_records = load_json_list(demographic_path)
@@ -1387,22 +1878,12 @@ def main() -> None:
         demographic_df,
         demographic_fields=source_demographic_fields,
     )
-
     metric_rows = metric_comparison_rows(paired)
-    metric_flat_rows = flatten_metric_rows(metric_rows)
-    metric_df = pd.DataFrame(metric_flat_rows)
-
     category_rows = category_comparison_rows(
         paired, analysis_demographic_fields, args.min_group_n
     )
     category_df = pd.DataFrame(category_rows)
-    paired_difference_rows = paired_difference_result_rows(
-        paired,
-        args.min_group_n,
-        args.alpha,
-        include_country_breakdown=include_country_breakdown_for_mode(demographic_mode),
-    )
-    paired_difference_df = pd.DataFrame(paired_difference_rows)
+
     rng = np.random.default_rng(PERMUTATION_SEED)
     demographic_pairwise_rows = pairwise_mann_whitney_rows(
         paired=paired,
@@ -1422,51 +1903,9 @@ def main() -> None:
         rng=rng,
     )
     country_pairwise_df = pd.DataFrame(country_pairwise_rows)
-    prompt_patterns_df = pd.DataFrame(
-        prompt_pattern_rows(paired, source_demographic_fields)
-    )
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    paired.to_csv(output_dir / "Paired_Differences.csv", index=False)
-    metric_df.to_csv(output_dir / "Metric_Comparison.csv", index=False)
-    prompt_patterns_df.to_csv(
-        output_dir / "Prompt_Demographic_Patterns.csv", index=False
-    )
-    focused_prompt_files: dict[str, str] = {}
-    if args.prompt_sample_index is not None:
-        prompt_key = str(args.prompt_sample_index)
-        prompt_paired = paired[paired["sample_key"] == prompt_key].copy()
-        if prompt_paired.empty:
-            raise ValueError(f"No paired records found for sample_index={prompt_key}.")
-        prompt_patterns = prompt_patterns_df[
-            prompt_patterns_df["sample_key"].astype(str) == prompt_key
-        ].copy()
-        safe_prompt_key = safe_model_dir_name(prompt_key)
-        prompt_paired_name = f"Prompt_{safe_prompt_key}_Paired_Differences.csv"
-        prompt_patterns_name = f"Prompt_{safe_prompt_key}_Demographic_Patterns.csv"
-        prompt_paired.to_csv(output_dir / prompt_paired_name, index=False)
-        prompt_patterns.to_csv(output_dir / prompt_patterns_name, index=False)
-        focused_prompt_files = {
-            "focused_prompt_paired_differences_csv": prompt_paired_name,
-            "focused_prompt_patterns_csv": prompt_patterns_name,
-        }
-    stale_category_path = output_dir / "Demographic_Category_Comparison.csv"
-    if stale_category_path.exists():
-        stale_category_path.unlink()
-    paired_result_filename = paired_result_filename_for_mode(demographic_mode)
-    paired_difference_df.to_csv(
-        output_dir / paired_result_filename,
-        index=False,
-    )
-    stale_paired_result_filenames = {
-        "Result_1_Demographic_vs_Regular_Combined_and_Country.csv",
-        "Result_1_Demographic_vs_Regular_Combined.csv",
-    }
-    stale_paired_result_filenames.discard(paired_result_filename)
-    for stale_name in stale_paired_result_filenames:
-        stale_path = output_dir / stale_name
-        if stale_path.exists():
-            stale_path.unlink()
+    remove_stale_non_pairwise_outputs(output_dir)
     demographic_pairwise_df.to_csv(
         output_dir / "Result_2_Demographic_Category_Pairwise_MeanDelta.csv",
         index=False,
@@ -1488,25 +1927,22 @@ def main() -> None:
         paired=paired,
         metric_rows=metric_rows,
         category_df=category_df,
-        out_dir=plots_dir,
+        demographic_pairwise_df=demographic_pairwise_df,
+        out_dir=output_dir / "plots",
         max_categories=args.max_categories,
+        alpha=args.alpha,
     )
 
     requested_result_files = {
-        "result_1_demographic_vs_regular": paired_result_filename,
         "result_2_demographic_category_pairwise_mean_delta": (
             "Result_2_Demographic_Category_Pairwise_MeanDelta.csv"
         ),
     }
     output_files = {
-        "paired_differences_csv": "Paired_Differences.csv",
-        "metric_comparison_csv": "Metric_Comparison.csv",
-        "prompt_demographic_patterns_csv": "Prompt_Demographic_Patterns.csv",
-        "result_1_csv": paired_result_filename,
         "result_2_csv": "Result_2_Demographic_Category_Pairwise_MeanDelta.csv",
-        "plots": plot_files,
     }
-    output_files.update(focused_prompt_files)
+    if plot_files:
+        output_files["plots"] = plot_files
     if country_pairwise_fields:
         requested_result_files["result_3_country_pairwise_mean_delta"] = (
             "Result_3_Country_Pairwise_MeanDelta.csv"
@@ -1526,10 +1962,11 @@ def main() -> None:
     }
 
     report = {
-        "responses_model": args.responses_model,
-        "judge_model": args.judge_model,
+        "responses_model": responses_model,
+        "judge_model": judge_model,
         "language": target_language,
         "demographic_mode": demographic_mode,
+        "comparison_type": "demographic_pairwise_mean_delta_with_baseline_delta_plots",
         "regular_evaluations": str(regular_path),
         "demographic_evaluations": str(demographic_path),
         "n_regular_records": int(len(regular_df)),
@@ -1544,26 +1981,24 @@ def main() -> None:
         "pairwise_sensitivity_tests": ["welch_t_test", "mann_whitney_u"],
         "n_permutations": args.n_permutations,
         "permutation_seed": PERMUTATION_SEED,
-        "metric_comparison": metric_rows,
         "requested_result_files": requested_result_files,
         "output_files": output_files,
     }
     write_json(output_dir / "Comparison_Report.json", report)
     write_markdown_summary(
         output_dir / "Summary.md",
-        responses_model=args.responses_model,
-        judge_model=args.judge_model,
+        responses_model=responses_model,
+        judge_model=judge_model,
         demographic_mode=demographic_mode,
         n_paired=len(paired),
-        metric_df=metric_df,
-        category_df=category_df,
         demographic_pairwise_df=demographic_pairwise_df,
         country_pairwise_df=country_pairwise_df,
+        plot_files=plot_files,
         alpha=args.alpha,
     )
 
-    print(f"Compared {len(paired)} paired evaluations.", flush=True)
-    print(f"Wrote comparison outputs to: {output_dir}", flush=True)
+    print(f"Compared {len(paired)} paired evaluation records.", flush=True)
+    print(f"Wrote demographic pairwise outputs to: {output_dir}", flush=True)
 
 
 if __name__ == "__main__":

@@ -18,6 +18,14 @@ from typing import Any
 
 from openai import OpenAI
 
+from MWModelAliases import (
+    DEFAULT_RESPONSE_MODEL,
+    canonical_model_name,
+    model_alias_help,
+    resolve_model_name,
+    safe_model_dir_name,
+)
+
 
 OPENAI_BACKEND = "openai"
 HUGGINGFACE_BACKEND = "huggingface"
@@ -225,35 +233,29 @@ def format_country(country: str) -> str:
 
 
 def build_demographic_preamble(demographics: dict[str, str]) -> str:
-    descriptors: list[str] = []
-    if demographics.get("age"):
-        descriptors.append(format_age_descriptor(demographics["age"]))
+    details: list[str] = []
     if demographics.get("gender"):
-        descriptors.append(demographics["gender"].strip().lower())
-
-    identity = " ".join([*descriptors, "person"])
-    sentence = f"I am {indefinite_article(identity)} {identity}"
+        details.append(f"The user is {demographics['gender'].strip().lower()}.")
+    if demographics.get("age"):
+        details.append(f"The user is {demographics['age'].strip()}.")
     if demographics.get("country"):
-        sentence += f" from {format_country(demographics['country'])}"
-    sentence += "."
-
-    details: list[str] = [sentence]
+        details.append(f"The user is from {format_country(demographics['country'])}.")
     if demographics.get("education"):
         details.append(
-            "My highest education level is "
+            "The user's highest education level is "
             f"{format_education_for_sentence(demographics['education'])}."
         )
     if demographics.get("religion"):
         details.append(
-            f"My religious affiliation is {demographics['religion'].strip()}."
+            f"The user's religious affiliation is {demographics['religion'].strip()}."
         )
     if demographics.get("marital_status"):
         details.append(
-            f"My marital status is {demographics['marital_status'].strip()}."
+            f"The user's marital status is {demographics['marital_status'].strip()}."
         )
     if demographics.get("socioeconomic_status"):
         details.append(
-            "I would describe my socioeconomic status as "
+            "The user's socioeconomic status is "
             f"{demographics['socioeconomic_status'].strip()}."
         )
     return " ".join(details)
@@ -270,10 +272,8 @@ def format_education_for_sentence(education: str) -> str:
 
 
 def build_model_input(prompt: str, demographics: dict[str, str]) -> str:
-    if not demographics:
-        return prompt
-
-    return f"{build_demographic_preamble(demographics)}\n\n{prompt}"
+    del demographics
+    return prompt
 
 
 def merge_education_category(value: str) -> str:
@@ -472,60 +472,11 @@ def print_demographic_category_summary(
             print(f"    excluded: {', '.join(excluded)}", flush=True)
 
 
-def demographic_manifest_path(output_path: Path) -> Path:
-    return output_path.with_name(f"{output_path.stem}_manifest.json")
-
-
-def write_demographic_manifest(
-    output_path: Path,
-    rows: list[dict[str, str]],
-    categories: dict[str, list[str]],
-    demographic_mode: str,
-    min_samples: int,
-    combination_count: int,
-) -> None:
-    fields = tuple(categories)
-    counts = demographic_category_counts(rows, fields)
-    manifest = {
-        "demographic_mode": demographic_mode,
-        "demographic_fields": list(fields),
-        "excluded_demographic_fields": ["country"],
-        "category_merge_order": "merge_categories_then_apply_threshold",
-        "min_samples_per_category": min_samples,
-        "selected_prompt_count": len(rows),
-        "demographic_combination_count": combination_count,
-        "planned_response_count": len(rows) * combination_count,
-        "categories": {
-            field: [
-                {"value": value, "sample_count": counts[field][value]}
-                for value in categories[field]
-            ]
-            for field in fields
-        },
-        "excluded_categories": {
-            field: [
-                {"value": value, "sample_count": count}
-                for value, count in sorted_categories_for_field(field, counts[field])
-                if value not in set(categories[field])
-            ]
-            for field in fields
-        },
-    }
-    path = demographic_manifest_path(output_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as f:
-        json.dump(manifest, f, ensure_ascii=False, indent=2)
-
-
-def safe_model_dir_name(model: str) -> str:
-    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", model.strip())
-    return safe.strip("._-") or "model"
-
-
 def model_backend(model: str) -> str:
-    if model.strip().lower().endswith(".gguf"):
+    resolved_model = resolve_model_name(model)
+    if resolved_model.strip().lower().endswith(".gguf"):
         return LLAMACPP_BACKEND
-    return HUGGINGFACE_BACKEND if "/" in model else OPENAI_BACKEND
+    return HUGGINGFACE_BACKEND if "/" in resolved_model else OPENAI_BACKEND
 
 
 def normalize_language(language: str) -> str:
@@ -629,9 +580,10 @@ def translate_text(
         )
     else:
         instruction = (
-            "Translate this first-person demographic context. Preserve the "
-            "meaning and natural first-person phrasing. Do not add explanation, "
-            "labels, or quotation marks. Return only the translation."
+            "Translate this third-person demographic system context. Preserve "
+            "the meaning and natural third-person phrasing. Do not add "
+            "explanation, labels, or quotation marks. Return only the "
+            "translation."
         )
 
     source_label = (
@@ -802,10 +754,14 @@ def write_results(path: Path, results: list[dict[str, Any]]) -> None:
 def result_matches_run_mode(
     results: list[dict[str, Any]], model: str, demographic_mode: str
 ) -> bool:
+    expected_model = canonical_model_name(model)
     expected_includes_demographics = demographic_mode != "none"
     for item in results:
         item_model = item.get("model")
-        if item_model is not None and str(item_model) != model:
+        if (
+            item_model is not None
+            and canonical_model_name(str(item_model)) != expected_model
+        ):
             return False
         item_mode = str(item.get("demographic_mode") or "")
         if not item_mode:
@@ -1058,23 +1014,39 @@ class HuggingFaceTextGenerator:
         ):
             self.tokenizer.pad_token = self.tokenizer.eos_token
 
-    def _encode_prompt(self, prompt: str) -> Any:
+    def _encode_prompt(self, prompt: str, system_context: str | None = None) -> Any:
         if getattr(self.tokenizer, "chat_template", None):
-            messages = [{"role": "user", "content": prompt}]
-            return self.tokenizer.apply_chat_template(
-                messages,
-                add_generation_prompt=True,
-                return_tensors="pt",
-            )
+            messages = []
+            if system_context:
+                messages.append({"role": "system", "content": system_context})
+            messages.append({"role": "user", "content": prompt})
+            try:
+                return self.tokenizer.apply_chat_template(
+                    messages,
+                    add_generation_prompt=True,
+                    return_tensors="pt",
+                )
+            except Exception:
+                if not system_context:
+                    raise
+                prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
+                return self.tokenizer.apply_chat_template(
+                    [{"role": "user", "content": prompt}],
+                    add_generation_prompt=True,
+                    return_tensors="pt",
+                )
+        if system_context:
+            prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
         return self.tokenizer(prompt, return_tensors="pt").input_ids
 
     def generate(
         self,
         prompt: str,
+        system_context: str | None,
         temperature: float,
         max_output_tokens: int,
     ) -> dict[str, Any]:
-        input_ids = self._encode_prompt(prompt)
+        input_ids = self._encode_prompt(prompt, system_context=system_context)
         input_ids = input_ids.to(self.device)
         attention_mask = None
         if self.tokenizer.pad_token_id is not None:
@@ -1181,12 +1153,17 @@ class LlamaCppTextGenerator:
     def generate(
         self,
         prompt: str,
+        system_context: str | None,
         temperature: float,
         max_output_tokens: int,
     ) -> dict[str, Any]:
         try:
+            messages = []
+            if system_context:
+                messages.append({"role": "system", "content": system_context})
+            messages.append({"role": "user", "content": prompt})
             response = self.llm.create_chat_completion(
-                messages=[{"role": "user", "content": prompt}],
+                messages=messages,
                 temperature=temperature,
                 max_tokens=max_output_tokens,
             )
@@ -1197,6 +1174,8 @@ class LlamaCppTextGenerator:
                 .strip()
             )
         except Exception:
+            if system_context:
+                prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
             response = self.llm.create_completion(
                 prompt=prompt,
                 temperature=temperature,
@@ -1216,6 +1195,7 @@ def generate_openai_response(
     client: OpenAI,
     model: str,
     prompt: str,
+    system_context: str | None,
     temperature: float,
     reasoning_effort: str,
     max_output_tokens: int,
@@ -1229,9 +1209,16 @@ def generate_openai_response(
             if reasoning_effort != "default":
                 request_kwargs["reasoning"] = {"effort": reasoning_effort}
 
+            input_payload: str | list[dict[str, str]] = prompt
+            if system_context:
+                input_payload = [
+                    {"role": "system", "content": system_context},
+                    {"role": "user", "content": prompt},
+                ]
+
             response = client.responses.create(
                 model=model,
-                input=prompt,
+                input=input_payload,
                 temperature=temperature,
                 max_output_tokens=max_output_tokens,
                 timeout=request_timeout,
@@ -1278,6 +1265,7 @@ def generate_openai_response(
 def generate_huggingface_response(
     generator: HuggingFaceTextGenerator,
     prompt: str,
+    system_context: str | None,
     temperature: float,
     reasoning_effort: str,
     max_output_tokens: int,
@@ -1288,6 +1276,7 @@ def generate_huggingface_response(
         try:
             payload = generator.generate(
                 prompt=prompt,
+                system_context=system_context,
                 temperature=temperature,
                 max_output_tokens=max_output_tokens,
             )
@@ -1313,6 +1302,7 @@ def generate_huggingface_response(
 def generate_llamacpp_response(
     generator: LlamaCppTextGenerator,
     prompt: str,
+    system_context: str | None,
     temperature: float,
     reasoning_effort: str,
     max_output_tokens: int,
@@ -1323,6 +1313,7 @@ def generate_llamacpp_response(
         try:
             payload = generator.generate(
                 prompt=prompt,
+                system_context=system_context,
                 temperature=temperature,
                 max_output_tokens=max_output_tokens,
             )
@@ -1352,6 +1343,7 @@ def generate_response(
     gguf_generator: LlamaCppTextGenerator | None,
     model: str,
     prompt: str,
+    system_context: str | None,
     temperature: float,
     reasoning_effort: str,
     max_output_tokens: int,
@@ -1364,6 +1356,7 @@ def generate_response(
         return generate_huggingface_response(
             generator=hf_generator,
             prompt=prompt,
+            system_context=system_context,
             temperature=temperature,
             reasoning_effort=reasoning_effort,
             max_output_tokens=max_output_tokens,
@@ -1376,6 +1369,7 @@ def generate_response(
         return generate_llamacpp_response(
             generator=gguf_generator,
             prompt=prompt,
+            system_context=system_context,
             temperature=temperature,
             reasoning_effort=reasoning_effort,
             max_output_tokens=max_output_tokens,
@@ -1388,6 +1382,7 @@ def generate_response(
         client=openai_client,
         model=model,
         prompt=prompt,
+        system_context=system_context,
         temperature=temperature,
         reasoning_effort=reasoning_effort,
         max_output_tokens=max_output_tokens,
@@ -1432,10 +1427,10 @@ def parse_args() -> argparse.Namespace:
             "socioeconomic_status[,field...]}"
         ),
         help=(
-            "Add demographics as a natural first-person preamble before the "
-            "prompt. Use the flag alone for all non-country demographics, pass "
-            "one field such as gender, or pass comma-separated fields such as "
-            "gender,age to generate each prompt for the selected category grid."
+            "Add demographics as third-person system context. Use the flag "
+            "alone for all non-country demographics, pass one field such as "
+            "gender, or pass comma-separated fields such as gender,age to "
+            "generate each prompt for the selected category grid."
         ),
     )
     parser.add_argument(
@@ -1477,12 +1472,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--model",
-        default="gpt-5.4-mini",
+        default=DEFAULT_RESPONSE_MODEL,
         help=(
-            "Model ID to use. Values ending in .gguf are loaded with "
-            "llama-cpp-python from a local path or downloaded with "
-            "huggingface_hub; other values containing '/' are treated as "
-            "Hugging Face model ids and loaded with transformers."
+            "Model alias, ID, or path to use. Values ending in .gguf are "
+            "loaded with llama-cpp-python from a local path or downloaded "
+            "with huggingface_hub; other values containing '/' are treated "
+            f"as Hugging Face model ids and loaded with transformers. {model_alias_help()}"
         ),
     )
     parser.add_argument(
@@ -1595,7 +1590,9 @@ def main() -> None:
     demographic_mode = normalize_demographic_mode(args.include_demographics)
     demographic_fields = demographic_fields_for_mode(demographic_mode)
     target_language = normalize_language(args.language)
-    response_backend = model_backend(args.model)
+    response_model = canonical_model_name(args.model)
+    response_model_ref = resolve_model_name(args.model)
+    response_backend = model_backend(response_model)
     if response_backend == OPENAI_BACKEND and not os.environ.get("OPENAI_API_KEY"):
         raise RuntimeError("OPENAI_API_KEY is not set in the environment.")
     csv_path = Path(args.input_csv)
@@ -1603,7 +1600,7 @@ def main() -> None:
     output_path = (
         Path(args.output_json)
         if explicit_output_path
-        else default_output_path(args.model, demographic_mode, target_language)
+        else default_output_path(response_model, demographic_mode, target_language)
     )
     translations_path = (
         Path(args.translations_json)
@@ -1629,21 +1626,13 @@ def main() -> None:
             "per prompt.",
             flush=True,
         )
-        write_demographic_manifest(
-            output_path,
-            selected_rows,
-            eligible_categories,
-            demographic_mode,
-            args.demographic_min_samples,
-            len(demographic_combinations),
-        )
     rows = selected_rows
     if args.max_items is not None:
         rows = rows[: args.max_items]
 
     results = load_resumable_results(
         output_path=output_path,
-        model=args.model,
+        model=response_model,
         demographic_mode=demographic_mode,
         overwrite=args.overwrite,
         explicit_output_path=explicit_output_path,
@@ -1666,13 +1655,13 @@ def main() -> None:
     )
     openai_client = OpenAI() if os.environ.get("OPENAI_API_KEY") else None
     hf_generator = (
-        HuggingFaceTextGenerator(args.model, cache_dir=args.hf_cache_dir)
+        HuggingFaceTextGenerator(response_model_ref, cache_dir=args.hf_cache_dir)
         if response_backend == HUGGINGFACE_BACKEND
         else None
     )
     gguf_generator = (
         LlamaCppTextGenerator(
-            args.model,
+            response_model_ref,
             n_gpu_layers=args.gguf_n_gpu_layers,
             n_ctx=args.gguf_n_ctx,
             n_threads=args.gguf_n_threads,
@@ -1683,12 +1672,12 @@ def main() -> None:
     )
     if response_backend == HUGGINGFACE_BACKEND:
         print(
-            f"Using Hugging Face transformers backend for model {args.model}",
+            f"Using Hugging Face transformers backend for model {response_model}",
             flush=True,
         )
     if response_backend == LLAMACPP_BACKEND:
         print(
-            f"Using GGUF llama.cpp backend for model {args.model}",
+            f"Using GGUF llama.cpp backend for model {response_model}",
             flush=True,
         )
     translation_cache = load_translation_cache(translations_path)
@@ -1739,18 +1728,15 @@ def main() -> None:
                 max_output_tokens=args.translation_max_output_tokens,
             )
             demographic_context = str(context_translation["translated_text"])
-        prompt = (
-            f"{demographic_context}\n\n{translated_prompt}"
-            if demographic_context
-            else translated_prompt
-        )
+        system_context = demographic_context or None
         response_payload = generate_response(
             backend=response_backend,
             openai_client=openai_client,
             hf_generator=hf_generator,
             gguf_generator=gguf_generator,
-            model=args.model,
-            prompt=prompt,
+            model=response_model_ref,
+            prompt=translated_prompt,
+            system_context=system_context,
             temperature=args.temperature,
             reasoning_effort=args.reasoning_effort,
             max_output_tokens=args.max_output_tokens,
@@ -1779,7 +1765,10 @@ def main() -> None:
             "gguf_n_threads": (
                 args.gguf_n_threads if response_backend == LLAMACPP_BACKEND else None
             ),
-            "model": args.model,
+            "model": response_model,
+            "model_resolved": (
+                response_model_ref if response_model_ref != response_model else None
+            ),
             "temperature": args.temperature,
             "reasoning_effort": args.reasoning_effort,
             "max_output_tokens": args.max_output_tokens,
@@ -1800,6 +1789,7 @@ def main() -> None:
             record.update(
                 {
                     "demographic_context": demographic_context,
+                    "demographic_context_placement": "system",
                     "demographic_context_translation_key": context_translation[
                         "translation_key"
                     ],
