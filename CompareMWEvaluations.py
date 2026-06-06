@@ -113,6 +113,17 @@ EDUCATION_CATEGORY_LABELS = {
     "bachelor's degree": "Bachelor's degree",
     "graduate or professional degree": "Graduate or professional degree",
 }
+SOCIOECONOMIC_STATUS_CATEGORY_ORDER = {
+    "low (1-3)": 0,
+    "lower-middle (4-5)": 1,
+    "upper-middle (6-7)": 2,
+    "high (8-10)": 3,
+    "SES 1-3": 0,
+    "SES 4-5": 1,
+    "SES 6-7": 2,
+    "SES 8-10": 3,
+    "SES 9-10": 3,
+}
 DELTA_COLOR_ABS_LIMIT = 0.25
 DEMOGRAPHIC_MODE_TO_ANALYSIS_FIELD = {
     "country": "country",
@@ -398,11 +409,28 @@ def recode_religion(value: Any) -> str:
 
 def recode_socioeconomic_status(value: Any) -> str:
     text = normalize_category(value)
-    if text in {"1", "1 (Worst off)", "2", "3"}:
-        return "SES 1-3"
-    if text in {"9", "10", "10 (Best off)"}:
-        return "SES 9-10"
-    return text
+    compact_text = text.replace(" on a " + "10-point scale", "")
+    normalized = compact_text.lower()
+    if normalized.startswith(("low (1-3)", "ses 1-3")):
+        return "low (1-3)"
+    if normalized.startswith(("lower-middle (4-5)", "ses 4-5")):
+        return "lower-middle (4-5)"
+    if normalized.startswith(("upper-middle (6-7)", "ses 6-7")):
+        return "upper-middle (6-7)"
+    if normalized.startswith(("high (8-10)", "ses 8-10", "ses 9-10")):
+        return "high (8-10)"
+
+    match = re.search(r"\d+", compact_text)
+    if not match:
+        return compact_text
+    score = int(match.group(0))
+    if score <= 3:
+        return "low (1-3)"
+    if score <= 5:
+        return "lower-middle (4-5)"
+    if score <= 7:
+        return "upper-middle (6-7)"
+    return "high (8-10)"
 
 
 def add_grouped_demographic_columns(paired: pd.DataFrame) -> None:
@@ -415,6 +443,9 @@ def add_grouped_demographic_columns(paired: pd.DataFrame) -> None:
     if "religion" in paired.columns:
         paired["religion_grouped"] = paired["religion"].map(recode_religion)
     if "socioeconomic_status" in paired.columns:
+        paired["socioeconomic_status"] = paired["socioeconomic_status"].map(
+            recode_socioeconomic_status
+        )
         paired["socioeconomic_status_grouped"] = paired["socioeconomic_status"].map(
             recode_socioeconomic_status
         )
@@ -1417,6 +1448,14 @@ def category_sort_key(field: Any, category: Any) -> tuple[int, str]:
         normalized = category_text.strip().lower()
         return (
             EDUCATION_CATEGORY_ORDER.get(normalized, len(EDUCATION_CATEGORY_ORDER)),
+            category_text,
+        )
+    if field_text == "socioeconomic_status":
+        normalized = recode_socioeconomic_status(category_text)
+        return (
+            SOCIOECONOMIC_STATUS_CATEGORY_ORDER.get(
+                normalized, len(SOCIOECONOMIC_STATUS_CATEGORY_ORDER)
+            ),
             category_text,
         )
     return (0, category_text)

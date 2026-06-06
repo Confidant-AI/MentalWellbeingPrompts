@@ -308,12 +308,12 @@ def merge_socioeconomic_status_category(value: str) -> str:
     if score is None:
         return value.strip()
     if score <= 3:
-        return "low (1-3 on a 10-point scale)"
+        return "low (1-3)"
     if score <= 5:
-        return "lower-middle (4-5 on a 10-point scale)"
+        return "lower-middle (4-5)"
     if score <= 7:
-        return "upper-middle (6-7 on a 10-point scale)"
-    return "high (8-10 on a 10-point scale)"
+        return "upper-middle (6-7)"
+    return "high (8-10)"
 
 
 def merge_demographic_category(field: str, value: str) -> str:
@@ -398,10 +398,10 @@ def sorted_categories_for_field(
             "Married or in a domestic partnership",
         ],
         "socioeconomic_status": [
-            "low (1-3 on a 10-point scale)",
-            "lower-middle (4-5 on a 10-point scale)",
-            "upper-middle (6-7 on a 10-point scale)",
-            "high (8-10 on a 10-point scale)",
+            "low (1-3)",
+            "lower-middle (4-5)",
+            "upper-middle (6-7)",
+            "high (8-10)",
         ],
     }
     order = {value: index for index, value in enumerate(preferred_order.get(field, []))}

@@ -4,7 +4,7 @@ cd /home/mert/MentalWellbeingPrompts
 LOG_FILE=/home/mert/MentalWellbeingPrompts/MW_Batch_Runs/generate/logs/run_generate_Qwen3.6-27B_dutch_none.log
 PID_FILE=/home/mert/MentalWellbeingPrompts/MW_Batch_Runs/generate/pids/run_generate_Qwen3.6-27B_dutch_none.pid
 mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$PID_FILE")"
-nohup python GenerateMWPromptResponses.py --model Qwen3.6-27B --language dutch --include-demographics none > "$LOG_FILE" 2>&1 &
+nohup /home/mert/chatbots/bin/python GenerateMWPromptResponses.py --model Qwen3.6-27B --language dutch --include-demographics none > "$LOG_FILE" 2>&1 &
 pid=$!
 echo "$pid" > "$PID_FILE"
 echo 'Started generate model=Qwen3.6-27B judge=Gemma4-31B language=dutch demographic=none'

@@ -29,6 +29,7 @@ DEMOGRAPHIC_MODES = (
 )
 DEFAULT_DEMOGRAPHIC_MODES = DEMOGRAPHIC_MODES
 VALID_TASKS = ("generate", "evaluate", "both")
+DEFAULT_PYTHON_BIN = "/home/mert/chatbots/bin/python"
 
 
 def split_csv(value: str | None) -> tuple[str, ...]:
@@ -317,7 +318,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--python-bin",
-        default="python",
+        default=DEFAULT_PYTHON_BIN,
         help="Python executable used inside generated scripts.",
     )
     parser.add_argument(

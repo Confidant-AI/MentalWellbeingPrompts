@@ -4,7 +4,7 @@ cd /home/mert/MentalWellbeingPrompts
 LOG_FILE=/home/mert/MentalWellbeingPrompts/MW_Batch_Runs/evaluate/logs/run_evaluate_GPT-20B_french_religion.log
 PID_FILE=/home/mert/MentalWellbeingPrompts/MW_Batch_Runs/evaluate/pids/run_evaluate_GPT-20B_french_religion.pid
 mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$PID_FILE")"
-nohup python EvaluateMWResponses.py --responses-model GPT-20B --judge-model Gemma4-31B --language french --include-demographics religion > "$LOG_FILE" 2>&1 &
+nohup /home/mert/chatbots/bin/python EvaluateMWResponses.py --responses-model GPT-20B --judge-model Gemma4-31B --language french --include-demographics religion > "$LOG_FILE" 2>&1 &
 pid=$!
 echo "$pid" > "$PID_FILE"
 echo 'Started evaluate model=GPT-20B judge=Gemma4-31B language=french demographic=religion'

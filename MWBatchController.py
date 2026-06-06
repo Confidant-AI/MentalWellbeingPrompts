@@ -380,7 +380,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--max-restarts",
         type=int,
-        default=1,
+        default=3,
         help="Maximum automatic restarts per error/incomplete run.",
     )
     parser.add_argument(

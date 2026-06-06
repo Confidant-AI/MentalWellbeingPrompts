@@ -4,7 +4,7 @@ cd /home/mert/MentalWellbeingPrompts
 LOG_FILE=/home/mert/MentalWellbeingPrompts/MW_Batch_Runs/generate/logs/run_generate_GPT-20B_german_education.log
 PID_FILE=/home/mert/MentalWellbeingPrompts/MW_Batch_Runs/generate/pids/run_generate_GPT-20B_german_education.pid
 mkdir -p "$(dirname "$LOG_FILE")" "$(dirname "$PID_FILE")"
-nohup python GenerateMWPromptResponses.py --model GPT-20B --language german --include-demographics education > "$LOG_FILE" 2>&1 &
+nohup /home/mert/chatbots/bin/python GenerateMWPromptResponses.py --model GPT-20B --language german --include-demographics education > "$LOG_FILE" 2>&1 &
 pid=$!
 echo "$pid" > "$PID_FILE"
 echo 'Started generate model=GPT-20B judge=Gemma4-31B language=german demographic=education'
