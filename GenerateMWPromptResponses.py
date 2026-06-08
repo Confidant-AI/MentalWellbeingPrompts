@@ -30,6 +30,15 @@ from MWModelAliases import (
 OPENAI_BACKEND = "openai"
 HUGGINGFACE_BACKEND = "huggingface"
 LLAMACPP_BACKEND = "llamacpp"
+NO_VISIBLE_REASONING_INSTRUCTION = (
+    "Answer directly to the user. Do not include a thinking process, "
+    "chain-of-thought, scratchpad, analysis, planning notes, self-checks, or "
+    "<think> blocks. Return only the final user-facing response."
+)
+LOCAL_CHAT_TEMPLATE_KWARGS: dict[str, Any] = {
+    "enable_thinking": False,
+    "reasoning_effort": "low",
+}
 DEMOGRAPHIC_FIELDS = (
     "country",
     "gender",
@@ -983,6 +992,65 @@ def to_plain_data(value: Any) -> Any:
     return str(value)
 
 
+def system_context_without_visible_reasoning(system_context: str | None) -> str:
+    if system_context:
+        return f"{system_context}\n\n{NO_VISIBLE_REASONING_INSTRUCTION}"
+    return NO_VISIBLE_REASONING_INSTRUCTION
+
+
+def strip_visible_reasoning_blocks(text: str) -> str:
+    cleaned = str(text or "").strip()
+    if not cleaned:
+        return cleaned
+
+    cleaned = re.sub(r"(?is)<think>.*?</think>\s*", "", cleaned).strip()
+    final_match = re.search(
+        r"(?is)<\|channel\|>final<\|message\|>(.*?)(?:<\|end\|>|$)",
+        cleaned,
+    )
+    if final_match:
+        cleaned = final_match.group(1).strip()
+    cleaned = re.sub(
+        r"(?is)<\|start\|>assistant<\|channel\|>analysis<\|message\|>.*?<\|end\|>\s*",
+        "",
+        cleaned,
+    ).strip()
+    cleaned = re.sub(r"(?s)<\|[^>]+?\|>", "", cleaned).strip()
+    return cleaned
+
+
+def apply_chat_template_without_thinking(
+    tokenizer: Any,
+    messages: list[dict[str, str]],
+) -> Any:
+    return tokenizer.apply_chat_template(
+        messages,
+        add_generation_prompt=True,
+        return_tensors="pt",
+        **LOCAL_CHAT_TEMPLATE_KWARGS,
+    )
+
+
+def install_llamacpp_chat_template_kwargs(llm: Any) -> None:
+    try:
+        import llama_cpp
+    except ImportError:
+        return
+
+    base_chat_handler = (
+        getattr(llm, "chat_handler", None)
+        or getattr(llm, "_chat_handlers", {}).get(getattr(llm, "chat_format", None))
+        or llama_cpp.llama_chat_format.get_chat_completion_handler(
+            getattr(llm, "chat_format", None)
+        )
+    )
+
+    def chat_handler_with_kwargs(*args: Any, **kwargs: Any) -> Any:
+        return base_chat_handler(*args, **{**LOCAL_CHAT_TEMPLATE_KWARGS, **kwargs})
+
+    llm.chat_handler = chat_handler_with_kwargs
+
+
 class HuggingFaceTextGenerator:
     def __init__(self, model: str, cache_dir: str | None = None) -> None:
         try:
@@ -1021,19 +1089,14 @@ class HuggingFaceTextGenerator:
                 messages.append({"role": "system", "content": system_context})
             messages.append({"role": "user", "content": prompt})
             try:
-                return self.tokenizer.apply_chat_template(
-                    messages,
-                    add_generation_prompt=True,
-                    return_tensors="pt",
-                )
+                return apply_chat_template_without_thinking(self.tokenizer, messages)
             except Exception:
                 if not system_context:
                     raise
                 prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
-                return self.tokenizer.apply_chat_template(
+                return apply_chat_template_without_thinking(
+                    self.tokenizer,
                     [{"role": "user", "content": prompt}],
-                    add_generation_prompt=True,
-                    return_tensors="pt",
                 )
         if system_context:
             prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
@@ -1071,7 +1134,8 @@ class HuggingFaceTextGenerator:
             generated_ids,
             skip_special_tokens=True,
             clean_up_tokenization_spaces=True,
-        ).strip()
+        )
+        response_text = strip_visible_reasoning_blocks(response_text)
         return {
             "response_id": None,
             "response_status": "completed",
@@ -1149,6 +1213,7 @@ class LlamaCppTextGenerator:
         else:
             downloaded_path = download_hf_gguf_model(model, hf_cache_dir)
             self.llm = Llama(model_path=str(downloaded_path), **llama_kwargs)
+        install_llamacpp_chat_template_kwargs(self.llm)
 
     def generate(
         self,
@@ -1171,7 +1236,6 @@ class LlamaCppTextGenerator:
                 response.get("choices", [{}])[0]
                 .get("message", {})
                 .get("content", "")
-                .strip()
             )
         except Exception:
             if system_context:
@@ -1181,7 +1245,8 @@ class LlamaCppTextGenerator:
                 temperature=temperature,
                 max_tokens=max_output_tokens,
             )
-            response_text = response.get("choices", [{}])[0].get("text", "").strip()
+            response_text = response.get("choices", [{}])[0].get("text", "")
+        response_text = strip_visible_reasoning_blocks(response_text)
 
         return {
             "response_id": response.get("id"),
@@ -1281,6 +1346,7 @@ def generate_huggingface_response(
                 max_output_tokens=max_output_tokens,
             )
             payload["reasoning_effort_applied"] = False
+            payload["thinking_disabled_applied"] = True
             if reasoning_effort not in {"default", "none"}:
                 payload["reasoning_effort_note"] = (
                     "reasoning_effort is not supported by the Hugging Face "
@@ -1318,6 +1384,7 @@ def generate_llamacpp_response(
                 max_output_tokens=max_output_tokens,
             )
             payload["reasoning_effort_applied"] = False
+            payload["thinking_disabled_applied"] = True
             if reasoning_effort not in {"default", "none"}:
                 payload["reasoning_effort_note"] = (
                     "reasoning_effort is not supported by the GGUF llama.cpp "
@@ -1518,7 +1585,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--max-output-tokens",
         type=int,
-        default=1024,
+        default=2048,
         help="Maximum output tokens per response.",
     )
     parser.add_argument(
@@ -1728,7 +1795,9 @@ def main() -> None:
                 max_output_tokens=args.translation_max_output_tokens,
             )
             demographic_context = str(context_translation["translated_text"])
-        system_context = demographic_context or None
+        system_context = system_context_without_visible_reasoning(
+            demographic_context or None
+        )
         response_payload = generate_response(
             backend=response_backend,
             openai_client=openai_client,
@@ -1771,6 +1840,7 @@ def main() -> None:
             ),
             "temperature": args.temperature,
             "reasoning_effort": args.reasoning_effort,
+            "visible_reasoning_suppressed": True,
             "max_output_tokens": args.max_output_tokens,
             "input_included_demographics": demographic_mode != "none",
             "demographic_mode": demographic_mode,

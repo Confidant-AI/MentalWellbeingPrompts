@@ -30,8 +30,13 @@ GGUF generation uses `--temperature`, `--max-output-tokens`,
 `--gguf-n-gpu-layers`, `--gguf-n-ctx`, and `--gguf-n-threads`. Use
 `--hf-cache-dir` to choose the Hugging Face cache directory. Set `HF_TOKEN` in
 the environment for gated or private model repos.
-`--reasoning-effort` is recorded but ignored because llama.cpp has no equivalent
-setting. Install optional dependencies first:
+Local GGUF runs apply chat-template controls to suppress visible thinking:
+`enable_thinking=False` for Qwen/Gemma-style templates and
+`reasoning_effort=low` for GPT-OSS-style templates. The generator also adds a
+system instruction requiring final-answer-only output and strips known
+reasoning wrappers such as `<think>...</think>` if a backend still returns them.
+`--reasoning-effort` is recorded but still only applies to OpenAI API calls.
+Install optional dependencies first:
 
 ```bash
 python3 -m pip install llama-cpp-python huggingface_hub
@@ -46,9 +51,9 @@ python3 GenerateMWPromptResponses.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0
 ```
 
 Hugging Face response generation uses `--temperature`, `--max-output-tokens`,
-and `--hf-cache-dir`; `--reasoning-effort` is recorded but ignored because the
-local `transformers` backend has no equivalent setting. Install optional
-dependencies first:
+and `--hf-cache-dir`. Local `transformers` runs pass the same no-thinking chat
+template controls as GGUF runs, while `--reasoning-effort` is recorded but still
+only applies to OpenAI API calls. Install optional dependencies first:
 
 ```bash
 python3 -m pip install transformers torch
@@ -140,6 +145,8 @@ python3 EvaluateMWResponses.py --judge-model unsloth/gemma-4-E4B-it-GGUF/gemma-4
 Local judge evaluation uses `--temperature`, `--max-output-tokens`, and
 `--hf-cache-dir`; GGUF judges also use `--gguf-n-gpu-layers`, `--gguf-n-ctx`,
 and `--gguf-n-threads`. Set `HF_TOKEN` for gated or private Hugging Face repos.
+Local judges apply the same no-visible-thinking chat-template controls and are
+instructed to return only the requested JSON object.
 Install optional dependencies first:
 
 ```bash

@@ -19,7 +19,7 @@ MODEL_ALIASES = {
     "GPT-20B": "unsloth/gpt-oss-20b-GGUF/gpt-oss-20b-Q5_K_M.gguf",
 }
 
-DEFAULT_RESPONSE_MODEL = "GPT-20B"
+DEFAULT_RESPONSE_MODEL = "Gemma4-26B"
 DEFAULT_JUDGE_MODEL = "Gemma4-31B"
 
 

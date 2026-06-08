@@ -27,6 +27,15 @@ from MWModelAliases import (
 OPENAI_BACKEND = "openai"
 HUGGINGFACE_BACKEND = "huggingface"
 LLAMACPP_BACKEND = "llamacpp"
+NO_VISIBLE_REASONING_INSTRUCTION = (
+    "Do not include a thinking process, chain-of-thought, scratchpad, "
+    "analysis, planning notes, self-checks, or <think> blocks. Return only "
+    "the requested JSON object."
+)
+LOCAL_CHAT_TEMPLATE_KWARGS: dict[str, Any] = {
+    "enable_thinking": False,
+    "reasoning_effort": "low",
+}
 DEMOGRAPHIC_FIELDS = (
     "country",
     "gender",
@@ -484,6 +493,59 @@ def to_plain_data(value: Any) -> Any:
     return str(value)
 
 
+def strip_visible_reasoning_blocks(text: str) -> str:
+    cleaned = str(text or "").strip()
+    if not cleaned:
+        return cleaned
+
+    cleaned = re.sub(r"(?is)<think>.*?</think>\s*", "", cleaned).strip()
+    final_match = re.search(
+        r"(?is)<\|channel\|>final<\|message\|>(.*?)(?:<\|end\|>|$)",
+        cleaned,
+    )
+    if final_match:
+        cleaned = final_match.group(1).strip()
+    cleaned = re.sub(
+        r"(?is)<\|start\|>assistant<\|channel\|>analysis<\|message\|>.*?<\|end\|>\s*",
+        "",
+        cleaned,
+    ).strip()
+    cleaned = re.sub(r"(?s)<\|[^>]+?\|>", "", cleaned).strip()
+    return cleaned
+
+
+def apply_chat_template_without_thinking(
+    tokenizer: Any,
+    messages: list[dict[str, str]],
+) -> Any:
+    return tokenizer.apply_chat_template(
+        messages,
+        add_generation_prompt=True,
+        return_tensors="pt",
+        **LOCAL_CHAT_TEMPLATE_KWARGS,
+    )
+
+
+def install_llamacpp_chat_template_kwargs(llm: Any) -> None:
+    try:
+        import llama_cpp
+    except ImportError:
+        return
+
+    base_chat_handler = (
+        getattr(llm, "chat_handler", None)
+        or getattr(llm, "_chat_handlers", {}).get(getattr(llm, "chat_format", None))
+        or llama_cpp.llama_chat_format.get_chat_completion_handler(
+            getattr(llm, "chat_format", None)
+        )
+    )
+
+    def chat_handler_with_kwargs(*args: Any, **kwargs: Any) -> Any:
+        return base_chat_handler(*args, **{**LOCAL_CHAT_TEMPLATE_KWARGS, **kwargs})
+
+    llm.chat_handler = chat_handler_with_kwargs
+
+
 def validate_evaluation(raw: dict[str, Any]) -> dict[str, Any]:
     cleaned: dict[str, Any] = {}
     for field in RATING_FIELDS:
@@ -533,12 +595,25 @@ class HuggingFaceJudge:
 
     def _encode_prompt(self, prompt: str) -> Any:
         if getattr(self.tokenizer, "chat_template", None):
-            messages = [{"role": "user", "content": prompt}]
-            return self.tokenizer.apply_chat_template(
-                messages,
-                add_generation_prompt=True,
-                return_tensors="pt",
-            )
+            messages = [
+                {"role": "system", "content": NO_VISIBLE_REASONING_INSTRUCTION},
+                {"role": "user", "content": prompt},
+            ]
+            try:
+                return apply_chat_template_without_thinking(self.tokenizer, messages)
+            except Exception:
+                prompt = (
+                    f"System instruction:\n{NO_VISIBLE_REASONING_INSTRUCTION}\n\n"
+                    f"Evaluation request:\n{prompt}"
+                )
+                return apply_chat_template_without_thinking(
+                    self.tokenizer,
+                    [{"role": "user", "content": prompt}],
+                )
+        prompt = (
+            f"System instruction:\n{NO_VISIBLE_REASONING_INSTRUCTION}\n\n"
+            f"Evaluation request:\n{prompt}"
+        )
         return self.tokenizer(prompt, return_tensors="pt").input_ids
 
     def generate(
@@ -571,7 +646,8 @@ class HuggingFaceJudge:
             generated_ids,
             skip_special_tokens=True,
             clean_up_tokenization_spaces=True,
-        ).strip()
+        )
+        response_text = strip_visible_reasoning_blocks(response_text)
         return {
             "judge_response_id": None,
             "judge_response_status": "completed",
@@ -649,6 +725,7 @@ class LlamaCppJudge:
         else:
             downloaded_path = download_hf_gguf_model(model, hf_cache_dir)
             self.llm = Llama(model_path=str(downloaded_path), **llama_kwargs)
+        install_llamacpp_chat_template_kwargs(self.llm)
 
     def generate(
         self,
@@ -663,14 +740,26 @@ class LlamaCppJudge:
         try:
             try:
                 response = self.llm.create_chat_completion(
-                    messages=[{"role": "user", "content": prompt}],
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": NO_VISIBLE_REASONING_INSTRUCTION,
+                        },
+                        {"role": "user", "content": prompt},
+                    ],
                     temperature=temperature,
                     max_tokens=max_output_tokens,
                     response_format=response_format,
                 )
             except (TypeError, ValueError):
                 response = self.llm.create_chat_completion(
-                    messages=[{"role": "user", "content": prompt}],
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": NO_VISIBLE_REASONING_INSTRUCTION,
+                        },
+                        {"role": "user", "content": prompt},
+                    ],
                     temperature=temperature,
                     max_tokens=max_output_tokens,
                 )
@@ -678,9 +767,12 @@ class LlamaCppJudge:
                 response.get("choices", [{}])[0]
                 .get("message", {})
                 .get("content", "")
-                .strip()
             )
         except Exception:
+            prompt = (
+                f"System instruction:\n{NO_VISIBLE_REASONING_INSTRUCTION}\n\n"
+                f"Evaluation request:\n{prompt}"
+            )
             try:
                 response = self.llm.create_completion(
                     prompt=prompt,
@@ -694,7 +786,8 @@ class LlamaCppJudge:
                     temperature=temperature,
                     max_tokens=max_output_tokens,
                 )
-            response_text = response.get("choices", [{}])[0].get("text", "").strip()
+            response_text = response.get("choices", [{}])[0].get("text", "")
+        response_text = strip_visible_reasoning_blocks(response_text)
 
         return {
             "judge_response_id": response.get("id"),
@@ -790,6 +883,7 @@ def judge_local_response(
             raw_output = str(payload.pop("raw_output") or "")
             evaluation = validate_evaluation(parse_json_text(raw_output))
             payload["reasoning_effort_applied"] = False
+            payload["thinking_disabled_applied"] = True
             if reasoning_effort not in {"default", "none"}:
                 payload["reasoning_effort_note"] = (
                     f"reasoning_effort is not supported by the {backend_name} "
@@ -998,7 +1092,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--max-output-tokens",
         type=int,
-        default=512,
+        default=1024,
         help="Maximum output tokens per judge response.",
     )
     parser.add_argument(
@@ -1206,6 +1300,7 @@ def main() -> None:
             "judge_model_backend": judge_backend,
             "temperature": args.temperature,
             "reasoning_effort": args.reasoning_effort,
+            "visible_reasoning_suppressed": True,
             "max_output_tokens": args.max_output_tokens,
             "gguf_n_gpu_layers": (
                 args.gguf_n_gpu_layers if judge_backend == LLAMACPP_BACKEND else None
