@@ -32,10 +32,12 @@ GGUF generation uses `--temperature`, `--max-output-tokens`,
 the environment for gated or private model repos.
 Local GGUF runs apply chat-template controls to suppress visible thinking:
 `enable_thinking=False` for Qwen/Gemma-style templates and
-`reasoning_effort=low` for GPT-OSS-style templates. The generator also adds a
-system instruction requiring final-answer-only output and strips known
+`reasoning_effort=low` for GPT-OSS-style Harmony templates. GPT-OSS runs use a
+developer message for task instructions and stop on the Harmony return token.
+The generator also adds a final-answer-only instruction and strips known
 reasoning wrappers such as `<think>...</think>` if a backend still returns them.
-`--reasoning-effort` is recorded but still only applies to OpenAI API calls.
+`--reasoning-effort` is applied for OpenAI API calls and GPT-OSS local runs;
+other local backends record it but ignore it.
 Install optional dependencies first:
 
 ```bash
@@ -52,8 +54,9 @@ python3 GenerateMWPromptResponses.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0
 
 Hugging Face response generation uses `--temperature`, `--max-output-tokens`,
 and `--hf-cache-dir`. Local `transformers` runs pass the same no-thinking chat
-template controls as GGUF runs, while `--reasoning-effort` is recorded but still
-only applies to OpenAI API calls. Install optional dependencies first:
+template controls as GGUF runs. `--reasoning-effort` is applied for OpenAI API
+calls and GPT-OSS local runs; other local backends record it but ignore it.
+Install optional dependencies first:
 
 ```bash
 python3 -m pip install transformers torch

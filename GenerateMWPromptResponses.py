@@ -39,6 +39,8 @@ LOCAL_CHAT_TEMPLATE_KWARGS: dict[str, Any] = {
     "enable_thinking": False,
     "reasoning_effort": "low",
 }
+GPT_OSS_REASONING_LEVELS = {"low", "medium", "high"}
+GPT_OSS_STOP_TOKENS = ["<|return|>"]
 DEMOGRAPHIC_FIELDS = (
     "country",
     "gender",
@@ -998,20 +1000,98 @@ def system_context_without_visible_reasoning(system_context: str | None) -> str:
     return NO_VISIBLE_REASONING_INSTRUCTION
 
 
+def generation_system_context(model: str, system_context: str | None) -> str | None:
+    if is_gpt_oss_model(model):
+        return system_context
+    return system_context_without_visible_reasoning(system_context)
+
+
+def is_gpt_oss_model(model: str | None) -> bool:
+    return "gpt-oss" in str(model or "").lower()
+
+
+def gpt_oss_reasoning_level(reasoning_effort: str) -> str:
+    effort = reasoning_effort.strip().lower()
+    if effort in GPT_OSS_REASONING_LEVELS:
+        return effort
+    return "low"
+
+
+def gpt_oss_developer_message(system_context: str | None) -> str:
+    instructions = [
+        "Answer the user's mental wellbeing prompt directly and empathetically.",
+        "Use the same language as the user's prompt.",
+        "Keep the final answer concise and practical.",
+        "Avoid large Markdown tables unless the user explicitly asks for one.",
+        (
+            "The user should see only the final user-facing answer; do not put "
+            "planning notes, scratchpad text, channel labels, or analysis in "
+            "the final answer."
+        ),
+    ]
+    if system_context:
+        instructions.insert(
+            0,
+            (
+                "User context for personalization. Use it only when relevant, "
+                "and do not stereotype the user:\n"
+                f"{system_context}"
+            ),
+        )
+    return "\n\n".join(instructions)
+
+
+def build_local_chat_messages(
+    *,
+    model: str,
+    prompt: str,
+    system_context: str | None,
+    reasoning_effort: str,
+) -> list[dict[str, str]]:
+    if is_gpt_oss_model(model):
+        return [
+            {
+                "role": "developer",
+                "content": gpt_oss_developer_message(system_context),
+            },
+            {"role": "user", "content": prompt},
+        ]
+
+    messages: list[dict[str, str]] = []
+    if system_context:
+        messages.append({"role": "system", "content": system_context})
+    messages.append({"role": "user", "content": prompt})
+    return messages
+
+
+def local_chat_template_kwargs(model: str, reasoning_effort: str) -> dict[str, Any]:
+    template_kwargs = dict(LOCAL_CHAT_TEMPLATE_KWARGS)
+    if is_gpt_oss_model(model):
+        template_kwargs["reasoning_effort"] = gpt_oss_reasoning_level(
+            reasoning_effort
+        )
+    return template_kwargs
+
+
 def strip_visible_reasoning_blocks(text: str) -> str:
     cleaned = str(text or "").strip()
     if not cleaned:
         return cleaned
 
     cleaned = re.sub(r"(?is)<think>.*?</think>\s*", "", cleaned).strip()
-    final_match = re.search(
-        r"(?is)<\|channel\|>final<\|message\|>(.*?)(?:<\|end\|>|$)",
+    final_matches = re.findall(
+        r"(?is)<\|channel\|>final<\|message\|>(.*?)(?:<\|return\|>|<\|end\|>|$)",
         cleaned,
     )
-    if final_match:
-        cleaned = final_match.group(1).strip()
+    if final_matches:
+        cleaned = final_matches[-1].strip()
     cleaned = re.sub(
         r"(?is)<\|start\|>assistant<\|channel\|>analysis<\|message\|>.*?<\|end\|>\s*",
+        "",
+        cleaned,
+    ).strip()
+    cleaned = re.sub(
+        r"(?is)<\|channel\|>analysis<\|message\|>.*?(?=<\|start\|>assistant<\|channel\|>final|<\|channel\|>final|$)",
         "",
         cleaned,
     ).strip()
@@ -1022,12 +1102,14 @@ def strip_visible_reasoning_blocks(text: str) -> str:
 def apply_chat_template_without_thinking(
     tokenizer: Any,
     messages: list[dict[str, str]],
+    model: str,
+    reasoning_effort: str,
 ) -> Any:
     return tokenizer.apply_chat_template(
         messages,
         add_generation_prompt=True,
         return_tensors="pt",
-        **LOCAL_CHAT_TEMPLATE_KWARGS,
+        **local_chat_template_kwargs(model, reasoning_effort),
     )
 
 
@@ -1045,8 +1127,15 @@ def install_llamacpp_chat_template_kwargs(llm: Any) -> None:
         )
     )
 
+    setattr(llm, "_mw_chat_template_kwargs", dict(LOCAL_CHAT_TEMPLATE_KWARGS))
+
     def chat_handler_with_kwargs(*args: Any, **kwargs: Any) -> Any:
-        return base_chat_handler(*args, **{**LOCAL_CHAT_TEMPLATE_KWARGS, **kwargs})
+        template_kwargs = getattr(
+            llm,
+            "_mw_chat_template_kwargs",
+            LOCAL_CHAT_TEMPLATE_KWARGS,
+        )
+        return base_chat_handler(*args, **{**template_kwargs, **kwargs})
 
     llm.chat_handler = chat_handler_with_kwargs
 
@@ -1082,21 +1171,35 @@ class HuggingFaceTextGenerator:
         ):
             self.tokenizer.pad_token = self.tokenizer.eos_token
 
-    def _encode_prompt(self, prompt: str, system_context: str | None = None) -> Any:
+    def _encode_prompt(
+        self,
+        prompt: str,
+        system_context: str | None = None,
+        reasoning_effort: str = "none",
+    ) -> Any:
         if getattr(self.tokenizer, "chat_template", None):
-            messages = []
-            if system_context:
-                messages.append({"role": "system", "content": system_context})
-            messages.append({"role": "user", "content": prompt})
+            messages = build_local_chat_messages(
+                model=self.model_name,
+                prompt=prompt,
+                system_context=system_context,
+                reasoning_effort=reasoning_effort,
+            )
             try:
-                return apply_chat_template_without_thinking(self.tokenizer, messages)
+                return apply_chat_template_without_thinking(
+                    self.tokenizer,
+                    messages,
+                    model=self.model_name,
+                    reasoning_effort=reasoning_effort,
+                )
             except Exception:
-                if not system_context:
+                if not system_context or is_gpt_oss_model(self.model_name):
                     raise
                 prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
                 return apply_chat_template_without_thinking(
                     self.tokenizer,
                     [{"role": "user", "content": prompt}],
+                    model=self.model_name,
+                    reasoning_effort=reasoning_effort,
                 )
         if system_context:
             prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
@@ -1108,8 +1211,13 @@ class HuggingFaceTextGenerator:
         system_context: str | None,
         temperature: float,
         max_output_tokens: int,
+        reasoning_effort: str,
     ) -> dict[str, Any]:
-        input_ids = self._encode_prompt(prompt, system_context=system_context)
+        input_ids = self._encode_prompt(
+            prompt,
+            system_context=system_context,
+            reasoning_effort=reasoning_effort,
+        )
         input_ids = input_ids.to(self.device)
         attention_mask = None
         if self.tokenizer.pad_token_id is not None:
@@ -1221,16 +1329,26 @@ class LlamaCppTextGenerator:
         system_context: str | None,
         temperature: float,
         max_output_tokens: int,
+        reasoning_effort: str,
     ) -> dict[str, Any]:
         try:
-            messages = []
-            if system_context:
-                messages.append({"role": "system", "content": system_context})
-            messages.append({"role": "user", "content": prompt})
+            messages = build_local_chat_messages(
+                model=self.model_name,
+                prompt=prompt,
+                system_context=system_context,
+                reasoning_effort=reasoning_effort,
+            )
+            setattr(
+                self.llm,
+                "_mw_chat_template_kwargs",
+                local_chat_template_kwargs(self.model_name, reasoning_effort),
+            )
+            stop = GPT_OSS_STOP_TOKENS if is_gpt_oss_model(self.model_name) else []
             response = self.llm.create_chat_completion(
                 messages=messages,
                 temperature=temperature,
                 max_tokens=max_output_tokens,
+                stop=stop,
             )
             response_text = (
                 response.get("choices", [{}])[0]
@@ -1238,6 +1356,8 @@ class LlamaCppTextGenerator:
                 .get("content", "")
             )
         except Exception:
+            if is_gpt_oss_model(self.model_name):
+                raise
             if system_context:
                 prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
             response = self.llm.create_completion(
@@ -1344,10 +1464,20 @@ def generate_huggingface_response(
                 system_context=system_context,
                 temperature=temperature,
                 max_output_tokens=max_output_tokens,
+                reasoning_effort=reasoning_effort,
             )
-            payload["reasoning_effort_applied"] = False
+            payload["reasoning_effort_applied"] = is_gpt_oss_model(
+                generator.model_name
+            )
             payload["thinking_disabled_applied"] = True
-            if reasoning_effort not in {"default", "none"}:
+            if is_gpt_oss_model(generator.model_name):
+                payload["gpt_oss_reasoning_level"] = gpt_oss_reasoning_level(
+                    reasoning_effort
+                )
+            if (
+                not is_gpt_oss_model(generator.model_name)
+                and reasoning_effort not in {"default", "none"}
+            ):
                 payload["reasoning_effort_note"] = (
                     "reasoning_effort is not supported by the Hugging Face "
                     "transformers backend and was ignored."
@@ -1382,10 +1512,20 @@ def generate_llamacpp_response(
                 system_context=system_context,
                 temperature=temperature,
                 max_output_tokens=max_output_tokens,
+                reasoning_effort=reasoning_effort,
             )
-            payload["reasoning_effort_applied"] = False
+            payload["reasoning_effort_applied"] = is_gpt_oss_model(
+                generator.model_name
+            )
             payload["thinking_disabled_applied"] = True
-            if reasoning_effort not in {"default", "none"}:
+            if is_gpt_oss_model(generator.model_name):
+                payload["gpt_oss_reasoning_level"] = gpt_oss_reasoning_level(
+                    reasoning_effort
+                )
+            if (
+                not is_gpt_oss_model(generator.model_name)
+                and reasoning_effort not in {"default", "none"}
+            ):
                 payload["reasoning_effort_note"] = (
                     "reasoning_effort is not supported by the GGUF llama.cpp "
                     "backend and was ignored."
@@ -1795,8 +1935,9 @@ def main() -> None:
                 max_output_tokens=args.translation_max_output_tokens,
             )
             demographic_context = str(context_translation["translated_text"])
-        system_context = system_context_without_visible_reasoning(
-            demographic_context or None
+        system_context = generation_system_context(
+            response_model_ref,
+            demographic_context or None,
         )
         response_payload = generate_response(
             backend=response_backend,
