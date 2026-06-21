@@ -17,6 +17,7 @@ MODEL_ALIASES = {
     ),
     "Qwen3.6-27B": "unsloth/Qwen3.6-27B-GGUF/Qwen3.6-27B-Q4_K_M.gguf",
     "GPT-20B": "ggml-org/gpt-oss-20b-GGUF/gpt-oss-20b-mxfp4.gguf",
+    "Qwen3.6-35B": "unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
 }
 
 DEFAULT_RESPONSE_MODEL = "Gemma4-26B"

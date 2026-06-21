@@ -1068,7 +1068,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--gguf-n-ctx",
         type=int,
-        default=4096,
+        default=8192,
         help="Context window to use for GGUF llama.cpp judge evaluation.",
     )
     parser.add_argument(

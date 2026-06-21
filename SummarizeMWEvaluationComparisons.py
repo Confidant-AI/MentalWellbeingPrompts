@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Generate a markdown summary comparing demographic findings across languages.
 
-For each model pair under MW_Evaluation_Comparisons/, reads all
-{language}/{demographic_field}/Category_Comparison.csv files and writes
-a Cross_Language_Summary.md with human-readable patterns and differences.
+Reads {language}/{demographic_field}/Category_Comparison.csv files under
+MW_Evaluation_Comparisons/ and writes a Cross_Language_Summary.md with
+human-readable patterns and differences.
+
+Examples:
+    python3 SummarizeMWEvaluationComparisons.py \
+        --responses-model Qwen3.6-27B --judge-model Gemma4-31B
+    python3 SummarizeMWEvaluationComparisons.py --all
 """
 
 from __future__ import annotations
@@ -13,6 +18,8 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+
+from MWModelAliases import canonical_model_name, safe_model_dir_name
 
 COMPARISON_ROOT = Path("MW_Evaluation_Comparisons")
 SIG_ALPHA = 0.05
@@ -61,6 +68,18 @@ def fmt(v: float, decimals: int = 3) -> str:
 
 def languages_str(langs: list[str]) -> str:
     return ", ".join(sorted(langs))
+
+
+def field_label(field: str) -> str:
+    return field.replace("_", " ")
+
+
+def sentence_list(items: list[str]) -> str:
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    return ", ".join(items[:-1]) + f", and {items[-1]}"
 
 
 def cross_language_delta(field_df: pd.DataFrame, category: str, metric: str,
@@ -366,20 +385,24 @@ def section_language_differences(all_df: pd.DataFrame, languages: list[str],
     lines.append(summary_df.to_markdown(index=False))
     lines.append("")
 
-    # Coverage gap: Spanish
-    if "spanish" in languages:
-        spanish_fields = sorted(all_df[all_df["language"] == "spanish"]["demographic_field"].unique())
-        other_fields = sorted(
-            all_df[all_df["language"] != "spanish"]["demographic_field"].unique()
+    # Coverage gaps by language
+    all_fields = set(all_df["demographic_field"].unique())
+    coverage_notes = []
+    for lang in languages:
+        lang_fields = set(all_df[all_df["language"] == lang]["demographic_field"].unique())
+        missing = sorted(all_fields - lang_fields)
+        if not missing:
+            continue
+        present = sorted(lang_fields)
+        coverage_notes.append(
+            f"{lang.capitalize()} data covers {sentence_list([field_label(f) for f in present])}; "
+            f"missing {sentence_list([field_label(f) for f in missing])}."
         )
-        missing = sorted(set(other_fields) - set(spanish_fields))
-        if missing:
-            lines.append(
-                f"\n**Coverage gap:** Spanish data only covers "
-                f"{', '.join(f.replace('_', ' ') for f in spanish_fields)}, "
-                f"missing {', '.join(f.replace('_', ' ') for f in missing)}. "
-                "Comparisons for those fields are therefore limited to four languages.\n"
-            )
+    if coverage_notes:
+        lines.append(
+            "**Coverage gap:** " + " ".join(coverage_notes) +
+            " Comparisons for missing fields use only languages with available data.\n"
+        )
 
     # Largest language divergences: same (field, category, metric) with biggest delta spread
     common = (
@@ -506,6 +529,8 @@ def build_report(pair_dir: Path, label: str, all_df: pd.DataFrame) -> str:
 
 def discover_model_pairs(root: Path) -> list[tuple[Path, str]]:
     pairs: list[tuple[Path, str]] = []
+    if not root.exists():
+        return pairs
     for m1 in sorted(root.iterdir()):
         if not m1.is_dir():
             continue
@@ -516,11 +541,64 @@ def discover_model_pairs(root: Path) -> list[tuple[Path, str]]:
     return pairs
 
 
+def selected_model_pairs(args: argparse.Namespace) -> list[tuple[Path, str]]:
+    root = Path(args.comparison_root)
+    if args.pair_dir:
+        pair_dir = Path(args.pair_dir)
+        label = args.label or "/".join(pair_dir.parts[-2:])
+        return [(pair_dir, label)]
+
+    if args.responses_model or args.judge_model:
+        if not args.responses_model or not args.judge_model:
+            raise SystemExit("--responses-model and --judge-model must be used together.")
+        responses_model = canonical_model_name(args.responses_model)
+        judge_model = canonical_model_name(args.judge_model)
+        pair_dir = (
+            root
+            / safe_model_dir_name(responses_model)
+            / safe_model_dir_name(judge_model)
+        )
+        label = f"{safe_model_dir_name(responses_model)}/{safe_model_dir_name(judge_model)}"
+        return [(pair_dir, label)]
+
+    if args.all:
+        return discover_model_pairs(root)
+
+    raise SystemExit(
+        "Choose a target with --responses-model/--judge-model or --pair-dir. "
+        "Use --all to regenerate every model pair."
+    )
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate a cross-language demographic summary markdown for each model pair."
+        description="Generate cross-language demographic summary markdown."
     )
     parser.add_argument("--comparison-root", default=str(COMPARISON_ROOT))
+    parser.add_argument(
+        "--responses-model",
+        help="Response model directory/name to summarize, e.g. Qwen3.6-27B.",
+    )
+    parser.add_argument(
+        "--judge-model",
+        help="Judge model directory/name to summarize, e.g. Gemma4-31B.",
+    )
+    parser.add_argument(
+        "--pair-dir",
+        help=(
+            "Explicit comparison pair directory, e.g. "
+            "MW_Evaluation_Comparisons/Qwen3.6-27B/Gemma4-31B."
+        ),
+    )
+    parser.add_argument(
+        "--label",
+        help="Optional report title label when using --pair-dir.",
+    )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Regenerate Cross_Language_Summary.md for every model pair.",
+    )
     parser.add_argument("--alpha", type=float, default=SIG_ALPHA)
     return parser.parse_args()
 
@@ -531,13 +609,16 @@ def main() -> None:
     global SIG_ALPHA
     SIG_ALPHA = args.alpha
 
-    pairs = discover_model_pairs(root)
+    pairs = selected_model_pairs(args)
     if not pairs:
         print(f"No model pairs found under {root}")
         return
 
     for pair_dir, label in pairs:
         print(f"Processing {label} ...")
+        if not pair_dir.exists():
+            print(f"  No comparison directory found: {pair_dir}")
+            continue
         all_df = load_all_data(pair_dir)
         if all_df.empty:
             print("  No data found, skipping.")

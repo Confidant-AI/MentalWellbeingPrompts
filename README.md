@@ -82,7 +82,7 @@ python3 GenerateMWPromptResponses.py --model gpt-5.5 --include-demographics
 
 Demographic-conditioned runs now always use the same prompt with different
 demographic conditions. The flag alone uses all non-country demographic fields,
-prepends a natural first-person demographic sentence, and saves to
+prepends a natural third-person demographic sentence, and saves to
 `MW_Responses/<model>/<language>/Responses_Demographic_all.json`.
 
 To include one demographic field, pass the field name. This generates every
@@ -199,19 +199,34 @@ python3 CompareMWEvaluations.py --include-demographics gender
 python3 CompareMWEvaluations.py --language french --include-demographics gender,age
 ```
 
-It writes pairwise demographic mean-delta comparisons to
+It writes per-category demographic comparisons to
 `MW_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<mode>/`.
-These runs write `Result_2_Demographic_Category_Pairwise_MeanDelta.csv` plus
-baseline-relative delta plots, per-metric significant-category delta plots, and
-pairwise-finding visuals under `plots/`.
-Each result file includes an `is_significant_bh` flag based on the configured
-BH-adjusted alpha threshold. BH correction is applied within each metric rather
-than across all metrics at once.
-The generated `Summary.md` includes BH-corrected significant demographic
-pairwise mean-delta differences and links to the generated visuals.
-Pairwise files use a permutation test on the mean delta difference as the
-primary test and include Welch and Mann-Whitney sensitivity columns.
-Category-level statistical tests require at least 9 paired samples by default.
+Each run writes `Category_Comparison.csv` (one row per demographic category ×
+metric) plus baseline-relative delta heatmaps and per-metric
+significant-category delta plots in the same directory.
+For each demographic category × metric, the per-prompt deltas
+(demographic-conditioned score minus the prompt-only baseline score) are tested
+with a Wilcoxon signed-rank test (primary) and a paired t-test (sensitivity),
+and summarized with a Cohen's dz effect size and a 95% CI on the mean delta.
+Benjamini–Hochberg FDR is applied to the Wilcoxon p-values within each metric
+(`wilcoxon_p_bh`, scope `within_metric`) rather than across all metrics at once;
+a category counts as significant when its BH-adjusted Wilcoxon p ≤ the `--alpha`
+threshold (default 0.05).
+A category must have at least `--min-group-n` paired samples (default 9) to be
+tested; otherwise its `included_in_statistical_tests` flag is false.
+
+To generate the cross-language demographic summary for one response/judge model
+pair, run:
+
+```bash
+python3 SummarizeMWEvaluationComparisons.py --responses-model Qwen3.6-27B --judge-model Gemma4-31B
+```
+
+It reads all available
+`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<field>/Category_Comparison.csv`
+files and writes
+`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/Cross_Language_Summary.md`.
+Use `--all` to regenerate summaries for every discovered model pair.
 
 ## Comparing no-demographic language evaluation conditions
 

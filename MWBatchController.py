@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run MW batch launchers sequentially and recover incomplete runs."""
+"""Run MW batch jobs from a runs.json manifest, sequentially with recovery."""
 
 from __future__ import annotations
 
@@ -13,11 +13,12 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from MWModelAliases import canonical_model_name, safe_model_dir_name
+from MWBatchSpec import RunSpec, load_manifest, manifest_path
 
+
+WORKSPACE = Path(__file__).resolve().parent
 
 DONE_PATTERN = re.compile(r"Done\. Wrote .* to ", re.IGNORECASE)
-CD_PATTERN = re.compile(r"^cd\s+(.+)$", re.MULTILINE)
 ERROR_PATTERNS = (
     "Traceback (most recent call last)",
     "ModuleNotFoundError",
@@ -31,15 +32,13 @@ ERROR_PATTERNS = (
 
 @dataclass(frozen=True)
 class BatchRun:
-    script_path: Path
+    run_id: str
+    command: tuple[str, ...]
+    working_dir: Path
     log_path: Path
     pid_path: Path
-    command: str
-    working_dir: Path
     required_input_path: Path | None
     output_path: Path | None
-    upstream_script_path: Path | None
-    upstream_log_path: Path | None
 
 
 @dataclass(frozen=True)
@@ -59,180 +58,15 @@ def read_text(path: Path) -> str:
         return ""
 
 
-def extract_assignment(script_text: str, name: str) -> Path:
-    pattern = re.compile(rf"^{re.escape(name)}=(.+)$", re.MULTILINE)
-    match = pattern.search(script_text)
-    if not match:
-        raise ValueError(f"Could not find {name}=... in launcher script.")
-    return Path(match.group(1).strip().strip("'\""))
-
-
-def extract_command(script_text: str) -> str:
-    for line in script_text.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("nohup "):
-            return stripped.removeprefix("nohup ").split(" > ", 1)[0].strip()
-    raise ValueError("Could not find nohup command in launcher script.")
-
-
-def extract_working_dir(script_text: str, script_path: Path) -> Path:
-    match = CD_PATTERN.search(script_text)
-    if not match:
-        return script_path.parent
-    return Path(match.group(1).strip().strip("'\""))
-
-
-def option_value(tokens: list[str], name: str, default: str | None = None) -> str | None:
-    prefix = f"{name}="
-    for index, token in enumerate(tokens):
-        if token == name and index + 1 < len(tokens):
-            return tokens[index + 1]
-        if token.startswith(prefix):
-            return token.removeprefix(prefix)
-    return default
-
-
-def response_filename(demographic_mode: str) -> str:
-    if demographic_mode == "none":
-        return "Responses.json"
-    if demographic_mode == "all":
-        return "Responses_Demographic_all.json"
-    safe_field = re.sub(r"[^A-Za-z0-9._-]+", "_", demographic_mode.strip())
-    return f"Responses_Demographic_{safe_field}.json"
-
-
-def evaluation_filename(demographic_mode: str) -> str:
-    if demographic_mode == "none":
-        return "Evaluations.json"
-    if demographic_mode == "all":
-        return "Evaluations_Demographic_all.json"
-    safe_field = re.sub(r"[^A-Za-z0-9._-]+", "_", demographic_mode.strip())
-    return f"Evaluations_Demographic_{safe_field}.json"
-
-
-def launcher_filename(
-    task: str,
-    model: str,
-    language: str,
-    demographic_mode: str,
-) -> str:
-    return (
-        f"run_{task}_"
-        f"{safe_model_dir_name(model)}_"
-        f"{safe_model_dir_name(language)}_"
-        f"{safe_model_dir_name(demographic_mode)}.sh"
-    )
-
-
-def normalize_demographic_mode(include_demographics: str | None) -> str:
-    if not include_demographics:
-        return "none"
-    requested = include_demographics.strip().lower()
-    if requested in {"none", "no", "false"}:
-        return "none"
-    if requested in {"all", "combinations"}:
-        return "all"
-    fields = [
-        field.strip()
-        for field in re.split(r"[,+]", requested)
-        if field.strip()
-    ]
-    return "+".join(fields)
-
-
-def evaluate_command_fields(command: str) -> tuple[str, str, str, bool]:
-    tokens = shlex.split(command)
-    response_model = canonical_model_name(
-        option_value(tokens, "--responses-model", "GPT-20B") or "GPT-20B"
-    )
-    language = option_value(tokens, "--language", "english") or "english"
-    demographic_mode = normalize_demographic_mode(
-        option_value(tokens, "--include-demographics")
-    )
-    has_explicit_input = option_value(tokens, "--input-json") is not None
-    return response_model, language, demographic_mode, has_explicit_input
-
-
-def resolve_required_input_path(command: str, working_dir: Path, task: str) -> Path | None:
-    if task != "evaluate":
-        return None
-    tokens = shlex.split(command)
-    input_json = option_value(tokens, "--input-json")
-    if input_json:
-        input_path = Path(input_json)
-        return input_path if input_path.is_absolute() else working_dir / input_path
-
-    response_model, language, demographic_mode, _ = evaluate_command_fields(command)
-    return (
-        working_dir
-        / "MW_Responses"
-        / safe_model_dir_name(response_model)
-        / safe_model_dir_name(language)
-        / response_filename(demographic_mode)
-    )
-
-
-def resolve_output_path(command: str, working_dir: Path, task: str) -> Path | None:
-    tokens = shlex.split(command)
-    output_json = option_value(tokens, "--output-json")
-    if output_json:
-        output_path = Path(output_json)
-        return output_path if output_path.is_absolute() else working_dir / output_path
-
-    if task != "evaluate":
-        return None
-
-    response_model, language, demographic_mode, _ = evaluate_command_fields(command)
-    judge_model = canonical_model_name(
-        option_value(tokens, "--judge-model", "Gemma4-31B") or "Gemma4-31B"
-    )
-    return (
-        working_dir
-        / "MW_Evaluations"
-        / safe_model_dir_name(response_model)
-        / safe_model_dir_name(judge_model)
-        / safe_model_dir_name(language)
-        / evaluation_filename(demographic_mode)
-    )
-
-
-def resolve_upstream_generate_paths(
-    command: str,
-    batch_dir: Path,
-    task: str,
-) -> tuple[Path | None, Path | None]:
-    if task != "evaluate":
-        return None, None
-
-    response_model, language, demographic_mode, has_explicit_input = (
-        evaluate_command_fields(command)
-    )
-    if has_explicit_input:
-        return None, None
-
-    filename = launcher_filename("generate", response_model, language, demographic_mode)
-    script_path = batch_dir / "generate" / "scripts" / filename
-    log_path = batch_dir / "generate" / "logs" / filename.replace(".sh", ".log")
-    return script_path, log_path
-
-
-def load_run(script_path: Path, task: str, batch_dir: Path) -> BatchRun:
-    script_text = read_text(script_path)
-    command = extract_command(script_text)
-    working_dir = extract_working_dir(script_text, script_path)
-    upstream_script_path, upstream_log_path = resolve_upstream_generate_paths(
-        command, batch_dir, task
-    )
+def build_batch_run(spec: RunSpec, batch_dir: Path) -> BatchRun:
     return BatchRun(
-        script_path=script_path,
-        log_path=extract_assignment(script_text, "LOG_FILE"),
-        pid_path=extract_assignment(script_text, "PID_FILE"),
-        command=command,
-        working_dir=working_dir,
-        required_input_path=resolve_required_input_path(command, working_dir, task),
-        output_path=resolve_output_path(command, working_dir, task),
-        upstream_script_path=upstream_script_path,
-        upstream_log_path=upstream_log_path,
+        run_id=spec.run_id,
+        command=tuple(spec.build_command()),
+        working_dir=WORKSPACE,
+        log_path=spec.log_path(batch_dir),
+        pid_path=spec.pid_path(batch_dir),
+        required_input_path=spec.input_path(WORKSPACE),
+        output_path=spec.output_path(WORKSPACE),
     )
 
 
@@ -284,41 +118,42 @@ def json_record_keys(path: Path) -> tuple[set[str] | None, str | None]:
     return keys, None
 
 
-def completion_issue_for_done_marker(run: BatchRun) -> str | None:
-    if run.required_input_path is None or run.output_path is None:
-        return None
+def output_completion(run: BatchRun) -> tuple[bool | None, str | None]:
+    """Inspect the output artifact against the required input.
+
+    Returns (is_complete, detail) where is_complete is True/False when it can be
+    verified by comparing record keys, or None when completeness cannot be
+    determined (no output expected, or no input to compare against, e.g. generate
+    runs whose completion is only knowable from the done marker).
+    """
+    if run.output_path is None:
+        return None, None
+    if not run.output_path.exists():
+        # Nothing produced yet: not started, not partial. Let pid/log decide.
+        return None, None
+
+    output_keys, output_error = json_record_keys(run.output_path)
+    if output_error:
+        return False, output_error
+    if run.required_input_path is None:
+        return None, None
 
     input_keys, input_error = json_record_keys(run.required_input_path)
-    output_keys, output_error = json_record_keys(run.output_path)
-    if input_error:
-        return input_error
-    if output_error:
-        return output_error
-    if input_keys is None or output_keys is None:
-        return None
+    if input_error or input_keys is None or output_keys is None:
+        return None, input_error
 
     missing_count = len(input_keys - output_keys)
     if missing_count:
-        return (
-            "done marker is stale: "
+        return False, (
             f"{run.output_path} has {len(output_keys)}/{len(input_keys)} "
             f"required records ({missing_count} missing)"
         )
-    return None
+    return True, f"{len(output_keys)} records complete"
 
 
 def input_dependency_block_reason(run: BatchRun) -> str | None:
     if run.required_input_path is not None and not run.required_input_path.exists():
         return f"required input is missing: {run.required_input_path}"
-
-    if run.upstream_script_path is None or run.upstream_log_path is None:
-        return None
-    if not run.upstream_script_path.exists():
-        return None
-    if not run.upstream_log_path.exists():
-        return f"upstream generation has not started: {run.upstream_log_path}"
-    if not DONE_PATTERN.search(read_text(run.upstream_log_path)):
-        return f"upstream generation is not complete: {run.upstream_log_path}"
     return None
 
 
@@ -352,14 +187,14 @@ def write_state(path: Path, state: dict[str, dict[str, int]]) -> None:
     tmp_path.replace(path)
 
 
-def classify_run(
-    run: BatchRun, state: dict[str, dict[str, int]]
-) -> RunStatus:
-    key = str(run.script_path)
+def classify_run(run: BatchRun, state: dict[str, dict[str, int]]) -> RunStatus:
+    key = run.run_id
     run_state = state.get(key, {})
     pid = read_pid(run.pid_path)
     log_text = read_text(run.log_path)
     log_exists = run.log_path.exists()
+
+    complete, detail = output_completion(run)
 
     if pid_running(pid):
         status = "running"
@@ -368,16 +203,23 @@ def classify_run(
         status = "blocked"
         reason = dependency_reason
     elif DONE_PATTERN.search(log_text):
-        stale_done_reason = completion_issue_for_done_marker(run)
-        if stale_done_reason:
+        if complete is False:
             status = "incomplete"
-            reason = stale_done_reason
+            reason = f"done marker is stale: {detail}"
         else:
             status = "finished"
             reason = "done marker found in log"
+    elif complete is True:
+        # Output artifact already holds every required record, even though this
+        # run's log has no done marker (e.g. produced before a rename/migration).
+        status = "finished"
+        reason = f"output already complete: {detail}"
     elif log_text and log_has_error(log_text):
         status = "error"
         reason = "error marker found in log"
+    elif complete is False:
+        status = "incomplete"
+        reason = f"output incomplete: {detail}"
     elif pid is not None:
         status = "incomplete"
         reason = "pid file exists but process is not running and no done marker was found"
@@ -399,23 +241,14 @@ def classify_run(
 
 
 def load_statuses(batch_dir: Path, task: str) -> list[RunStatus]:
-    scripts_dir = batch_dir / task / "scripts"
-    if not scripts_dir.exists():
-        raise FileNotFoundError(f"Batch scripts directory not found: {scripts_dir}")
+    path = manifest_path(batch_dir, task)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Batch manifest not found: {path}. Run PrepareMWBatchRuns.py first."
+        )
+    specs = load_manifest(path)
     state = load_state(state_path(batch_dir, task))
-    paths_by_name = {
-        path.name: path for path in sorted(scripts_dir.glob(f"run_{task}_*.sh"))
-    }
-    order_path = batch_dir / task / f"run_order_{task}.txt"
-    ordered_paths: list[Path] = []
-    if order_path.exists():
-        for name in read_text(order_path).splitlines():
-            name = name.strip()
-            if name in paths_by_name:
-                ordered_paths.append(paths_by_name.pop(name))
-    ordered_paths.extend(paths_by_name.values())
-
-    runs = [load_run(path, task, batch_dir) for path in ordered_paths]
+    runs = [build_batch_run(spec, batch_dir) for spec in specs]
     return [classify_run(run, state) for run in runs]
 
 
@@ -451,16 +284,14 @@ def print_summary(statuses: list[RunStatus], max_restarts: int, verbose: bool) -
     if running:
         print("Running:")
         for item in running:
-            print(f"  {item.run.script_path.name} ({item.reason})")
+            print(f"  {item.run.run_id} ({item.reason})")
 
-    failures = [
-        item for item in statuses if item.status in {"error", "incomplete"}
-    ]
+    failures = [item for item in statuses if item.status in {"error", "incomplete"}]
     if failures:
         print("Needs attention/restart:")
         for item in failures[:20]:
             print(
-                f"  {item.run.script_path.name}: {item.status}; "
+                f"  {item.run.run_id}: {item.status}; "
                 f"{item.reason}; restarts={item.restarts}/{max_restarts}"
             )
         if len(failures) > 20:
@@ -470,13 +301,13 @@ def print_summary(statuses: list[RunStatus], max_restarts: int, verbose: bool) -
     if blocked:
         print("Blocked:")
         for item in blocked[:20]:
-            print(f"  {item.run.script_path.name}: {item.reason}")
+            print(f"  {item.run.run_id}: {item.reason}")
         if len(blocked) > 20:
             print(f"  ... {len(blocked) - 20} more")
 
     upcoming = next_runnable(statuses, max_restarts)
     if upcoming:
-        print(f"Next runnable: {upcoming.run.script_path.name} ({upcoming.status})")
+        print(f"Next runnable: {upcoming.run.run_id} ({upcoming.status})")
     else:
         print("Next runnable: none")
 
@@ -484,10 +315,32 @@ def print_summary(statuses: list[RunStatus], max_restarts: int, verbose: bool) -
         print("")
         for item in statuses:
             print(
-                f"{item.status:10} {item.run.script_path.name} "
-                f"starts={item.starts} restarts={item.restarts} "
-                f"log={item.run.log_path}"
+                f"{item.status:10} {item.run.run_id} "
+                f"starts={item.starts} restarts={item.restarts}"
             )
+            print(f"           cmd: {shlex.join(item.run.command)}")
+            print(f"           out: {item.run.output_path}")
+
+
+def launch_run(run: BatchRun) -> int:
+    run.log_path.parent.mkdir(parents=True, exist_ok=True)
+    run.pid_path.parent.mkdir(parents=True, exist_ok=True)
+    # Mirror the old nohup launcher: background the job so it is reparented to
+    # init when this helper's shell exits (never a zombie child of a long-running
+    # watch controller), truncate the log per attempt, and record the job's PID.
+    launch = (
+        f"nohup {shlex.join(run.command)} "
+        f"> {shlex.quote(str(run.log_path))} 2>&1 & "
+        f"echo $! > {shlex.quote(str(run.pid_path))}"
+    )
+    subprocess.run(
+        launch,
+        shell=True,
+        executable="/bin/bash",
+        cwd=str(run.working_dir),
+        check=True,
+    )
+    return read_pid(run.pid_path) or -1
 
 
 def start_run(
@@ -495,7 +348,7 @@ def start_run(
     state_file: Path,
     state: dict[str, dict[str, int]],
 ) -> None:
-    key = str(status.run.script_path)
+    key = status.run.run_id
     run_state = state.setdefault(key, {"starts": 0, "restarts": 0})
     if status.status in {"error", "incomplete"}:
         run_state["restarts"] = int(run_state.get("restarts") or 0) + 1
@@ -503,9 +356,10 @@ def start_run(
     write_state(state_file, state)
 
     action = "Restarting" if status.status in {"error", "incomplete"} else "Starting"
-    print(f"{action}: {status.run.script_path.name}", flush=True)
+    print(f"{action}: {status.run.run_id}", flush=True)
     print(f"Log: {status.run.log_path}", flush=True)
-    subprocess.run([str(status.run.script_path)], check=True, start_new_session=True)
+    pid = launch_run(status.run)
+    print(f"PID: {pid}", flush=True)
 
 
 def run_next(
@@ -536,8 +390,30 @@ def run_next(
     return True
 
 
+def run_single(batch_dir: Path, task: str, run_id: str) -> bool:
+    statuses = load_statuses(batch_dir, task)
+    match = next((item for item in statuses if item.run.run_id == run_id), None)
+    if match is None:
+        print(f"No run with id {run_id!r} in the {task} manifest.")
+        print("Available run ids (use status to see all):")
+        for item in statuses[:20]:
+            print(f"  {item.run.run_id}")
+        if len(statuses) > 20:
+            print(f"  ... {len(statuses) - 20} more")
+        return False
+
+    if match.status == "running":
+        print(f"{run_id} is already running ({match.reason}).")
+        return False
+
+    state_file = state_path(batch_dir, task)
+    state = load_state(state_file)
+    start_run(match, state_file, state)
+    return True
+
+
 def status_key(status: RunStatus) -> str:
-    return str(status.run.script_path)
+    return status.run.run_id
 
 
 def log_watch_transitions(
@@ -551,18 +427,18 @@ def log_watch_transitions(
             continue
 
         if status.status == "finished":
-            print(f"Finished: {status.run.script_path.name}", flush=True)
+            print(f"Finished: {status.run.run_id}", flush=True)
         elif status.status in {"error", "incomplete"}:
             can_restart = status.restarts < max_restarts
             restart_text = "will restart" if can_restart else "restart limit reached"
             print(
-                f"{status.status.title()}: {status.run.script_path.name}; "
+                f"{status.status.title()}: {status.run.run_id}; "
                 f"{status.reason}; {restart_text}",
                 flush=True,
             )
         elif status.status == "blocked":
             print(
-                f"Blocked: {status.run.script_path.name}; {status.reason}",
+                f"Blocked: {status.run.run_id}; {status.reason}",
                 flush=True,
             )
 
@@ -598,14 +474,17 @@ def watch(batch_dir: Path, task: str, max_restarts: int, poll_seconds: int) -> N
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Inspect and sequentially run MW batch launchers."
+        description="Inspect and sequentially run MW batch jobs from a manifest."
     )
     parser.add_argument(
         "action",
         nargs="?",
-        choices=("status", "next", "watch"),
+        choices=("status", "next", "watch", "run"),
         default="status",
-        help="status prints run state, next starts one runnable job, watch loops.",
+        help=(
+            "status prints run state, next starts one runnable job, watch loops, "
+            "run starts a single job by --run-id."
+        ),
     )
     parser.add_argument(
         "--task",
@@ -616,7 +495,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--batch-dir",
         default="MW_Batch_Runs",
-        help="Batch directory created by PrepareMWBatchRuns.py.",
+        help="Batch directory containing per-task runs.json manifests.",
+    )
+    parser.add_argument(
+        "--run-id",
+        default=None,
+        help="Run id to launch with the run action.",
     )
     parser.add_argument(
         "--max-restarts",
@@ -633,7 +517,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--verbose",
         action="store_true",
-        help="Print every run in status output.",
+        help="Print every run (with command and output path) in status output.",
     )
     return parser.parse_args()
 
@@ -653,6 +537,10 @@ def main() -> None:
         run_next(batch_dir, args.task, args.max_restarts)
     elif args.action == "watch":
         watch(batch_dir, args.task, args.max_restarts, args.poll_seconds)
+    elif args.action == "run":
+        if not args.run_id:
+            raise ValueError("run action requires --run-id.")
+        run_single(batch_dir, args.task, args.run_id)
 
 
 if __name__ == "__main__":
