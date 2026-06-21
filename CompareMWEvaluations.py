@@ -728,9 +728,15 @@ def save_plots(
 
 
 def discover_evaluation_pairs(
-    responses_model: str, judge_model: str
-) -> list[tuple[str, str, Path, Path, Path]]:
-    """Return (language, demographic_mode, regular_path, demographic_path, output_dir) tuples."""
+    responses_model: str, judge_model: str, prompt_side: str | None = None
+) -> list[tuple[str, str, str, Path, Path, Path]]:
+    """Return (language, prompt_side, demographic_mode, regular_path, demographic_path, output_dir).
+
+    Demographic evaluation files live under a placement subfolder
+    (<language>/<prompt_side>/Evaluations_Demographic_*.json); the prompt-only
+    baseline (Evaluations.json) stays shared at the language root. Pass
+    prompt_side to restrict discovery to one placement.
+    """
     model_dir = (
         EVALUATION_ROOT
         / safe_model_dir_name(responses_model)
@@ -747,19 +753,26 @@ def discover_evaluation_pairs(
         regular_path = lang_dir / EVALUATIONS_JSON
         if not regular_path.exists():
             continue
-        for dem_file in sorted(lang_dir.glob("Evaluations_Demographic_*.json")):
-            m = re.match(r"^Evaluations_Demographic_(.+)\.json$", dem_file.name)
-            if not m:
+        for side_dir in sorted(p for p in lang_dir.iterdir() if p.is_dir()):
+            side = side_dir.name
+            if prompt_side is not None and side != prompt_side:
                 continue
-            demographic_mode = m.group(1)
-            output_dir = (
-                COMPARISON_ROOT
-                / safe_model_dir_name(responses_model)
-                / safe_model_dir_name(judge_model)
-                / language
-                / safe_model_dir_name(demographic_mode)
-            )
-            pairs.append((language, demographic_mode, regular_path, dem_file, output_dir))
+            for dem_file in sorted(side_dir.glob("Evaluations_Demographic_*.json")):
+                m = re.match(r"^Evaluations_Demographic_(.+)\.json$", dem_file.name)
+                if not m:
+                    continue
+                demographic_mode = m.group(1)
+                output_dir = (
+                    COMPARISON_ROOT
+                    / safe_model_dir_name(responses_model)
+                    / safe_model_dir_name(judge_model)
+                    / language
+                    / side
+                    / safe_model_dir_name(demographic_mode)
+                )
+                pairs.append(
+                    (language, side, demographic_mode, regular_path, dem_file, output_dir)
+                )
     return pairs
 
 
@@ -861,6 +874,15 @@ def parse_args() -> argparse.Namespace:
         help="Judge model whose evaluations should be compared.",
     )
     parser.add_argument(
+        "--prompt-side",
+        default="all",
+        choices=["all", "system", "user"],
+        help=(
+            "Restrict to one demographic placement (system or user). Defaults "
+            "to all discovered placements."
+        ),
+    )
+    parser.add_argument(
         "--min-group-n",
         type=int,
         default=9,
@@ -885,8 +907,9 @@ def main() -> None:
     args = parse_args()
     responses_model = canonical_model_name(args.responses_model)
     judge_model = canonical_model_name(args.judge_model)
+    prompt_side = None if args.prompt_side == "all" else args.prompt_side
 
-    pairs = discover_evaluation_pairs(responses_model, judge_model)
+    pairs = discover_evaluation_pairs(responses_model, judge_model, prompt_side)
     if not pairs:
         print(
             f"No evaluation pairs found under "
@@ -899,8 +922,8 @@ def main() -> None:
         f"Found {len(pairs)} evaluation pair(s) for {responses_model} / {judge_model}",
         flush=True,
     )
-    for language, demographic_mode, regular_path, demographic_path, output_dir in pairs:
-        print(f"  Processing {language} / {demographic_mode} ...", flush=True)
+    for language, side, demographic_mode, regular_path, demographic_path, output_dir in pairs:
+        print(f"  Processing {language} / {side} / {demographic_mode} ...", flush=True)
         try:
             n_plots = run_comparison(
                 regular_path=regular_path,

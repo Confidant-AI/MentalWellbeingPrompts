@@ -487,6 +487,16 @@ def parse_args() -> argparse.Namespace:
         help="Language subdirectory (default: %(default)s).",
     )
     parser.add_argument(
+        "--prompt-side",
+        default="system",
+        choices=["system", "user"],
+        help=(
+            "Demographic placement to analyze (system or user). Reads "
+            "<language>/<prompt-side>/Responses_Demographic_*.json and writes "
+            "under <language>/<prompt-side>/. Defaults to system."
+        ),
+    )
+    parser.add_argument(
         "--demographics",
         default=None,
         help=(
@@ -511,24 +521,28 @@ def main() -> None:
     language = args.language.strip().lower()
     is_english = language == "english"
 
+    prompt_side = args.prompt_side
     responses_dir = RESPONSES_ROOT / safe_model_dir_name(model) / safe_model_dir_name(language)
     if not responses_dir.exists():
         print(f"ERROR: Response directory not found: {responses_dir}", file=sys.stderr)
         sys.exit(1)
+    # Demographic response files live under a placement subfolder; the
+    # prompt-only baseline stays at the language root.
+    dem_dir = responses_dir / prompt_side
 
     demographics = (
         [d.strip() for d in args.demographics.split(",") if d.strip()]
         if args.demographics
-        else discover_demographics(responses_dir)
+        else discover_demographics(dem_dir)
     )
     if not demographics:
-        print(f"ERROR: No demographic response files found in {responses_dir}.", file=sys.stderr)
+        print(f"ERROR: No demographic response files found in {dem_dir}.", file=sys.stderr)
         sys.exit(1)
 
     output_dir = (
         Path(args.output_dir)
         if args.output_dir
-        else OUTPUT_ROOT / safe_model_dir_name(model) / safe_model_dir_name(language)
+        else OUTPUT_ROOT / safe_model_dir_name(model) / safe_model_dir_name(language) / prompt_side
     )
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -552,7 +566,7 @@ def main() -> None:
     summary_dfs: dict[str, pd.DataFrame] = {}
 
     for demographic in demographics:
-        response_path = responses_dir / f"Responses_Demographic_{demographic}.json"
+        response_path = dem_dir / f"Responses_Demographic_{demographic}.json"
         if not response_path.exists():
             print(f"  SKIP {demographic}: {response_path} not found.")
             continue

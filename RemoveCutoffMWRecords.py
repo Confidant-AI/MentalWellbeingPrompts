@@ -123,27 +123,52 @@ def record_key(record: dict[str, Any]) -> str:
     return str(record.get("record_key") or record.get("sample_index"))
 
 
+def response_side_from_path(response_path: Path, responses_root: Path) -> str | None:
+    """Return the placement subfolder for a demographic response file, if any.
+
+    Prompt-only baselines live at <model>/<language>/Responses.json (no side);
+    demographic files live at <model>/<language>/<side>/Responses_Demographic_*.json.
+    """
+    rel = response_path.relative_to(responses_root)
+    if len(rel.parts) == 4:
+        return rel.parts[2]
+    return None
+
+
 def response_files(
     responses_root: Path,
     model_dirs: set[str],
     languages: set[str],
     demographic_modes: set[str],
+    prompt_sides: set[str],
 ) -> list[Path]:
     files: list[Path] = []
-    for path in sorted(responses_root.glob("*/*/*.json")):
-        try:
-            model_dir = path.relative_to(responses_root).parts[0]
-            language = path.relative_to(responses_root).parts[1]
-        except IndexError:
+    # Shared prompt-only baselines (<model>/<language>/Responses.json) plus
+    # placement-nested demographic files (<model>/<language>/<side>/...json).
+    candidates = sorted(
+        {*responses_root.glob("*/*/*.json"), *responses_root.glob("*/*/*/*.json")}
+    )
+    for path in candidates:
+        rel = path.relative_to(responses_root)
+        if len(rel.parts) not in (3, 4):
             continue
+        model_dir = rel.parts[0]
+        language = rel.parts[1]
         demographic_mode = demographic_mode_from_response_file(path)
         if demographic_mode is None:
+            continue
+        side = response_side_from_path(path, responses_root)
+        if demographic_mode == "none" and side is not None:
+            continue
+        if demographic_mode != "none" and side is None:
             continue
         if model_dirs and model_dir not in model_dirs:
             continue
         if languages and language not in languages:
             continue
         if demographic_modes and demographic_mode not in demographic_modes:
+            continue
+        if prompt_sides and side is not None and side not in prompt_sides:
             continue
         files.append(path)
     return files
@@ -158,6 +183,7 @@ def matching_evaluation_files(
     rel = response_path.relative_to(responses_root)
     response_model_dir = rel.parts[0]
     language = rel.parts[1]
+    side = response_side_from_path(response_path, responses_root)
     evaluation_name = matching_evaluation_file_name(response_path.name)
     base = evaluations_root / response_model_dir
     if not base.exists():
@@ -166,7 +192,8 @@ def matching_evaluation_files(
     for judge_dir in sorted(path for path in base.iterdir() if path.is_dir()):
         if judge_model_dirs and judge_dir.name not in judge_model_dirs:
             continue
-        candidate = judge_dir / language / evaluation_name
+        lang_dir = judge_dir / language
+        candidate = (lang_dir / side / evaluation_name) if side else (lang_dir / evaluation_name)
         if candidate.exists():
             files.append(candidate)
     return files
@@ -268,6 +295,15 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--prompt-side",
+        default=None,
+        help=(
+            "Comma-separated demographic placements to process (system, user). "
+            "Defaults to all placements. The prompt-only baseline is always "
+            "included."
+        ),
+    )
+    parser.add_argument(
         "--only-mid-sentence",
         action="store_true",
         help=(
@@ -313,6 +349,7 @@ def main() -> None:
     model_dirs = normalize_model_dirs(args.model)
     languages = normalize_values(args.language)
     demographic_modes = normalize_values(args.demographic_mode)
+    prompt_sides = normalize_values(args.prompt_side)
     if args.judge_model == "all":
         judge_model_dirs: set[str] = set()
     else:
@@ -334,6 +371,7 @@ def main() -> None:
         model_dirs=model_dirs,
         languages=languages,
         demographic_modes=demographic_modes,
+        prompt_sides=prompt_sides,
     )
     if not files:
         print("No response files matched the requested filters.")

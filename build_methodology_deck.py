@@ -281,7 +281,7 @@ header(s, "METHODOLOGY", "Response Generation", 3)
 fy, fh = 1.42, 0.88
 nodes = [
     ("Prompt + condition", "221 prompts × 22", False),
-    ("Response model", "Gemma4-26B · Qwen3.6-27B · GPT-20B", True),
+    ("Response model", "Gemma4-26B · Qwen3.6-27B", True),
     ("Response", "Single demographic context per condition", False),
     ("LLM judge", "Gemma4-31B", True),
     ("8 scores", "1–5 scale", False),

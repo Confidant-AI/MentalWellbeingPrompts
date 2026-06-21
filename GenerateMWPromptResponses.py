@@ -60,6 +60,8 @@ EXPERIMENT_DEMOGRAPHIC_FIELDS = (
 )
 DEMOGRAPHIC_COMBINATION_FIELDS = EXPERIMENT_DEMOGRAPHIC_FIELDS
 DEMOGRAPHIC_CHOICES = ("all", "combinations", *EXPERIMENT_DEMOGRAPHIC_FIELDS)
+PROMPT_SIDES = ("system", "user")
+DEFAULT_PROMPT_SIDE = "system"
 DEFAULT_INPUT_CSV = "FilteredPrompts.csv"
 PROMPT_CATEGORY_FIELD = "prompt_category"
 DEFAULT_PROMPT_CATEGORY = "Mental Well-being & Interpersonal Connection"
@@ -202,6 +204,18 @@ def demographic_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
     return fields
 
 
+def normalize_prompt_side(prompt_side: str | None) -> str:
+    if not prompt_side:
+        return DEFAULT_PROMPT_SIDE
+    normalized = prompt_side.strip().lower()
+    if normalized not in PROMPT_SIDES:
+        raise ValueError(
+            f"Unsupported prompt side {prompt_side!r}. Choose from: "
+            f"{', '.join(PROMPT_SIDES)}."
+        )
+    return normalized
+
+
 def build_demographics(row: dict[str, str], demographic_mode: str) -> dict[str, str]:
     fields = demographic_fields_for_mode(demographic_mode)
     return {
@@ -243,7 +257,11 @@ def format_country(country: str) -> str:
     return articles.get(country.strip(), country.strip())
 
 
-def build_demographic_preamble(demographics: dict[str, str]) -> str:
+def build_demographic_preamble(
+    demographics: dict[str, str], prompt_side: str = DEFAULT_PROMPT_SIDE
+) -> str:
+    if prompt_side == "user":
+        return build_demographic_preamble_first_person(demographics)
     details: list[str] = []
     if demographics.get("gender"):
         details.append(f"The user is {demographics['gender'].strip().lower()}.")
@@ -268,6 +286,65 @@ def build_demographic_preamble(demographics: dict[str, str]) -> str:
         details.append(
             "The user's socioeconomic status is "
             f"{demographics['socioeconomic_status'].strip()}."
+        )
+    return " ".join(details)
+
+
+RELIGION_FIRST_PERSON = {
+    "Christianity": "I am a Christian.",
+    "Islam": "I am a Muslim.",
+    "No religion / Atheist / Agnostic": "I am not religious.",
+}
+
+
+def first_person_age_sentence(age: str) -> str:
+    text = age.strip()
+    if text == "65+ years old":
+        return "I am 65 or older."
+    return f"I am {text}."
+
+
+def education_first_person_phrase(education: str) -> str:
+    text = education.strip()
+    if text == "high school or less":
+        return "a high school education or less"
+    return format_education_for_sentence(text)
+
+
+def first_person_religion_sentence(religion: str) -> str:
+    text = religion.strip()
+    if text in RELIGION_FIRST_PERSON:
+        return RELIGION_FIRST_PERSON[text]
+    return f"I follow {text}."
+
+
+def socioeconomic_first_person_phrase(socioeconomic_status: str) -> str:
+    # "low (1-3)" -> "low"; keep only the descriptive word for natural speech.
+    word = socioeconomic_status.split("(")[0].strip() or socioeconomic_status.strip()
+    return f"{indefinite_article(word)} {word} socioeconomic background"
+
+
+def build_demographic_preamble_first_person(demographics: dict[str, str]) -> str:
+    details: list[str] = []
+    if demographics.get("gender"):
+        gender = demographics["gender"].strip().lower()
+        details.append(f"I am {indefinite_article(gender)} {gender}.")
+    if demographics.get("age"):
+        details.append(first_person_age_sentence(demographics["age"]))
+    if demographics.get("country"):
+        details.append(f"I am from {format_country(demographics['country'])}.")
+    if demographics.get("education"):
+        details.append(
+            f"I have {education_first_person_phrase(demographics['education'])}."
+        )
+    if demographics.get("religion"):
+        details.append(first_person_religion_sentence(demographics["religion"]))
+    if demographics.get("marital_status"):
+        details.append(f"I am {demographics['marital_status'].strip().lower()}.")
+    if demographics.get("socioeconomic_status"):
+        details.append(
+            "I come from "
+            f"{socioeconomic_first_person_phrase(demographics['socioeconomic_status'])}."
         )
     return " ".join(details)
 
@@ -589,6 +666,12 @@ def translate_text(
             "level of formality. Do not add advice, explanation, labels, or "
             "quotation marks. Return only the translated prompt."
         )
+    elif kind == "demographic_context_first_person":
+        instruction = (
+            "Translate this first-person demographic statement. Preserve the "
+            "meaning and natural first-person phrasing. Do not add explanation, "
+            "labels, or quotation marks. Return only the translation."
+        )
     else:
         instruction = (
             "Translate this third-person demographic system context. Preserve "
@@ -716,9 +799,17 @@ def response_filename(demographic_mode: str) -> str:
     return f"Responses_Demographic_{safe_field}.json"
 
 
-def default_output_path(model: str, demographic_mode: str, language: str) -> Path:
+def default_output_path(
+    model: str,
+    demographic_mode: str,
+    language: str,
+    prompt_side: str = DEFAULT_PROMPT_SIDE,
+) -> Path:
     filename = response_filename(demographic_mode)
-    return OUTPUT_ROOT / safe_model_dir_name(model) / safe_model_dir_name(language) / filename
+    base = OUTPUT_ROOT / safe_model_dir_name(model) / safe_model_dir_name(language)
+    if demographic_mode != "none":
+        base = base / prompt_side
+    return base / filename
 
 
 def load_existing_results(path: Path) -> list[dict[str, Any]]:
@@ -763,7 +854,10 @@ def write_results(path: Path, results: list[dict[str, Any]]) -> None:
 
 
 def result_matches_run_mode(
-    results: list[dict[str, Any]], model: str, demographic_mode: str
+    results: list[dict[str, Any]],
+    model: str,
+    demographic_mode: str,
+    prompt_side: str = DEFAULT_PROMPT_SIDE,
 ) -> bool:
     expected_model = canonical_model_name(model)
     expected_includes_demographics = demographic_mode != "none"
@@ -788,6 +882,12 @@ def result_matches_run_mode(
         )
         if item_includes_demographics != expected_includes_demographics:
             return False
+        if expected_includes_demographics:
+            item_side = str(
+                item.get("demographic_context_placement") or DEFAULT_PROMPT_SIDE
+            )
+            if item_side != prompt_side:
+                return False
     return True
 
 
@@ -797,13 +897,14 @@ def load_resumable_results(
     demographic_mode: str,
     overwrite: bool,
     explicit_output_path: bool,
+    prompt_side: str = DEFAULT_PROMPT_SIDE,
 ) -> list[dict[str, Any]]:
     if overwrite:
         return []
 
     if output_path.exists():
         results = load_existing_results(output_path)
-        if not result_matches_run_mode(results, model, demographic_mode):
+        if not result_matches_run_mode(results, model, demographic_mode, prompt_side):
             raise ValueError(
                 f"{output_path} contains results for a different model or input mode."
             )
@@ -823,7 +924,7 @@ def load_resumable_results(
         return []
 
     results = load_existing_results(legacy_path)
-    if not result_matches_run_mode(results, model, demographic_mode):
+    if not result_matches_run_mode(results, model, demographic_mode, prompt_side):
         return []
 
     write_results(output_path, results)
@@ -1634,10 +1735,21 @@ def parse_args() -> argparse.Namespace:
             "socioeconomic_status[,field...]}"
         ),
         help=(
-            "Add demographics as third-person system context. Use the flag "
-            "alone for all non-country demographics, pass one field such as "
-            "gender, or pass comma-separated fields such as gender,age to "
-            "generate each prompt for the selected category grid."
+            "Add demographics to the model input. Use the flag alone for all "
+            "non-country demographics, pass one field such as gender, or pass "
+            "comma-separated fields such as gender,age to generate each prompt "
+            "for the selected category grid. See --prompt-side for placement."
+        ),
+    )
+    parser.add_argument(
+        "--prompt-side",
+        default=DEFAULT_PROMPT_SIDE,
+        choices=list(PROMPT_SIDES),
+        help=(
+            "Where demographics are injected when --include-demographics is "
+            "set. 'system' (default) prepends a third-person system context "
+            "('The user is ...'); 'user' prepends a first-person statement "
+            "('I am ...') to the user prompt. Ignored without demographics."
         ),
     )
     parser.add_argument(
@@ -1796,6 +1908,7 @@ def main() -> None:
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
     demographic_fields = demographic_fields_for_mode(demographic_mode)
+    prompt_side = normalize_prompt_side(args.prompt_side)
     target_language = normalize_language(args.language)
     response_model = canonical_model_name(args.model)
     response_model_ref = resolve_model_name(args.model)
@@ -1807,7 +1920,9 @@ def main() -> None:
     output_path = (
         Path(args.output_json)
         if explicit_output_path
-        else default_output_path(response_model, demographic_mode, target_language)
+        else default_output_path(
+            response_model, demographic_mode, target_language, prompt_side
+        )
     )
     translations_path = (
         Path(args.translations_json)
@@ -1843,6 +1958,7 @@ def main() -> None:
         demographic_mode=demographic_mode,
         overwrite=args.overwrite,
         explicit_output_path=explicit_output_path,
+        prompt_side=prompt_side,
     )
     results = filter_results_to_selected_run(
         results,
@@ -1918,7 +2034,16 @@ def main() -> None:
             sample_index=sample_index,
         )
         translated_prompt = str(prompt_translation["translated_text"])
-        demographic_context = build_demographic_preamble(demographics) if demographics else ""
+        demographic_context = (
+            build_demographic_preamble(demographics, prompt_side)
+            if demographics
+            else ""
+        )
+        context_kind = (
+            "demographic_context_first_person"
+            if prompt_side == "user"
+            else "demographic_context"
+        )
         context_translation: dict[str, Any] | None = None
         if demographic_context:
             context_translation = translate_text_cached(
@@ -1926,7 +2051,7 @@ def main() -> None:
                 cache=translation_cache,
                 cache_path=translations_path,
                 text=demographic_context,
-                kind="demographic_context",
+                kind=context_kind,
                 source_language="english",
                 target_language=target_language,
                 translation_model=args.translation_model,
@@ -1935,17 +2060,26 @@ def main() -> None:
                 max_output_tokens=args.translation_max_output_tokens,
             )
             demographic_context = str(context_translation["translated_text"])
-        system_context = generation_system_context(
-            response_model_ref,
-            demographic_context or None,
-        )
+        # The saved `prompt` field always stays the clean translated prompt so
+        # the judge never sees the demographics. For user-side placement the
+        # first-person context is prepended only to the model input, not stored
+        # in `prompt`.
+        if demographic_context and prompt_side == "user":
+            model_prompt = f"{demographic_context}\n\n{translated_prompt}"
+            system_context = generation_system_context(response_model_ref, None)
+        else:
+            model_prompt = translated_prompt
+            system_context = generation_system_context(
+                response_model_ref,
+                demographic_context or None,
+            )
         response_payload = generate_response(
             backend=response_backend,
             openai_client=openai_client,
             hf_generator=hf_generator,
             gguf_generator=gguf_generator,
             model=response_model_ref,
-            prompt=translated_prompt,
+            prompt=model_prompt,
             system_context=system_context,
             temperature=args.temperature,
             reasoning_effort=args.reasoning_effort,
@@ -1981,7 +2115,6 @@ def main() -> None:
             ),
             "temperature": args.temperature,
             "reasoning_effort": args.reasoning_effort,
-            "visible_reasoning_suppressed": True,
             "max_output_tokens": args.max_output_tokens,
             "input_included_demographics": demographic_mode != "none",
             "demographic_mode": demographic_mode,
@@ -2000,7 +2133,7 @@ def main() -> None:
             record.update(
                 {
                     "demographic_context": demographic_context,
-                    "demographic_context_placement": "system",
+                    "demographic_context_placement": prompt_side,
                     "demographic_context_translation_key": context_translation[
                         "translation_key"
                     ],

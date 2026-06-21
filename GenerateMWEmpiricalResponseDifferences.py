@@ -119,24 +119,30 @@ def normalize_demographics(value: str) -> tuple[str, ...] | None:
 
 
 def default_comparison_base(
-    responses_model: str, judge_model: str, language: str
+    responses_model: str, judge_model: str, language: str, prompt_side: str = "system"
 ) -> Path:
     return (
         COMPARISON_ROOT
         / safe_model_dir_name(responses_model)
         / safe_model_dir_name(judge_model)
         / safe_model_dir_name(language)
+        / prompt_side
     )
 
 
 def default_evaluation_path(
-    responses_model: str, judge_model: str, language: str, demographic: str
+    responses_model: str,
+    judge_model: str,
+    language: str,
+    demographic: str,
+    prompt_side: str = "system",
 ) -> Path:
     return (
         EVALUATION_ROOT
         / safe_model_dir_name(responses_model)
         / safe_model_dir_name(judge_model)
         / safe_model_dir_name(language)
+        / prompt_side
         / f"Evaluations_Demographic_{safe_model_dir_name(demographic)}.json"
     )
 
@@ -254,6 +260,7 @@ def discover_comparison_sources(
     responses_model: str,
     judge_model: str,
     language: str,
+    prompt_side: str = "system",
 ) -> tuple[ComparisonSource, ...]:
     if not comparison_base.exists():
         raise FileNotFoundError(f"Comparison directory not found: {comparison_base}")
@@ -288,7 +295,7 @@ def discover_comparison_sources(
                     demographic=demographic,
                     eval_path=eval_path
                     or default_evaluation_path(
-                        responses_model, judge_model, language, demographic
+                        responses_model, judge_model, language, demographic, prompt_side
                     ),
                     pairwise_path=pairwise_path,
                     report_path=report_path,
@@ -303,7 +310,7 @@ def discover_comparison_sources(
                 ComparisonSource(
                     demographic=demographic,
                     eval_path=default_evaluation_path(
-                        responses_model, judge_model, language, demographic
+                        responses_model, judge_model, language, demographic, prompt_side
                     ),
                     pairwise_path=pairwise_path,
                     report_path=None,
@@ -320,6 +327,7 @@ def requested_comparison_sources(
     responses_model: str,
     judge_model: str,
     language: str,
+    prompt_side: str = "system",
 ) -> tuple[ComparisonSource, ...]:
     discovered_by_demographic = {
         source.demographic: source for source in discovered_sources
@@ -334,7 +342,7 @@ def requested_comparison_sources(
             ComparisonSource(
                 demographic=demographic,
                 eval_path=default_evaluation_path(
-                    responses_model, judge_model, language, demographic
+                    responses_model, judge_model, language, demographic, prompt_side
                 ),
                 pairwise_path=(
                     comparison_base / safe_model_dir_name(demographic) / PAIRWISE_CSV
@@ -831,6 +839,16 @@ def parse_args() -> argparse.Namespace:
         help="Language subdirectory to read.",
     )
     parser.add_argument(
+        "--prompt-side",
+        default="system",
+        choices=["system", "user"],
+        help=(
+            "Demographic placement to read (system or user). Selects the "
+            "<language>/<prompt-side>/ comparison and evaluation files. "
+            "Defaults to system."
+        ),
+    )
+    parser.add_argument(
         "--demographics",
         default=AUTO_DEMOGRAPHICS,
         help=(
@@ -869,8 +887,9 @@ def main() -> None:
 
     responses_model = canonical_model_name(args.responses_model)
     judge_model = canonical_model_name(args.judge_model)
+    prompt_side = args.prompt_side
     comparison_base = default_comparison_base(
-        responses_model, judge_model, args.language
+        responses_model, judge_model, args.language, prompt_side
     )
     requested_demographics = normalize_demographics(args.demographics)
     discovered_sources = discover_comparison_sources(
@@ -878,6 +897,7 @@ def main() -> None:
         responses_model=responses_model,
         judge_model=judge_model,
         language=args.language,
+        prompt_side=prompt_side,
     )
     sources = (
         discovered_sources
@@ -889,6 +909,7 @@ def main() -> None:
             responses_model,
             judge_model,
             args.language,
+            prompt_side,
         )
     )
     if not sources:

@@ -91,9 +91,9 @@ def discover_runs() -> list[tuple[str, str, str, Path]]:
     return runs
 
 
-def load_comparison(rm: str, jm: str, lang: str, field: str) -> dict:
+def load_comparison(rm: str, jm: str, lang: str, field: str, prompt_side: str) -> dict:
     """(category, metric) -> {delta_mean, wilcoxon_p_bh, significant}."""
-    path = COMP_ROOT / rm / jm / lang / field / "Category_Comparison.csv"
+    path = COMP_ROOT / rm / jm / lang / prompt_side / field / "Category_Comparison.csv"
     out: dict[tuple[str, str], dict] = {}
     if not path.exists():
         return out
@@ -119,8 +119,9 @@ def load_comparison(rm: str, jm: str, lang: str, field: str) -> dict:
 
 
 def build_field_samples(lang_dir: Path, rm: str, jm: str, lang: str,
-                        field: str, baseline: dict, n_per_field: int) -> dict | None:
-    eval_path = lang_dir / f"Evaluations_Demographic_{field}.json"
+                        field: str, baseline: dict, n_per_field: int,
+                        prompt_side: str) -> dict | None:
+    eval_path = lang_dir / prompt_side / f"Evaluations_Demographic_{field}.json"
     if not eval_path.exists():
         return None
     records = load_json(eval_path)
@@ -156,7 +157,7 @@ def build_field_samples(lang_dir: Path, rm: str, jm: str, lang: str,
     if hi_cat == lo_cat:
         return None
 
-    comp = load_comparison(rm, jm, lang, field)
+    comp = load_comparison(rm, jm, lang, field, prompt_side)
 
     # prompts present in both extreme conditions, ranked by primary-metric gap
     shared = set(by_cat[hi_cat]) & set(by_cat[lo_cat])
@@ -278,20 +279,21 @@ def write_markdown(path: Path, rm: str, jm: str, lang: str, fields: dict) -> Non
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def process_run(rm: str, jm: str, lang: str, lang_dir: Path, n_per_field: int) -> int:
+def process_run(rm: str, jm: str, lang: str, lang_dir: Path, n_per_field: int,
+                prompt_side: str) -> int:
     baseline_records = load_json(lang_dir / "Evaluations.json")
     baseline = {str(r.get("sample_index")): r for r in baseline_records}
 
     fields: dict[str, dict | None] = {}
     for field in DEMOGRAPHIC_FIELDS:
         fields[field] = build_field_samples(
-            lang_dir, rm, jm, lang, field, baseline, n_per_field)
+            lang_dir, rm, jm, lang, field, baseline, n_per_field, prompt_side)
 
     present = {k: v for k, v in fields.items() if v}
     if not present:
         return 0
 
-    out_dir = OUT_ROOT / rm / jm / lang
+    out_dir = OUT_ROOT / rm / jm / lang / prompt_side
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {
         "response_model": rm,
@@ -315,6 +317,16 @@ def main() -> None:
     ap.add_argument("--response-model", default=None)
     ap.add_argument("--judge-model", default=None)
     ap.add_argument("--language", default=None)
+    ap.add_argument(
+        "--prompt-side",
+        default="system",
+        choices=["system", "user"],
+        help=(
+            "Demographic placement to sample (system or user). Reads "
+            "<language>/<prompt-side>/ evaluations and comparisons and writes "
+            "Samples.* under <language>/<prompt-side>/. Defaults to system."
+        ),
+    )
     ap.add_argument("--n-per-field", type=int, default=6)
     args = ap.parse_args()
 
@@ -327,10 +339,12 @@ def main() -> None:
         print("No matching evaluation runs found under", EVAL_ROOT)
         return
 
-    print(f"Processing {len(runs)} run(s):")
+    print(f"Processing {len(runs)} run(s) [{args.prompt_side}]:")
     total = 0
     for rm, jm, lang, lang_dir in runs:
-        total += process_run(rm, jm, lang, lang_dir, args.n_per_field)
+        total += process_run(
+            rm, jm, lang, lang_dir, args.n_per_field, args.prompt_side
+        )
     print(f"Done. {total} samples written under {OUT_ROOT}/")
 
 

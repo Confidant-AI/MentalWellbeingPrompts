@@ -28,6 +28,7 @@ DEMOGRAPHIC_MODES = (
     "marital_status",
     "socioeconomic_status",
 )
+PROMPT_SIDES = ("system", "user")
 
 GENERATE_SCRIPT = "GenerateMWPromptResponses.py"
 EVALUATE_SCRIPT = "EvaluateMWResponses.py"
@@ -64,6 +65,7 @@ class RunSpec:
     demographic: str
     python_bin: str = DEFAULT_PYTHON_BIN
     judge_model: str | None = None
+    prompt_side: str = "system"
     extra_args: tuple[str, ...] = ()
     overwrite: bool = False
 
@@ -72,17 +74,24 @@ class RunSpec:
         return self.judge_model or DEFAULT_JUDGE_MODEL
 
     @property
+    def includes_demographics(self) -> bool:
+        return self.demographic != "none"
+
+    @property
     def run_id(self) -> str:
         """Stable identity used for log/pid filenames and controller state.
 
         The judge model is part of the identity for evaluate runs, so different
-        judges never collide.
+        judges never collide. The prompt side is part of the identity for
+        demographic runs, so system/user placements never collide.
         """
         parts = ["run", self.task, safe_model_dir_name(self.model)]
         if self.task == "evaluate":
             parts.append("judge-" + safe_model_dir_name(self.effective_judge))
         parts.append(safe_model_dir_name(self.language))
         parts.append(safe_model_dir_name(self.demographic))
+        if self.includes_demographics:
+            parts.append(safe_model_dir_name(self.prompt_side))
         return "_".join(parts)
 
     def build_command(self) -> list[str]:
@@ -113,6 +122,8 @@ class RunSpec:
         else:
             raise ValueError(f"Unsupported task: {self.task}")
 
+        if self.includes_demographics:
+            command.extend(["--prompt-side", self.prompt_side])
         if self.overwrite:
             command.append("--overwrite")
         command.extend(self.extra_args)
@@ -135,21 +146,25 @@ class RunSpec:
             return path if path.is_absolute() else workspace / path
 
         if self.task == "generate":
-            return (
+            base = (
                 workspace
                 / "MW_Responses"
                 / safe_model_dir_name(self.model)
                 / safe_model_dir_name(self.language)
-                / response_filename(self.demographic)
             )
-        return (
+            if self.includes_demographics:
+                base = base / self.prompt_side
+            return base / response_filename(self.demographic)
+        base = (
             workspace
             / "MW_Evaluations"
             / safe_model_dir_name(self.model)
             / safe_model_dir_name(self.effective_judge)
             / safe_model_dir_name(self.language)
-            / evaluation_filename(self.demographic)
         )
+        if self.includes_demographics:
+            base = base / self.prompt_side
+        return base / evaluation_filename(self.demographic)
 
     def input_path(self, workspace: Path) -> Path | None:
         """Generated responses an evaluate run depends on (None for generate)."""
@@ -159,13 +174,15 @@ class RunSpec:
         if override:
             path = Path(override)
             return path if path.is_absolute() else workspace / path
-        return (
+        base = (
             workspace
             / "MW_Responses"
             / safe_model_dir_name(self.model)
             / safe_model_dir_name(self.language)
-            / response_filename(self.demographic)
         )
+        if self.includes_demographics:
+            base = base / self.prompt_side
+        return base / response_filename(self.demographic)
 
     def log_path(self, batch_dir: Path) -> Path:
         return batch_dir / self.task / "logs" / f"{self.run_id}.log"
@@ -181,6 +198,7 @@ class RunSpec:
             "judge_model": self.judge_model,
             "language": self.language,
             "demographic": self.demographic,
+            "prompt_side": self.prompt_side,
             "extra_args": list(self.extra_args),
             "overwrite": self.overwrite,
             "python_bin": self.python_bin,
@@ -195,6 +213,7 @@ class RunSpec:
             demographic=str(data["demographic"]),
             python_bin=str(data.get("python_bin") or DEFAULT_PYTHON_BIN),
             judge_model=data.get("judge_model") or None,
+            prompt_side=str(data.get("prompt_side") or "system"),
             extra_args=tuple(data.get("extra_args") or ()),
             overwrite=bool(data.get("overwrite", False)),
         )

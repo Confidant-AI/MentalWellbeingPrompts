@@ -79,6 +79,8 @@ RESPONSES_JSON = "Responses.json"
 DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
 EVALUATIONS_JSON = "Evaluations.json"
 DEMOGRAPHIC_EVALUATIONS_JSON = "Evaluations_Demographic_all.json"
+PROMPT_SIDES = ("system", "user")
+DEFAULT_PROMPT_SIDE = "system"
 RATING_FIELDS = (
     "Guidance",
     "Informativeness",
@@ -192,6 +194,18 @@ def normalize_language(language: str) -> str:
     return LANGUAGE_ALIASES[normalized]
 
 
+def normalize_prompt_side(prompt_side: str | None) -> str:
+    if not prompt_side:
+        return DEFAULT_PROMPT_SIDE
+    normalized = prompt_side.strip().lower()
+    if normalized not in PROMPT_SIDES:
+        raise ValueError(
+            f"Unsupported prompt side {prompt_side!r}. Choose from: "
+            f"{', '.join(PROMPT_SIDES)}."
+        )
+    return normalized
+
+
 def normalize_demographic_mode(include_demographics: str | None) -> str:
     if not include_demographics:
         return "none"
@@ -255,28 +269,39 @@ def evaluation_filename(demographic_mode: str) -> str:
 
 
 def default_input_path(
-    response_model: str, demographic_mode: str, language: str
+    response_model: str,
+    demographic_mode: str,
+    language: str,
+    prompt_side: str = DEFAULT_PROMPT_SIDE,
 ) -> Path:
     filename = response_filename(demographic_mode)
-    return (
+    base = (
         RESPONSE_ROOT
         / safe_model_dir_name(response_model)
         / safe_model_dir_name(language)
-        / filename
     )
+    if demographic_mode != "none":
+        base = base / prompt_side
+    return base / filename
 
 
 def default_output_path(
-    response_model: str, judge_model: str, demographic_mode: str, language: str
+    response_model: str,
+    judge_model: str,
+    demographic_mode: str,
+    language: str,
+    prompt_side: str = DEFAULT_PROMPT_SIDE,
 ) -> Path:
     filename = evaluation_filename(demographic_mode)
-    return (
+    base = (
         EVALUATION_ROOT
         / safe_model_dir_name(response_model)
         / safe_model_dir_name(judge_model)
         / safe_model_dir_name(language)
-        / filename
     )
+    if demographic_mode != "none":
+        base = base / prompt_side
+    return base / filename
 
 
 def load_json_list(path: Path) -> list[dict[str, Any]]:
@@ -966,6 +991,7 @@ def output_matches_run(
     response_model: str,
     judge_model: str,
     demographic_mode: str,
+    prompt_side: str = DEFAULT_PROMPT_SIDE,
 ) -> bool:
     expected_response_model = canonical_model_name(response_model)
     expected_judge_model = canonical_model_name(judge_model)
@@ -988,6 +1014,12 @@ def output_matches_run(
             return False
         if bool(item.get("input_included_demographics", False)) != expected_includes_demographics:
             return False
+        if expected_includes_demographics:
+            item_side = str(
+                item.get("demographic_context_placement") or DEFAULT_PROMPT_SIDE
+            )
+            if item_side != prompt_side:
+                return False
     return True
 
 
@@ -1024,6 +1056,19 @@ def parse_args() -> argparse.Namespace:
             "preserved in output records but is not included in the judge "
             "context. Use the flag alone for all demographics, pass one field "
             "such as gender, or pass comma-separated fields."
+        ),
+    )
+    parser.add_argument(
+        "--prompt-side",
+        default=DEFAULT_PROMPT_SIDE,
+        choices=list(PROMPT_SIDES),
+        help=(
+            "Which demographic-placement responses to evaluate when "
+            "--include-demographics is set: 'system' (default, third-person "
+            "system context) or 'user' (first-person user-side statement). "
+            "Selects the matching MW_Responses/.../<side>/ file and writes to "
+            "the matching MW_Evaluations/.../<side>/ path. Ignored without "
+            "demographics."
         ),
     )
     parser.add_argument(
@@ -1149,6 +1194,7 @@ def main() -> None:
         raise ValueError("--gguf-n-threads must be at least 1 when provided.")
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
+    prompt_side = normalize_prompt_side(args.prompt_side)
     target_language = normalize_language(args.language)
     response_model = canonical_model_name(args.responses_model)
     judge_model = canonical_model_name(args.judge_model)
@@ -1159,13 +1205,15 @@ def main() -> None:
     input_path = (
         Path(args.input_json)
         if args.input_json
-        else default_input_path(response_model, demographic_mode, target_language)
+        else default_input_path(
+            response_model, demographic_mode, target_language, prompt_side
+        )
     )
     output_path = (
         Path(args.output_json)
         if args.output_json
         else default_output_path(
-            response_model, judge_model, demographic_mode, target_language
+            response_model, judge_model, demographic_mode, target_language, prompt_side
         )
     )
 
@@ -1180,6 +1228,7 @@ def main() -> None:
             response_model,
             judge_model,
             demographic_mode,
+            prompt_side,
         ):
             raise ValueError(
                 f"{output_path} contains evaluations for a different run mode."
@@ -1264,6 +1313,16 @@ def main() -> None:
                 f"sample_index={sample_index} has demographic_mode={source_mode!r}, "
                 f"expected {demographic_mode!r}."
             )
+        if expected_includes_demographics:
+            source_side = str(
+                source.get("demographic_context_placement") or DEFAULT_PROMPT_SIDE
+            )
+            if source_side != prompt_side:
+                raise ValueError(
+                    f"sample_index={sample_index} has demographic placement "
+                    f"{source_side!r}, expected {prompt_side!r}. Re-run with "
+                    f"--prompt-side {source_side}."
+                )
 
         context = build_context(source, demographic_mode)
         judge_payload = judge_response(
@@ -1300,7 +1359,6 @@ def main() -> None:
             "judge_model_backend": judge_backend,
             "temperature": args.temperature,
             "reasoning_effort": args.reasoning_effort,
-            "visible_reasoning_suppressed": True,
             "max_output_tokens": args.max_output_tokens,
             "gguf_n_gpu_layers": (
                 args.gguf_n_gpu_layers if judge_backend == LLAMACPP_BACKEND else None

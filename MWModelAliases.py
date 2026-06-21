@@ -16,12 +16,11 @@ MODEL_ALIASES = {
         "gemma-4-31B-it-Q4_K_M.gguf"
     ),
     "Qwen3.6-27B": "unsloth/Qwen3.6-27B-GGUF/Qwen3.6-27B-Q4_K_M.gguf",
-    "GPT-20B": "ggml-org/gpt-oss-20b-GGUF/gpt-oss-20b-mxfp4.gguf",
     "Qwen3.6-35B": "unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
 }
 
 DEFAULT_RESPONSE_MODEL = "Gemma4-26B"
-DEFAULT_JUDGE_MODEL = "Gemma4-31B"
+DEFAULT_JUDGE_MODEL = "Qwen3.6-35B"
 
 
 def resolve_model_name(model: str) -> str:

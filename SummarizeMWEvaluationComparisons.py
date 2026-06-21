@@ -37,12 +37,15 @@ NEGATIVE_OK_METRICS = {"Relevance", "Understanding"}
 # Loading
 # ---------------------------------------------------------------------------
 
-def load_all_data(pair_dir: Path) -> pd.DataFrame:
+def load_all_data(pair_dir: Path, prompt_side: str) -> pd.DataFrame:
     frames: list[pd.DataFrame] = []
     for lang_dir in sorted(pair_dir.iterdir()):
         if not lang_dir.is_dir():
             continue
-        for csv_path in sorted(lang_dir.rglob("Category_Comparison.csv")):
+        side_dir = lang_dir / prompt_side
+        if not side_dir.is_dir():
+            continue
+        for csv_path in sorted(side_dir.rglob("Category_Comparison.csv")):
             try:
                 df = pd.read_csv(csv_path)
             except Exception as exc:
@@ -597,7 +600,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--all",
         action="store_true",
-        help="Regenerate Cross_Language_Summary.md for every model pair.",
+        help="Regenerate the cross-language summary for every model pair.",
+    )
+    parser.add_argument(
+        "--prompt-side",
+        default="system",
+        choices=["system", "user"],
+        help=(
+            "Demographic placement to summarize. Reads "
+            "<language>/<prompt-side>/<field>/Category_Comparison.csv and writes "
+            "Cross_Language_Summary_<prompt-side>.md. Defaults to system."
+        ),
     )
     parser.add_argument("--alpha", type=float, default=SIG_ALPHA)
     return parser.parse_args()
@@ -615,16 +628,16 @@ def main() -> None:
         return
 
     for pair_dir, label in pairs:
-        print(f"Processing {label} ...")
+        print(f"Processing {label} ({args.prompt_side}) ...")
         if not pair_dir.exists():
             print(f"  No comparison directory found: {pair_dir}")
             continue
-        all_df = load_all_data(pair_dir)
+        all_df = load_all_data(pair_dir, args.prompt_side)
         if all_df.empty:
             print("  No data found, skipping.")
             continue
         report = build_report(pair_dir, label, all_df)
-        out = pair_dir / "Cross_Language_Summary.md"
+        out = pair_dir / f"Cross_Language_Summary_{args.prompt_side}.md"
         out.write_text(report, encoding="utf-8")
         print(f"  -> {out}")
 

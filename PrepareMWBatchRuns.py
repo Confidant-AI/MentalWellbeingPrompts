@@ -17,6 +17,7 @@ from MWBatchSpec import (
     DEFAULT_PYTHON_BIN,
     DEMOGRAPHIC_MODES,
     LANGUAGES,
+    PROMPT_SIDES,
     RunSpec,
     load_manifest,
     manifest_path,
@@ -93,6 +94,22 @@ def normalize_demographic_modes(value: str | None) -> tuple[str, ...]:
     return tuple(dict.fromkeys(modes))
 
 
+def normalize_prompt_sides(value: str | None) -> tuple[str, ...]:
+    requested = split_csv(value)
+    if not requested or requested == ("default",):
+        return ("system",)
+    if requested == ("all",):
+        return PROMPT_SIDES
+    valid = set(PROMPT_SIDES)
+    invalid = sorted(set(requested) - valid)
+    if invalid:
+        raise ValueError(
+            f"Unsupported prompt side(s): {', '.join(invalid)}. "
+            f"Choose from: {', '.join(PROMPT_SIDES)}."
+        )
+    return tuple(dict.fromkeys(requested))
+
+
 def build_specs(
     *,
     task: str,
@@ -100,6 +117,7 @@ def build_specs(
     judges: tuple[str, ...],
     languages: tuple[str, ...],
     demographic_modes: tuple[str, ...],
+    prompt_sides: tuple[str, ...],
     python_bin: str,
     overwrite: bool,
     extra_args: tuple[str, ...],
@@ -110,18 +128,23 @@ def build_specs(
         for judge in judge_axis:
             for language in languages:
                 for demographic in demographic_modes:
-                    specs.append(
-                        RunSpec(
-                            task=task,
-                            model=model,
-                            judge_model=judge,
-                            language=language,
-                            demographic=demographic,
-                            python_bin=python_bin,
-                            extra_args=extra_args,
-                            overwrite=overwrite,
+                    # Prompt side only applies to demographic runs; the
+                    # prompt-only baseline is shared, so emit it once.
+                    sides = prompt_sides if demographic != "none" else ("system",)
+                    for prompt_side in sides:
+                        specs.append(
+                            RunSpec(
+                                task=task,
+                                model=model,
+                                judge_model=judge,
+                                language=language,
+                                demographic=demographic,
+                                prompt_side=prompt_side,
+                                python_bin=python_bin,
+                                extra_args=extra_args,
+                                overwrite=overwrite,
+                            )
                         )
-                    )
     return specs
 
 
@@ -162,6 +185,7 @@ def prepare_task(
     judges: tuple[str, ...],
     languages: tuple[str, ...],
     demographic_modes: tuple[str, ...],
+    prompt_sides: tuple[str, ...],
     python_bin: str,
     overwrite: bool,
     extra_args: tuple[str, ...],
@@ -173,6 +197,7 @@ def prepare_task(
         judges=judges,
         languages=languages,
         demographic_modes=demographic_modes,
+        prompt_sides=prompt_sides,
         python_bin=python_bin,
         overwrite=overwrite,
         extra_args=extra_args,
@@ -242,6 +267,15 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--prompt-sides",
+        default="default",
+        help=(
+            "Comma-separated demographic placements (system, user). Defaults to "
+            "system only. Pass all for both. Applied only to demographic runs; "
+            "the none baseline is always emitted once."
+        ),
+    )
+    parser.add_argument(
         "--python-bin",
         default=DEFAULT_PYTHON_BIN,
         help="Python executable recorded in each run's command.",
@@ -284,6 +318,7 @@ def main() -> None:
     models = normalize_models(args.models, judges)
     languages = normalize_languages(args.languages)
     demographic_modes = normalize_demographic_modes(args.demographic_modes)
+    prompt_sides = normalize_prompt_sides(args.prompt_sides)
     tasks = ("generate", "evaluate") if args.task == "both" else (args.task,)
     extra_args_by_task = {
         "generate": tuple(shlex.split(args.extra_generate_args)),
@@ -299,6 +334,7 @@ def main() -> None:
             judges=judges,
             languages=languages,
             demographic_modes=demographic_modes,
+            prompt_sides=prompt_sides,
             python_bin=args.python_bin,
             overwrite=args.overwrite_runs,
             extra_args=extra_args_by_task[task],

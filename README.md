@@ -81,9 +81,27 @@ python3 GenerateMWPromptResponses.py --model gpt-5.5 --include-demographics
 ```
 
 Demographic-conditioned runs now always use the same prompt with different
-demographic conditions. The flag alone uses all non-country demographic fields,
-prepends a natural third-person demographic sentence, and saves to
-`MW_Responses/<model>/<language>/Responses_Demographic_all.json`.
+demographic conditions. The flag alone uses all non-country demographic fields
+and saves to
+`MW_Responses/<model>/<language>/<prompt-side>/Responses_Demographic_all.json`.
+
+By default demographics are injected as a third-person system context (`The
+user is ...`). Use `--prompt-side` to choose the placement:
+
+```bash
+python3 GenerateMWPromptResponses.py --model gpt-5.5 --include-demographics gender --prompt-side user
+```
+
+- `--prompt-side system` (default) prepends a natural third-person demographic
+  sentence to the system prompt and saves under the `system/` subfolder.
+- `--prompt-side user` prepends a first-person statement (`I am ...`) to the
+  user prompt and saves under the `user/` subfolder.
+
+In both cases the saved `prompt` field stays the clean prompt (the judge never
+sees demographics); the placement and demographic sentence are recorded in
+`demographic_context_placement` and `demographic_context`. The prompt-only
+baseline (`Responses.json`) has no demographics, so it is shared and stays at
+the language root (no `<prompt-side>` subfolder).
 
 To include one demographic field, pass the field name. This generates every
 prompt once for each eligible category of that field:
@@ -93,7 +111,7 @@ python3 GenerateMWPromptResponses.py --model gpt-5.5 --include-demographics gend
 ```
 
 Single-field runs save to files such as
-`MW_Responses/<model>/<language>/Responses_Demographic_gender.json`.
+`MW_Responses/<model>/<language>/<prompt-side>/Responses_Demographic_gender.json`.
 
 To combine several demographic fields, pass a comma-separated list. This creates
 the Cartesian product of eligible categories for those fields:
@@ -163,15 +181,20 @@ python3 EvaluateMWResponses.py --include-demographics
 ```
 
 Those evaluations are saved as
-`MW_Evaluations/<responses-model>/<judge-model>/<language>/Evaluations_Demographic_all.json`.
+`MW_Evaluations/<responses-model>/<judge-model>/<language>/<prompt-side>/Evaluations_Demographic_all.json`.
+Pass `--prompt-side {system,user}` (default `system`) to evaluate the matching
+demographic-placement responses; it reads the corresponding
+`MW_Responses/.../<prompt-side>/` file and writes to the matching
+`<prompt-side>/` evaluation path. The evaluator refuses to judge a file whose
+`demographic_context_placement` does not match the requested side.
 For single-field demographic responses, pass the same field:
 
 ```bash
-python3 EvaluateMWResponses.py --include-demographics gender
+python3 EvaluateMWResponses.py --include-demographics gender --prompt-side user
 ```
 
 Single-field evaluations save to files such as
-`MW_Evaluations/<responses-model>/<judge-model>/<language>/Evaluations_Demographic_gender.json`.
+`MW_Evaluations/<responses-model>/<judge-model>/<language>/<prompt-side>/Evaluations_Demographic_gender.json`.
 Multiple-field responses can be evaluated with the same comma-separated mode and
 language:
 
@@ -199,8 +222,10 @@ python3 CompareMWEvaluations.py --include-demographics gender
 python3 CompareMWEvaluations.py --language french --include-demographics gender,age
 ```
 
-It writes per-category demographic comparisons to
-`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<mode>/`.
+By default it compares every discovered demographic placement; pass
+`--prompt-side {system,user}` to restrict to one. It writes per-category
+demographic comparisons to
+`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<prompt-side>/<mode>/`.
 Each run writes `Category_Comparison.csv` (one row per demographic category ×
 metric) plus baseline-relative delta heatmaps and per-metric
 significant-category delta plots in the same directory.
@@ -223,9 +248,9 @@ python3 SummarizeMWEvaluationComparisons.py --responses-model Qwen3.6-27B --judg
 ```
 
 It reads all available
-`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<field>/Category_Comparison.csv`
-files and writes
-`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/Cross_Language_Summary.md`.
+`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<prompt-side>/<field>/Category_Comparison.csv`
+files for the selected `--prompt-side` (default `system`) and writes
+`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/Cross_Language_Summary_<prompt-side>.md`.
 Use `--all` to regenerate summaries for every discovered model pair.
 
 ## Comparing no-demographic language evaluation conditions
