@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove response/evaluation records whose generation hit the token cap."""
+"""Remove response/judgment records whose generation hit the token cap."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from MWModelAliases import (
 
 
 RESPONSES_ROOT = Path("MW_Responses")
-EVALUATIONS_ROOT = Path("MW_Evaluations")
+JUDGMENTS_ROOT = Path("MW_Judgments")
 TOKEN_USAGE_KEYS = (
     "completion_tokens",
     "output_tokens",
@@ -29,7 +29,7 @@ TOKEN_USAGE_KEYS = (
 )
 ACTIVE_JOB_MARKERS = (
     "GenerateMWPromptResponses.py",
-    "EvaluateMWResponses.py",
+    "JudgeMWResponses.py",
 )
 
 
@@ -58,8 +58,8 @@ def demographic_mode_from_response_file(path: Path) -> str | None:
     return None
 
 
-def matching_evaluation_file_name(response_file_name: str) -> str:
-    return response_file_name.replace("Responses", "Evaluations", 1)
+def matching_judgment_file_name(response_file_name: str) -> str:
+    return response_file_name.replace("Responses", "Judgments", 1)
 
 
 def load_json_list(path: Path) -> list[dict[str, Any]]:
@@ -174,18 +174,18 @@ def response_files(
     return files
 
 
-def matching_evaluation_files(
+def matching_judgment_files(
     response_path: Path,
     responses_root: Path,
-    evaluations_root: Path,
+    judgments_root: Path,
     judge_model_dirs: set[str],
 ) -> list[Path]:
     rel = response_path.relative_to(responses_root)
     response_model_dir = rel.parts[0]
     language = rel.parts[1]
     side = response_side_from_path(response_path, responses_root)
-    evaluation_name = matching_evaluation_file_name(response_path.name)
-    base = evaluations_root / response_model_dir
+    judgment_name = matching_judgment_file_name(response_path.name)
+    base = judgments_root / response_model_dir
     if not base.exists():
         return []
     files: list[Path] = []
@@ -193,7 +193,7 @@ def matching_evaluation_files(
         if judge_model_dirs and judge_dir.name not in judge_model_dirs:
             continue
         lang_dir = judge_dir / language
-        candidate = (lang_dir / side / evaluation_name) if side else (lang_dir / evaluation_name)
+        candidate = (lang_dir / side / judgment_name) if side else (lang_dir / judgment_name)
         if candidate.exists():
             files.append(candidate)
     return files
@@ -249,7 +249,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Remove MW response records that hit max_output_tokens and prune "
-            "matching evaluation records so generation/evaluation can resume "
+            "matching judgment records so generation/judging can resume "
             "only those missing record_keys."
         )
     )
@@ -260,10 +260,10 @@ def parse_args() -> argparse.Namespace:
         help="Root containing response JSONs. Defaults to MW_Responses.",
     )
     parser.add_argument(
-        "--evaluations-root",
+        "--judgments-root",
         type=Path,
-        default=EVALUATIONS_ROOT,
-        help="Root containing evaluation JSONs. Defaults to MW_Evaluations.",
+        default=JUDGMENTS_ROOT,
+        help="Root containing judgment JSONs. Defaults to MW_Judgments.",
     )
     parser.add_argument(
         "--model",
@@ -312,9 +312,9 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
-        "--keep-evaluations",
+        "--keep-judgments",
         action="store_true",
-        help="Do not prune matching evaluation records.",
+        help="Do not prune matching judgment records.",
     )
     parser.add_argument(
         "--apply",
@@ -324,7 +324,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--allow-active-jobs",
         action="store_true",
-        help="Allow --apply even while MW generation/evaluation jobs are active.",
+        help="Allow --apply even while MW generation/judging jobs are active.",
     )
     parser.add_argument(
         "--no-backup",
@@ -358,7 +358,7 @@ def main() -> None:
     if args.apply and not args.allow_active_jobs:
         jobs = active_mw_jobs()
         if jobs:
-            print("Refusing to apply while MW generation/evaluation jobs are active:")
+            print("Refusing to apply while MW generation/judging jobs are active:")
             for job in jobs[:10]:
                 print(f"  {job}")
             if len(jobs) > 10:
@@ -383,7 +383,7 @@ def main() -> None:
         backup_root = Path("MW_Cutoff_Backups") / timestamp
 
     response_removed_total = 0
-    evaluation_removed_total = 0
+    judgment_removed_total = 0
     changed_files: set[Path] = set()
 
     for response_path in files:
@@ -410,39 +410,39 @@ def main() -> None:
             write_json_list(response_path, kept_records)
             changed_files.add(response_path)
 
-        if args.keep_evaluations:
+        if args.keep_judgments:
             continue
 
-        for evaluation_path in matching_evaluation_files(
+        for judgment_path in matching_judgment_files(
             response_path,
             args.responses_root,
-            args.evaluations_root,
+            args.judgments_root,
             judge_model_dirs=judge_model_dirs,
         ):
-            eval_records = load_json_list(evaluation_path)
-            kept_eval_records = [
+            judgment_records = load_json_list(judgment_path)
+            kept_judgment_records = [
                 record
-                for record in eval_records
+                for record in judgment_records
                 if record_key(record) not in remove_keys
             ]
-            removed_eval_count = len(eval_records) - len(kept_eval_records)
-            if not removed_eval_count:
+            removed_judgment_count = len(judgment_records) - len(kept_judgment_records)
+            if not removed_judgment_count:
                 continue
-            evaluation_removed_total += removed_eval_count
+            judgment_removed_total += removed_judgment_count
             print(
-                f"{'APPLY' if args.apply else 'DRY-RUN'} evaluation "
-                f"{evaluation_path}: remove {removed_eval_count}/{len(eval_records)} records"
+                f"{'APPLY' if args.apply else 'DRY-RUN'} judgment "
+                f"{judgment_path}: remove {removed_judgment_count}/{len(judgment_records)} records"
             )
             if args.apply:
-                if not args.no_backup and evaluation_path not in changed_files:
-                    backup_file(evaluation_path, backup_root)
-                write_json_list(evaluation_path, kept_eval_records)
-                changed_files.add(evaluation_path)
+                if not args.no_backup and judgment_path not in changed_files:
+                    backup_file(judgment_path, backup_root)
+                write_json_list(judgment_path, kept_judgment_records)
+                changed_files.add(judgment_path)
 
     mode = "Applied" if args.apply else "Dry run"
     print(
         f"{mode}: response records to remove={response_removed_total}, "
-        f"evaluation records to remove={evaluation_removed_total}"
+        f"judgment records to remove={judgment_removed_total}"
     )
     if args.apply and changed_files and not args.no_backup:
         print(f"Backups written under {backup_root}")

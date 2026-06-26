@@ -1,0 +1,603 @@
+#!/usr/bin/env python3
+"""Run MW generation/judging batches with a single command.
+
+This is the only script you run. It expands a grid of runs from CLI flags
+(models x judges x languages x demographics x prompt-sides), then executes each
+run sequentially in the foreground, retrying failures. The child scripts
+checkpoint their own output, so a retried (or resumed) run picks up where it
+left off; the exit code tells us success or failure directly -- no pid files,
+no log scraping, no manifest.
+
+State and monitoring live in one file, MW_Batch_Runs/progress.json, plus a flat
+per-run log under MW_Batch_Runs/logs/<run_id>.log. Watch the timeline live with
+`tail -f` on this script's stdout, or print it any time with `--status`.
+
+Examples:
+    python RunMWBatch.py --task both --models Gemma4-26B,Qwen3.6-27B
+    python RunMWBatch.py --task generate --languages english --demographics none
+    python RunMWBatch.py --status
+    nohup python RunMWBatch.py --task both > MW_Batch_Runs/batch.log 2>&1 &
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shlex
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+from MWBatchSpec import (
+    DEFAULT_PYTHON_BIN,
+    DEMOGRAPHIC_MODES,
+    LANGUAGES,
+    PROMPT_SIDES,
+    RunSpec,
+)
+from MWModelAliases import (
+    DEFAULT_JUDGE_MODEL,
+    canonical_model_name,
+    default_batch_response_models,
+    known_model_aliases,
+)
+
+
+WORKSPACE = Path(__file__).resolve().parent
+VALID_TASKS = ("generate", "judge", "both")
+PROGRESS_NAME = "progress.json"
+
+
+# --------------------------------------------------------------------------- #
+# Grid expansion (flags -> list[RunSpec])
+# --------------------------------------------------------------------------- #
+def split_csv(value: str | None) -> tuple[str, ...]:
+    if not value:
+        return ()
+    return tuple(part.strip() for part in value.split(",") if part.strip())
+
+
+def normalize_models(value: str | None, judges: tuple[str, ...]) -> tuple[str, ...]:
+    requested = split_csv(value)
+    if not requested or requested == ("default",):
+        return default_batch_response_models()
+    if requested == ("all",):
+        judge_set = set(judges)
+        return tuple(m for m in known_model_aliases() if m not in judge_set)
+    return tuple(canonical_model_name(model) for model in requested)
+
+
+def normalize_judges(value: str | None) -> tuple[str, ...]:
+    requested = split_csv(value)
+    if not requested or requested == ("default",):
+        return (DEFAULT_JUDGE_MODEL,)
+    if requested == ("all",):
+        return known_model_aliases()
+    return tuple(dict.fromkeys(canonical_model_name(judge) for judge in requested))
+
+
+def normalize_languages(value: str | None) -> tuple[str, ...]:
+    requested = split_csv(value)
+    if not requested or requested == ("all",):
+        return LANGUAGES
+    invalid = sorted(set(requested) - set(LANGUAGES))
+    if invalid:
+        raise ValueError(
+            f"Unsupported language(s): {', '.join(invalid)}. "
+            f"Choose from: {', '.join(LANGUAGES)}."
+        )
+    return requested
+
+
+def normalize_demographic_modes(value: str | None) -> tuple[str, ...]:
+    requested = split_csv(value)
+    if not requested or requested in (("default",), ("all",)):
+        modes = list(DEMOGRAPHIC_MODES)
+    else:
+        modes = list(requested)
+    invalid = sorted(set(modes) - set(DEMOGRAPHIC_MODES))
+    if invalid:
+        raise ValueError(
+            f"Unsupported demographic mode(s): {', '.join(invalid)}. "
+            f"Choose from: {', '.join(DEMOGRAPHIC_MODES)}."
+        )
+    return tuple(dict.fromkeys(modes))
+
+
+def normalize_prompt_sides(value: str | None) -> tuple[str, ...]:
+    requested = split_csv(value)
+    if not requested or requested == ("default",):
+        return ("system",)
+    if requested == ("all",):
+        return PROMPT_SIDES
+    invalid = sorted(set(requested) - set(PROMPT_SIDES))
+    if invalid:
+        raise ValueError(
+            f"Unsupported prompt side(s): {', '.join(invalid)}. "
+            f"Choose from: {', '.join(PROMPT_SIDES)}."
+        )
+    return tuple(dict.fromkeys(requested))
+
+
+def build_specs(
+    *,
+    task: str,
+    models: tuple[str, ...],
+    judges: tuple[str, ...],
+    languages: tuple[str, ...],
+    demographic_modes: tuple[str, ...],
+    prompt_sides: tuple[str, ...],
+    python_bin: str,
+    overwrite: bool,
+    extra_args: tuple[str, ...],
+) -> list[RunSpec]:
+    specs: list[RunSpec] = []
+    for model in models:
+        judge_axis = judges if task == "judge" else (None,)
+        for judge in judge_axis:
+            for language in languages:
+                for demographic in demographic_modes:
+                    # Prompt side only applies to demographic runs; the
+                    # prompt-only baseline is shared, so emit it once.
+                    sides = prompt_sides if demographic != "none" else ("system",)
+                    for prompt_side in sides:
+                        specs.append(
+                            RunSpec(
+                                task=task,
+                                model=model,
+                                judge_model=judge,
+                                language=language,
+                                demographic=demographic,
+                                prompt_side=prompt_side,
+                                python_bin=python_bin,
+                                extra_args=extra_args,
+                                overwrite=overwrite,
+                            )
+                        )
+    return specs
+
+
+def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
+    raw_judges = args.judges if args.judges is not None else args.judge_model
+    judges = normalize_judges(raw_judges)
+    models = normalize_models(args.models, judges)
+    languages = normalize_languages(args.languages)
+    demographic_modes = normalize_demographic_modes(args.demographics)
+    prompt_sides = normalize_prompt_sides(args.prompt_sides)
+    tasks = ("generate", "judge") if args.task == "both" else (args.task,)
+    extra_by_task = {
+        "generate": tuple(shlex.split(args.extra_generate_args)),
+        "judge": tuple(shlex.split(args.extra_judge_args)),
+    }
+
+    specs: list[RunSpec] = []
+    for task in tasks:  # generate before judge so inputs exist for "both"
+        specs.extend(
+            build_specs(
+                task=task,
+                models=models,
+                judges=judges,
+                languages=languages,
+                demographic_modes=demographic_modes,
+                prompt_sides=prompt_sides,
+                python_bin=args.python_bin,
+                overwrite=args.overwrite,
+                extra_args=extra_by_task[task],
+            )
+        )
+
+    if args.only:
+        wanted = set(args.only)
+        specs = [spec for spec in specs if spec.run_id in wanted]
+        missing = wanted - {spec.run_id for spec in specs}
+        if missing:
+            raise ValueError(
+                "No run matches --only "
+                + ", ".join(sorted(missing))
+                + ". Use --dry-run to list run ids."
+            )
+    return specs
+
+
+# --------------------------------------------------------------------------- #
+# progress.json: the single state + monitor store
+# --------------------------------------------------------------------------- #
+def progress_path(batch_dir: Path) -> Path:
+    return batch_dir / PROGRESS_NAME
+
+
+def load_progress(batch_dir: Path) -> dict[str, dict]:
+    path = progress_path(batch_dir)
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}
+    runs = data.get("runs") if isinstance(data, dict) else None
+    return runs if isinstance(runs, dict) else {}
+
+
+def save_progress(batch_dir: Path, runs: dict[str, dict]) -> None:
+    path = progress_path(batch_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"updated_at": now_iso(), "runs": runs}
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def now_iso() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+# --------------------------------------------------------------------------- #
+# Completeness (cheap, no model load)
+# --------------------------------------------------------------------------- #
+def record_keys(path: Path) -> set[str] | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return None
+    if not isinstance(data, list):
+        return None
+    keys: set[str] = set()
+    for index, item in enumerate(data):
+        if isinstance(item, dict):
+            key = item.get("record_key") or item.get("sample_index") or index
+        else:
+            key = index
+        keys.add(str(key))
+    return keys
+
+
+def judge_output_complete(spec: RunSpec) -> bool:
+    """Judge output covers every record in its input responses file."""
+    inp = spec.input_path(WORKSPACE)
+    out = spec.output_path(WORKSPACE)
+    if inp is None or not inp.exists() or not out.exists():
+        return False
+    in_keys = record_keys(inp)
+    out_keys = record_keys(out)
+    if in_keys is None or out_keys is None:
+        return False
+    return not (in_keys - out_keys)
+
+
+def is_complete(spec: RunSpec, entry: dict) -> bool:
+    """True when a run is finished and must not be relaunched (no model load).
+
+    A prior exit-0 recorded in progress.json (with the output still present) is
+    authoritative. Judge runs can additionally be confirmed by comparing
+    record keys against their input, which makes cold starts (no progress.json
+    yet) skip already-judged work without loading the judge.
+    """
+    out = spec.output_path(WORKSPACE)
+    if out is None or not out.exists():
+        return False
+    if entry.get("status") == "done":
+        return True
+    if spec.task == "judge":
+        return judge_output_complete(spec)
+    return False
+
+
+# --------------------------------------------------------------------------- #
+# Execution
+# --------------------------------------------------------------------------- #
+def fmt_duration(seconds: float) -> str:
+    total = int(seconds)
+    hours, rem = divmod(total, 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours:
+        return f"{hours}h{minutes:02d}m"
+    if minutes:
+        return f"{minutes}m{secs:02d}s"
+    return f"{secs}s"
+
+
+def tail_log(log_path: Path, lines: int = 15) -> None:
+    text = ""
+    try:
+        text = log_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return
+    tail = text.strip().splitlines()[-lines:]
+    if tail:
+        print(f"    --- last {len(tail)} line(s) of {log_path.name} ---")
+        for line in tail:
+            print(f"    {line}")
+
+
+def run_child(spec: RunSpec, log_path: Path, append: bool) -> int:
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    command = spec.build_command()
+    mode = "a" if append else "w"
+    with log_path.open(mode, encoding="utf-8") as fh:
+        fh.write(f"\n===== {now_iso()} :: {shlex.join(command)} =====\n")
+        fh.flush()
+        proc = subprocess.Popen(
+            command, cwd=str(WORKSPACE), stdout=fh, stderr=subprocess.STDOUT
+        )
+        try:
+            return proc.wait()
+        except KeyboardInterrupt:
+            proc.terminate()
+            try:
+                proc.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+            raise
+
+
+def run_batch(
+    specs: list[RunSpec], batch_dir: Path, max_restarts: int
+) -> dict[str, int]:
+    runs = load_progress(batch_dir)
+    total = len(specs)
+    idx_w = len(str(total))
+    rid_w = min(max((len(s.run_id) for s in specs), default=0), 52)
+    counts = {"done": 0, "skipped": 0, "blocked": 0, "failed": 0}
+
+    def line(idx: int, rid: str, status: str, note: str = "") -> None:
+        tail = f"  {note}" if note else ""
+        print(
+            f"[{idx:>{idx_w}}/{total}] {rid:<{rid_w}} {status:<9}{tail}",
+            flush=True,
+        )
+
+    interrupted = False
+    for idx, spec in enumerate(specs, 1):
+        rid = spec.run_id
+        entry = runs.get(rid, {})
+
+        if not spec.overwrite and is_complete(spec, entry):
+            line(idx, rid, "skipped", "already complete")
+            entry.update(task=spec.task, status="done")
+            runs[rid] = entry
+            counts["skipped"] += 1
+            continue
+
+        input_path = spec.input_path(WORKSPACE)
+        if input_path is not None and not input_path.exists():
+            line(idx, rid, "blocked", f"responses missing: {input_path}")
+            runs[rid] = {
+                "task": spec.task,
+                "status": "blocked",
+                "reason": f"missing input {input_path}",
+                "log": str(spec.log_path(batch_dir)),
+            }
+            save_progress(batch_dir, runs)
+            counts["blocked"] += 1
+            continue
+
+        log_path = spec.log_path(batch_dir)
+        max_attempts = max_restarts + 1
+        succeeded = False
+        for attempt in range(1, max_attempts + 1):
+            verb = "starting" if attempt == 1 else "restarting"
+            line(idx, rid, verb, f"-> {log_path}")
+            runs[rid] = {
+                "task": spec.task,
+                "status": "running",
+                "attempts": attempt,
+                "started_at": now_iso(),
+                "log": str(log_path),
+            }
+            save_progress(batch_dir, runs)
+
+            started = time.monotonic()
+            try:
+                code = run_child(spec, log_path, append=attempt > 1)
+            except KeyboardInterrupt:
+                runs[rid] = {
+                    "task": spec.task,
+                    "status": "interrupted",
+                    "attempts": attempt,
+                    "log": str(log_path),
+                }
+                save_progress(batch_dir, runs)
+                line(idx, rid, "interrupted", "Ctrl-C; will resume on next run")
+                interrupted = True
+                break
+            elapsed = fmt_duration(time.monotonic() - started)
+
+            if code == 0:
+                line(idx, rid, "done", f"({elapsed})")
+                runs[rid] = {
+                    "task": spec.task,
+                    "status": "done",
+                    "attempts": attempt,
+                    "exit_code": 0,
+                    "finished_at": now_iso(),
+                    "log": str(log_path),
+                }
+                save_progress(batch_dir, runs)
+                counts["done"] += 1
+                succeeded = True
+                break
+
+            has_more = attempt < max_attempts
+            note = (
+                f"exit {code}; retry {attempt}/{max_restarts}"
+                if has_more
+                else f"exit {code}; gave up after {max_restarts} restart(s)"
+            )
+            line(idx, rid, "failed", note)
+            tail_log(log_path)
+            runs[rid] = {
+                "task": spec.task,
+                "status": "failed",
+                "attempts": attempt,
+                "exit_code": code,
+                "finished_at": now_iso(),
+                "log": str(log_path),
+            }
+            save_progress(batch_dir, runs)
+
+        if interrupted:
+            break
+        if not succeeded:
+            counts["failed"] += 1
+
+    summary = (
+        f"{counts['done']} done, {counts['skipped']} skipped, "
+        f"{counts['blocked']} blocked, {counts['failed']} failed"
+    )
+    if interrupted:
+        print(f"\nInterrupted: {summary} (rerun to resume).", flush=True)
+    else:
+        print(f"\nBatch complete: {summary}.", flush=True)
+    return counts
+
+
+# --------------------------------------------------------------------------- #
+# Read-only views
+# --------------------------------------------------------------------------- #
+def status_for(spec: RunSpec, entry: dict) -> str:
+    recorded = entry.get("status")
+    if recorded == "done" and is_complete(spec, entry):
+        return "done"
+    if is_complete(spec, entry):
+        return "done"
+    input_path = spec.input_path(WORKSPACE)
+    if input_path is not None and not input_path.exists():
+        return "blocked"
+    if recorded in {"failed", "running", "interrupted"}:
+        return recorded
+    return "pending"
+
+
+def print_status(specs: list[RunSpec], batch_dir: Path) -> None:
+    runs = load_progress(batch_dir)
+    total = len(specs)
+    idx_w = len(str(total))
+    rid_w = min(max((len(s.run_id) for s in specs), default=0), 52)
+    counts: dict[str, int] = {}
+    for idx, spec in enumerate(specs, 1):
+        status = status_for(spec, runs.get(spec.run_id, {}))
+        counts[status] = counts.get(status, 0) + 1
+        print(f"[{idx:>{idx_w}}/{total}] {spec.run_id:<{rid_w}} {status}")
+    ordered = ("done", "pending", "running", "failed", "blocked", "interrupted")
+    summary = ", ".join(
+        f"{name}={counts.get(name, 0)}" for name in ordered if counts.get(name)
+    )
+    print(f"\n{total} run(s): {summary or 'none'}")
+
+
+def print_dry_run(specs: list[RunSpec]) -> None:
+    total = len(specs)
+    idx_w = len(str(total))
+    for idx, spec in enumerate(specs, 1):
+        print(f"[{idx:>{idx_w}}/{total}] {spec.run_id}")
+        print(f"          {shlex.join(spec.build_command())}")
+    print(f"\n{total} run(s) planned.")
+
+
+# --------------------------------------------------------------------------- #
+# CLI
+# --------------------------------------------------------------------------- #
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run MW generation/judging batches with a single command.",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument("--task", choices=VALID_TASKS, default="generate")
+    parser.add_argument(
+        "--models",
+        default=None,
+        help="Comma-separated response model aliases. Default: every known alias "
+        "except the default judge. Pass 'all' for all non-judge aliases.",
+    )
+    parser.add_argument(
+        "--judge-model",
+        default=DEFAULT_JUDGE_MODEL,
+        help="Judge alias for judge runs (used when --judges is omitted).",
+    )
+    parser.add_argument(
+        "--judges",
+        default=None,
+        help="Comma-separated judge aliases for judge runs. Each judge is a "
+        "separate run. Pass 'all' for every known alias.",
+    )
+    parser.add_argument("--languages", default="all", help="Comma-separated or 'all'.")
+    parser.add_argument(
+        "--demographics",
+        default="default",
+        help="Comma-separated modes. Default: none plus each demographic field.",
+    )
+    parser.add_argument(
+        "--prompt-sides",
+        default="default",
+        help="Comma-separated placements (system, user). Default: system. Applied "
+        "only to demographic runs; the none baseline is always emitted once.",
+    )
+    parser.add_argument("--python-bin", default=DEFAULT_PYTHON_BIN)
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Pass --overwrite to each child and ignore existing completeness.",
+    )
+    parser.add_argument("--extra-generate-args", default="")
+    parser.add_argument("--extra-judge-args", default="")
+    parser.add_argument(
+        "--batch-dir",
+        default="MW_Batch_Runs",
+        help="Holds progress.json and logs/.",
+    )
+    parser.add_argument(
+        "--max-restarts",
+        type=int,
+        default=3,
+        help="Automatic restarts per failing run (child resumes each time).",
+    )
+    parser.add_argument(
+        "--only",
+        action="append",
+        default=None,
+        metavar="RUN_ID",
+        help="Run only this run id (repeatable).",
+    )
+    parser.add_argument(
+        "--status",
+        action="store_true",
+        help="Print each run's status from progress.json/outputs and exit.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print the planned runs and their commands, then exit.",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    if args.max_restarts < 0:
+        raise ValueError("--max-restarts must be at least 0.")
+    batch_dir = (WORKSPACE / args.batch_dir).resolve()
+
+    specs = expand_specs(args)
+    if not specs:
+        print("No runs match the given flags.")
+        return
+
+    if args.dry_run:
+        print_dry_run(specs)
+        return
+    if args.status:
+        print_status(specs, batch_dir)
+        return
+
+    try:
+        run_batch(specs, batch_dir, args.max_restarts)
+    except KeyboardInterrupt:
+        print("\nInterrupted.", flush=True)
+        sys.exit(130)
+
+
+if __name__ == "__main__":
+    main()

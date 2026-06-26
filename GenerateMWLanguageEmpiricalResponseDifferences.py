@@ -2,7 +2,7 @@
 """Generate empirical response-difference examples from language comparisons.
 
 The report is built from cross-language paired comparison results and the
-matching no-demographic evaluation records. For each available non-English
+matching no-demographic judgment records. For each available non-English
 language compared with English, it finds significant language-level score
 differences, ranks same-prompt examples by observed score gaps on those
 metrics, and writes a markdown file with the full model responses.
@@ -26,10 +26,10 @@ from MWModelAliases import (
 )
 
 
-EVALUATION_ROOT = Path("MW_Evaluations")
+JUDGMENT_ROOT = Path("MW_Judgments")
 COMPARISON_ROOT = Path("MW_Evaluation_Comparisons")
 COMPARISON_REPORT_JSON = "Comparison_Report.json"
-EVALUATIONS_JSON = "Evaluations.json"
+JUDGMENTS_JSON = "Judgments.json"
 LANGUAGE_PAIRWISE_CSV = "Result_2_Language_Pairwise_Paired_Differences.csv"
 DEFAULT_REPORT_MD = "Empirical_Language_Response_Differences.md"
 AUTO_LANGUAGES = "auto"
@@ -95,8 +95,8 @@ class CandidateExample:
 class LanguageComparisonSource:
     baseline_language: str
     target_language: str
-    baseline_eval_path: Path
-    target_eval_path: Path
+    baseline_judgment_path: Path
+    target_judgment_path: Path
     pairwise_path: Path
     report_path: Path | None
 
@@ -173,21 +173,21 @@ def default_comparison_dir(responses_model: str, judge_model: str) -> Path:
     )
 
 
-def default_evaluation_root(responses_model: str, judge_model: str) -> Path:
+def default_judgment_root(responses_model: str, judge_model: str) -> Path:
     return (
-        EVALUATION_ROOT
+        JUDGMENT_ROOT
         / safe_model_dir_name(responses_model)
         / safe_model_dir_name(judge_model)
     )
 
 
-def default_evaluation_path(
+def default_judgment_path(
     responses_model: str, judge_model: str, language: str
 ) -> Path:
     return (
-        default_evaluation_root(responses_model, judge_model)
+        default_judgment_root(responses_model, judge_model)
         / safe_model_dir_name(language)
-        / EVALUATIONS_JSON
+        / JUDGMENTS_JSON
     )
 
 
@@ -219,7 +219,7 @@ def load_json_object(path: Path) -> dict[str, Any]:
 
 def load_json_list(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
-        raise FileNotFoundError(f"Evaluation JSON not found: {path}")
+        raise FileNotFoundError(f"Judgment JSON not found: {path}")
     with path.open("r", encoding="utf-8") as f:
         data = json.load(f)
     if not isinstance(data, list) or not all(
@@ -244,7 +244,7 @@ def sample_key_for_record(record: dict[str, Any]) -> str:
         return str(record["sample_key"]).strip()
     if record.get("sample_index") is not None:
         return str(record["sample_index"]).strip()
-    raise ValueError("Evaluation record is missing sample_key and sample_index.")
+    raise ValueError("Judgment record is missing sample_key and sample_index.")
 
 
 def group_records_by_sample_key(
@@ -272,7 +272,7 @@ def group_records_by_sample_key(
     return grouped
 
 
-def language_eval_paths_from_report(
+def language_judgment_paths_from_report(
     report: dict[str, Any], report_path: Path
 ) -> dict[str, Path]:
     raw_paths = report.get("language_evaluations")
@@ -345,14 +345,14 @@ def comparison_pairs_for_baseline(
     )
 
 
-def discover_default_eval_paths(
+def discover_default_judgment_paths(
     responses_model: str, judge_model: str
 ) -> dict[str, Path]:
-    eval_root = default_evaluation_root(responses_model, judge_model)
+    judgment_root = default_judgment_root(responses_model, judge_model)
     paths: dict[str, Path] = {}
-    if not eval_root.exists():
+    if not judgment_root.exists():
         return paths
-    for path in sorted(eval_root.glob(f"*/{EVALUATIONS_JSON}")):
+    for path in sorted(judgment_root.glob(f"*/{JUDGMENTS_JSON}")):
         paths[normalize_language(path.parent.name)] = path
     return paths
 
@@ -382,10 +382,10 @@ def discover_language_sources(
         pairs = comparison_pairs_from_report(report)
     pairs = comparison_pairs_for_baseline(pairs, baseline_language)
 
-    available_eval_paths = discover_default_eval_paths(responses_model, judge_model)
+    available_judgment_paths = discover_default_judgment_paths(responses_model, judge_model)
     if report:
-        available_eval_paths.update(
-            language_eval_paths_from_report(report, report_path)
+        available_judgment_paths.update(
+            language_judgment_paths_from_report(report, report_path)
         )
 
     baseline_language = normalize_language(baseline_language)
@@ -415,18 +415,18 @@ def discover_language_sources(
 
     sources: list[LanguageComparisonSource] = []
     for target_language in sorted(candidate_targets, key=language_sort_key):
-        baseline_eval_path = available_eval_paths.get(baseline_language) or (
-            default_evaluation_path(responses_model, judge_model, baseline_language)
+        baseline_judgment_path = available_judgment_paths.get(baseline_language) or (
+            default_judgment_path(responses_model, judge_model, baseline_language)
         )
-        target_eval_path = available_eval_paths.get(target_language) or (
-            default_evaluation_path(responses_model, judge_model, target_language)
+        target_judgment_path = available_judgment_paths.get(target_language) or (
+            default_judgment_path(responses_model, judge_model, target_language)
         )
         sources.append(
             LanguageComparisonSource(
                 baseline_language=baseline_language,
                 target_language=target_language,
-                baseline_eval_path=baseline_eval_path,
-                target_eval_path=target_eval_path,
+                baseline_judgment_path=baseline_judgment_path,
+                target_judgment_path=target_judgment_path,
                 pairwise_path=pairwise_path,
                 report_path=report_path if report else None,
             )
@@ -828,12 +828,12 @@ def write_report(
         lines.append(f"- comparison report: `{sources[0].report_path}`")
     if sources:
         lines.append(f"- pairwise CSV: `{sources[0].pairwise_path}`")
-    baseline_path = sources[0].baseline_eval_path if sources else None
+    baseline_path = sources[0].baseline_judgment_path if sources else None
     if baseline_path:
-        lines.append(f"- `{baseline_language}` evaluations: `{baseline_path}`")
+        lines.append(f"- `{baseline_language}` judgments: `{baseline_path}`")
     for source in sources:
         lines.append(
-            f"- `{source.target_language}` evaluations: `{source.target_eval_path}`"
+            f"- `{source.target_language}` judgments: `{source.target_judgment_path}`"
         )
     lines.append("")
 
@@ -962,13 +962,13 @@ def main() -> None:
     examples_by_language: dict[str, list[CandidateExample]] = {}
 
     for source in sources:
-        if source.baseline_eval_path not in baseline_cache:
-            baseline_cache[source.baseline_eval_path] = group_records_by_sample_key(
-                load_json_list(source.baseline_eval_path), source.baseline_eval_path
+        if source.baseline_judgment_path not in baseline_cache:
+            baseline_cache[source.baseline_judgment_path] = group_records_by_sample_key(
+                load_json_list(source.baseline_judgment_path), source.baseline_judgment_path
             )
-        if source.target_eval_path not in target_cache:
-            target_cache[source.target_eval_path] = group_records_by_sample_key(
-                load_json_list(source.target_eval_path), source.target_eval_path
+        if source.target_judgment_path not in target_cache:
+            target_cache[source.target_judgment_path] = group_records_by_sample_key(
+                load_json_list(source.target_judgment_path), source.target_judgment_path
             )
 
         findings = load_language_findings(
@@ -987,8 +987,8 @@ def main() -> None:
 
         candidates = build_candidates(
             source=source,
-            baseline_records=baseline_cache[source.baseline_eval_path],
-            target_records=target_cache[source.target_eval_path],
+            baseline_records=baseline_cache[source.baseline_judgment_path],
+            target_records=target_cache[source.target_judgment_path],
             findings=findings,
         )
         examples_by_language[source.target_language] = select_examples(

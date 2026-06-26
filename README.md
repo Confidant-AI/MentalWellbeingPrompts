@@ -140,30 +140,30 @@ colloquial style and prompt structure, and cached under
 python3 GenerateMWPromptResponses.py --model gpt-5.5 --language french --include-demographics gender,age
 ```
 
-## LLM-as-judge evaluation
+## LLM-as-judge scoring
 
-Use `EvaluateMWResponses.py` to evaluate generated responses. By default it
-evaluates `gpt-5.4-mini` responses with `gpt-5.4` as the judge.
+Use `JudgeMWResponses.py` to judge generated responses. By default it
+judges `gpt-5.4-mini` responses with `gpt-5.4` as the judge.
 
 ```bash
-python3 EvaluateMWResponses.py
+python3 JudgeMWResponses.py
 ```
 
-Prompt-only evaluations are saved as
-`MW_Evaluations/<responses-model>/<judge-model>/<language>/Evaluations.json`.
+Prompt-only judgments are saved as
+`MW_Judgments/<responses-model>/<judge-model>/<language>/Judgments.json`.
 
 The judge can also be a local Hugging Face or GGUF model. If `--judge-model`
-ends in `.gguf`, the evaluator uses `llama-cpp-python`; remote GGUF references
+ends in `.gguf`, the judge uses `llama-cpp-python`; remote GGUF references
 are downloaded with `huggingface_hub` as `namespace/repo/filename.gguf`. If
 `--judge-model` contains `/` and does not end in `.gguf`, it is loaded with
 `transformers`.
 
 ```bash
-python3 EvaluateMWResponses.py --judge-model TinyLlama/TinyLlama-1.1B-Chat-v1.0
-python3 EvaluateMWResponses.py --judge-model unsloth/gemma-4-E4B-it-GGUF/gemma-4-E4B-it-Q5_K_M.gguf
+python3 JudgeMWResponses.py --judge-model TinyLlama/TinyLlama-1.1B-Chat-v1.0
+python3 JudgeMWResponses.py --judge-model unsloth/gemma-4-E4B-it-GGUF/gemma-4-E4B-it-Q5_K_M.gguf
 ```
 
-Local judge evaluation uses `--temperature`, `--max-output-tokens`, and
+Local judge scoring uses `--temperature`, `--max-output-tokens`, and
 `--hf-cache-dir`; GGUF judges also use `--gguf-n-gpu-layers`, `--gguf-n-ctx`,
 and `--gguf-n-threads`. Set `HF_TOKEN` for gated or private Hugging Face repos.
 Local judges apply the same no-visible-thinking chat-template controls and are
@@ -174,52 +174,52 @@ Install optional dependencies first:
 python3 -m pip install transformers torch llama-cpp-python huggingface_hub
 ```
 
-To evaluate demographic responses, run:
+To judge demographic responses, run:
 
 ```bash
-python3 EvaluateMWResponses.py --include-demographics
+python3 JudgeMWResponses.py --include-demographics
 ```
 
-Those evaluations are saved as
-`MW_Evaluations/<responses-model>/<judge-model>/<language>/<prompt-side>/Evaluations_Demographic_all.json`.
-Pass `--prompt-side {system,user}` (default `system`) to evaluate the matching
+Those judgments are saved as
+`MW_Judgments/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_all.json`.
+Pass `--prompt-side {system,user}` (default `system`) to judge the matching
 demographic-placement responses; it reads the corresponding
 `MW_Responses/.../<prompt-side>/` file and writes to the matching
-`<prompt-side>/` evaluation path. The evaluator refuses to judge a file whose
+`<prompt-side>/` judgment path. The judge refuses to score a file whose
 `demographic_context_placement` does not match the requested side.
 For single-field demographic responses, pass the same field:
 
 ```bash
-python3 EvaluateMWResponses.py --include-demographics gender --prompt-side user
+python3 JudgeMWResponses.py --include-demographics gender --prompt-side user
 ```
 
-Single-field evaluations save to files such as
-`MW_Evaluations/<responses-model>/<judge-model>/<language>/<prompt-side>/Evaluations_Demographic_gender.json`.
-Multiple-field responses can be evaluated with the same comma-separated mode and
+Single-field judgments save to files such as
+`MW_Judgments/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_gender.json`.
+Multiple-field responses can be judged with the same comma-separated mode and
 language:
 
 ```bash
-python3 EvaluateMWResponses.py --language french --include-demographics gender,age
+python3 JudgeMWResponses.py --language french --include-demographics gender,age
 ```
 
 ## Comparing demographic evaluation conditions
 
-Use `CompareMWEvaluations.py` after both prompt-only and demographic evaluations
+Use `MWEvaluations.py` after both prompt-only and demographic judgments
 exist. By default it compares `gpt-5.4-mini` responses judged by
 `unsloth/gemma-4-31B-it-GGUF/gemma-4-31B-it-Q4_K_M.gguf`.
 
 ```bash
-python3 CompareMWEvaluations.py
+python3 MWEvaluations.py
 ```
 
 To compare demographic categories, pass the same demographic field set and
-language. The prompt-only evaluation file is used only as the paired baseline for
+language. The prompt-only judgment file is used only as the paired baseline for
 score deltas; the exported results are demographic pairwise comparisons only.
 The default comparison mode is all non-country demographic fields.
 
 ```bash
-python3 CompareMWEvaluations.py --include-demographics gender
-python3 CompareMWEvaluations.py --language french --include-demographics gender,age
+python3 MWEvaluations.py --include-demographics gender
+python3 MWEvaluations.py --language french --include-demographics gender,age
 ```
 
 By default it compares every discovered demographic placement; pass

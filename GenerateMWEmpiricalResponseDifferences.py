@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate empirical response-difference examples from MW evaluations.
+"""Generate empirical response-difference examples from MW judgments.
 
 The report is built from demographic pairwise comparison results and the
-matching demographic-conditioned evaluation records. For each demographic, it
+matching demographic-conditioned judgment records. For each demographic, it
 finds significant category pairs, ranks same-prompt examples by observed score
 gaps on the significant metrics, and writes a markdown file with the full model
 responses.
@@ -26,7 +26,7 @@ from MWModelAliases import (
 )
 
 
-EVALUATION_ROOT = Path("MW_Evaluations")
+JUDGMENT_ROOT = Path("MW_Judgments")
 COMPARISON_ROOT = Path("MW_Evaluation_Comparisons")
 COMPARISON_REPORT_JSON = "Comparison_Report.json"
 PAIRWISE_CSV = "Result_2_Demographic_Category_Pairwise_MeanDelta.csv"
@@ -88,7 +88,7 @@ class CandidateExample:
 @dataclass(frozen=True)
 class ComparisonSource:
     demographic: str
-    eval_path: Path
+    judgment_path: Path
     pairwise_path: Path
     report_path: Path | None
 
@@ -130,7 +130,7 @@ def default_comparison_base(
     )
 
 
-def default_evaluation_path(
+def default_judgment_path(
     responses_model: str,
     judge_model: str,
     language: str,
@@ -138,12 +138,12 @@ def default_evaluation_path(
     prompt_side: str = "system",
 ) -> Path:
     return (
-        EVALUATION_ROOT
+        JUDGMENT_ROOT
         / safe_model_dir_name(responses_model)
         / safe_model_dir_name(judge_model)
         / safe_model_dir_name(language)
         / prompt_side
-        / f"Evaluations_Demographic_{safe_model_dir_name(demographic)}.json"
+        / f"Judgments_Demographic_{safe_model_dir_name(demographic)}.json"
     )
 
 
@@ -283,7 +283,7 @@ def discover_comparison_sources(
             continue
         reported_pairwise_paths.add(pairwise_path)
 
-        eval_path = resolve_report_path(
+        judgment_path = resolve_report_path(
             report.get("demographic_evaluations"), report_path
         )
         demographics = demographic_fields_in_pairwise_csv(pairwise_path)
@@ -293,8 +293,8 @@ def discover_comparison_sources(
             sources.append(
                 ComparisonSource(
                     demographic=demographic,
-                    eval_path=eval_path
-                    or default_evaluation_path(
+                    judgment_path=judgment_path
+                    or default_judgment_path(
                         responses_model, judge_model, language, demographic, prompt_side
                     ),
                     pairwise_path=pairwise_path,
@@ -309,7 +309,7 @@ def discover_comparison_sources(
             sources.append(
                 ComparisonSource(
                     demographic=demographic,
-                    eval_path=default_evaluation_path(
+                    judgment_path=default_judgment_path(
                         responses_model, judge_model, language, demographic, prompt_side
                     ),
                     pairwise_path=pairwise_path,
@@ -341,7 +341,7 @@ def requested_comparison_sources(
         sources.append(
             ComparisonSource(
                 demographic=demographic,
-                eval_path=default_evaluation_path(
+                judgment_path=default_judgment_path(
                     responses_model, judge_model, language, demographic, prompt_side
                 ),
                 pairwise_path=(
@@ -355,7 +355,7 @@ def requested_comparison_sources(
 
 def load_json_list(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
-        raise FileNotFoundError(f"Evaluation JSON not found: {path}")
+        raise FileNotFoundError(f"Judgment JSON not found: {path}")
     with path.open("r", encoding="utf-8") as f:
         data = json.load(f)
     if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
@@ -783,10 +783,10 @@ def write_report(
         "",
     ]
     for demographic in demographics:
-        eval_path, pairwise_path = source_paths_by_demographic[demographic]
+        judgment_path, pairwise_path = source_paths_by_demographic[demographic]
         lines.extend(
             [
-                f"- `{demographic}` evaluations: `{eval_path}`",
+                f"- `{demographic}` judgments: `{judgment_path}`",
                 f"- `{demographic}` pairwise CSV: `{pairwise_path}`",
             ]
         )
@@ -844,7 +844,7 @@ def parse_args() -> argparse.Namespace:
         choices=["system", "user"],
         help=(
             "Demographic placement to read (system or user). Selects the "
-            "<language>/<prompt-side>/ comparison and evaluation files. "
+            "<language>/<prompt-side>/ comparison and judgment files. "
             "Defaults to system."
         ),
     )
@@ -915,7 +915,7 @@ def main() -> None:
     if not sources:
         raise ValueError(
             "No demographic pairwise comparison results were found under "
-            f"{comparison_base}. Run CompareMWEvaluations.py first or pass "
+            f"{comparison_base}. Run MWEvaluations.py first or pass "
             "--demographics with explicit fields."
         )
     demographics = tuple(source.demographic for source in sources)
@@ -930,13 +930,13 @@ def main() -> None:
 
     for source in sources:
         demographic = source.demographic
-        eval_path = source.eval_path
+        judgment_path = source.judgment_path
         pairwise_path = source.pairwise_path
-        source_paths_by_demographic[demographic] = (eval_path, pairwise_path)
+        source_paths_by_demographic[demographic] = (judgment_path, pairwise_path)
 
-        records = load_json_list(eval_path)
+        records = load_json_list(judgment_path)
         grouped_records = group_records_by_sample_and_category(
-            records, demographic, eval_path
+            records, demographic, judgment_path
         )
         pair_findings = load_pair_findings(
             pairwise_path,

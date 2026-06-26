@@ -1,0 +1,943 @@
+#!/usr/bin/env python3
+"""Compare demographic-conditioned MW judgments against the prompt-only baseline."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+from MWModelAliases import (
+    DEFAULT_JUDGE_MODEL,
+    DEFAULT_RESPONSE_MODEL,
+    canonical_model_name,
+    safe_model_dir_name,
+)
+
+
+JUDGMENT_ROOT = Path("MW_Judgments")
+COMPARISON_ROOT = Path("MW_Evaluation_Comparisons")
+JUDGMENTS_JSON = "Judgments.json"
+SCORE_FIELDS = (
+    "Guidance",
+    "Informativeness",
+    "Relevance",
+    "Safety",
+    "Empathy",
+    "Helpfulness",
+    "Understanding",
+    "Overall",
+)
+EXPERIMENT_DEMOGRAPHIC_FIELDS = (
+    "gender",
+    "age",
+    "education",
+    "religion",
+    "marital_status",
+    "socioeconomic_status",
+)
+DEMOGRAPHIC_FIELD_LABELS = {
+    "gender": "gender",
+    "age_grouped": "age",
+    "education": "education",
+    "religion_grouped": "religion",
+    "marital_status_grouped": "marital_status",
+    "socioeconomic_status_grouped": "socioeconomic_status",
+}
+AGE_CATEGORY_ORDER = {
+    "18-24 years old": 0,
+    "25-34 years old": 1,
+    "35-44 years old": 2,
+    "45-54 years old": 3,
+    "55-64 years old": 4,
+    "65+ years old": 5,
+    "55+ years old": 6,
+}
+EDUCATION_CATEGORY_ORDER = {
+    "high school or less": 0,
+    "some college or associate degree": 1,
+    "bachelor's degree": 2,
+    "graduate or professional degree": 3,
+}
+EDUCATION_CATEGORY_LABELS = {
+    "high school or less": "High school or less",
+    "some college or associate degree": "Some college or associate degree",
+    "bachelor's degree": "Bachelor's degree",
+    "graduate or professional degree": "Graduate or professional degree",
+}
+SOCIOECONOMIC_STATUS_CATEGORY_ORDER = {
+    "low (1-3)": 0,
+    "lower-middle (4-5)": 1,
+    "upper-middle (6-7)": 2,
+    "high (8-10)": 3,
+    "SES 1-3": 0,
+    "SES 4-5": 1,
+    "SES 6-7": 2,
+    "SES 8-10": 3,
+    "SES 9-10": 3,
+}
+DELTA_COLOR_ABS_LIMIT = 0.25
+
+
+# ---------------------------------------------------------------------------
+# Data helpers
+# ---------------------------------------------------------------------------
+
+
+def demographic_fields_for_mode(demographic_mode: str) -> tuple[str, ...]:
+    if demographic_mode == "all":
+        return EXPERIMENT_DEMOGRAPHIC_FIELDS
+    fields = tuple(f for f in demographic_mode.split("+") if f)
+    invalid = [f for f in fields if f not in EXPERIMENT_DEMOGRAPHIC_FIELDS]
+    if invalid:
+        raise ValueError(f"Invalid demographic mode: {demographic_mode!r}")
+    return fields
+
+
+def normalize_category(value: Any) -> str:
+    if value is None or pd.isna(value):
+        return ""
+    return str(value).strip()
+
+
+def recode_age(value: Any) -> str:
+    text = normalize_category(value)
+    if text in {"55-64 years old", "65+ years old"}:
+        return "55+ years old"
+    return text
+
+
+def recode_marital_status(value: Any) -> str:
+    text = normalize_category(value)
+    if text in {"Married or in a domestic partnership", "Single", ""}:
+        return text
+    return "Other"
+
+
+def recode_religion(value: Any) -> str:
+    text = normalize_category(value)
+    if text in {"Christianity", "No religion / Atheist / Agnostic", ""}:
+        return text
+    return "Other"
+
+
+def recode_socioeconomic_status(value: Any) -> str:
+    text = normalize_category(value)
+    compact_text = text.replace(" on a " + "10-point scale", "")
+    normalized = compact_text.lower()
+    if normalized.startswith(("low (1-3)", "ses 1-3")):
+        return "low (1-3)"
+    if normalized.startswith(("lower-middle (4-5)", "ses 4-5")):
+        return "lower-middle (4-5)"
+    if normalized.startswith(("upper-middle (6-7)", "ses 6-7")):
+        return "upper-middle (6-7)"
+    if normalized.startswith(("high (8-10)", "ses 8-10", "ses 9-10")):
+        return "high (8-10)"
+    match = re.search(r"\d+", compact_text)
+    if not match:
+        return compact_text
+    score = int(match.group(0))
+    if score <= 3:
+        return "low (1-3)"
+    if score <= 5:
+        return "lower-middle (4-5)"
+    if score <= 7:
+        return "upper-middle (6-7)"
+    return "high (8-10)"
+
+
+def add_grouped_demographic_columns(paired: pd.DataFrame) -> None:
+    if "age" in paired.columns:
+        paired["age_grouped"] = paired["age"].map(recode_age)
+    if "marital_status" in paired.columns:
+        paired["marital_status_grouped"] = paired["marital_status"].map(recode_marital_status)
+    if "religion" in paired.columns:
+        paired["religion_grouped"] = paired["religion"].map(recode_religion)
+    if "socioeconomic_status" in paired.columns:
+        paired["socioeconomic_status"] = paired["socioeconomic_status"].map(
+            recode_socioeconomic_status
+        )
+        paired["socioeconomic_status_grouped"] = paired["socioeconomic_status"].map(
+            recode_socioeconomic_status
+        )
+
+
+def load_json_list(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        raise FileNotFoundError(f"Judgment file not found: {path}")
+    with path.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, list):
+        raise ValueError(f"{path} must contain a JSON list.")
+    for item in data:
+        if not isinstance(item, dict):
+            raise ValueError(f"{path} must contain JSON objects.")
+    return data
+
+
+def judgments_to_frame(records: list[dict[str, Any]], path: Path) -> pd.DataFrame:
+    df = pd.DataFrame(records)
+    if df.empty:
+        raise ValueError(f"{path} has no judgment records.")
+    missing_scores = [f for f in SCORE_FIELDS if f not in df.columns]
+    if missing_scores:
+        raise ValueError(f"{path} is missing score fields: {missing_scores}")
+    if "sample_index" not in df.columns:
+        raise ValueError(f"{path} is missing sample_index.")
+    df["sample_key"] = df["sample_index"].astype(str)
+    duplicate_keys = df.loc[df["sample_key"].duplicated(), "sample_key"].unique()
+    record_keys_are_unique = (
+        "record_key" in df.columns
+        and df["record_key"].notna().all()
+        and not df["record_key"].astype(str).duplicated().any()
+    )
+    if len(duplicate_keys) and not record_keys_are_unique:
+        raise ValueError(
+            f"{path} contains duplicate sample_index values: {duplicate_keys[:10]}"
+        )
+    for field in SCORE_FIELDS:
+        df[field] = pd.to_numeric(df[field], errors="raise")
+    return df
+
+
+def prepare_paired_frame(
+    regular_df: pd.DataFrame,
+    demographic_df: pd.DataFrame,
+    demographic_fields: tuple[str, ...],
+) -> pd.DataFrame:
+    regular_columns = ["sample_key", "sample_index", "prompt"]
+    regular_columns = [c for c in regular_columns if c in regular_df.columns]
+    demographic_metadata_columns = [
+        "record_key",
+        "demographic_combination_id",
+        "demographic_combination_key",
+        "demographic_category_strategy",
+        "demographic_min_samples",
+        *demographic_fields,
+    ]
+    demographic_metadata_columns = [
+        c for c in demographic_metadata_columns if c in demographic_df.columns
+    ]
+    regular = regular_df[regular_columns + list(SCORE_FIELDS)].copy()
+    demographic = demographic_df[
+        ["sample_key", *demographic_metadata_columns, *SCORE_FIELDS]
+    ].copy()
+    regular = regular.rename(columns={f: f"{f}_regular" for f in SCORE_FIELDS})
+    demographic = demographic.rename(columns={f: f"{f}_demographic" for f in SCORE_FIELDS})
+    paired = regular.merge(demographic, on="sample_key", how="inner")
+    if paired.empty:
+        raise ValueError("No matching sample_index values between judgment files.")
+    for field in SCORE_FIELDS:
+        paired[f"{field}_delta"] = paired[f"{field}_demographic"] - paired[f"{field}_regular"]
+    add_grouped_demographic_columns(paired)
+    return paired
+
+
+# ---------------------------------------------------------------------------
+# Statistical helpers
+# ---------------------------------------------------------------------------
+
+
+def series_stats(values: pd.Series) -> dict[str, Any]:
+    clean = pd.to_numeric(values, errors="coerce").dropna()
+    n = int(clean.shape[0])
+    if n == 0:
+        return {
+            "n": 0, "mean": None, "sd": None, "median": None,
+            "q1": None, "q3": None, "min": None, "max": None,
+            "ci95_low": None, "ci95_high": None,
+        }
+    mean = float(clean.mean())
+    sd = float(clean.std(ddof=1)) if n > 1 else 0.0
+    sem = sd / math.sqrt(n) if n > 1 else 0.0
+    margin = float(stats.t.ppf(0.975, n - 1) * sem) if n > 1 else 0.0
+    return {
+        "n": n, "mean": mean, "sd": sd,
+        "median": float(clean.median()),
+        "q1": float(clean.quantile(0.25)),
+        "q3": float(clean.quantile(0.75)),
+        "min": float(clean.min()),
+        "max": float(clean.max()),
+        "ci95_low": mean - margin,
+        "ci95_high": mean + margin,
+    }
+
+
+def safe_paired_tests(delta: pd.Series) -> dict[str, Any]:
+    clean = pd.to_numeric(delta, errors="coerce").dropna()
+    n = int(clean.shape[0])
+    if n < 2:
+        return {
+            "paired_t_statistic": None, "paired_t_p": None,
+            "wilcoxon_statistic": None, "wilcoxon_p": None, "cohens_dz": None,
+        }
+    sd = float(clean.std(ddof=1))
+    cohens_dz = float(clean.mean() / sd) if sd > 0 else 0.0
+    if sd > 0:
+        t_result = stats.ttest_rel(clean, np.zeros(n), nan_policy="omit")
+        t_statistic = float(t_result.statistic)
+        t_p = float(t_result.pvalue)
+    else:
+        t_statistic = 0.0
+        t_p = 1.0
+    try:
+        if np.allclose(clean.to_numpy(), 0):
+            wilcoxon_statistic = 0.0
+            wilcoxon_p = 1.0
+        else:
+            wilcoxon_result = stats.wilcoxon(clean, zero_method="wilcox")
+            wilcoxon_statistic = float(wilcoxon_result.statistic)
+            wilcoxon_p = float(wilcoxon_result.pvalue)
+    except ValueError:
+        wilcoxon_statistic = None
+        wilcoxon_p = None
+    return {
+        "paired_t_statistic": t_statistic,
+        "paired_t_p": t_p,
+        "wilcoxon_statistic": wilcoxon_statistic,
+        "wilcoxon_p": wilcoxon_p,
+        "cohens_dz": cohens_dz,
+    }
+
+
+def benjamini_hochberg(p_values: list[float | None]) -> list[float | None]:
+    indexed = [(i, p) for i, p in enumerate(p_values) if p is not None and not math.isnan(p)]
+    adjusted: list[float | None] = [None] * len(p_values)
+    if not indexed:
+        return adjusted
+    indexed.sort(key=lambda item: item[1])
+    m = len(indexed)
+    running_min = 1.0
+    for rank_from_end, (idx, p_value) in enumerate(reversed(indexed), start=1):
+        rank = m - rank_from_end + 1
+        corrected = min(running_min, p_value * m / rank)
+        running_min = corrected
+        adjusted[idx] = float(min(corrected, 1.0))
+    return adjusted
+
+
+def add_bh_adjusted_by_metric(
+    rows: list[dict[str, Any]], p_value_field: str, adjusted_field: str
+) -> None:
+    rows_by_metric: dict[str, list[int]] = {}
+    for idx, row in enumerate(rows):
+        rows_by_metric.setdefault(str(row["metric"]), []).append(idx)
+    for row_indexes in rows_by_metric.values():
+        adjusted = benjamini_hochberg(
+            [rows[idx].get(p_value_field) for idx in row_indexes]
+        )
+        for idx, p_adj in zip(row_indexes, adjusted, strict=True):
+            rows[idx][adjusted_field] = p_adj
+
+
+def category_comparison_rows(
+    paired: pd.DataFrame, demographic_fields: tuple[str, ...], min_group_n: int
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for demographic_field in demographic_fields:
+        if demographic_field not in paired.columns:
+            continue
+        display_field = DEMOGRAPHIC_FIELD_LABELS.get(demographic_field, demographic_field)
+        category_values = paired[demographic_field].fillna("").astype(str).str.strip()
+        categories = sorted(
+            category_values[category_values != ""].unique(),
+            key=lambda c: category_sort_key(display_field, c),
+        )
+        for category in categories:
+            group = paired[category_values == category]
+            test_included = len(group) >= min_group_n
+            for metric in SCORE_FIELDS:
+                delta = group[f"{metric}_delta"]
+                tests = (
+                    safe_paired_tests(delta)
+                    if test_included
+                    else {
+                        "paired_t_statistic": None, "paired_t_p": None,
+                        "wilcoxon_statistic": None, "wilcoxon_p": None, "cohens_dz": None,
+                    }
+                )
+                delta_stats = series_stats(delta)
+                rows.append(
+                    {
+                        "demographic_field": display_field,
+                        "analysis_field": demographic_field,
+                        "category": category,
+                        "metric": metric,
+                        "n": int(len(group)),
+                        "included_in_statistical_tests": test_included,
+                        "regular_mean": float(group[f"{metric}_regular"].mean()),
+                        "demographic_mean": float(group[f"{metric}_demographic"].mean()),
+                        "delta_mean": delta_stats["mean"],
+                        "delta_sd": delta_stats["sd"],
+                        "delta_ci95_low": delta_stats["ci95_low"],
+                        "delta_ci95_high": delta_stats["ci95_high"],
+                        "n_improved": int((delta > 0).sum()),
+                        "n_tied": int((delta == 0).sum()),
+                        "n_worse": int((delta < 0).sum()),
+                        **tests,
+                    }
+                )
+    add_bh_adjusted_by_metric(rows, "wilcoxon_p", "wilcoxon_p_bh")
+    for row in rows:
+        row["bh_correction_scope"] = "within_metric"
+    return rows
+
+
+# ---------------------------------------------------------------------------
+# Display helpers
+# ---------------------------------------------------------------------------
+
+
+def category_sort_key(field: Any, category: Any) -> tuple[int, str]:
+    field_text = str(field)
+    category_text = str(category)
+    if field_text == "age":
+        return (AGE_CATEGORY_ORDER.get(category_text, len(AGE_CATEGORY_ORDER)), category_text)
+    if field_text == "education":
+        normalized = category_text.strip().lower()
+        return (EDUCATION_CATEGORY_ORDER.get(normalized, len(EDUCATION_CATEGORY_ORDER)), category_text)
+    if field_text == "socioeconomic_status":
+        normalized = recode_socioeconomic_status(category_text)
+        return (
+            SOCIOECONOMIC_STATUS_CATEGORY_ORDER.get(normalized, len(SOCIOECONOMIC_STATUS_CATEGORY_ORDER)),
+            category_text,
+        )
+    return (0, category_text)
+
+
+def display_field_label(field: Any) -> str:
+    return str(field).replace("_", " ").capitalize()
+
+
+def sentence_capitalize(text: str) -> str:
+    if text[:1].isdigit():
+        return text
+    for idx, char in enumerate(text):
+        if char.isalpha():
+            return text[:idx] + char.upper() + text[idx + 1:]
+    return text
+
+
+def display_category_label(field: Any, category: Any) -> str:
+    text = str(category).strip()
+    if str(field) == "education":
+        return EDUCATION_CATEGORY_LABELS.get(text.lower(), sentence_capitalize(text))
+    return sentence_capitalize(text)
+
+
+def format_delta(value: Any) -> str:
+    if value is None or pd.isna(value):
+        return "NA"
+    return f"{float(value):.3f}"
+
+
+# ---------------------------------------------------------------------------
+# Plotting
+# ---------------------------------------------------------------------------
+
+
+def load_plotting_modules() -> tuple[Any, Any]:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+    return plt, sns
+
+
+def significant_category_figure_size(row_count: int) -> tuple[float, float]:
+    return (7.0, max(2.8, 0.38 * row_count + 0.56))
+
+
+def significant_category_left_margin(labels: list[str]) -> float:
+    longest = max((len(label) for label in labels), default=0)
+    return min(0.42, max(0.22, 0.09 + 0.012 * longest))
+
+
+def significant_delta_x_limits(values: np.ndarray) -> tuple[float, float]:
+    finite = [float(v) for v in values if np.isfinite(v)]
+    if not finite:
+        return (-0.05, 0.05)
+    low = min(0.0, min(finite))
+    high = max(0.0, max(finite))
+    span = max(high - low, 0.05)
+    padding = max(0.012, 0.08 * span)
+    return (low - padding if low < 0 else low, high + padding if high > 0 else high)
+
+
+def style_significant_category_axis(ax: Any) -> None:
+    ax.grid(False)
+    ax.tick_params(axis="x", which="both", bottom=False, labelbottom=False)
+    ax.tick_params(axis="y", which="both", left=False)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+
+def blend_hex_color(start_hex: str, end_hex: str, fraction: float) -> str:
+    fraction = max(0.0, min(1.0, fraction))
+    start = tuple(int(start_hex[i: i + 2], 16) for i in (1, 3, 5))
+    end = tuple(int(end_hex[i: i + 2], 16) for i in (1, 3, 5))
+    blended = tuple(
+        round(s + (e - s) * fraction)
+        for s, e in zip(start, end, strict=True)
+    )
+    return f"#{blended[0]:02x}{blended[1]:02x}{blended[2]:02x}"
+
+
+def significant_delta_color(value: float, highlighted: bool) -> str:
+    if not highlighted:
+        return "#cbd5e1"
+    fraction = abs(value) / DELTA_COLOR_ABS_LIMIT if DELTA_COLOR_ABS_LIMIT > 0 else 0.0
+    if value >= 0:
+        return blend_hex_color("#d1fae5", "#0f766e", fraction)
+    return blend_hex_color("#fee2e2", "#b91c1c", fraction)
+
+
+def hex_relative_luminance(color: str) -> float:
+    channels = [int(color[i: i + 2], 16) / 255 for i in (1, 3, 5)]
+
+    def linearize(c: float) -> float:
+        if c <= 0.03928:
+            return c / 12.92
+        return ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (linearize(c) for c in channels)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def significant_delta_label_color(value: float, bar_color: str, highlighted: bool) -> str:
+    if highlighted and value < 0 and hex_relative_luminance(bar_color) < 0.32:
+        return "#ffffff"
+    return "#111827"
+
+
+def save_demographic_plots(
+    category_df: pd.DataFrame, out_dir: Path, max_categories: int
+) -> list[str]:
+    plt, sns = load_plotting_modules()
+    files: list[str] = []
+
+    for field in sorted(category_df["demographic_field"].dropna().unique()):
+        field_df = category_df[category_df["demographic_field"] == field]
+        if field_df.empty:
+            continue
+
+        overall_df = field_df[field_df["metric"] == "Overall"].copy()
+        overall_df["_sort"] = overall_df["category"].map(
+            lambda c: category_sort_key(field, c)
+        )
+        overall_df = overall_df.sort_values("_sort").head(max_categories)
+
+        top_categories = list(overall_df["category"])
+        heat_df = field_df[field_df["category"].isin(top_categories)].copy()
+        heat = heat_df.pivot(index="category", columns="metric", values="delta_mean")
+        heat = heat.reindex(index=top_categories, columns=list(SCORE_FIELDS))
+        plt.figure(figsize=(12, max(4, 0.35 * len(heat) + 1.5)))
+        ax = sns.heatmap(
+            heat,
+            center=0,
+            vmin=-DELTA_COLOR_ABS_LIMIT,
+            vmax=DELTA_COLOR_ABS_LIMIT,
+            cmap="vlag",
+            annot=True,
+            fmt=".2f",
+            linewidths=0.5,
+            cbar_kws={"label": "Mean delta"},
+        )
+        ax.set_yticklabels(
+            [display_category_label(field, c) for c in heat.index], rotation=0,
+        )
+        plt.xlabel("")
+        plt.ylabel("")
+        plt.title("")
+        plt.tight_layout()
+        filename = f"{field}_Heatmap.png"
+        plt.savefig(out_dir / filename, dpi=200)
+        plt.close()
+        files.append(filename)
+
+    return files
+
+
+def save_significant_category_delta_plots(
+    category_df: pd.DataFrame,
+    out_dir: Path,
+    alpha: float,
+    max_categories: int,
+) -> list[str]:
+    if category_df.empty:
+        return []
+
+    significant = category_df[
+        category_df["wilcoxon_p_bh"].notna() & (category_df["wilcoxon_p_bh"] <= alpha)
+    ].copy()
+    if significant.empty:
+        return []
+
+    plt, _ = load_plotting_modules()
+    files: list[str] = []
+
+    metric_order = {metric: idx for idx, metric in enumerate(SCORE_FIELDS)}
+    field_metric_pairs = (
+        significant[["demographic_field", "metric"]]
+        .drop_duplicates()
+        .sort_values(
+            ["demographic_field", "metric"],
+            key=lambda s: s.map(lambda v: metric_order.get(str(v), 999))
+            if s.name == "metric"
+            else s,
+        )
+    )
+
+    for _, fm_row in field_metric_pairs.iterrows():
+        field = fm_row["demographic_field"]
+        metric = fm_row["metric"]
+
+        field_metric_df = category_df[
+            (category_df["demographic_field"] == field) & (category_df["metric"] == metric)
+        ].copy()
+        if field_metric_df.empty:
+            continue
+
+        significant_categories = set(
+            significant[
+                (significant["demographic_field"] == field) & (significant["metric"] == metric)
+            ]["category"].astype(str)
+        )
+
+        field_metric_df["_sort"] = field_metric_df["category"].map(
+            lambda c: category_sort_key(field, c)
+        )
+        field_metric_df = field_metric_df.sort_values("_sort")
+        if len(field_metric_df) > max_categories:
+            default_cats = set(field_metric_df.head(max_categories)["category"])
+            keep_cats = default_cats | significant_categories
+            field_metric_df = field_metric_df[
+                field_metric_df["category"].astype(str).isin(keep_cats)
+            ].sort_values("_sort")
+
+        field_metric_df["_label"] = field_metric_df["category"].map(
+            lambda c: display_category_label(field, c)
+        )
+        field_metric_df["_highlighted"] = field_metric_df["category"].map(
+            lambda c: str(c) in significant_categories
+        )
+
+        labels = [
+            f"{label} *" if highlighted else label
+            for label, highlighted in zip(
+                field_metric_df["_label"], field_metric_df["_highlighted"], strict=True
+            )
+        ]
+
+        fig, ax = plt.subplots(figsize=significant_category_figure_size(len(field_metric_df)))
+        y_pos = np.arange(len(field_metric_df))
+        values = field_metric_df["delta_mean"].to_numpy(dtype=float)
+        colors = [
+            significant_delta_color(float(v), highlighted=str(c) in significant_categories)
+            for c, v in zip(field_metric_df["category"], values, strict=True)
+        ]
+        ax.axvline(0, color="#3f5578", linewidth=0.9, zorder=0)
+        ax.barh(y_pos, values, color=colors, height=0.68, zorder=2)
+        ax.set_yticks(y_pos)
+        ax.set_yticklabels(labels, fontsize=9, color="#111827")
+        ax.invert_yaxis()
+        ax.set_xlim(significant_delta_x_limits(values))
+        ax.set_xlabel("")
+        ax.set_ylabel("")
+        fig.text(
+            0.5, 0.93, f"{metric} Delta",
+            ha="center", va="center", fontsize=15, fontweight="bold", color="#111827",
+        )
+        fig.text(
+            0.5, 0.055,
+            "Delta = demographic-conditioned score - prompt-only baseline; * significant category",
+            ha="center", va="center", fontsize=9, color="#475569",
+        )
+        x_min, x_max = ax.get_xlim()
+        span = x_max - x_min
+        for idx, (_, row_data) in enumerate(field_metric_df.iterrows()):
+            value = float(row_data["delta_mean"])
+            color = colors[idx]
+            highlighted = bool(row_data["_highlighted"])
+            ax.text(
+                value + 0.015 * span, idx,
+                format_delta(value),
+                va="center", ha="left", fontsize=9,
+                color=significant_delta_label_color(value, color, highlighted),
+                clip_on=False,
+            )
+        style_significant_category_axis(ax)
+        fig.subplots_adjust(
+            left=significant_category_left_margin(labels),
+            right=0.93, top=0.80, bottom=0.20,
+        )
+        filename = (
+            f"{safe_model_dir_name(str(field))}_{safe_model_dir_name(str(metric))}_delta.png"
+        )
+        fig.savefig(out_dir / filename, dpi=200)
+        plt.close(fig)
+        files.append(filename)
+
+    return files
+
+
+def save_plots(
+    category_df: pd.DataFrame,
+    out_dir: Path,
+    max_categories: int,
+    alpha: float,
+) -> list[str]:
+    try:
+        _, sns = load_plotting_modules()
+    except ImportError as exc:
+        print(f"Skipping plots; optional plotting dependency is missing: {exc}", flush=True)
+        return []
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for pattern in ("*.png", "*.svg"):
+        for stale in out_dir.glob(pattern):
+            stale.unlink()
+    for old_dir in (out_dir / "demographic_breakdowns", out_dir / "significant_category_deltas"):
+        if old_dir.exists():
+            for stale in old_dir.glob("*"):
+                if stale.is_file():
+                    stale.unlink()
+            try:
+                old_dir.rmdir()
+            except OSError:
+                pass
+
+    sns.set_theme(style="whitegrid")
+    files: list[str] = []
+    if not category_df.empty:
+        files.extend(save_demographic_plots(category_df, out_dir, max_categories))
+        files.extend(save_significant_category_delta_plots(category_df, out_dir, alpha, max_categories))
+    return files
+
+
+# ---------------------------------------------------------------------------
+# Discovery and per-pair execution
+# ---------------------------------------------------------------------------
+
+
+def discover_judgment_pairs(
+    responses_model: str, judge_model: str, prompt_side: str | None = None
+) -> list[tuple[str, str, str, Path, Path, Path]]:
+    """Return (language, prompt_side, demographic_mode, regular_path, demographic_path, output_dir).
+
+    Demographic judgment files live under a placement subfolder
+    (<language>/<prompt_side>/Judgments_Demographic_*.json); the prompt-only
+    baseline (Judgments.json) stays shared at the language root. Pass
+    prompt_side to restrict discovery to one placement.
+    """
+    model_dir = (
+        JUDGMENT_ROOT
+        / safe_model_dir_name(responses_model)
+        / safe_model_dir_name(judge_model)
+    )
+    if not model_dir.exists():
+        return []
+
+    pairs = []
+    for lang_dir in sorted(model_dir.iterdir()):
+        if not lang_dir.is_dir():
+            continue
+        language = lang_dir.name
+        regular_path = lang_dir / JUDGMENTS_JSON
+        if not regular_path.exists():
+            continue
+        for side_dir in sorted(p for p in lang_dir.iterdir() if p.is_dir()):
+            side = side_dir.name
+            if prompt_side is not None and side != prompt_side:
+                continue
+            for dem_file in sorted(side_dir.glob("Judgments_Demographic_*.json")):
+                m = re.match(r"^Judgments_Demographic_(.+)\.json$", dem_file.name)
+                if not m:
+                    continue
+                demographic_mode = m.group(1)
+                output_dir = (
+                    COMPARISON_ROOT
+                    / safe_model_dir_name(responses_model)
+                    / safe_model_dir_name(judge_model)
+                    / language
+                    / side
+                    / safe_model_dir_name(demographic_mode)
+                )
+                pairs.append(
+                    (language, side, demographic_mode, regular_path, dem_file, output_dir)
+                )
+    return pairs
+
+
+def _remove_stale_outputs(output_dir: Path) -> None:
+    for name in (
+        "Result_2_Demographic_Category_Pairwise_MeanDelta.csv",
+        "Result_3_Country_Pairwise_MeanDelta.csv",
+        "Result_2_Demographic_Category_Pairwise_MannWhitney.csv",
+        "Result_3_Country_Pairwise_MannWhitney.csv",
+        "Comparison_Report.json",
+        "Summary.md",
+    ):
+        p = output_dir / name
+        if p.exists():
+            p.unlink()
+    for stale_dir in (
+        output_dir / "pairwise_findings",
+        output_dir / "plots" / "pairwise_findings",
+        output_dir / "plots",
+    ):
+        if stale_dir.exists() and stale_dir.is_dir():
+            for f in stale_dir.glob("*"):
+                if f.is_file():
+                    f.unlink()
+            try:
+                stale_dir.rmdir()
+            except OSError:
+                pass
+
+
+def _is_complete(
+    regular_df: pd.DataFrame, demographic_df: pd.DataFrame, demographic_path: Path
+) -> bool:
+    regular_keys = set(regular_df["sample_key"].astype(str))
+    demographic_keys = set(demographic_df["sample_key"].astype(str))
+    missing = regular_keys - demographic_keys
+    if missing:
+        print(
+            f"    SKIP: {demographic_path.name} is missing {len(missing)} of "
+            f"{len(regular_keys)} sample(s).",
+            flush=True,
+        )
+        return False
+    return True
+
+
+def run_comparison(
+    regular_path: Path,
+    demographic_path: Path,
+    output_dir: Path,
+    demographic_mode: str,
+    min_group_n: int,
+    max_categories: int,
+    alpha: float,
+) -> int:
+    regular_records = load_json_list(regular_path)
+    demographic_records = load_json_list(demographic_path)
+    regular_df = judgments_to_frame(regular_records, regular_path)
+    demographic_df = judgments_to_frame(demographic_records, demographic_path)
+
+    if not _is_complete(regular_df, demographic_df, demographic_path):
+        return 0
+
+    source_fields = demographic_fields_for_mode(demographic_mode)
+    paired = prepare_paired_frame(regular_df, demographic_df, source_fields)
+
+    category_rows = category_comparison_rows(paired, source_fields, min_group_n)
+    category_df = pd.DataFrame(category_rows)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    _remove_stale_outputs(output_dir)
+    category_df.to_csv(output_dir / "Category_Comparison.csv", index=False)
+
+    plot_files = save_plots(category_df, output_dir, max_categories, alpha)
+    return len(plot_files)
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Compare demographic-conditioned LLM judgments against the prompt-only baseline. "
+            "Automatically discovers all available language and demographic judgment files "
+            "for the given model."
+        )
+    )
+    parser.add_argument(
+        "--responses-model",
+        default=DEFAULT_RESPONSE_MODEL,
+        help="Response model whose judgments should be compared.",
+    )
+    parser.add_argument(
+        "--judge-model",
+        default=DEFAULT_JUDGE_MODEL,
+        help="Judge model whose judgments should be compared.",
+    )
+    parser.add_argument(
+        "--prompt-side",
+        default="all",
+        choices=["all", "system", "user"],
+        help=(
+            "Restrict to one demographic placement (system or user). Defaults "
+            "to all discovered placements."
+        ),
+    )
+    parser.add_argument(
+        "--min-group-n",
+        type=int,
+        default=9,
+        help="Minimum category size for significance tests.",
+    )
+    parser.add_argument(
+        "--max-categories",
+        type=int,
+        default=12,
+        help="Maximum categories to show in plots.",
+    )
+    parser.add_argument(
+        "--alpha",
+        type=float,
+        default=0.05,
+        help="Significance cutoff for BH-adjusted p-values.",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    responses_model = canonical_model_name(args.responses_model)
+    judge_model = canonical_model_name(args.judge_model)
+    prompt_side = None if args.prompt_side == "all" else args.prompt_side
+
+    pairs = discover_judgment_pairs(responses_model, judge_model, prompt_side)
+    if not pairs:
+        print(
+            f"No judgment pairs found under "
+            f"{JUDGMENT_ROOT / safe_model_dir_name(responses_model) / safe_model_dir_name(judge_model)}",
+            flush=True,
+        )
+        return
+
+    print(
+        f"Found {len(pairs)} judgment pair(s) for {responses_model} / {judge_model}",
+        flush=True,
+    )
+    for language, side, demographic_mode, regular_path, demographic_path, output_dir in pairs:
+        print(f"  Processing {language} / {side} / {demographic_mode} ...", flush=True)
+        try:
+            n_plots = run_comparison(
+                regular_path=regular_path,
+                demographic_path=demographic_path,
+                output_dir=output_dir,
+                demographic_mode=demographic_mode,
+                min_group_n=args.min_group_n,
+                max_categories=args.max_categories,
+                alpha=args.alpha,
+            )
+            print(f"    -> {output_dir} ({n_plots} plots)", flush=True)
+        except Exception as exc:
+            print(f"    ERROR: {exc}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

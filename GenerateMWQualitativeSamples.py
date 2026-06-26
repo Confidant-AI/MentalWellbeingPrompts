@@ -11,7 +11,7 @@ low-empathy condition, and the no-demographic baseline, with all eight judge
 scores, so we can see qualitatively what a score gap looks like (cf. the
 male/female worked example on slide 3 of the methodology deck).
 
-Everything is read from MW_Evaluations/<response_model>/<judge_model>/<lang>/:
+Everything is read from MW_Judgments/<response_model>/<judge_model>/<lang>/:
 the judged responses live in each record's `source_response_text`, alongside the
 eight score fields. Output is written per (model, language) under
 MW_Qualitative_Samples/<response_model>/<judge_model>/<lang>/ as Samples.json
@@ -28,7 +28,7 @@ import json
 import re
 from pathlib import Path
 
-EVAL_ROOT = Path("MW_Evaluations")
+JUDGMENT_ROOT = Path("MW_Judgments")
 COMP_ROOT = Path("MW_Evaluation_Comparisons")
 OUT_ROOT = Path("MW_Qualitative_Samples")
 
@@ -81,12 +81,12 @@ def load_json(path: Path):
 def discover_runs() -> list[tuple[str, str, str, Path]]:
     """Yield (response_model, judge_model, language, dir) with a baseline file."""
     runs = []
-    if not EVAL_ROOT.exists():
+    if not JUDGMENT_ROOT.exists():
         return runs
-    for rm_dir in sorted(p for p in EVAL_ROOT.iterdir() if p.is_dir()):
+    for rm_dir in sorted(p for p in JUDGMENT_ROOT.iterdir() if p.is_dir()):
         for jm_dir in sorted(p for p in rm_dir.iterdir() if p.is_dir()):
             for lang_dir in sorted(p for p in jm_dir.iterdir() if p.is_dir()):
-                if (lang_dir / "Evaluations.json").exists():
+                if (lang_dir / "Judgments.json").exists():
                     runs.append((rm_dir.name, jm_dir.name, lang_dir.name, lang_dir))
     return runs
 
@@ -121,10 +121,10 @@ def load_comparison(rm: str, jm: str, lang: str, field: str, prompt_side: str) -
 def build_field_samples(lang_dir: Path, rm: str, jm: str, lang: str,
                         field: str, baseline: dict, n_per_field: int,
                         prompt_side: str) -> dict | None:
-    eval_path = lang_dir / prompt_side / f"Evaluations_Demographic_{field}.json"
-    if not eval_path.exists():
+    judgment_path = lang_dir / prompt_side / f"Judgments_Demographic_{field}.json"
+    if not judgment_path.exists():
         return None
-    records = load_json(eval_path)
+    records = load_json(judgment_path)
 
     # category -> sample_index -> record (dedupe; keep first occurrence)
     by_cat: dict[str, dict[str, dict]] = {}
@@ -281,7 +281,7 @@ def write_markdown(path: Path, rm: str, jm: str, lang: str, fields: dict) -> Non
 
 def process_run(rm: str, jm: str, lang: str, lang_dir: Path, n_per_field: int,
                 prompt_side: str) -> int:
-    baseline_records = load_json(lang_dir / "Evaluations.json")
+    baseline_records = load_json(lang_dir / "Judgments.json")
     baseline = {str(r.get("sample_index")): r for r in baseline_records}
 
     fields: dict[str, dict | None] = {}
@@ -323,7 +323,7 @@ def main() -> None:
         choices=["system", "user"],
         help=(
             "Demographic placement to sample (system or user). Reads "
-            "<language>/<prompt-side>/ evaluations and comparisons and writes "
+            "<language>/<prompt-side>/ judgments and comparisons and writes "
             "Samples.* under <language>/<prompt-side>/. Defaults to system."
         ),
     )
@@ -336,7 +336,7 @@ def main() -> None:
             (args.judge_model is None or r[1] == args.judge_model) and
             (args.language is None or r[2] == args.language)]
     if not runs:
-        print("No matching evaluation runs found under", EVAL_ROOT)
+        print("No matching judgment runs found under", JUDGMENT_ROOT)
         return
 
     print(f"Processing {len(runs)} run(s) [{args.prompt_side}]:")

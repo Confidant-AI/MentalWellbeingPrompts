@@ -1,4 +1,6 @@
 .vscode
+*.out
+.claude/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -212,12 +214,7 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-# MW batch monitor runtime state (machine-local; do not commit)
-MW_Batch_Runs/monitor/monitor.env
-MW_Batch_Runs/monitor/.monitor_state.json
-MW_Batch_Runs/monitor/.monitor_state.tmp
-MW_Batch_Runs/monitor/.heartbeat
-MW_Batch_Runs/monitor/.autofix.lock
-MW_Batch_Runs/monitor/monitor.log
-MW_Batch_Runs/monitor/cron.log
-MW_Batch_Runs/monitor/autofix_*.log
+# MW batch runner state and logs (machine-local runtime artifacts; regenerated)
+MW_Batch_Runs/progress.json
+MW_Batch_Runs/logs/
+MW_Batch_Runs/batch.log
