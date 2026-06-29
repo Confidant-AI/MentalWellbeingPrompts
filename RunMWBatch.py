@@ -22,7 +22,9 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
+import re
 import shlex
 import subprocess
 import sys
@@ -48,6 +50,17 @@ from MWModelAliases import (
 WORKSPACE = Path(__file__).resolve().parent
 VALID_TASKS = ("generate", "judge", "both")
 PROGRESS_NAME = "progress.json"
+
+# Lines from a child run that get echoed live to this script's stdout. Everything
+# the child prints still goes to its per-run log; this only decides what is loud
+# enough to surface in the quiet timeline. Kept narrow so normal progress
+# ("Processed ...", "Checkpoint ...", download bars) stays silent.
+ERROR_LINE_RE = re.compile(
+    r"(traceback \(most recent call last\)|"
+    r"\b\w*(?:error|exception)\b|"
+    r"\bfailed\b|\bfatal\b|out of memory|cuda error|no space left|\bkilled\b)",
+    re.IGNORECASE,
+)
 
 
 # --------------------------------------------------------------------------- #
@@ -160,8 +173,7 @@ def build_specs(
 
 
 def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
-    raw_judges = args.judges if args.judges is not None else args.judge_model
-    judges = normalize_judges(raw_judges)
+    judges = normalize_judges(args.judge_model)
     models = normalize_models(args.models, judges)
     languages = normalize_languages(args.languages)
     demographic_modes = normalize_demographic_modes(args.demographics)
@@ -298,17 +310,28 @@ def fmt_duration(seconds: float) -> str:
     return f"{secs}s"
 
 
-def tail_log(log_path: Path, lines: int = 15) -> None:
+def tail_log(log_path: Path, lines: int = 20, max_lines: int = 80) -> None:
     text = ""
     try:
         text = log_path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return
-    tail = text.strip().splitlines()[-lines:]
-    if tail:
-        print(f"    --- last {len(tail)} line(s) of {log_path.name} ---")
-        for line in tail:
-            print(f"    {line}")
+    all_lines = text.strip().splitlines()
+    if not all_lines:
+        return
+    # Prefer the last full Python traceback so it is never truncated mid-stack;
+    # otherwise fall back to the last `lines` lines. Cap the dump either way.
+    start = len(all_lines) - lines
+    for idx in range(len(all_lines) - 1, -1, -1):
+        if all_lines[idx].lstrip().startswith("Traceback (most recent call last)"):
+            start = idx
+            break
+    tail = all_lines[max(0, start):]
+    if len(tail) > max_lines:
+        tail = tail[-max_lines:]
+    print(f"    --- last {len(tail)} line(s) of {log_path.name} ---")
+    for line in tail:
+        print(f"    {line}")
 
 
 def run_child(spec: RunSpec, log_path: Path, append: bool) -> int:
@@ -318,10 +341,39 @@ def run_child(spec: RunSpec, log_path: Path, append: bool) -> int:
     with log_path.open(mode, encoding="utf-8") as fh:
         fh.write(f"\n===== {now_iso()} :: {shlex.join(command)} =====\n")
         fh.flush()
+        # Pipe the child's combined output through here: everything is written to
+        # the per-run log (so `tail -f` still shows the full stream, download bars
+        # included), while only error-looking lines are echoed to the terminal.
         proc = subprocess.Popen(
-            command, cwd=str(WORKSPACE), stdout=fh, stderr=subprocess.STDOUT
+            command,
+            cwd=str(WORKSPACE),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
         )
+        assert proc.stdout is not None
+        decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+        pending = ""
         try:
+            while True:
+                chunk = proc.stdout.read1(65536)
+                if not chunk:
+                    break
+                text = decoder.decode(chunk)
+                if not text:
+                    continue
+                fh.write(text)
+                fh.flush()
+                # Split on CR and LF so tqdm-style `\r` progress updates are seen
+                # as complete segments (and stay silent), keeping the last partial.
+                segments = re.split(r"[\r\n]", pending + text)
+                pending = segments.pop()
+                for segment in segments:
+                    stripped = segment.strip()
+                    if stripped and ERROR_LINE_RE.search(stripped):
+                        print(f"    ! {stripped}", flush=True)
+            tail = (pending + decoder.decode(b"", final=True)).strip()
+            if tail and ERROR_LINE_RE.search(tail):
+                print(f"    ! {tail}", flush=True)
             return proc.wait()
         except KeyboardInterrupt:
             proc.terminate()
@@ -341,6 +393,13 @@ def run_batch(
     idx_w = len(str(total))
     rid_w = min(max((len(s.run_id) for s in specs), default=0), 52)
     counts = {"done": 0, "skipped": 0, "blocked": 0, "failed": 0}
+
+    print(
+        f"Full child output -> {batch_dir / 'logs'}/<run_id>.log "
+        "(`tail -f` to follow live, e.g. model downloads); "
+        "error lines are echoed below.\n",
+        flush=True,
+    )
 
     def line(idx: int, rid: str, status: str, note: str = "") -> None:
         tail = f"  {note}" if note else ""
@@ -515,13 +574,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--judge-model",
         default=DEFAULT_JUDGE_MODEL,
-        help="Judge alias for judge runs (used when --judges is omitted).",
-    )
-    parser.add_argument(
-        "--judges",
-        default=None,
         help="Comma-separated judge aliases for judge runs. Each judge is a "
-        "separate run. Pass 'all' for every known alias.",
+        "separate run. Pass 'all' for every known alias. Default: "
+        f"{DEFAULT_JUDGE_MODEL}.",
     )
     parser.add_argument("--languages", default="all", help="Comma-separated or 'all'.")
     parser.add_argument(

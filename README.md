@@ -253,35 +253,6 @@ files for the selected `--prompt-side` (default `system`) and writes
 `MW_Evaluation_Comparisons/<responses-model>/<judge-model>/Cross_Language_Summary_<prompt-side>.md`.
 Use `--all` to regenerate summaries for every discovered model pair.
 
-## Comparing no-demographic language evaluation conditions
-
-Use `CompareMWLanguageEvaluations.py` after no-demographic responses have been
-evaluated in at least two target languages. It discovers every available
-`Evaluations.json` under
-`MW_Evaluations/<responses-model>/<judge-model>/<language>/`, validates that the
-records were not generated with demographic preambles, and compares each target
-language against English by default on matched `sample_index` values. This
-answers questions like how the same prompt's Spanish response differs from its
-English response.
-
-```bash
-python3 CompareMWLanguageEvaluations.py
-python3 CompareMWLanguageEvaluations.py --languages english,spanish
-python3 CompareMWLanguageEvaluations.py --baseline-language none
-python3 CompareMWLanguageEvaluations.py --include-response-text
-```
-
-It writes language score summaries, paired same-prompt language comparisons, a
-per-prompt paired-difference CSV, plots, and `Summary.md` to
-`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/language_pairwise/no_demographic/`.
-Positive deltas mean the target language scored higher than the English
-baseline. Pass `--baseline-language none` to compare all language pairs instead.
-The primary paired test is Wilcoxon signed-rank on target-minus-baseline deltas,
-with a paired t-test sensitivity column. BH correction is applied within each
-metric. Language pairs need at least 9 matched prompts by default to be included
-in statistical tests. The plots include demographic-style
-`metric_delta_with_95ci.png` and `overall_delta_distribution.png`.
-
 ## LIWC feature evaluation
 
 Use `ExtractMWLIWCFeatures.py` to extract LIWC category counts/percentages from
