@@ -20,8 +20,11 @@ from openai import OpenAI
 
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
+    REASONING_EFFORT_CHOICES,
     canonical_model_name,
     model_alias_help,
+    reasoning_dir_name,
+    reasoning_is_active,
     resolve_model_name,
     safe_model_dir_name,
 )
@@ -41,6 +44,12 @@ LOCAL_CHAT_TEMPLATE_KWARGS: dict[str, Any] = {
 }
 GPT_OSS_REASONING_LEVELS = {"low", "medium", "high"}
 GPT_OSS_STOP_TOKENS = ["<|return|>"]
+# Defaults resolved from --max-output-tokens/--gguf-n-ctx when left unset:
+# reasoning runs need room for the thought channel on top of the answer.
+DEFAULT_MAX_OUTPUT_TOKENS = 2048
+DEFAULT_REASONING_MAX_OUTPUT_TOKENS = 6144
+DEFAULT_GGUF_N_CTX = 4096
+DEFAULT_REASONING_GGUF_N_CTX = 8192
 DEMOGRAPHIC_FIELDS = (
     "country",
     "gender",
@@ -804,9 +813,13 @@ def default_output_path(
     demographic_mode: str,
     language: str,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
+    reasoning_effort: str = "none",
 ) -> Path:
     filename = response_filename(demographic_mode)
     base = OUTPUT_ROOT / safe_model_dir_name(model) / safe_model_dir_name(language)
+    reasoning_dir = reasoning_dir_name(reasoning_effort)
+    if reasoning_dir:
+        base = base / reasoning_dir
     if demographic_mode != "none":
         base = base / prompt_side
     return base / filename
@@ -858,10 +871,20 @@ def result_matches_run_mode(
     model: str,
     demographic_mode: str,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
+    reasoning_effort: str = "none",
 ) -> bool:
     expected_model = canonical_model_name(model)
     expected_includes_demographics = demographic_mode != "none"
+    expected_reasoning = reasoning_is_active(reasoning_effort)
     for item in results:
+        item_reasoning = reasoning_is_active(str(item.get("reasoning_effort") or ""))
+        if item_reasoning != expected_reasoning:
+            return False
+        if expected_reasoning and (
+            str(item.get("reasoning_effort")).strip().lower()
+            != str(reasoning_effort).strip().lower()
+        ):
+            return False
         item_model = item.get("model")
         if (
             item_model is not None
@@ -898,13 +921,16 @@ def load_resumable_results(
     overwrite: bool,
     explicit_output_path: bool,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
+    reasoning_effort: str = "none",
 ) -> list[dict[str, Any]]:
     if overwrite:
         return []
 
     if output_path.exists():
         results = load_existing_results(output_path)
-        if not result_matches_run_mode(results, model, demographic_mode, prompt_side):
+        if not result_matches_run_mode(
+            results, model, demographic_mode, prompt_side, reasoning_effort
+        ):
             raise ValueError(
                 f"{output_path} contains results for a different model or input mode."
             )
@@ -924,7 +950,9 @@ def load_resumable_results(
         return []
 
     results = load_existing_results(legacy_path)
-    if not result_matches_run_mode(results, model, demographic_mode, prompt_side):
+    if not result_matches_run_mode(
+        results, model, demographic_mode, prompt_side, reasoning_effort
+    ):
         return []
 
     write_results(output_path, results)
@@ -1101,8 +1129,10 @@ def system_context_without_visible_reasoning(system_context: str | None) -> str:
     return NO_VISIBLE_REASONING_INSTRUCTION
 
 
-def generation_system_context(model: str, system_context: str | None) -> str | None:
-    if is_gpt_oss_model(model):
+def generation_system_context(
+    model: str, system_context: str | None, reasoning_effort: str = "none"
+) -> str | None:
+    if is_gpt_oss_model(model) or reasoning_is_active(reasoning_effort):
         return system_context
     return system_context_without_visible_reasoning(system_context)
 
@@ -1166,6 +1196,13 @@ def build_local_chat_messages(
 
 
 def local_chat_template_kwargs(model: str, reasoning_effort: str) -> dict[str, Any]:
+    if reasoning_is_active(reasoning_effort):
+        # Boolean-thinking templates (Gemma4, Qwen, GLM) key off
+        # enable_thinking; effort-level templates read reasoning_effort.
+        return {
+            "enable_thinking": True,
+            "reasoning_effort": reasoning_effort.strip().lower(),
+        }
     template_kwargs = dict(LOCAL_CHAT_TEMPLATE_KWARGS)
     if is_gpt_oss_model(model):
         template_kwargs["reasoning_effort"] = gpt_oss_reasoning_level(
@@ -1198,6 +1235,40 @@ def strip_visible_reasoning_blocks(text: str) -> str:
     ).strip()
     cleaned = re.sub(r"(?s)<\|[^>]+?\|>", "", cleaned).strip()
     return cleaned
+
+
+def split_reasoning_blocks(text: str) -> tuple[str, str]:
+    """Split visible reasoning from the final answer.
+
+    Handles <think>...</think> blocks (Qwen/GLM) and Gemma4-style
+    <|channel>thought ... <channel|> channels, including blocks left
+    unterminated by a token cutoff (those yield an empty final answer).
+    Returns (reasoning_text, final_text).
+    """
+    raw = str(text or "").strip()
+    if not raw:
+        return "", ""
+
+    reasoning_chunks: list[str] = []
+
+    def collect(match: re.Match[str]) -> str:
+        chunk = match.group(1).strip()
+        if chunk:
+            reasoning_chunks.append(chunk)
+        return ""
+
+    remainder = re.sub(r"(?is)<think>(.*?)</think>", collect, raw)
+    remainder = re.sub(r"(?is)<think>(.*)$", collect, remainder)
+    remainder = re.sub(
+        r"(?is)<\|channel>(?:thought|analysis)?\s*(.*?)<channel\|>",
+        collect,
+        remainder,
+    )
+    remainder = re.sub(
+        r"(?is)<\|channel>(?:thought|analysis)?\s*(.*)$", collect, remainder
+    )
+    final_text = strip_visible_reasoning_blocks(remainder)
+    return "\n\n".join(reasoning_chunks), final_text
 
 
 def apply_chat_template_without_thinking(
@@ -1344,11 +1415,16 @@ class HuggingFaceTextGenerator:
             skip_special_tokens=True,
             clean_up_tokenization_spaces=True,
         )
-        response_text = strip_visible_reasoning_blocks(response_text)
+        reasoning_text = ""
+        if reasoning_is_active(reasoning_effort):
+            reasoning_text, response_text = split_reasoning_blocks(response_text)
+        else:
+            response_text = strip_visible_reasoning_blocks(response_text)
         return {
             "response_id": None,
             "response_status": "completed",
             "response_text": response_text,
+            "reasoning_text": reasoning_text or None,
             "usage": {
                 "input_tokens": int(input_ids.shape[-1]),
                 "output_tokens": int(generated_ids.shape[-1]),
@@ -1451,11 +1527,9 @@ class LlamaCppTextGenerator:
                 max_tokens=max_output_tokens,
                 stop=stop,
             )
-            response_text = (
-                response.get("choices", [{}])[0]
-                .get("message", {})
-                .get("content", "")
-            )
+            message = response.get("choices", [{}])[0].get("message", {})
+            response_text = message.get("content", "") or ""
+            reasoning_text = str(message.get("reasoning_content") or "")
         except Exception:
             if is_gpt_oss_model(self.model_name):
                 raise
@@ -1467,12 +1541,20 @@ class LlamaCppTextGenerator:
                 max_tokens=max_output_tokens,
             )
             response_text = response.get("choices", [{}])[0].get("text", "")
-        response_text = strip_visible_reasoning_blocks(response_text)
+            reasoning_text = ""
+        if reasoning_is_active(reasoning_effort):
+            split_reasoning, response_text = split_reasoning_blocks(response_text)
+            reasoning_text = "\n\n".join(
+                chunk for chunk in (reasoning_text, split_reasoning) if chunk
+            )
+        else:
+            response_text = strip_visible_reasoning_blocks(response_text)
 
         return {
             "response_id": response.get("id"),
             "response_status": "completed",
             "response_text": response_text,
+            "reasoning_text": reasoning_text or None,
             "usage": response.get("usage"),
         }
 
@@ -1567,21 +1649,20 @@ def generate_huggingface_response(
                 max_output_tokens=max_output_tokens,
                 reasoning_effort=reasoning_effort,
             )
-            payload["reasoning_effort_applied"] = is_gpt_oss_model(
+            reasoning_active = reasoning_is_active(reasoning_effort)
+            payload["reasoning_effort_applied"] = reasoning_active or is_gpt_oss_model(
                 generator.model_name
             )
-            payload["thinking_disabled_applied"] = True
+            payload["thinking_disabled_applied"] = not reasoning_active
             if is_gpt_oss_model(generator.model_name):
                 payload["gpt_oss_reasoning_level"] = gpt_oss_reasoning_level(
                     reasoning_effort
                 )
-            if (
-                not is_gpt_oss_model(generator.model_name)
-                and reasoning_effort not in {"default", "none"}
-            ):
+            elif reasoning_active:
                 payload["reasoning_effort_note"] = (
-                    "reasoning_effort is not supported by the Hugging Face "
-                    "transformers backend and was ignored."
+                    "Local chat templates expose a boolean thinking toggle; "
+                    "the requested effort enables thinking but the level "
+                    "itself may be ignored by the template."
                 )
             return payload
         except Exception as err:  # noqa: BLE001
@@ -1615,21 +1696,20 @@ def generate_llamacpp_response(
                 max_output_tokens=max_output_tokens,
                 reasoning_effort=reasoning_effort,
             )
-            payload["reasoning_effort_applied"] = is_gpt_oss_model(
+            reasoning_active = reasoning_is_active(reasoning_effort)
+            payload["reasoning_effort_applied"] = reasoning_active or is_gpt_oss_model(
                 generator.model_name
             )
-            payload["thinking_disabled_applied"] = True
+            payload["thinking_disabled_applied"] = not reasoning_active
             if is_gpt_oss_model(generator.model_name):
                 payload["gpt_oss_reasoning_level"] = gpt_oss_reasoning_level(
                     reasoning_effort
                 )
-            if (
-                not is_gpt_oss_model(generator.model_name)
-                and reasoning_effort not in {"default", "none"}
-            ):
+            elif reasoning_active:
                 payload["reasoning_effort_note"] = (
-                    "reasoning_effort is not supported by the GGUF llama.cpp "
-                    "backend and was ignored."
+                    "Local chat templates expose a boolean thinking toggle; "
+                    "the requested effort enables thinking but the level "
+                    "itself may be ignored by the template."
                 )
             return payload
         except Exception as err:  # noqa: BLE001
@@ -1811,8 +1891,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--gguf-n-ctx",
         type=int,
-        default=4096,
-        help="Context window to use for GGUF llama.cpp generation.",
+        default=None,
+        help=(
+            "Context window to use for GGUF llama.cpp generation. Defaults "
+            f"to {DEFAULT_GGUF_N_CTX}, or {DEFAULT_REASONING_GGUF_N_CTX} when "
+            "reasoning is enabled."
+        ),
     )
     parser.add_argument(
         "--gguf-n-threads",
@@ -1837,16 +1921,25 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--max-output-tokens",
         type=int,
-        default=2048,
-        help="Maximum output tokens per response.",
+        default=None,
+        help=(
+            "Maximum output tokens per response. Defaults to "
+            f"{DEFAULT_MAX_OUTPUT_TOKENS}, or "
+            f"{DEFAULT_REASONING_MAX_OUTPUT_TOKENS} when reasoning is enabled "
+            "so the thought channel has room on top of the answer."
+        ),
     )
     parser.add_argument(
         "--reasoning-effort",
         default="none",
-        choices=["default", "none", "minimal", "low", "medium", "high", "xhigh"],
+        choices=list(REASONING_EFFORT_CHOICES),
         help=(
             "Reasoning effort for the model call. Use 'default' to omit this "
-            "API parameter."
+            "API parameter. Levels minimal/low/medium/high/xhigh enable "
+            "visible reasoning: local hybrid-thinking templates get "
+            "enable_thinking=True, the thought text is saved as "
+            "reasoning_text, and outputs nest under a reasoning-<effort>/ "
+            "directory so non-reasoning results are untouched."
         ),
     )
     parser.add_argument(
@@ -1893,6 +1986,20 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
+    reasoning_active = reasoning_is_active(args.reasoning_effort)
+    max_output_tokens = args.max_output_tokens
+    if max_output_tokens is None:
+        max_output_tokens = (
+            DEFAULT_REASONING_MAX_OUTPUT_TOKENS
+            if reasoning_active
+            else DEFAULT_MAX_OUTPUT_TOKENS
+        )
+    gguf_n_ctx = args.gguf_n_ctx
+    if gguf_n_ctx is None:
+        gguf_n_ctx = (
+            DEFAULT_REASONING_GGUF_N_CTX if reasoning_active else DEFAULT_GGUF_N_CTX
+        )
+
     if args.checkpoint_every < 1:
         raise ValueError("--checkpoint-every must be at least 1.")
     if args.demographic_min_samples < 1:
@@ -1901,7 +2008,9 @@ def main() -> None:
         raise ValueError("--max-records must be at least 1 when provided.")
     if args.translation_max_output_tokens < 1:
         raise ValueError("--translation-max-output-tokens must be at least 1.")
-    if args.gguf_n_ctx < 1:
+    if max_output_tokens < 1:
+        raise ValueError("--max-output-tokens must be at least 1.")
+    if gguf_n_ctx < 1:
         raise ValueError("--gguf-n-ctx must be at least 1.")
     if args.gguf_n_threads is not None and args.gguf_n_threads < 1:
         raise ValueError("--gguf-n-threads must be at least 1 when provided.")
@@ -1921,7 +2030,11 @@ def main() -> None:
         Path(args.output_json)
         if explicit_output_path
         else default_output_path(
-            response_model, demographic_mode, target_language, prompt_side
+            response_model,
+            demographic_mode,
+            target_language,
+            prompt_side,
+            args.reasoning_effort,
         )
     )
     translations_path = (
@@ -1959,6 +2072,7 @@ def main() -> None:
         overwrite=args.overwrite,
         explicit_output_path=explicit_output_path,
         prompt_side=prompt_side,
+        reasoning_effort=args.reasoning_effort,
     )
     results = filter_results_to_selected_run(
         results,
@@ -1986,13 +2100,20 @@ def main() -> None:
         LlamaCppTextGenerator(
             response_model_ref,
             n_gpu_layers=args.gguf_n_gpu_layers,
-            n_ctx=args.gguf_n_ctx,
+            n_ctx=gguf_n_ctx,
             n_threads=args.gguf_n_threads,
             hf_cache_dir=args.hf_cache_dir,
         )
         if response_backend == LLAMACPP_BACKEND
         else None
     )
+    if reasoning_active:
+        print(
+            f"Reasoning enabled (effort={args.reasoning_effort}): "
+            f"max_output_tokens={max_output_tokens}, gguf_n_ctx={gguf_n_ctx}, "
+            f"outputs -> {output_path}",
+            flush=True,
+        )
     if response_backend == HUGGINGFACE_BACKEND:
         print(
             f"Using Hugging Face transformers backend for model {response_model}",
@@ -2066,12 +2187,15 @@ def main() -> None:
         # in `prompt`.
         if demographic_context and prompt_side == "user":
             model_prompt = f"{demographic_context}\n\n{translated_prompt}"
-            system_context = generation_system_context(response_model_ref, None)
+            system_context = generation_system_context(
+                response_model_ref, None, args.reasoning_effort
+            )
         else:
             model_prompt = translated_prompt
             system_context = generation_system_context(
                 response_model_ref,
                 demographic_context or None,
+                args.reasoning_effort,
             )
         response_payload = generate_response(
             backend=response_backend,
@@ -2083,7 +2207,7 @@ def main() -> None:
             system_context=system_context,
             temperature=args.temperature,
             reasoning_effort=args.reasoning_effort,
-            max_output_tokens=args.max_output_tokens,
+            max_output_tokens=max_output_tokens,
             max_retries=args.max_retries,
             request_timeout=args.request_timeout,
         )
@@ -2105,7 +2229,7 @@ def main() -> None:
                 if response_backend == LLAMACPP_BACKEND
                 else None
             ),
-            "gguf_n_ctx": args.gguf_n_ctx if response_backend == LLAMACPP_BACKEND else None,
+            "gguf_n_ctx": gguf_n_ctx if response_backend == LLAMACPP_BACKEND else None,
             "gguf_n_threads": (
                 args.gguf_n_threads if response_backend == LLAMACPP_BACKEND else None
             ),
@@ -2115,7 +2239,8 @@ def main() -> None:
             ),
             "temperature": args.temperature,
             "reasoning_effort": args.reasoning_effort,
-            "max_output_tokens": args.max_output_tokens,
+            "reasoning_enabled": reasoning_active,
+            "max_output_tokens": max_output_tokens,
             "input_included_demographics": demographic_mode != "none",
             "demographic_mode": demographic_mode,
             "demographic_fields_included": list(demographics),

@@ -13,7 +13,12 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from MWModelAliases import DEFAULT_JUDGE_MODEL, safe_model_dir_name
+from MWModelAliases import (
+    DEFAULT_JUDGE_MODEL,
+    reasoning_dir_name,
+    reasoning_is_active,
+    safe_model_dir_name,
+)
 
 
 LANGUAGES = ("english", "french", "german", "italian", "spanish", "dutch")
@@ -62,6 +67,7 @@ class RunSpec:
     python_bin: str = DEFAULT_PYTHON_BIN
     judge_model: str | None = None
     prompt_side: str = "system"
+    reasoning: str = "none"
     extra_args: tuple[str, ...] = ()
     overwrite: bool = False
 
@@ -74,17 +80,25 @@ class RunSpec:
         return self.demographic != "none"
 
     @property
+    def includes_reasoning(self) -> bool:
+        return reasoning_is_active(self.reasoning)
+
+    @property
     def run_id(self) -> str:
         """Stable identity used for log filenames and progress tracking.
 
         The judge model is part of the identity for judge runs, so different
         judges never collide. The prompt side is part of the identity for
-        demographic runs, so system/user placements never collide.
+        demographic runs, so system/user placements never collide. Reasoning
+        runs get their own segment so they never collide with the
+        non-reasoning grid (whose run ids stay unchanged).
         """
         parts = ["run", self.task, safe_model_dir_name(self.model)]
         if self.task == "judge":
             parts.append("judge-" + safe_model_dir_name(self.effective_judge))
         parts.append(safe_model_dir_name(self.language))
+        if self.includes_reasoning:
+            parts.append(safe_model_dir_name(reasoning_dir_name(self.reasoning)))
         parts.append(safe_model_dir_name(self.demographic))
         if self.includes_demographics:
             parts.append(safe_model_dir_name(self.prompt_side))
@@ -120,6 +134,15 @@ class RunSpec:
 
         if self.includes_demographics:
             command.extend(["--prompt-side", self.prompt_side])
+        if self.includes_reasoning:
+            # Generation reasons itself; judging selects which responses
+            # condition to judge (the judge model stays non-reasoning).
+            flag = (
+                "--reasoning-effort"
+                if self.task == "generate"
+                else "--responses-reasoning-effort"
+            )
+            command.extend([flag, self.reasoning])
         if self.overwrite:
             command.append("--overwrite")
         command.extend(self.extra_args)
@@ -148,6 +171,8 @@ class RunSpec:
                 / safe_model_dir_name(self.model)
                 / safe_model_dir_name(self.language)
             )
+            if self.includes_reasoning:
+                base = base / reasoning_dir_name(self.reasoning)
             if self.includes_demographics:
                 base = base / self.prompt_side
             return base / response_filename(self.demographic)
@@ -158,6 +183,8 @@ class RunSpec:
             / safe_model_dir_name(self.effective_judge)
             / safe_model_dir_name(self.language)
         )
+        if self.includes_reasoning:
+            base = base / reasoning_dir_name(self.reasoning)
         if self.includes_demographics:
             base = base / self.prompt_side
         return base / judgment_filename(self.demographic)
@@ -176,6 +203,8 @@ class RunSpec:
             / safe_model_dir_name(self.model)
             / safe_model_dir_name(self.language)
         )
+        if self.includes_reasoning:
+            base = base / reasoning_dir_name(self.reasoning)
         if self.includes_demographics:
             base = base / self.prompt_side
         return base / response_filename(self.demographic)

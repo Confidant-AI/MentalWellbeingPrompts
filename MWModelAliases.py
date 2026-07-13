@@ -7,6 +7,10 @@ import re
 
 
 MODEL_ALIASES = {
+    # Hybrid thinking: the chat template has a boolean enable_thinking toggle
+    # (no effort levels). enable_thinking=False pre-fills an empty
+    # <|channel>thought\n<channel|> block, genuinely disabling it; with
+    # enable_thinking=True the model emits the thought channel inline.
     "Gemma4-26B": (
         "unsloth/gemma-4-26B-A4B-it-GGUF/"
         "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf"
@@ -15,8 +19,8 @@ MODEL_ALIASES = {
         "unsloth/gemma-4-31B-it-GGUF/"
         "gemma-4-31B-it-Q4_K_M.gguf"
     ),
-    # Non-reasoning, like Gemma4: the enable_thinking/reasoning_effort chat
-    # template kwargs are simply ignored, so it fits the shared local logic.
+    # Non-reasoning: the enable_thinking/reasoning_effort chat template
+    # kwargs are simply ignored, so it fits the shared local logic.
     "MistralSmall3.2-24B": (
         "unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/"
         "Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf"
@@ -34,6 +38,35 @@ MODEL_ALIASES = {
 
 DEFAULT_RESPONSE_MODEL = "Gemma4-26B"
 DEFAULT_JUDGE_MODEL = "Qwen3.6-35B"
+
+REASONING_EFFORT_CHOICES = (
+    "default",
+    "none",
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+)
+# Efforts that enable visible reasoning. "none" keeps the historical
+# no-reasoning behavior; "default" omits the parameter entirely (OpenAI only).
+ACTIVE_REASONING_EFFORTS = ("minimal", "low", "medium", "high", "xhigh")
+
+
+def reasoning_is_active(reasoning_effort: str | None) -> bool:
+    return str(reasoning_effort or "").strip().lower() in ACTIVE_REASONING_EFFORTS
+
+
+def reasoning_dir_name(reasoning_effort: str | None) -> str | None:
+    """Path segment for reasoning runs (e.g. 'reasoning-high'), None when off.
+
+    Non-reasoning outputs keep their historical paths; reasoning outputs nest
+    under this extra segment (before any prompt-side segment) so the two
+    conditions never share a checkpoint file.
+    """
+    if not reasoning_is_active(reasoning_effort):
+        return None
+    return f"reasoning-{str(reasoning_effort).strip().lower()}"
 
 
 def resolve_model_name(model: str) -> str:

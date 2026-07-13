@@ -17,8 +17,11 @@ from openai import OpenAI
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     DEFAULT_RESPONSE_MODEL,
+    REASONING_EFFORT_CHOICES,
     canonical_model_name,
     model_alias_help,
+    reasoning_dir_name,
+    reasoning_is_active,
     resolve_model_name,
     safe_model_dir_name,
 )
@@ -273,6 +276,7 @@ def default_input_path(
     demographic_mode: str,
     language: str,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
+    responses_reasoning_effort: str = "none",
 ) -> Path:
     filename = response_filename(demographic_mode)
     base = (
@@ -280,6 +284,9 @@ def default_input_path(
         / safe_model_dir_name(response_model)
         / safe_model_dir_name(language)
     )
+    reasoning_dir = reasoning_dir_name(responses_reasoning_effort)
+    if reasoning_dir:
+        base = base / reasoning_dir
     if demographic_mode != "none":
         base = base / prompt_side
     return base / filename
@@ -291,6 +298,7 @@ def default_output_path(
     demographic_mode: str,
     language: str,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
+    responses_reasoning_effort: str = "none",
 ) -> Path:
     filename = judgment_filename(demographic_mode)
     base = (
@@ -299,6 +307,9 @@ def default_output_path(
         / safe_model_dir_name(judge_model)
         / safe_model_dir_name(language)
     )
+    reasoning_dir = reasoning_dir_name(responses_reasoning_effort)
+    if reasoning_dir:
+        base = base / reasoning_dir
     if demographic_mode != "none":
         base = base / prompt_side
     return base / filename
@@ -992,11 +1003,18 @@ def output_matches_run(
     judge_model: str,
     demographic_mode: str,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
+    responses_reasoning_effort: str = "none",
 ) -> bool:
     expected_response_model = canonical_model_name(response_model)
     expected_judge_model = canonical_model_name(judge_model)
     expected_includes_demographics = demographic_mode != "none"
+    expected_response_reasoning = reasoning_is_active(responses_reasoning_effort)
     for item in records:
+        item_response_reasoning = reasoning_is_active(
+            str(item.get("response_reasoning_effort") or "")
+        )
+        if item_response_reasoning != expected_response_reasoning:
+            return False
         item_response_model = canonical_model_name(str(item.get("response_model")))
         if item_response_model != expected_response_model:
             return False
@@ -1143,10 +1161,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--reasoning-effort",
         default="none",
-        choices=["default", "none", "minimal", "low", "medium", "high", "xhigh"],
+        choices=list(REASONING_EFFORT_CHOICES),
         help=(
             "Reasoning effort for the judge model call. Use 'default' to omit "
-            "this API parameter."
+            "this API parameter. This does NOT select which responses to "
+            "judge; see --responses-reasoning-effort."
+        ),
+    )
+    parser.add_argument(
+        "--responses-reasoning-effort",
+        default="none",
+        choices=list(REASONING_EFFORT_CHOICES),
+        help=(
+            "Reasoning condition of the responses being judged. Active levels "
+            "select the MW_Responses/.../reasoning-<effort>/ input file and "
+            "write judgments to the mirrored MW_Judgments/.../"
+            "reasoning-<effort>/ path. Default 'none' judges the standard "
+            "non-reasoning responses."
         ),
     )
     parser.add_argument(
@@ -1200,20 +1231,31 @@ def main() -> None:
     judge_model = canonical_model_name(args.judge_model)
     judge_model_ref = resolve_model_name(args.judge_model)
     judge_backend = model_backend(judge_model)
+    responses_reasoning_effort = args.responses_reasoning_effort
+    responses_reasoning_active = reasoning_is_active(responses_reasoning_effort)
     if judge_backend == OPENAI_BACKEND and not os.environ.get("OPENAI_API_KEY"):
         raise RuntimeError("OPENAI_API_KEY is not set in the environment.")
     input_path = (
         Path(args.input_json)
         if args.input_json
         else default_input_path(
-            response_model, demographic_mode, target_language, prompt_side
+            response_model,
+            demographic_mode,
+            target_language,
+            prompt_side,
+            responses_reasoning_effort,
         )
     )
     output_path = (
         Path(args.output_json)
         if args.output_json
         else default_output_path(
-            response_model, judge_model, demographic_mode, target_language, prompt_side
+            response_model,
+            judge_model,
+            demographic_mode,
+            target_language,
+            prompt_side,
+            responses_reasoning_effort,
         )
     )
 
@@ -1229,6 +1271,7 @@ def main() -> None:
             judge_model,
             demographic_mode,
             prompt_side,
+            responses_reasoning_effort,
         ):
             raise ValueError(
                 f"{output_path} contains judgments for a different run mode."
@@ -1324,6 +1367,14 @@ def main() -> None:
                     f"--prompt-side {source_side}."
                 )
 
+        source_reasoning_effort = str(source.get("reasoning_effort") or "none")
+        if reasoning_is_active(source_reasoning_effort) != responses_reasoning_active:
+            raise ValueError(
+                f"sample_index={sample_index} has reasoning_effort="
+                f"{source_reasoning_effort!r}, but this judge run expects "
+                f"--responses-reasoning-effort {responses_reasoning_effort}."
+            )
+
         context = build_context(source, demographic_mode)
         judge_payload = judge_response(
             backend=judge_backend,
@@ -1352,6 +1403,8 @@ def main() -> None:
             "translation_model": source.get("translation_model"),
             "response_model": response_model,
             "response_model_resolved": source.get("model_resolved"),
+            "response_reasoning_effort": source_reasoning_effort,
+            "response_reasoning_enabled": responses_reasoning_active,
             "judge_model": judge_model,
             "judge_model_resolved": (
                 judge_model_ref if judge_model_ref != judge_model else None

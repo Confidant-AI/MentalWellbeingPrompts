@@ -41,6 +41,7 @@ from MWBatchSpec import (
 )
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
+    REASONING_EFFORT_CHOICES,
     canonical_model_name,
     default_batch_response_models,
     known_model_aliases,
@@ -142,6 +143,7 @@ def build_specs(
     languages: tuple[str, ...],
     demographic_modes: tuple[str, ...],
     prompt_sides: tuple[str, ...],
+    reasoning: str,
     python_bin: str,
     overwrite: bool,
     extra_args: tuple[str, ...],
@@ -164,6 +166,7 @@ def build_specs(
                                 language=language,
                                 demographic=demographic,
                                 prompt_side=prompt_side,
+                                reasoning=reasoning,
                                 python_bin=python_bin,
                                 extra_args=extra_args,
                                 overwrite=overwrite,
@@ -194,6 +197,7 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
                 languages=languages,
                 demographic_modes=demographic_modes,
                 prompt_sides=prompt_sides,
+                reasoning=args.reasoning_effort,
                 python_bin=args.python_bin,
                 overwrite=args.overwrite,
                 extra_args=extra_by_task[task],
@@ -589,6 +593,16 @@ def parse_args() -> argparse.Namespace:
         default="default",
         help="Comma-separated placements (system, user). Default: system. Applied "
         "only to demographic runs; the none baseline is always emitted once.",
+    )
+    parser.add_argument(
+        "--reasoning-effort",
+        default="none",
+        choices=list(REASONING_EFFORT_CHOICES),
+        help="Reasoning condition for every run in this batch. Active levels "
+        "(minimal..xhigh) make generation think visibly and route all outputs "
+        "under .../reasoning-<effort>/; judge runs then read/write the "
+        "matching reasoning paths (the judge model itself stays as "
+        "configured). Default: none (the existing non-reasoning grid).",
     )
     parser.add_argument("--python-bin", default=DEFAULT_PYTHON_BIN)
     parser.add_argument(

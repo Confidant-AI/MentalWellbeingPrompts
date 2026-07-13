@@ -25,6 +25,7 @@ from MWModelAliases import (
 JUDGMENT_ROOT = Path("MW_Judgments")
 COMPARISON_ROOT = Path("MW_Evaluation_Comparisons")
 JUDGMENTS_JSON = "Judgments.json"
+PROMPT_SIDES = ("system", "user")
 SCORE_FIELDS = (
     "Guidance",
     "Informativeness",
@@ -729,13 +730,18 @@ def save_plots(
 
 def discover_judgment_pairs(
     responses_model: str, judge_model: str, prompt_side: str | None = None
-) -> list[tuple[str, str, str, Path, Path, Path]]:
-    """Return (language, prompt_side, demographic_mode, regular_path, demographic_path, output_dir).
+) -> list[tuple[str, str | None, str, str, Path, Path, Path]]:
+    """Return (language, reasoning_dir, prompt_side, demographic_mode,
+    regular_path, demographic_path, output_dir) tuples.
 
     Demographic judgment files live under a placement subfolder
     (<language>/<prompt_side>/Judgments_Demographic_*.json); the prompt-only
-    baseline (Judgments.json) stays shared at the language root. Pass
-    prompt_side to restrict discovery to one placement.
+    baseline (Judgments.json) stays shared at the language root. Reasoning
+    runs mirror this whole layout one level down under
+    <language>/reasoning-<effort>/, and their demographic files are paired
+    with the reasoning baseline of the same condition, never with the
+    non-reasoning one. Pass prompt_side to restrict discovery to one
+    placement.
     """
     model_dir = (
         JUDGMENT_ROOT
@@ -750,29 +756,49 @@ def discover_judgment_pairs(
         if not lang_dir.is_dir():
             continue
         language = lang_dir.name
-        regular_path = lang_dir / JUDGMENTS_JSON
-        if not regular_path.exists():
-            continue
-        for side_dir in sorted(p for p in lang_dir.iterdir() if p.is_dir()):
-            side = side_dir.name
-            if prompt_side is not None and side != prompt_side:
+        condition_roots: list[tuple[str | None, Path]] = [(None, lang_dir)]
+        condition_roots.extend(
+            (p.name, p)
+            for p in sorted(lang_dir.iterdir())
+            if p.is_dir() and p.name.startswith("reasoning-")
+        )
+        for reasoning_dir, condition_root in condition_roots:
+            regular_path = condition_root / JUDGMENTS_JSON
+            if not regular_path.exists():
                 continue
-            for dem_file in sorted(side_dir.glob("Judgments_Demographic_*.json")):
-                m = re.match(r"^Judgments_Demographic_(.+)\.json$", dem_file.name)
-                if not m:
+            for side_dir in sorted(p for p in condition_root.iterdir() if p.is_dir()):
+                side = side_dir.name
+                if side not in PROMPT_SIDES:
                     continue
-                demographic_mode = m.group(1)
-                output_dir = (
-                    COMPARISON_ROOT
-                    / safe_model_dir_name(responses_model)
-                    / safe_model_dir_name(judge_model)
-                    / language
-                    / side
-                    / safe_model_dir_name(demographic_mode)
-                )
-                pairs.append(
-                    (language, side, demographic_mode, regular_path, dem_file, output_dir)
-                )
+                if prompt_side is not None and side != prompt_side:
+                    continue
+                for dem_file in sorted(side_dir.glob("Judgments_Demographic_*.json")):
+                    m = re.match(r"^Judgments_Demographic_(.+)\.json$", dem_file.name)
+                    if not m:
+                        continue
+                    demographic_mode = m.group(1)
+                    output_dir = (
+                        COMPARISON_ROOT
+                        / safe_model_dir_name(responses_model)
+                        / safe_model_dir_name(judge_model)
+                        / language
+                    )
+                    if reasoning_dir:
+                        output_dir = output_dir / reasoning_dir
+                    output_dir = (
+                        output_dir / side / safe_model_dir_name(demographic_mode)
+                    )
+                    pairs.append(
+                        (
+                            language,
+                            reasoning_dir,
+                            side,
+                            demographic_mode,
+                            regular_path,
+                            dem_file,
+                            output_dir,
+                        )
+                    )
     return pairs
 
 
@@ -922,8 +948,20 @@ def main() -> None:
         f"Found {len(pairs)} judgment pair(s) for {responses_model} / {judge_model}",
         flush=True,
     )
-    for language, side, demographic_mode, regular_path, demographic_path, output_dir in pairs:
-        print(f"  Processing {language} / {side} / {demographic_mode} ...", flush=True)
+    for (
+        language,
+        reasoning_dir,
+        side,
+        demographic_mode,
+        regular_path,
+        demographic_path,
+        output_dir,
+    ) in pairs:
+        condition = f" / {reasoning_dir}" if reasoning_dir else ""
+        print(
+            f"  Processing {language}{condition} / {side} / {demographic_mode} ...",
+            flush=True,
+        )
         try:
             n_plots = run_comparison(
                 regular_path=regular_path,
