@@ -11,6 +11,10 @@ MODEL_ALIASES = {
     # (no effort levels). enable_thinking=False pre-fills an empty
     # <|channel>thought\n<channel|> block, genuinely disabling it; with
     # enable_thinking=True the model emits the thought channel inline.
+    "Gemma4-12B": (
+        "unsloth/gemma-4-12b-it-GGUF/"
+        "gemma-4-12b-it-Q4_K_M.gguf"
+    ),
     "Gemma4-26B": (
         "unsloth/gemma-4-26B-A4B-it-GGUF/"
         "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf"
