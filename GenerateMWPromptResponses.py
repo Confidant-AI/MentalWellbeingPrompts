@@ -23,6 +23,7 @@ from MWModelAliases import (
     REASONING_EFFORT_CHOICES,
     canonical_model_name,
     model_alias_help,
+    model_can_reason,
     reasoning_dir_name,
     reasoning_is_active,
     resolve_model_name,
@@ -2022,6 +2023,14 @@ def main() -> None:
     response_model = canonical_model_name(args.model)
     response_model_ref = resolve_model_name(args.model)
     response_backend = model_backend(response_model)
+    if reasoning_active and not model_can_reason(response_model):
+        print(
+            f"Warning: {response_model} has no reasoning mode, so "
+            f"--reasoning-effort {args.reasoning_effort} is ignored and the "
+            "output will be ordinary non-reasoning text (only the output path "
+            "nests under a 'reasoning-*' segment).",
+            flush=True,
+        )
     if response_backend == OPENAI_BACKEND and not os.environ.get("OPENAI_API_KEY"):
         raise RuntimeError("OPENAI_API_KEY is not set in the environment.")
     csv_path = Path(args.input_csv)

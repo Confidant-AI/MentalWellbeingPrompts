@@ -29,6 +29,12 @@ MODEL_ALIASES = {
         "unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF/"
         "Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf"
     ),
+    # Non-reasoning: base microsoft/phi-4 has no thinking mode at all, so it
+    # never reasons and the local template kwargs are ignored like Mistral.
+    "Phi-4": (
+        "unsloth/phi-4-GGUF/"
+        "phi-4-Q4_K_M.gguf"
+    ),
     "Qwen3.6-27B": "unsloth/Qwen3.6-27B-GGUF/Qwen3.6-27B-Q4_K_M.gguf",
     "Qwen3.6-35B": "unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
     # Hybrid reasoning (defaults thinking on), but enable_thinking=False in
@@ -42,6 +48,16 @@ MODEL_ALIASES = {
 
 DEFAULT_RESPONSE_MODEL = "Gemma4-26B"
 DEFAULT_JUDGE_MODEL = "Qwen3.6-35B"
+
+# Aliases whose models have no thinking/reasoning mode at all. Running them
+# with an active reasoning effort silently yields ordinary (non-reasoning)
+# output -- the chat-template kwargs are ignored -- so callers should be
+# warned that the reasoning axis does not apply. Keep in sync with the
+# "Non-reasoning" group in MODEL_ALIASES above.
+NON_REASONING_MODELS = frozenset({
+    "MistralSmall3.2-24B",
+    "Phi-4",
+})
 
 REASONING_EFFORT_CHOICES = (
     "default",
@@ -77,6 +93,15 @@ def resolve_model_name(model: str) -> str:
     """Return the concrete model id/path for a CLI model value."""
     normalized = model.strip()
     return MODEL_ALIASES.get(normalized, normalized)
+
+
+def model_can_reason(model: str) -> bool:
+    """False for models known to have no reasoning/thinking mode.
+
+    Accepts either a short alias or a resolved id/path; unknown models are
+    assumed capable so we never suppress a legitimately reasoning model.
+    """
+    return canonical_model_name(model) not in NON_REASONING_MODELS
 
 
 def canonical_model_name(model: str) -> str:

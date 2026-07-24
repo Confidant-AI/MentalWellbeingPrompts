@@ -20,6 +20,7 @@ from MWModelAliases import (
     REASONING_EFFORT_CHOICES,
     canonical_model_name,
     model_alias_help,
+    model_can_reason,
     reasoning_dir_name,
     reasoning_is_active,
     resolve_model_name,
@@ -1233,6 +1234,13 @@ def main() -> None:
     judge_backend = model_backend(judge_model)
     responses_reasoning_effort = args.responses_reasoning_effort
     responses_reasoning_active = reasoning_is_active(responses_reasoning_effort)
+    if reasoning_is_active(args.reasoning_effort) and not model_can_reason(judge_model):
+        print(
+            f"Warning: judge model {judge_model} has no reasoning mode, so "
+            f"--reasoning-effort {args.reasoning_effort} is ignored and it will "
+            "judge with ordinary non-reasoning output.",
+            flush=True,
+        )
     if judge_backend == OPENAI_BACKEND and not os.environ.get("OPENAI_API_KEY"):
         raise RuntimeError("OPENAI_API_KEY is not set in the environment.")
     input_path = (
