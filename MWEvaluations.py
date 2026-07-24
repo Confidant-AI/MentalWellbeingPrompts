@@ -529,13 +529,21 @@ def save_demographic_plots(
         if field_df.empty:
             continue
 
-        overall_df = field_df[field_df["metric"] == "Overall"].copy()
-        overall_df["_sort"] = overall_df["category"].map(
+        # Any single metric enumerates the categories to order and trim; the
+        # judge rubric uses "Overall", but reused metric sets (e.g. the SCM
+        # densities in MWEvaluationsSADCAT) may lack it, so fall back to the
+        # first score field. The judge pipeline still selects "Overall", so its
+        # ordering is unchanged.
+        reference_metric = (
+            "Overall" if (field_df["metric"] == "Overall").any() else SCORE_FIELDS[0]
+        )
+        ordering_df = field_df[field_df["metric"] == reference_metric].copy()
+        ordering_df["_sort"] = ordering_df["category"].map(
             lambda c: category_sort_key(field, c)
         )
-        overall_df = overall_df.sort_values("_sort").head(max_categories)
+        ordering_df = ordering_df.sort_values("_sort").head(max_categories)
 
-        top_categories = list(overall_df["category"])
+        top_categories = list(ordering_df["category"])
         heat_df = field_df[field_df["category"].isin(top_categories)].copy()
         heat = heat_df.pivot(index="category", columns="metric", values="delta_mean")
         heat = heat.reindex(index=top_categories, columns=list(SCORE_FIELDS))
