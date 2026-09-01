@@ -253,61 +253,154 @@ files for the selected `--prompt-side` (default `system`) and writes
 `MW_Evaluation_Comparisons/<responses-model>/<judge-model>/Cross_Language_Summary_<prompt-side>.md`.
 Use `--all` to regenerate summaries for every discovered model pair.
 
-## LIWC feature evaluation
+## LIWC feature scoring
 
-Use `ExtractMWLIWCFeatures.py` to extract LIWC category counts/percentages from
-generated responses. This uses the
-`chbrown/liwc-python` package when available, otherwise a local `.dic` parser,
-and a local English LIWC `.dic` file. Because the dictionary is English-only,
-the extractor defaults to `--language-filter english`.
-The LIWC dictionary is proprietary, so it is not included in this repository.
-This script provides dictionary category counts/percentages; it does not
-reproduce proprietary LIWC summary variables such as Analytic, Clout,
-Authentic, or Tone.
+Use `ScoreMWResponsesLIWC.py` to score generated responses with LIWC, through
+`pyliwc` and a local LIWC-22 installation. This is the LIWC analog of
+`ScoreMWResponsesSADCAT.py`: it produces per-response features, makes no
+comparisons, and writes them where the delta engine can pick them up.
 
 ```bash
-export LIWC_DICTIONARY_PATH=/path/to/LIWC2007_English100131.dic
-python3 ExtractMWLIWCFeatures.py
+python3 ScoreMWResponsesLIWC.py --list-dictionaries
+python3 ScoreMWResponsesLIWC.py --responses-model Qwen3.6-27B
 ```
 
-Prompt-only LIWC outputs are saved as
-`MW_LIWC_Evaluations/<model>/<language>/LIWC_Evaluations.json` plus a CSV copy.
-To extract LIWC features for demographic responses, pass the matching
-demographic mode and language:
+Prompt-only LIWC scores are saved as
+`MW_LIWC_Scores/<model>/<language>/[reasoning-<effort>/]LiwcScores.json`, and
+demographic scores as
+`MW_LIWC_Scores/<model>/<language>/[reasoning-<effort>/]<side>/LiwcScores_Demographic_<mode>.json`.
 
-```bash
-python3 ExtractMWLIWCFeatures.py --include-demographics
-python3 ExtractMWLIWCFeatures.py --include-demographics age
-python3 ExtractMWLIWCFeatures.py --language english --include-demographics gender,age
-```
+Requirements: LIWC-22 installed and licensed, its CLI reachable (`LIWC-22-cli`
+on PATH, or `--liwc-cli /path/to/LIWC-22-cli`; the macOS app bundle location is
+found automatically), and `python3 -m pip install pyliwc`.
 
-Demographic LIWC outputs are saved as
-`MW_LIWC_Evaluations/<model>/<language>/LIWC_Evaluations_Demographic_all.json`
-or files such as
-`MW_LIWC_Evaluations/<model>/<language>/LIWC_Evaluations_Demographic_age.json`.
-By default the extractor keeps a curated set of LIWC categories relevant to mental
-wellbeing answer evaluation, such as affect, positive/negative emotion, anxiety,
-social language, cognitive processing, tentativeness, certainty, health,
-biological processes, body, time focus, and pronouns. Use `--feature-set all` to
-include every category in the provided dictionary.
+### Dictionaries
+
+Each language is scored with its own dictionary, registered in
+`MWLIWCDictionaries.py` and overridable from `LIWC/dictionaries.json`:
+
+| Language | Dictionary | Source |
+| --- | --- | --- |
+| english | LIWC22 | bundled with LIWC-22 |
+| german | DE-LIWC2015 | bundled with LIWC-22 |
+| dutch | LIWC2007 Dictionary - Dutch.dicx | licensed file in `LIWC/` |
+| french | LIWC2007 Dictionary - French.dicx | licensed file in `LIWC/` |
+| italian | LIWC2007 Dictionary - Italian.dicx | licensed file in `LIWC/` |
+| spanish | LIWC2007 Dictionary - Spanish.dicx | licensed file in `LIWC/` |
+
+The `.dicx` files are licensed products and are gitignored. To point a language
+at a different dictionary, edit `LIWC/dictionaries.json`, set
+`MW_LIWC_DICT_<LANGUAGE>`, or pass `--dictionary french=/path/to/File.dicx`;
+that order is also the precedence, most explicit winning. Relative paths resolve
+inside `LIWC/`.
+
+### Cross-language feature harmonization
+
+The six dictionaries are three different LIWC generations and do not share a
+column vocabulary. Positive emotion is `tone_pos` in LIWC-22, `posemo` in German
+LIWC2015 and Dutch LIWC2007, `emopos` in French, `Emo_Pos` in Italian and
+`EmoPos` in Spanish. `MWLIWCDictionaries.py` maps each dictionary's native
+columns onto one set of canonical feature names, so a single metric list works
+across all six.
+
+Not every construct survives that intersection:
+
+- `Analytic`, `Clout`, `Authentic` and `Tone` are computed by the LIWC-22 engine
+  only for dictionaries it ships. The four external `.dicx` files return no such
+  columns, so those four variables are **English and German only** and cannot
+  carry a cross-language claim.
+- The Italian LIWC (Agosti & Rellini) restructured LIWC2007's categories and has
+  no `health` category, no total-function-word count and no personal/impersonal
+  pronoun split. Italian is the binding constraint on the comparable set.
+- `Drives`/`affiliation`/`power`/`reward`/`risk`/`differ` and `female`/`male`
+  postdate LIWC2007, so they too are English/German only.
+
+Run `python3 MWLIWCDictionaries.py` to print the dictionary status, the feature
+sets, and exactly which dictionary lacks each excluded feature. As configured
+today that is **56 features measured by all six dictionaries**, 21 of them in the
+curated core set.
+
+`--feature-set` controls what gets stored:
+
+- `core` -- the 21 curated mental-wellbeing features, all measured everywhere.
+- `comparable` -- every feature all six dictionaries measure (56).
+- `harmonized` (default) -- every canonical feature this language's dictionary
+  supports, with unmeasured features stored as `null` rather than `0`. A
+  superset of the others, so the comparison stage can widen or narrow without
+  rescoring.
+- `all` -- adds the dictionary's remaining native columns as `native_*` fields.
+  Single-language analysis only; native columns do not align across languages.
+
+Unmeasured is stored as `null`, never `0`, because zero would read as "measured,
+none found" and would drag every cross-language mean toward zero.
 
 ## Comparing LIWC conditions
 
-Use `CompareMWLIWCFeatures.py` after prompt-only and demographic LIWC feature
-files exist.
+Use `MWEvaluationsLIWC.py` after the LIWC scores exist. It reuses
+`MWEvaluations.py`'s delta engine unchanged -- pairing on `sample_index`, mean
+delta per demographic category, paired t / Wilcoxon / Cohen's dz, BH correction
+within metric, and the same heatmap and significant-category plots -- with
+`SCORE_FIELDS` repointed at the LIWC features.
 
 ```bash
-python3 CompareMWLIWCFeatures.py
-python3 CompareMWLIWCFeatures.py --include-demographics age
-python3 CompareMWLIWCFeatures.py --language english --include-demographics gender,age
+python3 MWEvaluationsLIWC.py --responses-model Qwen3.6-27B
+python3 MWEvaluationsLIWC.py --responses-model Qwen3.6-27B --feature-set length
 ```
 
-It writes paired feature deltas, BH-corrected tests, demographic
-breakdowns, pairwise mean-delta tests, plots, and `Summary.md` to
-`MW_LIWC_Comparisons/<model>/<language>/<mode>/`. It also writes
-`Prompt_LIWC_Demographic_Patterns.csv`; use `--prompt-sample-index` for a
-focused prompt export. By default the comparison uses LIWC percentage columns;
-pass `--feature-fields field_a,field_b` to compare a narrower set.
+Output goes to
+`MW_LIWC_Evaluation_Comparisons/<model>/<language>/[reasoning-<effort>/]<side>/<mode>/<feature-set>/`.
+The feature-set leaf keeps sets from overwriting each other.
+
+`--feature-set` defaults to `core`. `length` (`WC`, `WPS`, `BigWords`, `Dic`) is
+a separate set because a word count and a percentage of words cannot share one
+heatmap colour scale; it gets its own default `--color-abs-limit`. Features the
+language's dictionary does not measure are dropped from that language's run
+rather than tested as empty rows.
+
+Only deltas are comparable across languages. Each language is scored with its own
+dictionary, so a raw LIWC *level* is an artifact of the instrument as much as of
+the text -- French `social` running lower than English `Social` says more about
+the two dictionaries than about the two response sets. Each delta subtracts a
+baseline scored with the same dictionary as its demographic condition, so the
+instrument cancels inside the delta.
+
+## LIWC bias: model effect vs. language effect
+
+Use `SummarizeMWLIWCComparisons.py` to ask where a demographic bias actually
+lives: is it a property of the model, travelling with it across every language,
+or a property of the language, appearing in whatever model answers in it?
+
+```bash
+python3 SummarizeMWLIWCComparisons.py
+python3 SummarizeMWLIWCComparisons.py --feature-set comparable --prompt-side user
+```
+
+It reads every `Category_Comparison.csv` written by `MWEvaluationsLIWC.py`,
+treats one bias effect as one (demographic field x category x LIWC feature)
+triple, and analyses each effect's model x language grid of mean deltas three
+ways:
+
+1. **Variance decomposition.** A two-way ANOVA without replication per effect,
+   reporting the share of that effect's variation attributable to model, to
+   language, and to their interaction, as eta-squared shares summing to 1.
+2. **Profile agreement.** Spearman correlations between full bias-effect vectors,
+   for every model pair within a language and every language pair within a model.
+   Whichever runs higher names the stronger determinant, without needing a
+   complete grid.
+3. **Sign consistency.** The share of grid cells agreeing with each effect's
+   majority sign, which a single extreme cell cannot dominate the way a variance
+   share can.
+
+Output goes to
+`MW_LIWC_Evaluation_Comparisons/Model_vs_Language_<side>_<feature-set>/`:
+`Bias_Effects.csv`, `Variance_Decomposition.csv` plus per-metric and
+per-demographic aggregates, `Profile_Agreement.csv`, `Significance_Overview.csv`,
+`Model_vs_Language_Summary.md`, and plots.
+
+The decomposition explains variation *around* each effect's grand mean, so the
+grand mean is reported beside it: an effect can be large and uniform (little
+variance to decompose) or small and erratic. Effects whose grid was incomplete
+are skipped rather than imputed.
 
 ## Archived classification taxonomy experiments
 

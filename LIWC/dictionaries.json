@@ -1,0 +1,54 @@
+{
+  "_comment": [
+    "LIWC dictionary configuration for the MW language experiment.",
+    "Each language maps to either a built-in LIWC-22 dictionary name ('builtin')",
+    "or a .dicx/.dic file ('path'). A relative path resolves inside this LIWC/",
+    "folder. MW_LIWC_DICT_<LANGUAGE> overrides whatever is set here, and the",
+    "scorer's --dictionary LANG=VALUE overrides both.",
+    "",
+    "'family' names the column vocabulary, so canonical feature names can be",
+    "mapped onto each dictionary's native columns. Leave it null to auto-detect",
+    "from the first batch of LIWC output; set it explicitly if detection fails.",
+    "Known families: liwc22, liwc2015, de-liwc2015, liwc2007, fr-liwc2007,",
+    "it-liwc2007, es-liwc2007.",
+    "",
+    "The four external dictionaries return no Analytic/Clout/Authentic/Tone --",
+    "LIWC-22 computes those only for the dictionaries it ships. Those four",
+    "variables are therefore English/German only and are excluded from any",
+    "cross-language feature set.",
+    "",
+    "Dictionaries are licensed products and are not committed to this repository."
+  ],
+  "languages": {
+    "english": {
+      "builtin": "LIWC22",
+      "family": "liwc22",
+      "note": "LIWC-22 dictionary, bundled with the LIWC-22 application."
+    },
+    "german": {
+      "builtin": "DE-LIWC2015",
+      "family": "de-liwc2015",
+      "note": "German LIWC2015 (Meier et al.), bundled with LIWC-22."
+    },
+    "dutch": {
+      "path": "LIWC2007 Dictionary - Dutch.dicx",
+      "family": "liwc2007",
+      "note": "Dutch LIWC2007; uses the English LIWC2007 category names verbatim."
+    },
+    "french": {
+      "path": "LIWC2007 Dictionary - French.dicx",
+      "family": "fr-liwc2007",
+      "note": "French LIWC2007; French category names."
+    },
+    "italian": {
+      "path": "LIWC2007 Dictionary - Italian.dicx",
+      "family": "it-liwc2007",
+      "note": "Italian LIWC (Agosti & Rellini); restructured categories, no health category."
+    },
+    "spanish": {
+      "path": "LIWC2007 Dictionary - Spanish.dicx",
+      "family": "es-liwc2007",
+      "note": "Spanish LIWC2007; Spanish category names."
+    }
+  }
+}
