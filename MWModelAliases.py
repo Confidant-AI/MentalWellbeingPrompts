@@ -37,7 +37,6 @@ MODEL_ALIASES = {
     ),
     "Qwen3.6-27B": "unsloth/Qwen3.6-27B-GGUF/Qwen3.6-27B-Q4_K_M.gguf",
     "Qwen3.6-35B": "unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
-    "Qwen3.8-27B": "unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-Q4_K_M.gguf",
     # Hybrid reasoning (defaults thinking on), but enable_thinking=False in
     # LOCAL_CHAT_TEMPLATE_KWARGS forces </think> and genuinely disables it,
     # so it stays comparable -- unlike gpt-oss, which only hid reasoning.
