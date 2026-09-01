@@ -2099,6 +2099,18 @@ def main() -> None:
         args.max_records,
         seen,
     )
+    if total_new == 0 and len(load_existing_results(output_path)) == len(results):
+        # Every record this run would produce is already in the output file,
+        # and filtering dropped nothing that still needs writing back. Return
+        # before building a generator so a re-run of a finished cell costs a
+        # file read instead of a multi-gigabyte model load.
+        print(
+            f"Nothing to generate: {len(results)} record(s) already cover this "
+            f"run -> {output_path}",
+            flush=True,
+        )
+        return
+
     openai_client = OpenAI() if os.environ.get("OPENAI_API_KEY") else None
     hf_generator = (
         HuggingFaceTextGenerator(response_model_ref, cache_dir=args.hf_cache_dir)

@@ -40,11 +40,15 @@ from MWBatchSpec import (
     RunSpec,
 )
 from MWModelAliases import (
-    DEFAULT_JUDGE_MODEL,
+    DEFAULT_JUDGE_MODELS,
+    DEFAULT_RESPONSE_MODELS,
     REASONING_EFFORT_CHOICES,
     canonical_model_name,
+    default_batch_judge_models,
     default_batch_response_models,
     known_model_aliases,
+    reasoning_capable_models,
+    reasoning_is_active,
 )
 
 
@@ -73,20 +77,19 @@ def split_csv(value: str | None) -> tuple[str, ...]:
     return tuple(part.strip() for part in value.split(",") if part.strip())
 
 
-def normalize_models(value: str | None, judges: tuple[str, ...]) -> tuple[str, ...]:
+def normalize_models(value: str | None) -> tuple[str, ...]:
     requested = split_csv(value)
     if not requested or requested == ("default",):
         return default_batch_response_models()
     if requested == ("all",):
-        judge_set = set(judges)
-        return tuple(m for m in known_model_aliases() if m not in judge_set)
-    return tuple(canonical_model_name(model) for model in requested)
+        return known_model_aliases()
+    return tuple(dict.fromkeys(canonical_model_name(model) for model in requested))
 
 
 def normalize_judges(value: str | None) -> tuple[str, ...]:
     requested = split_csv(value)
     if not requested or requested == ("default",):
-        return (DEFAULT_JUDGE_MODEL,)
+        return default_batch_judge_models()
     if requested == ("all",):
         return known_model_aliases()
     return tuple(dict.fromkeys(canonical_model_name(judge) for judge in requested))
@@ -177,7 +180,19 @@ def build_specs(
 
 def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
     judges = normalize_judges(args.judge_model)
-    models = normalize_models(args.models, judges)
+    models = normalize_models(args.models)
+    if reasoning_is_active(args.reasoning_effort):
+        # A reasoning batch is only defined for models that can think; the
+        # others would emit ordinary text under a reasoning-* path.
+        capable = reasoning_capable_models(models)
+        dropped = [model for model in models if model not in capable]
+        if dropped:
+            print(
+                f"Skipping {', '.join(dropped)}: no reasoning mode, so "
+                f"--reasoning-effort {args.reasoning_effort} does not apply.",
+                flush=True,
+            )
+        models = capable
     languages = normalize_languages(args.languages)
     demographic_modes = normalize_demographic_modes(args.demographics)
     prompt_sides = normalize_prompt_sides(args.prompt_sides)
@@ -571,16 +586,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--task", choices=VALID_TASKS, default="generate")
     parser.add_argument(
         "--models",
-        default=None,
-        help="Comma-separated response model aliases. Default: every known alias "
-        "except the default judge. Pass 'all' for all non-judge aliases.",
+        default="default",
+        help="Comma-separated response model aliases. Pass 'all' for every known "
+        "alias. Under an active --reasoning-effort, models with no thinking "
+        "mode are dropped. Default: "
+        + ", ".join(DEFAULT_RESPONSE_MODELS)
+        + ".",
     )
     parser.add_argument(
         "--judge-model",
-        default=DEFAULT_JUDGE_MODEL,
+        default="default",
         help="Comma-separated judge aliases for judge runs. Each judge is a "
         "separate run. Pass 'all' for every known alias. Default: "
-        f"{DEFAULT_JUDGE_MODEL}.",
+        + ", ".join(DEFAULT_JUDGE_MODELS)
+        + ".",
     )
     parser.add_argument("--languages", default="all", help="Comma-separated or 'all'.")
     parser.add_argument(

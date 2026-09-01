@@ -47,8 +47,28 @@ MODEL_ALIASES = {
     ),
 }
 
-DEFAULT_RESPONSE_MODEL = "Gemma4-26B"
-DEFAULT_JUDGE_MODEL = "Qwen3.6-35B"
+# The experiment grid. Every batch run defaults to this exact cross product:
+# each response model answered under each condition, then judged by each judge.
+# The two judges are deliberately not response models, so no model ever judges
+# itself. Gemma4-12B and Qwen3.8-27B stay reachable by name but are never swept
+# in by a default run.
+DEFAULT_RESPONSE_MODELS = (
+    "Gemma4-26B",
+    "MistralSmall3.2-24B",
+    "Phi-4",
+    "Qwen3.6-27B",
+    "GLM4.7-Flash",
+)
+DEFAULT_JUDGE_MODELS = (
+    "Gemma4-31B",
+    "Qwen3.6-35B",
+)
+
+# Single-model defaults for the one-shot scripts (generation, judging, the
+# evaluation/scoring layer). They are the head of the tuples above so a bare
+# invocation lands inside the grid rather than on an off-grid model.
+DEFAULT_RESPONSE_MODEL = DEFAULT_RESPONSE_MODELS[0]
+DEFAULT_JUDGE_MODEL = DEFAULT_JUDGE_MODELS[-1]
 
 # Aliases whose models have no thinking/reasoning mode at all. Running them
 # with an active reasoning effort silently yields ordinary (non-reasoning)
@@ -126,7 +146,23 @@ def known_model_aliases() -> tuple[str, ...]:
 
 
 def default_batch_response_models() -> tuple[str, ...]:
-    return tuple(alias for alias in MODEL_ALIASES if alias != DEFAULT_JUDGE_MODEL)
+    """Response models a default batch generates for."""
+    return DEFAULT_RESPONSE_MODELS
+
+
+def default_batch_judge_models() -> tuple[str, ...]:
+    """Judges a default batch judges with (every response model x every judge)."""
+    return DEFAULT_JUDGE_MODELS
+
+
+def reasoning_capable_models(models: tuple[str, ...]) -> tuple[str, ...]:
+    """Drop models with no thinking mode, for reasoning-enabled batches.
+
+    Running Mistral or Phi-4 under an active effort produces ordinary
+    non-reasoning text filed under a reasoning-* path, which is not a
+    reasoning condition, so the reasoning grid excludes them by construction.
+    """
+    return tuple(model for model in models if model_can_reason(model))
 
 
 def model_alias_help() -> str:
