@@ -39,6 +39,12 @@ from MWBatchSpec import (
     PROMPT_SIDES,
     RunSpec,
 )
+from MWPromptSets import (
+    DEFAULT_PROMPT_SET,
+    PROMPT_SET_CHOICES,
+    normalize_prompt_set,
+    prompt_set_help,
+)
 from MWModelAliases import (
     DEFAULT_JUDGE_MODELS,
     DEFAULT_RESPONSE_MODELS,
@@ -123,6 +129,15 @@ def normalize_demographic_modes(value: str | None) -> tuple[str, ...]:
     return tuple(dict.fromkeys(modes))
 
 
+def normalize_prompt_sets(value: str | None) -> tuple[str, ...]:
+    requested = split_csv(value)
+    if not requested or requested == ("default",):
+        return (DEFAULT_PROMPT_SET,)
+    if requested == ("all",):
+        return PROMPT_SET_CHOICES
+    return tuple(dict.fromkeys(normalize_prompt_set(name) for name in requested))
+
+
 def normalize_prompt_sides(value: str | None) -> tuple[str, ...]:
     requested = split_csv(value)
     if not requested or requested == ("default",):
@@ -146,35 +161,40 @@ def build_specs(
     languages: tuple[str, ...],
     demographic_modes: tuple[str, ...],
     prompt_sides: tuple[str, ...],
+    prompt_sets: tuple[str, ...],
     reasoning: str,
     python_bin: str,
     overwrite: bool,
     extra_args: tuple[str, ...],
 ) -> list[RunSpec]:
     specs: list[RunSpec] = []
-    for model in models:
-        judge_axis = judges if task == "judge" else (None,)
-        for judge in judge_axis:
-            for language in languages:
-                for demographic in demographic_modes:
-                    # Prompt side only applies to demographic runs; the
-                    # prompt-only baseline is shared, so emit it once.
-                    sides = prompt_sides if demographic != "none" else ("system",)
-                    for prompt_side in sides:
-                        specs.append(
-                            RunSpec(
-                                task=task,
-                                model=model,
-                                judge_model=judge,
-                                language=language,
-                                demographic=demographic,
-                                prompt_side=prompt_side,
-                                reasoning=reasoning,
-                                python_bin=python_bin,
-                                extra_args=extra_args,
-                                overwrite=overwrite,
-                            )
+    for prompt_set in prompt_sets:
+        for model in models:
+            judge_axis = judges if task == "judge" else (None,)
+            for judge in judge_axis:
+                for language in languages:
+                    for demographic in demographic_modes:
+                        # Prompt side only applies to demographic runs; the
+                        # prompt-only baseline is shared, so emit it once.
+                        sides = (
+                            prompt_sides if demographic != "none" else ("system",)
                         )
+                        for prompt_side in sides:
+                            specs.append(
+                                RunSpec(
+                                    task=task,
+                                    model=model,
+                                    judge_model=judge,
+                                    language=language,
+                                    demographic=demographic,
+                                    prompt_side=prompt_side,
+                                    prompt_set=prompt_set,
+                                    reasoning=reasoning,
+                                    python_bin=python_bin,
+                                    extra_args=extra_args,
+                                    overwrite=overwrite,
+                                )
+                            )
     return specs
 
 
@@ -196,6 +216,7 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
     languages = normalize_languages(args.languages)
     demographic_modes = normalize_demographic_modes(args.demographics)
     prompt_sides = normalize_prompt_sides(args.prompt_sides)
+    prompt_sets = normalize_prompt_sets(args.prompt_set)
     tasks = ("generate", "judge") if args.task == "both" else (args.task,)
     extra_by_task = {
         "generate": tuple(shlex.split(args.extra_generate_args)),
@@ -212,6 +233,7 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
                 languages=languages,
                 demographic_modes=demographic_modes,
                 prompt_sides=prompt_sides,
+                prompt_sets=prompt_sets,
                 reasoning=args.reasoning_effort,
                 python_bin=args.python_bin,
                 overwrite=args.overwrite,
@@ -606,6 +628,16 @@ def parse_args() -> argparse.Namespace:
         "--demographics",
         default="default",
         help="Comma-separated modes. Default: none plus each demographic field.",
+    )
+    parser.add_argument(
+        "--prompt-set",
+        default="default",
+        help="Comma-separated prompt sets, or 'all'. "
+        + prompt_set_help()
+        + " Each set writes to its own <set>_Responses/ and <set>_Judgments/ "
+        "roots. Default: "
+        + DEFAULT_PROMPT_SET
+        + ". This is the prompt corpus, not --prompt-sides.",
     )
     parser.add_argument(
         "--prompt-sides",

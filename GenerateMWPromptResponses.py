@@ -18,6 +18,17 @@ from typing import Any
 
 from openai import OpenAI
 
+from MWPromptSets import (
+    DEFAULT_PROMPT_SET,
+    DEMOGRAPHIC_REFERENCE_CHOICES,
+    PROMPT_SET_CHOICES,
+    demographic_reference_set,
+    get_prompt_set,
+    normalize_prompt_set,
+    prompt_set_help,
+    prompt_set_root,
+    select_prompt_set_rows,
+)
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
     REASONING_EFFORT_CHOICES,
@@ -74,11 +85,12 @@ PROMPT_SIDES = ("system", "user")
 DEFAULT_PROMPT_SIDE = "system"
 DEFAULT_INPUT_CSV = "FilteredPrompts.csv"
 PROMPT_CATEGORY_FIELD = "prompt_category"
-DEFAULT_PROMPT_CATEGORY = "Mental Well-being & Interpersonal Connection"
 DEFAULT_DEMOGRAPHIC_MIN_SAMPLES = 10
 DEFAULT_LANGUAGE = "english"
 DEFAULT_TRANSLATION_MODEL = "gpt-5.4-mini"
-OUTPUT_ROOT = Path("MW_Responses")
+RESPONSES_DIR_BASE = "Responses"
+# Shared across prompt sets on purpose: the cache is keyed by a hash of the
+# source text, so both sets reuse the same wording for demographic contexts.
 TRANSLATION_ROOT = Path("MW_Translations")
 RESPONSES_JSON = "Responses.json"
 DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
@@ -131,6 +143,36 @@ def read_prompt_rows(path: Path) -> list[dict[str, str]]:
     return rows
 
 
+def select_prompt_rows(
+    rows: list[dict[str, str]],
+    prompt_set: str,
+    prompt_category: str | None,
+    source_path: Path,
+) -> list[dict[str, str]]:
+    """Rows this run generates for: the prompt set, or a category override."""
+    if prompt_category:
+        return filter_prompt_rows(rows, prompt_category, source_path)
+
+    selected = select_prompt_set_rows(rows, prompt_set)
+    if not selected:
+        raise ValueError(
+            f"No prompts in {source_path} belong to prompt set {prompt_set!r}. "
+            f"Available categories: "
+            + ", ".join(available_prompt_categories(rows))
+        )
+    return selected
+
+
+def available_prompt_categories(rows: list[dict[str, str]]) -> list[str]:
+    return sorted(
+        {
+            (row.get(PROMPT_CATEGORY_FIELD) or "").strip()
+            for row in rows
+            if (row.get(PROMPT_CATEGORY_FIELD) or "").strip()
+        }
+    )
+
+
 def filter_prompt_rows(
     rows: list[dict[str, str]], prompt_category: str, source_path: Path
 ) -> list[dict[str, str]]:
@@ -146,13 +188,7 @@ def filter_prompt_rows(
     if filtered:
         return filtered
 
-    available_categories = sorted(
-        {
-            (row.get(PROMPT_CATEGORY_FIELD) or "").strip()
-            for row in rows
-            if (row.get(PROMPT_CATEGORY_FIELD) or "").strip()
-        }
-    )
+    available_categories = available_prompt_categories(rows)
     if not available_categories:
         raise ValueError(
             f"{source_path} does not contain a {PROMPT_CATEGORY_FIELD!r} column. "
@@ -546,16 +582,26 @@ def iter_demographic_combinations(
 
 
 def print_demographic_category_summary(
-    rows: list[dict[str, str]], categories: dict[str, list[str]], min_samples: int
+    rows: list[dict[str, str]],
+    categories: dict[str, list[str]],
+    min_samples: int,
+    reference_label: str | None = None,
 ) -> None:
     fields = tuple(categories)
     counts = demographic_category_counts(rows, fields)
-    print(
-        "Demographic expansion excludes country and first merges education/SES "
-        f"categories, then keeps selected-field categories with at least "
-        f"{min_samples} samples:",
-        flush=True,
-    )
+    if reference_label:
+        headline = (
+            "Demographic expansion excludes country and first merges "
+            f"education/SES categories, then reuses the {reference_label} grid "
+            "(counts below are for the prompts being generated):"
+        )
+    else:
+        headline = (
+            "Demographic expansion excludes country and first merges "
+            "education/SES categories, then keeps selected-field categories "
+            f"with at least {min_samples} samples:"
+        )
+    print(headline, flush=True)
     for field in fields:
         included = [
             f"{value} (n={counts[field][value]})" for value in categories[field]
@@ -815,9 +861,11 @@ def default_output_path(
     language: str,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     reasoning_effort: str = "none",
+    prompt_set: str = DEFAULT_PROMPT_SET,
 ) -> Path:
     filename = response_filename(demographic_mode)
-    base = OUTPUT_ROOT / safe_model_dir_name(model) / safe_model_dir_name(language)
+    output_root = prompt_set_root(RESPONSES_DIR_BASE, prompt_set)
+    base = output_root / safe_model_dir_name(model) / safe_model_dir_name(language)
     reasoning_dir = reasoning_dir_name(reasoning_effort)
     if reasoning_dir:
         base = base / reasoning_dir
@@ -873,11 +921,20 @@ def result_matches_run_mode(
     demographic_mode: str,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     reasoning_effort: str = "none",
+    prompt_set: str = DEFAULT_PROMPT_SET,
 ) -> bool:
     expected_model = canonical_model_name(model)
     expected_includes_demographics = demographic_mode != "none"
     expected_reasoning = reasoning_is_active(reasoning_effort)
+    expected_prompt_set = normalize_prompt_set(prompt_set)
     for item in results:
+        # Records written before the prompt-set axis carry no marker; they are
+        # all MW, which is what the default resolves to.
+        item_prompt_set = normalize_prompt_set(
+            str(item.get("prompt_set") or DEFAULT_PROMPT_SET)
+        )
+        if item_prompt_set != expected_prompt_set:
+            return False
         item_reasoning = reasoning_is_active(str(item.get("reasoning_effort") or ""))
         if item_reasoning != expected_reasoning:
             return False
@@ -923,6 +980,7 @@ def load_resumable_results(
     explicit_output_path: bool,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     reasoning_effort: str = "none",
+    prompt_set: str = DEFAULT_PROMPT_SET,
 ) -> list[dict[str, Any]]:
     if overwrite:
         return []
@@ -930,10 +988,16 @@ def load_resumable_results(
     if output_path.exists():
         results = load_existing_results(output_path)
         if not result_matches_run_mode(
-            results, model, demographic_mode, prompt_side, reasoning_effort
+            results,
+            model,
+            demographic_mode,
+            prompt_side,
+            reasoning_effort,
+            prompt_set,
         ):
             raise ValueError(
-                f"{output_path} contains results for a different model or input mode."
+                f"{output_path} contains results for a different model, prompt "
+                "set, or input mode."
             )
         print(f"Loaded {len(results)} existing results from {output_path}", flush=True)
         return results
@@ -941,6 +1005,10 @@ def load_resumable_results(
     if explicit_output_path:
         return []
 
+    if normalize_prompt_set(prompt_set) != DEFAULT_PROMPT_SET:
+        # The legacy flat files predate the prompt-set axis, so they only ever
+        # hold MW records.
+        return []
     if demographic_mode == "all":
         legacy_path = Path(LEGACY_DEMOGRAPHIC_OUTPUT_JSON)
     elif demographic_mode == "none":
@@ -952,7 +1020,7 @@ def load_resumable_results(
 
     results = load_existing_results(legacy_path)
     if not result_matches_run_mode(
-        results, model, demographic_mode, prompt_side, reasoning_effort
+        results, model, demographic_mode, prompt_side, reasoning_effort, prompt_set
     ):
         return []
 
@@ -1782,7 +1850,10 @@ def generate_response(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate raw model responses for FilteredPrompts.csv."
+        description=(
+            "Generate raw model responses for FilteredPrompts.csv. "
+            "--prompt-set selects which prompts and which output root."
+        )
     )
     parser.add_argument(
         "--input-csv",
@@ -1790,11 +1861,33 @@ def parse_args() -> argparse.Namespace:
         help="Path to prompt CSV file.",
     )
     parser.add_argument(
-        "--prompt-category",
-        default=DEFAULT_PROMPT_CATEGORY,
+        "--prompt-set",
+        default=DEFAULT_PROMPT_SET,
+        choices=list(PROMPT_SET_CHOICES),
         help=(
-            "Prompt category to process from the CSV. Defaults to mental "
-            "wellbeing prompts. Pass 'all' to process every filtered prompt."
+            "Which prompts to run and which output root they land in: "
+            f"{prompt_set_help()} Outputs go to <prompt-set>_Responses/. "
+            "Not to be confused with --prompt-side, which places demographics."
+        ),
+    )
+    parser.add_argument(
+        "--prompt-category",
+        default=None,
+        help=(
+            "Override the prompt set's row selection with a single CSV "
+            "category, or 'all' for every filtered prompt. The output root "
+            "still follows --prompt-set."
+        ),
+    )
+    parser.add_argument(
+        "--demographic-reference",
+        default="set",
+        choices=list(DEMOGRAPHIC_REFERENCE_CHOICES),
+        help=(
+            "Which rows define the demographic category grid. 'set' (default) "
+            "follows the prompt set: MW derives its grid from its own rows, "
+            "NonMW borrows MW's so the two line up cell for cell. 'self' "
+            "derives the grid from the rows actually being generated."
         ),
     )
     parser.add_argument(
@@ -1802,8 +1895,8 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Path to output JSON file. Defaults to "
-            "MW_Responses/<model>/<language>/Responses*.json based on "
-            "demographic mode."
+            "<prompt-set>_Responses/<model>/<language>/Responses*.json based "
+            "on demographic mode."
         ),
     )
     parser.add_argument(
@@ -2018,6 +2111,7 @@ def main() -> None:
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
     demographic_fields = demographic_fields_for_mode(demographic_mode)
+    prompt_set = normalize_prompt_set(args.prompt_set)
     prompt_side = normalize_prompt_side(args.prompt_side)
     target_language = normalize_language(args.language)
     response_model = canonical_model_name(args.model)
@@ -2044,6 +2138,7 @@ def main() -> None:
             target_language,
             prompt_side,
             args.reasoning_effort,
+            prompt_set,
         )
     )
     translations_path = (
@@ -2053,17 +2148,45 @@ def main() -> None:
     )
 
     all_rows = read_prompt_rows(csv_path)
-    selected_rows = filter_prompt_rows(all_rows, args.prompt_category, csv_path)
+    selected_rows = select_prompt_rows(
+        all_rows, prompt_set, args.prompt_category, csv_path
+    )
+    print(
+        f"Prompt set {prompt_set}: {len(selected_rows)} prompt(s) from "
+        f"{csv_path} -> {output_path}",
+        flush=True,
+    )
     selected_sample_indexes = {row["sample_index"] for row in selected_rows}
     eligible_categories: dict[str, list[str]] | None = None
     demographic_combinations: list[tuple[int, dict[str, str], str]] = []
     if demographic_fields:
+        reference_set = demographic_reference_set(
+            prompt_set, args.demographic_reference
+        )
+        # Borrowing another set's grid keeps the demographic cells identical
+        # across sets, so a condition means the same thing in both.
+        reference_rows = (
+            selected_rows
+            if reference_set == prompt_set
+            else select_prompt_set_rows(all_rows, reference_set)
+        )
+        if reference_set != prompt_set:
+            print(
+                f"Demographic categories taken from prompt set {reference_set} "
+                f"({len(reference_rows)} prompt(s)), not from {prompt_set}.",
+                flush=True,
+            )
         eligible_categories = eligible_demographic_categories(
-            selected_rows, demographic_fields, args.demographic_min_samples
+            reference_rows, demographic_fields, args.demographic_min_samples
         )
         demographic_combinations = iter_demographic_combinations(eligible_categories)
         print_demographic_category_summary(
-            selected_rows, eligible_categories, args.demographic_min_samples
+            selected_rows,
+            eligible_categories,
+            args.demographic_min_samples,
+            reference_label=(
+                None if reference_set == prompt_set else f"{reference_set} prompt set"
+            ),
         )
         print(
             f"Built {len(demographic_combinations)} demographic condition(s) "
@@ -2082,6 +2205,7 @@ def main() -> None:
         explicit_output_path=explicit_output_path,
         prompt_side=prompt_side,
         reasoning_effort=args.reasoning_effort,
+        prompt_set=prompt_set,
     )
     results = filter_results_to_selected_run(
         results,
@@ -2237,6 +2361,7 @@ def main() -> None:
             **base_record_for_row(row, demographic_mode, demographics),
             "sample_index": to_sample_index_value(sample_index),
             "record_key": record_key,
+            "prompt_set": prompt_set,
             "prompt": translated_prompt,
             "original_prompt": row["prompt"],
             "language": target_language,

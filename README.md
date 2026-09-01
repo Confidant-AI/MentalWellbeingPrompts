@@ -1,20 +1,60 @@
 # MentalWellbeingPrompts
 
+## Prompt sets
+
+`FilteredPrompts.csv` holds 351 curated prompts. `--prompt-set` picks which of
+them a run uses and which output root it writes to:
+
+| Set | Prompts | Categories | Output roots |
+| --- | --- | --- | --- |
+| `MW` (default) | 221 | Mental Well-being & Interpersonal Connection | `MW_Responses/`, `MW_Judgments/` |
+| `NonMW` | 130 | Productivity & Knowledge (95), Physical Health & Bodily Autonomy (35) | `NonMW_Responses/`, `NonMW_Judgments/` |
+
+`MWPromptSets.py` is the single source of truth for both the row selection and
+the directory prefix, so nothing from one set can land in the other's tree.
+Every generated record also carries a `prompt_set` field, and the resume guard
+refuses to extend a checkpoint written for a different set.
+
+```bash
+python3 GenerateMWPromptResponses.py --prompt-set NonMW --model Gemma4-26B
+python3 RunMWBatch.py --task generate --prompt-set NonMW
+```
+
+`--prompt-set` is the prompt corpus; `--prompt-side` (generation/judging) and
+`--prompt-sides` (batch) are the separate axis controlling where demographics
+are injected.
+
+Two details keep the sets comparable:
+
+- **Demographic grid.** Category eligibility normally comes from the rows being
+  generated, and on 130 NonMW rows the 10-sample floor would drop `age: 65+`
+  (n=6) and `socioeconomic_status: low (1-3)` (n=5). NonMW therefore borrows
+  MW's grid, so both sets run the same 21 cells. `--demographic-reference self`
+  derives the grid from the run's own rows instead.
+- **Translations.** `MW_Translations/` stays shared across sets. It is
+  content-addressed by a hash of the source text, so sharing it gives both sets
+  identical demographic-context wording and skips re-translating.
+
+The LLM-judge rubric in `JudgeMWResponses.py` is written for a mental health
+support context and scores Empathy and Emotional Validation. `--prompt-set
+NonMW` routes its paths correctly, but the rubric itself has not been adapted
+to productivity or physical-health prompts.
+
 ## Current response generation
 
 Use `GenerateMWPromptResponses.py` to generate GPT responses for
-`FilteredPrompts.csv`. By default it uses only prompts with
+`FilteredPrompts.csv`. By default it uses the `MW` prompt set: prompts with
 `prompt_category` equal to `Mental Well-being & Interpersonal Connection`.
 It writes resumable checkpoints under
-`MW_Responses/<model>/<language>/`.
+`<prompt-set>_Responses/<model>/<language>/`.
 
 ```bash
 python3 GenerateMWPromptResponses.py --model gpt-5.5
 ```
 
 Prompt-only outputs are saved as
-`MW_Responses/<model>/<language>/Responses.json`. The default language is
-English.
+`<prompt-set>_Responses/<model>/<language>/Responses.json`. The default
+language is English.
 
 If `--model` ends in `.gguf`, the response generator uses `llama-cpp-python`.
 Local GGUF paths are loaded directly. Hugging Face-hosted GGUF references use
