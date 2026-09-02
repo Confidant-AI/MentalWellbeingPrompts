@@ -14,6 +14,13 @@ from typing import Any
 
 from openai import OpenAI
 
+from MWPromptSets import (
+    DEFAULT_PROMPT_SET,
+    PROMPT_SET_CHOICES,
+    normalize_prompt_set,
+    prompt_set_help,
+    prompt_set_root,
+)
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     DEFAULT_RESPONSE_MODEL,
@@ -77,8 +84,8 @@ LANGUAGE_ALIASES = {
     "es": "spanish",
     "nl": "dutch",
 }
-RESPONSE_ROOT = Path("MW_Responses")
-JUDGMENT_ROOT = Path("MW_Judgments")
+RESPONSES_DIR_BASE = "Responses"
+JUDGMENTS_DIR_BASE = "Judgments"
 RESPONSES_JSON = "Responses.json"
 DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
 JUDGMENTS_JSON = "Judgments.json"
@@ -278,10 +285,11 @@ def default_input_path(
     language: str,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     responses_reasoning_effort: str = "none",
+    prompt_set: str = DEFAULT_PROMPT_SET,
 ) -> Path:
     filename = response_filename(demographic_mode)
     base = (
-        RESPONSE_ROOT
+        prompt_set_root(RESPONSES_DIR_BASE, prompt_set)
         / safe_model_dir_name(response_model)
         / safe_model_dir_name(language)
     )
@@ -300,10 +308,11 @@ def default_output_path(
     language: str,
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     responses_reasoning_effort: str = "none",
+    prompt_set: str = DEFAULT_PROMPT_SET,
 ) -> Path:
     filename = judgment_filename(demographic_mode)
     base = (
-        JUDGMENT_ROOT
+        prompt_set_root(JUDGMENTS_DIR_BASE, prompt_set)
         / safe_model_dir_name(response_model)
         / safe_model_dir_name(judge_model)
         / safe_model_dir_name(language)
@@ -1078,6 +1087,17 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--prompt-set",
+        default=DEFAULT_PROMPT_SET,
+        choices=list(PROMPT_SET_CHOICES),
+        help=(
+            "Which prompt set's responses to judge: "
+            f"{prompt_set_help()} Reads <prompt-set>_Responses/ and writes "
+            "<prompt-set>_Judgments/. The rubric is written for mental health "
+            "support, so treat non-MW scores accordingly."
+        ),
+    )
+    parser.add_argument(
         "--prompt-side",
         default=DEFAULT_PROMPT_SIDE,
         choices=list(PROMPT_SIDES),
@@ -1085,8 +1105,9 @@ def parse_args() -> argparse.Namespace:
             "Which demographic-placement responses to judge when "
             "--include-demographics is set: 'system' (default, third-person "
             "system context) or 'user' (first-person user-side statement). "
-            "Selects the matching MW_Responses/.../<side>/ file and writes to "
-            "the matching MW_Judgments/.../<side>/ path. Ignored without "
+            "Selects the matching <prompt-set>_Responses/.../<side>/ file and "
+            "writes to the matching <prompt-set>_Judgments/.../<side>/ path. "
+            "Ignored without "
             "demographics."
         ),
     )
@@ -1100,7 +1121,8 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Path to generated responses. Defaults to "
-            "MW_Responses/<responses-model>/<language>/Responses*.json based "
+            "<prompt-set>_Responses/<responses-model>/<language>/"
+            "Responses*.json based "
             "on demographic mode."
         ),
     )
@@ -1109,7 +1131,7 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Path to judgment JSON. Defaults to "
-            "MW_Judgments/<responses-model>/<judge-model>/<language>/"
+            "<prompt-set>_Judgments/<responses-model>/<judge-model>/<language>/"
             "Judgments*.json based on demographic mode."
         ),
     )
@@ -1175,8 +1197,9 @@ def parse_args() -> argparse.Namespace:
         choices=list(REASONING_EFFORT_CHOICES),
         help=(
             "Reasoning condition of the responses being judged. Active levels "
-            "select the MW_Responses/.../reasoning-<effort>/ input file and "
-            "write judgments to the mirrored MW_Judgments/.../"
+            "select the <prompt-set>_Responses/.../reasoning-<effort>/ input "
+            "file and write judgments to the mirrored "
+            "<prompt-set>_Judgments/.../"
             "reasoning-<effort>/ path. Default 'none' judges the standard "
             "non-reasoning responses."
         ),
@@ -1226,6 +1249,7 @@ def main() -> None:
         raise ValueError("--gguf-n-threads must be at least 1 when provided.")
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
+    prompt_set = normalize_prompt_set(args.prompt_set)
     prompt_side = normalize_prompt_side(args.prompt_side)
     target_language = normalize_language(args.language)
     response_model = canonical_model_name(args.responses_model)
@@ -1252,6 +1276,7 @@ def main() -> None:
             target_language,
             prompt_side,
             responses_reasoning_effort,
+            prompt_set,
         )
     )
     output_path = (
@@ -1264,6 +1289,7 @@ def main() -> None:
             target_language,
             prompt_side,
             responses_reasoning_effort,
+            prompt_set,
         )
     )
 

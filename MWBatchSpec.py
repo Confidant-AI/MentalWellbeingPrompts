@@ -19,6 +19,11 @@ from MWModelAliases import (
     reasoning_is_active,
     safe_model_dir_name,
 )
+from MWPromptSets import (
+    DEFAULT_PROMPT_SET,
+    normalize_prompt_set,
+    prompt_set_root,
+)
 
 
 LANGUAGES = ("english", "french", "german", "italian", "spanish", "dutch")
@@ -67,6 +72,7 @@ class RunSpec:
     python_bin: str = DEFAULT_PYTHON_BIN
     judge_model: str | None = None
     prompt_side: str = "system"
+    prompt_set: str = DEFAULT_PROMPT_SET
     reasoning: str = "none"
     extra_args: tuple[str, ...] = ()
     overwrite: bool = False
@@ -74,6 +80,10 @@ class RunSpec:
     @property
     def effective_judge(self) -> str:
         return self.judge_model or DEFAULT_JUDGE_MODEL
+
+    @property
+    def effective_prompt_set(self) -> str:
+        return normalize_prompt_set(self.prompt_set)
 
     @property
     def includes_demographics(self) -> bool:
@@ -91,9 +101,15 @@ class RunSpec:
         judges never collide. The prompt side is part of the identity for
         demographic runs, so system/user placements never collide. Reasoning
         runs get their own segment so they never collide with the
-        non-reasoning grid (whose run ids stay unchanged).
+        non-reasoning grid (whose run ids stay unchanged). A non-MW prompt
+        set gets its own segment for the same reason.
         """
-        parts = ["run", self.task, safe_model_dir_name(self.model)]
+        parts = ["run", self.task]
+        if self.effective_prompt_set != DEFAULT_PROMPT_SET:
+            # The MW grid keeps its historical run ids; every other prompt set
+            # gets its own segment so progress.json and logs never collide.
+            parts.append(safe_model_dir_name(self.effective_prompt_set))
+        parts.append(safe_model_dir_name(self.model))
         if self.task == "judge":
             parts.append("judge-" + safe_model_dir_name(self.effective_judge))
         parts.append(safe_model_dir_name(self.language))
@@ -132,6 +148,10 @@ class RunSpec:
         else:
             raise ValueError(f"Unsupported task: {self.task}")
 
+        if self.effective_prompt_set != DEFAULT_PROMPT_SET:
+            # Omitted for MW so its commands stay byte-identical to the ones
+            # that produced the existing results.
+            command.extend(["--prompt-set", self.effective_prompt_set])
         if self.includes_demographics:
             command.extend(["--prompt-side", self.prompt_side])
         if self.includes_reasoning:
@@ -167,7 +187,7 @@ class RunSpec:
         if self.task == "generate":
             base = (
                 workspace
-                / "MW_Responses"
+                / prompt_set_root("Responses", self.effective_prompt_set)
                 / safe_model_dir_name(self.model)
                 / safe_model_dir_name(self.language)
             )
@@ -178,7 +198,7 @@ class RunSpec:
             return base / response_filename(self.demographic)
         base = (
             workspace
-            / "MW_Judgments"
+            / prompt_set_root("Judgments", self.effective_prompt_set)
             / safe_model_dir_name(self.model)
             / safe_model_dir_name(self.effective_judge)
             / safe_model_dir_name(self.language)
@@ -199,7 +219,7 @@ class RunSpec:
             return path if path.is_absolute() else workspace / path
         base = (
             workspace
-            / "MW_Responses"
+            / prompt_set_root("Responses", self.effective_prompt_set)
             / safe_model_dir_name(self.model)
             / safe_model_dir_name(self.language)
         )
