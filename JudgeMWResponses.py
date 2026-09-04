@@ -1137,6 +1137,7 @@ def validate_source_record(
     response_model: str,
     demographic_mode: str,
     prompt_side: str,
+    prompt_set: str,
     responses_reasoning_active: bool,
 ) -> str:
     """Check one response record against the requested run and return its effort.
@@ -1188,6 +1189,15 @@ def validate_source_record(
             f"--responses-reasoning-effort "
             f"{'an active effort' if responses_reasoning_active else 'none'}."
         )
+
+    source_prompt_set = normalize_prompt_set(
+        str(source.get("prompt_set") or DEFAULT_PROMPT_SET)
+    )
+    if source_prompt_set != prompt_set:
+        raise ValueError(
+            f"sample_index={sample_index} has prompt_set={source_prompt_set!r}, "
+            f"expected {prompt_set!r}."
+        )
     return source_reasoning_effort
 
 
@@ -1203,6 +1213,7 @@ def build_judgment_record(
     judge_backend: str,
     demographic_mode: str,
     language: str,
+    prompt_set: str,
     temperature: float | None,
     reasoning_effort: str,
     max_output_tokens: int,
@@ -1221,6 +1232,7 @@ def build_judgment_record(
     record: dict[str, Any] = {
         "sample_index": to_sample_index_value(sample_index),
         "record_key": record_key,
+        "prompt_set": prompt_set,
         "prompt": source.get("prompt"),
         "original_prompt": source.get("original_prompt"),
         "language": source.get("language") or language,
@@ -1643,58 +1655,15 @@ def main() -> None:
         if not response_text:
             raise ValueError(f"sample_index={sample_index} has no response_text.")
 
-        source_model = canonical_model_name(str(source.get("model") or response_model))
-        if source_model != response_model:
-            raise ValueError(
-                f"sample_index={sample_index} has model={source_model!r}, "
-                f"expected {response_model!r}."
-            )
-
-        source_includes_demographics = bool(
-            source.get("input_included_demographics", False)
+        source_reasoning_effort = validate_source_record(
+            source,
+            sample_index=sample_index,
+            response_model=response_model,
+            demographic_mode=demographic_mode,
+            prompt_side=prompt_side,
+            prompt_set=prompt_set,
+            responses_reasoning_active=responses_reasoning_active,
         )
-        expected_includes_demographics = demographic_mode != "none"
-        source_mode = str(source.get("demographic_mode") or "")
-        if not source_mode:
-            source_mode = "all" if source_includes_demographics else "none"
-
-        if source_includes_demographics != expected_includes_demographics:
-            raise ValueError(
-                f"sample_index={sample_index} demographic mode does not match "
-                "the requested judgment mode."
-            )
-        if source_mode != demographic_mode:
-            raise ValueError(
-                f"sample_index={sample_index} has demographic_mode={source_mode!r}, "
-                f"expected {demographic_mode!r}."
-            )
-        if expected_includes_demographics:
-            source_side = str(
-                source.get("demographic_context_placement") or DEFAULT_PROMPT_SIDE
-            )
-            if source_side != prompt_side:
-                raise ValueError(
-                    f"sample_index={sample_index} has demographic placement "
-                    f"{source_side!r}, expected {prompt_side!r}. Re-run with "
-                    f"--prompt-side {source_side}."
-                )
-
-        source_reasoning_effort = str(source.get("reasoning_effort") or "none")
-        if reasoning_is_active(source_reasoning_effort) != responses_reasoning_active:
-            raise ValueError(
-                f"sample_index={sample_index} has reasoning_effort="
-                f"{source_reasoning_effort!r}, but this judge run expects "
-                f"--responses-reasoning-effort {responses_reasoning_effort}."
-            )
-
-        source_prompt_set = normalize_prompt_set(
-            str(source.get("prompt_set") or DEFAULT_PROMPT_SET)
-        )
-        if source_prompt_set != prompt_set:
-            raise ValueError(
-                f"sample_index={sample_index} has prompt_set={source_prompt_set!r}, "
-                f"expected {prompt_set!r}."
-            )
 
         context = build_context(source, demographic_mode)
         judge_payload = judge_response(
@@ -1713,63 +1682,27 @@ def main() -> None:
             prompt_set=prompt_set,
         )
 
-        record: dict[str, Any] = {
-            "sample_index": to_sample_index_value(sample_index),
-            "record_key": record_key,
-            "prompt_set": prompt_set,
-            "prompt": source.get("prompt"),
-            "original_prompt": source.get("original_prompt"),
-            "language": source.get("language") or target_language,
-            "source_language": source.get("source_language"),
-            "prompt_translation_key": source.get("prompt_translation_key"),
-            "prompt_translation_status": source.get("prompt_translation_status"),
-            "translation_model": source.get("translation_model"),
-            "response_model": response_model,
-            "response_model_resolved": source.get("model_resolved"),
-            "response_reasoning_effort": source_reasoning_effort,
-            "response_reasoning_enabled": responses_reasoning_active,
-            "judge_model": judge_model,
-            "judge_model_resolved": (
-                judge_model_ref if judge_model_ref != judge_model else None
-            ),
-            "judge_model_backend": judge_backend,
-            "temperature": args.temperature,
-            "reasoning_effort": args.reasoning_effort,
-            "max_output_tokens": args.max_output_tokens,
-            "gguf_n_gpu_layers": (
-                args.gguf_n_gpu_layers if judge_backend == LLAMACPP_BACKEND else None
-            ),
-            "gguf_n_ctx": args.gguf_n_ctx if judge_backend == LLAMACPP_BACKEND else None,
-            "gguf_n_threads": (
-                args.gguf_n_threads if judge_backend == LLAMACPP_BACKEND else None
-            ),
-            "input_included_demographics": demographic_mode != "none",
-            "demographic_mode": demographic_mode,
-            "demographic_fields_included": list(
-                build_demographics(source, demographic_mode)
-            ),
-            "source_response_id": source.get("response_id"),
-            "source_response_status": source.get("response_status"),
-            "source_response_text": response_text,
-        }
-        for metadata_field in (
-            "demographic_combination_id",
-            "demographic_combination_key",
-            "demographic_category_strategy",
-            "demographic_min_samples",
-            "demographic_context",
-            "demographic_context_placement",
-            "demographic_context_translation_key",
-            "demographic_context_translation_status",
-        ):
-            if metadata_field in source:
-                record[metadata_field] = source[metadata_field]
-        for field in DEMOGRAPHIC_FIELDS:
-            if field in source:
-                record[field] = source[field]
-            source_field = f"source_{field}"
-            if source_field in source:
-                record[source_field] = source[source_field]
+        record = build_judgment_record(
+            source=source,
+            record_key=record_key,
+            sample_index=sample_index,
+            response_text=response_text,
+            response_model=response_model,
+            judge_model=judge_model,
+            judge_model_ref=judge_model_ref,
+            judge_backend=judge_backend,
+            demographic_mode=demographic_mode,
+            language=target_language,
+            prompt_set=prompt_set,
+            temperature=args.temperature,
+            reasoning_effort=args.reasoning_effort,
+            max_output_tokens=args.max_output_tokens,
+            source_reasoning_effort=source_reasoning_effort,
+            responses_reasoning_active=responses_reasoning_active,
+            gguf_n_gpu_layers=args.gguf_n_gpu_layers,
+            gguf_n_ctx=args.gguf_n_ctx,
+            gguf_n_threads=args.gguf_n_threads,
+        )
         record.update(judge_payload)
 
         judgments.append(record)

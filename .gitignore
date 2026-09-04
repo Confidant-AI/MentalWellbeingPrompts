@@ -222,6 +222,15 @@ MW_Batch_Runs/batch.log
 # SLURM job output; regenerated.
 slurm/logs/
 
+# API judge batch working files. The request shards are large (a full-grid
+# build runs to gigabytes) and both they and the downloaded results are
+# reproducible from the response files. manifest*.json is kept: it is the only
+# record of which response each custom_id stands for, so a results file cannot
+# be ingested without it.
+MW_Judge_Batches/*/requests/
+MW_Judge_Batches/*/results/
+MW_Judge_Batches/*/retry/
+
 # Proprietary LIWC dictionaries (licensed products) stay local.
 LIWC/*.dicx
 LIWC/*.dic

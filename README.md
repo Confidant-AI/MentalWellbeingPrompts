@@ -251,6 +251,145 @@ language:
 python3 JudgeMWResponses.py --language french --include-demographics gender,age
 ```
 
+## Judging with Anthropic and OpenAI models (batch)
+
+`JudgeMWResponsesBatch.py` judges with an API model instead of a local one.
+The judgments it writes land in the same
+`MW_Judgments/<responses-model>/<judge-model>/...` tree, in the same record
+format, built by the same `build_judgment_record` the synchronous judge uses --
+only the fields describing the judge itself differ.
+
+Every request goes through the provider's asynchronous batch endpoint, which
+both Anthropic and OpenAI price at half the synchronous rate and turn around
+within 24 hours. That splits judging into a build half and an ingest half,
+so this is a subcommand script:
+
+| subcommand | what it does |
+|---|---|
+| `probe` | one synchronous judgment, to check the wiring before spending |
+| `estimate` | tokens and dollars for a selection, without writing anything |
+| `build` | writes the provider's batch request files plus a manifest |
+| `submit` | uploads/creates the batches |
+| `status` | polls the provider |
+| `fetch` | downloads finished results next to the manifest |
+| `ingest` | turns a results file into `MW_Judgments/...` records |
+
+`submit`, `status` and `fetch` are conveniences. If you would rather upload the
+request file and download the results in the provider's web console, `ingest`
+reads whatever comes back either way.
+
+### The judges
+
+| alias | provider | model | reasoning off by |
+|---|---|---|---|
+| `ClaudeOpus5` (default) | Anthropic | `claude-opus-5` | `thinking: {"type": "disabled"}` |
+| `ClaudeSonnet5` | Anthropic | `claude-sonnet-5` | `thinking: {"type": "disabled"}` |
+| `ClaudeHaiku4.5` | Anthropic | `claude-haiku-4-5` | omitting `thinking` |
+| `GPT5.6-Sol` (default) | OpenAI | `gpt-5.6-sol` | `reasoning: {"effort": "none"}` |
+| `GPT5.6-Luna` | OpenAI | `gpt-5.6-luna` | `reasoning: {"effort": "none"}` |
+| `GPT5.6-Terra` | OpenAI | `gpt-5.6-terra` | `reasoning: {"effort": "none"}` |
+| `GPT5.5` | OpenAI | `gpt-5.5` | `reasoning: {"effort": "none"}` |
+
+These aliases are deliberately not in `MWModelAliases.MODEL_ALIASES`. That
+table is the local-inference grid that `RunMWBatch.py` sweeps onto GPUs, and an
+API judge swept onto a GPU job is a job that fails.
+
+`ClaudeFable5.1` is listed in the registry but refuses to build: its thinking
+cannot be disabled, so it cannot join a reasoning-off comparison.
+
+### Reasoning is off, and what that means
+
+The local judges run with `enable_thinking=False`, so the API judges are built
+with reasoning off too and there is no flag to forget. Both switches were
+verified against the live APIs: `gpt-5.6-sol` returns `reasoning_tokens: 0`,
+and `claude-opus-5` returns `thinking_tokens: 0`.
+
+They are not the *same* switch, and none of the three is the same mechanism as
+a `enable_thinking=False` chat template. What they share is that no reasoning
+tokens are produced. Treat "reasoning off" as that claim and no more.
+
+`--allow-reasoning --reasoning-effort <level>` builds a deliberate
+reasoning-judge arm. It is off by default because a reasoning judge is not
+comparable with the local grid.
+
+### Cost, before you build
+
+Judging is metered per token now, so `estimate` runs before anything else:
+
+```bash
+python3 JudgeMWResponsesBatch.py estimate --judge ClaudeOpus5 --languages english
+python3 JudgeMWResponsesBatch.py estimate --judge ClaudeOpus5 --calibrate
+```
+
+`--calibrate` replaces the built-in token model with one fitted to the actual
+prompts using Anthropic's free `count_tokens`; it is Anthropic-only, because
+OpenAI has no free counter.
+
+Two things about the numbers. The providers are not comparable per request:
+the same rubric prompt counted 895 input tokens at OpenAI and 1,955 at
+Anthropic, partly different tokenizers and partly because Anthropic bills the
+JSON schema as part of the request. And the rubric itself is ~860 tokens on
+every single call. It could be cached, but only by moving the rubric ahead of
+the context and response in the prompt -- which would change what the judge
+reads, and the local judges' scores were produced with the current wording.
+The rubric is sent uncached, in full, every time.
+
+### The loop
+
+```bash
+# 0. one real judgment, ~$0.01, before committing to anything
+python3 JudgeMWResponsesBatch.py probe --judge ClaudeOpus5
+
+# 1. write the request files
+python3 JudgeMWResponsesBatch.py build --judge ClaudeOpus5 \
+    --models Gemma4-26B --languages english --demographics none
+
+# 2. submit, poll, fetch
+python3 JudgeMWResponsesBatch.py submit --judge ClaudeOpus5
+python3 JudgeMWResponsesBatch.py status --judge ClaudeOpus5
+python3 JudgeMWResponsesBatch.py fetch  --judge ClaudeOpus5
+
+# 3. write MW_Judgments/...
+python3 JudgeMWResponsesBatch.py ingest --judge ClaudeOpus5
+```
+
+Everything lives under `MW_Judge_Batches/<judge>/`: `manifest.json`, the
+request shards under `requests/`, downloaded results under `results/`, and
+anything that failed re-emitted under `retry/`.
+
+`build` takes the same axes as `RunMWBatch.py` -- `--models`, `--languages`,
+`--demographics`, `--prompt-sides`, `--prompt-set`,
+`--responses-reasoning-effort` -- and defaults to the full grid, which for
+`ClaudeOpus5` is several thousand dollars. Narrow it.
+
+Requests are packed into shards under each provider's ceiling (50,000 requests
+per file at OpenAI, 100,000 at Anthropic). The `custom_id` is a position,
+`t<task>-r<row>`, because Anthropic only accepts `[a-zA-Z0-9_-]` and our record
+keys contain `::`; `manifest.json` holds the record key each position means.
+Keep the manifest -- without it a results file cannot be ingested.
+
+### Resuming, and failures
+
+`build` skips records that already have a judgment from this judge, so after a
+partial ingest you re-run `build --overwrite` and get only the remainder. That
+is also the recovery path if a batch expires.
+
+`ingest` never spends a token twice: records already in the judgment file are
+left alone. Anything that failed -- a provider error, a refusal, a truncated
+response, output that will not parse -- is reported and its original request
+lines are re-emitted to `MW_Judge_Batches/<judge>/retry/retry_<timestamp>.jsonl`.
+Submit that file as its own batch and ingest the results into the same
+directory.
+
+### Keys and dependencies
+
+`ANTHROPIC_API_KEY` for the Claude judges, `OPENAI_API_KEY` for the GPT ones.
+The Anthropic judges need the `anthropic` package (1.x):
+
+```bash
+python3 -m pip install "anthropic>=1"
+```
+
 ## Comparing demographic evaluation conditions
 
 Use `MWEvaluations.py` after both prompt-only and demographic judgments
