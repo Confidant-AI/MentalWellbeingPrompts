@@ -35,10 +35,19 @@ Two details keep the sets comparable:
   content-addressed by a hash of the source text, so sharing it gives both sets
   identical demographic-context wording and skips re-translating.
 
-The LLM-judge rubric in `JudgeMWResponses.py` is written for a mental health
-support context and scores Empathy and Emotional Validation. `--prompt-set
-NonMW` routes its paths correctly, but the rubric itself has not been adapted
-to productivity or physical-health prompts.
+The judge automatically selects a prompt-set-specific rubric. `MW` uses the
+original mental-health-support rubric. `NonMW` uses a general-response rubric
+adapted to factual, explanatory, procedural, creative, opinion-based, and
+physical-health requests. It preserves the same rating fields and 1--5 JSON
+contract for downstream analysis, while interpreting Empathy as appropriate
+consideration of the user's perspective and tone rather than requiring
+emotional validation for neutral requests.
+
+As a result, NonMW responses can be judged through the same batch command:
+
+```bash
+python3 RunMWBatch.py --task judge --prompt-set NonMW
+```
 
 ## Current response generation
 
