@@ -59,7 +59,6 @@ DEFAULT_RESPONSE_MODELS = (
     "GLM4.7-Flash",
 )
 DEFAULT_JUDGE_MODELS = (
-    "Gemma4-31B",
     "Qwen3.6-35B",
 )
 
