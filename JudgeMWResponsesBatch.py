@@ -623,6 +623,17 @@ def print_estimate(
     output_tokens = int(requests * model["output_tokens"])
 
     print(flush=True)
+    if not judge.can_disable_reasoning:
+        # The output-tokens figure is a reasoning-off measurement, so for a
+        # model that always reasons it is a floor and nothing more: reasoning
+        # tokens bill at the output rate and are not counted below.
+        print(
+            f"WARNING: {judge.alias} cannot run with reasoning off "
+            f"({judge.note}). The cost below counts {int(model['output_tokens'])} "
+            "output tokens per judgment and no reasoning tokens, so it is a "
+            "floor, not an estimate. Reasoning tokens bill at the output rate.",
+            flush=True,
+        )
     print(
         f"Estimated tokens: {input_tokens:,} in / {output_tokens:,} out "
         f"across {requests:,} requests",

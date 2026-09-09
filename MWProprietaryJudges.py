@@ -183,6 +183,11 @@ PROPRIETARY_JUDGES: dict[str, ProprietaryJudge] = {
         provider=OPENAI_PROVIDER,
         model_id="gpt-5.6-sol",
         reasoning_off=EFFORT_NONE,
+        # Promotional pricing, held at least through 2026-11-21. It reverts to
+        # an unpublished list price after that, so a quote built on these
+        # numbers has an expiry date.
+        list_input_per_mtok=4.00,
+        list_output_per_mtok=20.00,
         accepts_temperature=True,
         note="Default OpenAI judge.",
     ),
@@ -191,6 +196,8 @@ PROPRIETARY_JUDGES: dict[str, ProprietaryJudge] = {
         provider=OPENAI_PROVIDER,
         model_id="gpt-5.6-luna",
         reasoning_off=EFFORT_NONE,
+        list_input_per_mtok=0.20,
+        list_output_per_mtok=1.20,
         accepts_temperature=True,
     ),
     "GPT5.6-Terra": ProprietaryJudge(
@@ -198,7 +205,22 @@ PROPRIETARY_JUDGES: dict[str, ProprietaryJudge] = {
         provider=OPENAI_PROVIDER,
         model_id="gpt-5.6-terra",
         reasoning_off=EFFORT_NONE,
+        list_input_per_mtok=2.00,
+        list_output_per_mtok=12.00,
         accepts_temperature=True,
+    ),
+    "GPT6-Astra": ProprietaryJudge(
+        alias="GPT6-Astra",
+        provider=OPENAI_PROVIDER,
+        model_id="gpt-6-astra",
+        # reasoning.effort takes low, medium, high, xhigh and max. There is no
+        # "none", so the reasoning-off grid is closed to this model and the
+        # refusal belongs here rather than in a 400 from the API.
+        reasoning_off=ALWAYS_ON,
+        list_input_per_mtok=10.00,
+        list_output_per_mtok=50.00,
+        accepts_temperature=True,
+        note="Cannot judge with reasoning off -- effort has no 'none' setting.",
     ),
     "GPT5.5": ProprietaryJudge(
         alias="GPT5.5",
@@ -225,6 +247,9 @@ _ALIAS_LOOKUP = {
     "gpt5.6-sol": "GPT5.6-Sol",
     "gpt-5.6-sol": "GPT5.6-Sol",
     "sol": "GPT5.6-Sol",
+    "gpt6-astra": "GPT6-Astra",
+    "gpt-6-astra": "GPT6-Astra",
+    "astra": "GPT6-Astra",
 }
 
 
