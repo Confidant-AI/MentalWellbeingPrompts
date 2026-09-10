@@ -59,12 +59,17 @@ echo
 # --signal=INT@300 delivers SIGINT five minutes before the wall clock, which
 # RunMWBatch treats as Ctrl-C: it stops the child, records "interrupted", and
 # resumes from there on the next submit.
+# Known loop cases are deferred through MW_Batch_Runs/data_repairs.json.
+# Keep the original decoding settings; repetition repair is a later task.
 srun python RunMWBatch.py \
     --task both \
+    --models default --judge-model default --prompt-set MW \
     --prompt-sides system \
     --reasoning-effort high \
     --python-bin "$VENV/bin/python" \
     --batch-dir MW_Batch_Runs/system-reasoning-high
+
+python analysis/data_audit_2026-09-10/finalization/check_coverage.py --condition Reasoning --check
 
 echo
 echo "finished ${SLURM_JOB_NAME} on $(hostname)"

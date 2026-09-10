@@ -28,6 +28,10 @@
 
 set -euo pipefail
 
+# Retired on 10 September 2026: these models do not distinguish low/high.
+echo "Reasoning-low was retired and its results removed. Use the retained reasoning-high campaign." >&2
+exit 1
+
 REPO=/data/yazanm/MentalWellbeingPrompts
 VENV=/data/yazanm/SychopancyAssumptions/.venv
 cd "$REPO"

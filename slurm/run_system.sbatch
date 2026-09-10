@@ -58,9 +58,12 @@ echo
 # resumes from there on the next submit.
 srun python RunMWBatch.py \
     --task both \
+    --models default --judge-model default --prompt-set MW --reasoning-effort none \
     --prompt-sides system \
     --python-bin "$VENV/bin/python" \
     --batch-dir MW_Batch_Runs/system
+
+python analysis/data_audit_2026-09-10/finalization/check_coverage.py --condition Default --check
 
 echo
 echo "finished ${SLURM_JOB_NAME} on $(hostname)"

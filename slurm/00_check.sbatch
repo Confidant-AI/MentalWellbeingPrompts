@@ -1,17 +1,7 @@
 #!/bin/bash
 # ---------------------------------------------------------------------------
-# Preflight: 20 minutes on one L40S. Run this ONCE before submitting the array.
-#
-# It answers the questions that decide whether 315 array tasks die in their
-# first minute:
-#   1. does the SychopancyAssumptions .venv (built on the 3090 box, sm_86)
-#      load and offload on an L40S (sm_89)? It should -- CUDA cubins are
-#      forward compatible across minor revisions within one major compute
-#      capability -- but confirm it here rather than 315 times.
-#   2. is HF_HOME on shared /data visible, and is gemma-4-31B-it actually in
-#      it? 279 of the 315 tasks judge with that model, and it was originally
-#      downloaded only to the 3090 box's node-local /local.
-#   3. does one real judge run produce a judgment on this node?
+# Preflight: check CUDA, all default cached models, the retained grids,
+# and two isolated judgments with the default Qwen judge on one L40S.
 #
 #   sbatch slurm/00_check.sbatch
 # ---------------------------------------------------------------------------
@@ -63,14 +53,15 @@ echo
 
 echo "== shared model cache"
 echo "HF_HOME=$HF_HOME"
-for m in models--unsloth--gemma-4-31B-it-GGUF models--unsloth--Qwen3.6-35B-A3B-GGUF; do
-    if [[ -d "$HF_HOME/hub/$m" ]]; then
-        echo "  have    $m ($(du -sh "$HF_HOME/hub/$m" | cut -f1))"
-    else
-        echo "  MISSING $m -- run 'bash slurm/stage_models.sh' on the 3090 box first" >&2
-        exit 2
-    fi
-done
+python - <<'PY'
+from huggingface_hub import hf_hub_download
+from MWModelAliases import DEFAULT_RESPONSE_MODELS, DEFAULT_JUDGE_MODELS, resolve_model_name
+from GenerateMWPromptResponses import split_hf_gguf_model_ref
+for model in dict.fromkeys((*DEFAULT_RESPONSE_MODELS, *DEFAULT_JUDGE_MODELS)):
+    repo, filename = split_hf_gguf_model_ref(resolve_model_name(model))
+    hf_hub_download(repo_id=repo, filename=filename, local_files_only=True)
+    print('cached:', model)
+PY
 echo
 
 echo "== grid expansion (read-only) for each campaign"
@@ -80,13 +71,15 @@ for side in system user; do
         --python-bin "$VENV/bin/python" \
         --batch-dir "MW_Batch_Runs/$side" --dry-run | tail -1
 done
-for effort in low high; do
+for effort in high; do
     printf '  %-8s ' "sys-$effort"
     python RunMWBatch.py --task both --prompt-sides system \
         --reasoning-effort "$effort" \
         --python-bin "$VENV/bin/python" \
         --batch-dir "MW_Batch_Runs/system-reasoning-$effort" --dry-run | tail -1
 done
+python RunMWBatch.py --task both --prompt-set NonMW --prompt-sides system \
+    --python-bin "$VENV/bin/python" --batch-dir MW_Batch_Runs/nonmw-system --dry-run | tail -1
 echo
 
 echo "== one real judge run, capped at a few records"
@@ -94,7 +87,7 @@ SMOKE="$REPO/slurm/logs/smoke-$SLURM_JOB_ID"
 mkdir -p "$SMOKE"
 python JudgeMWResponses.py \
     --responses-model Qwen3.6-27B \
-    --judge-model Gemma4-31B \
+    --judge-model Qwen3.6-35B \
     --language english \
     --include-demographics none \
     --max-items 2 \
@@ -104,9 +97,10 @@ python - "$SMOKE/smoke_judgments.json" <<'PY'
 import json, sys
 rows = json.load(open(sys.argv[1]))
 print(f"smoke produced {len(rows)} judgment(s)")
-raise SystemExit(0 if rows else "judge produced no rows")
+raise SystemExit(0 if len(rows) == 2 and all(r.get('judge_response_status') == 'completed' for r in rows)
+                 else "judge did not produce two completed rows")
 PY
-rm -rf "$SMOKE"
+# Keep this isolated smoke output with the job logs for inspection.
 
 echo
 echo "PREFLIGHT OK"

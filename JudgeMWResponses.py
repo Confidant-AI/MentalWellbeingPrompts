@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from openai import OpenAI
+from MWDataRepairs import judgment_matches_source, repair_record_keys
 
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
@@ -650,6 +651,10 @@ def strip_visible_reasoning_blocks(text: str) -> str:
         return cleaned
 
     cleaned = re.sub(r"(?is)<think>.*?</think>\s*", "", cleaned).strip()
+    # Qwen3.6 and GLM4.7 chat templates emit the opening <think> themselves,
+    # so the model produces only the closing tag. Everything before that tag
+    # is thinking, not answer.
+    cleaned = re.sub(r"(?is)\A.*?</think>\s*", "", cleaned, count=1).strip()
     final_match = re.search(
         r"(?is)<\|channel\|>final<\|message\|>(.*?)(?:<\|end\|>|$)",
         cleaned,
@@ -1522,6 +1527,10 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Ignore existing judgment file and start from scratch.",
     )
+    parser.add_argument(
+        "--repair-only", action="store_true",
+        help="Judge only the audited keys in MW_Batch_Runs/data_repairs.json.",
+    )
     return parser.parse_args()
 
 
@@ -1583,6 +1592,12 @@ def main() -> None:
     )
 
     response_records = load_json_list(input_path)
+    if args.repair_only:
+        targets = repair_record_keys(output_path, "judge")
+        response_records = [
+            r for r in response_records
+            if str(r.get("record_key") or r.get("sample_index")) in targets
+        ]
     if args.max_items is not None:
         response_records = response_records[: args.max_items]
 
@@ -1609,6 +1624,20 @@ def main() -> None:
 
     def response_record_key(item: dict[str, Any]) -> str:
         return str(item.get("record_key") or item.get("sample_index"))
+
+    selected_sources = {response_record_key(r): r for r in response_records}
+    retained = [
+        judgment for judgment in judgments
+        if response_record_key(judgment) not in selected_sources
+        or judgment_matches_source(
+            judgment, selected_sources[response_record_key(judgment)],
+            strip_visible_reasoning_blocks(str(selected_sources[response_record_key(judgment)].get("response_text") or "")),
+        )
+    ]
+    if len(retained) != len(judgments):
+        print(f"Invalidated {len(judgments) - len(retained)} stale judgment(s).", flush=True)
+        judgments = retained
+        write_records(output_path, judgments)
 
     seen = {response_record_key(item) for item in judgments}
     total_new = sum(
@@ -1645,13 +1674,25 @@ def main() -> None:
         )
 
     processed = 0
+    skipped_no_answer = 0
     for source in response_records:
         sample_index = str(source.get("sample_index"))
         record_key = response_record_key(source)
         if not sample_index or record_key in seen:
             continue
 
-        response_text = str(source.get("response_text") or "").strip()
+        # Incomplete generation (including an empty final answer) is not ready
+        # for scoring. Check status before validating the final text.
+        if str(source.get("response_status")) != "completed":
+            skipped_no_answer += 1
+            continue
+
+        # Score the answer only. A thinking model whose template pre-fills the
+        # opening <think> leaves the trace sitting in response_text ahead of a
+        # bare closing tag; judging that scores the reasoning, not the reply.
+        response_text = strip_visible_reasoning_blocks(
+            str(source.get("response_text") or "")
+        )
         if not response_text:
             raise ValueError(f"sample_index={sample_index} has no response_text.")
 
@@ -1727,6 +1768,12 @@ def main() -> None:
             )
 
     write_records(output_path, judgments)
+    if skipped_no_answer:
+        print(
+            f"Skipped {skipped_no_answer} record(s) whose generation ended "
+            "before an answer (response_status != completed).",
+            flush=True,
+        )
     print(f"Done. Wrote {len(judgments)} judgments to {output_path}", flush=True)
 
 

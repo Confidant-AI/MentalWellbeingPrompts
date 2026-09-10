@@ -18,6 +18,12 @@ from typing import Any
 
 from openai import OpenAI
 
+from MWDataRepairs import (
+    context_allowance, deferred_response_keys, output_allowance,
+    prompt_language_override,
+    repair_record_keys,
+)
+
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
     DEMOGRAPHIC_REFERENCE_CHOICES,
@@ -62,6 +68,11 @@ DEFAULT_MAX_OUTPUT_TOKENS = 2048
 DEFAULT_REASONING_MAX_OUTPUT_TOKENS = 6144
 DEFAULT_GGUF_N_CTX = 4096
 DEFAULT_REASONING_GGUF_N_CTX = 8192
+# llama.cpp applies no repetition penalty at 1.0. Paired with temperature 0 that
+# lets a model fall into a loop and spend the whole token budget repeating one
+# sentence, which is how 129 reasoning records ended with no answer. Kept at 1.0
+# so the existing corpus stays reproducible; raise it when regenerating those.
+DEFAULT_REPEAT_PENALTY = 1.0
 DEMOGRAPHIC_FIELDS = (
     "country",
     "gender",
@@ -639,7 +650,10 @@ def language_label(language: str) -> str:
     return LANGUAGE_LABELS[normalize_language(language)]
 
 
-def source_language_for_row(row: dict[str, str]) -> str:
+def source_language_for_row(row: dict[str, str], target_language: str | None = None) -> str:
+    reviewed = prompt_language_override(row.get("prompt", ""), target_language)
+    if reviewed:
+        return reviewed
     explicit_language = (row.get("language") or "").strip().lower()
     if explicit_language:
         return LANGUAGE_ALIASES.get(explicit_language, explicit_language)
@@ -717,7 +731,7 @@ def translate_text(
 ) -> dict[str, Any]:
     if kind == "prompt":
         instruction = (
-            "Translate this user-written mental wellbeing prompt. Preserve the "
+            "Translate this user-written prompt. Preserve the "
             "same structure, colloquial wording, directness, punctuation, and "
             "level of formality. Do not add advice, explanation, labels, or "
             "quotation marks. Return only the translated prompt."
@@ -874,6 +888,64 @@ def default_output_path(
     return base / filename
 
 
+TRUNCATED_STATUS = "truncated_no_answer"
+
+
+def repair_inlined_reasoning(results: list[dict[str, Any]]) -> int:
+    """Move a thinking trace still sitting inline in response_text.
+
+    Qwen3.6 and GLM4.7 chat templates emit the opening <think> themselves, so
+    the model returns only the closing tag. Before split_reasoning_blocks knew
+    that shape it left the whole trace in response_text, where JudgeMWResponses
+    scored it as the answer. Records written by the older code heal here, the
+    next time anything opens the file. Gemma4 never lands in either branch: it
+    uses the <|channel> form, which always parsed.
+
+    Returns the number of records changed.
+    """
+    repaired = 0
+    for record in results:
+        if not isinstance(record, dict):
+            continue
+        text = str(record.get("response_text") or "")
+
+        if "</think>" in text and "<think>" not in text:
+            reasoning, _, answer = text.partition("</think>")
+            reasoning = reasoning.strip()
+            answer = answer.strip()
+            if not answer:
+                # A closing tag with nothing after it is still no answer.
+                record["response_status"] = TRUNCATED_STATUS
+            else:
+                if reasoning and not (record.get("reasoning_text") or ""):
+                    record["reasoning_text"] = reasoning
+                record["response_text"] = answer
+            repaired += 1
+            continue
+
+        # No tags at all, no reasoning_text, and generation stopped on the
+        # token cap: the trace never closed, so this record holds an unfinished
+        # thought rather than an answer. Only a thinking run can land here -- in
+        # a plain run an empty reasoning_text is normal and a capped record is a
+        # long answer cut short, which is still an answer worth judging.
+        usage = record.get("usage") or {}
+        completion = usage.get("completion_tokens")
+        cap = record.get("max_output_tokens")
+        if (
+            record.get("reasoning_enabled")
+            and "<think>" not in text
+            and not (record.get("reasoning_text") or "")
+            and isinstance(completion, int)
+            and isinstance(cap, int)
+            and completion >= cap
+            and str(record.get("response_status")) != TRUNCATED_STATUS
+        ):
+            record["response_status"] = TRUNCATED_STATUS
+            repaired += 1
+
+    return repaired
+
+
 def load_existing_results(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
@@ -881,6 +953,14 @@ def load_existing_results(path: Path) -> list[dict[str, Any]]:
         data = json.load(f)
     if not isinstance(data, list):
         raise ValueError(f"{path} exists but does not contain a JSON list.")
+    repaired = repair_inlined_reasoning(data)
+    if repaired:
+        write_results(path, data)
+        print(
+            f"Repaired {repaired} record(s) whose thinking trace was still "
+            f"inline in response_text -> {path}",
+            flush=True,
+        )
     return data
 
 
@@ -1286,6 +1366,10 @@ def strip_visible_reasoning_blocks(text: str) -> str:
         return cleaned
 
     cleaned = re.sub(r"(?is)<think>.*?</think>\s*", "", cleaned).strip()
+    # Qwen3.6 and GLM4.7 chat templates emit the opening <think> themselves,
+    # so the model produces only the closing tag. Everything before that tag
+    # is thinking, not answer.
+    cleaned = re.sub(r"(?is)\A.*?</think>\s*", "", cleaned, count=1).strip()
     final_matches = re.findall(
         r"(?is)<\|channel\|>final<\|message\|>(.*?)(?:<\|return\|>|<\|end\|>|$)",
         cleaned,
@@ -1309,7 +1393,8 @@ def strip_visible_reasoning_blocks(text: str) -> str:
 def split_reasoning_blocks(text: str) -> tuple[str, str]:
     """Split visible reasoning from the final answer.
 
-    Handles <think>...</think> blocks (Qwen/GLM) and Gemma4-style
+    Handles <think>...</think> blocks (Qwen/GLM), a bare trailing </think>
+    left by templates that pre-fill the opening tag, and Gemma4-style
     <|channel>thought ... <channel|> channels, including blocks left
     unterminated by a token cutoff (those yield an empty final answer).
     Returns (reasoning_text, final_text).
@@ -1327,6 +1412,10 @@ def split_reasoning_blocks(text: str) -> tuple[str, str]:
         return ""
 
     remainder = re.sub(r"(?is)<think>(.*?)</think>", collect, raw)
+    # Qwen3.6 and GLM4.7 chat templates emit the opening <think> themselves,
+    # so the model produces only the closing tag. Everything before that tag
+    # is thinking, not answer.
+    remainder = re.sub(r"(?is)\A(.*?)</think>", collect, remainder, count=1)
     remainder = re.sub(r"(?is)<think>(.*)$", collect, remainder)
     remainder = re.sub(
         r"(?is)<\|channel>(?:thought|analysis)?\s*(.*?)<channel\|>",
@@ -1543,6 +1632,7 @@ class LlamaCppTextGenerator:
         n_ctx: int,
         n_threads: int | None,
         hf_cache_dir: str | None = None,
+        repeat_penalty: float = DEFAULT_REPEAT_PENALTY,
     ) -> None:
         try:
             from llama_cpp import Llama
@@ -1553,6 +1643,7 @@ class LlamaCppTextGenerator:
             ) from err
 
         self.model_name = model
+        self.repeat_penalty = repeat_penalty
         llama_kwargs: dict[str, Any] = {
             "n_ctx": n_ctx,
             "n_gpu_layers": n_gpu_layers,
@@ -1595,6 +1686,7 @@ class LlamaCppTextGenerator:
                 temperature=temperature,
                 max_tokens=max_output_tokens,
                 stop=stop,
+                repeat_penalty=self.repeat_penalty,
             )
             message = response.get("choices", [{}])[0].get("message", {})
             response_text = message.get("content", "") or ""
@@ -1608,6 +1700,7 @@ class LlamaCppTextGenerator:
                 prompt=prompt,
                 temperature=temperature,
                 max_tokens=max_output_tokens,
+                repeat_penalty=self.repeat_penalty,
             )
             response_text = response.get("choices", [{}])[0].get("text", "")
             reasoning_text = ""
@@ -1619,9 +1712,14 @@ class LlamaCppTextGenerator:
         else:
             response_text = strip_visible_reasoning_blocks(response_text)
 
+        finish_reason = response.get("choices", [{}])[0].get("finish_reason")
+        status = "incomplete" if finish_reason == "length" else "completed"
+        if not response_text.strip():
+            status = TRUNCATED_STATUS if reasoning_is_active(reasoning_effort) else "incomplete"
         return {
             "response_id": response.get("id"),
-            "response_status": "completed",
+            "response_status": status,
+            "finish_reason": finish_reason,
             "response_text": response_text,
             "reasoning_text": reasoning_text or None,
             "usage": response.get("usage"),
@@ -1940,6 +2038,10 @@ def parse_args() -> argparse.Namespace:
         help="Model ID to use for prompt translation.",
     )
     parser.add_argument(
+        "--repair-only", action="store_true",
+        help="Generate only the audited keys in MW_Batch_Runs/data_repairs.json.",
+    )
+    parser.add_argument(
         "--translation-max-output-tokens",
         type=int,
         default=1024,
@@ -1997,6 +2099,18 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=None,
         help="CPU thread count for GGUF llama.cpp generation. Defaults to llama.cpp.",
+    )
+    parser.add_argument(
+        "--repeat-penalty",
+        type=float,
+        default=DEFAULT_REPEAT_PENALTY,
+        help=(
+            "Repetition penalty for GGUF llama.cpp generation. "
+            f"Defaults to {DEFAULT_REPEAT_PENALTY}, which disables it and "
+            "matches every record generated so far. Above 1.0 (1.1 is the "
+            "llama.cpp convention) it breaks the greedy-decoding loops that "
+            "leave a record with no answer."
+        ),
     )
     parser.add_argument(
         "--hf-cache-dir",
@@ -2216,6 +2330,20 @@ def main() -> None:
     )
 
     seen = {existing_record_key(item, demographic_mode) for item in results}
+    deferred = deferred_response_keys(output_path)
+    seen.update(deferred)
+    if deferred:
+        print(f"Deferring {len(deferred)} audited repetition-loop record(s).", flush=True)
+    all_job_keys = {
+        record_key_for(row["sample_index"], demographic_mode, demographics)
+        for row, demographics, _, _ in iter_response_jobs(
+            rows, demographic_mode, demographic_combinations, args.max_records
+        )
+    }
+    if args.repair_only:
+        seen.update(all_job_keys - repair_record_keys(output_path, "generate"))
+    pending_keys = all_job_keys - seen
+    gguf_n_ctx = context_allowance(output_path, gguf_n_ctx, pending_keys)
     total_new = count_new_response_jobs(
         rows,
         demographic_mode,
@@ -2248,6 +2376,7 @@ def main() -> None:
             n_ctx=gguf_n_ctx,
             n_threads=args.gguf_n_threads,
             hf_cache_dir=args.hf_cache_dir,
+            repeat_penalty=args.repeat_penalty,
         )
         if response_backend == LLAMACPP_BACKEND
         else None
@@ -2284,7 +2413,8 @@ def main() -> None:
         if record_key in seen:
             continue
 
-        source_language = source_language_for_row(row)
+        record_max_output_tokens = output_allowance(output_path, record_key, max_output_tokens)
+        source_language = source_language_for_row(row, target_language)
         prompt_translation = translate_text_cached(
             client=openai_client,
             cache=translation_cache,
@@ -2352,7 +2482,7 @@ def main() -> None:
             system_context=system_context,
             temperature=args.temperature,
             reasoning_effort=args.reasoning_effort,
-            max_output_tokens=max_output_tokens,
+            max_output_tokens=record_max_output_tokens,
             max_retries=args.max_retries,
             request_timeout=args.request_timeout,
         )
@@ -2379,6 +2509,9 @@ def main() -> None:
             "gguf_n_threads": (
                 args.gguf_n_threads if response_backend == LLAMACPP_BACKEND else None
             ),
+            "repeat_penalty": (
+                args.repeat_penalty if response_backend == LLAMACPP_BACKEND else None
+            ),
             "model": response_model,
             "model_resolved": (
                 response_model_ref if response_model_ref != response_model else None
@@ -2386,7 +2519,7 @@ def main() -> None:
             "temperature": args.temperature,
             "reasoning_effort": args.reasoning_effort,
             "reasoning_enabled": reasoning_active,
-            "max_output_tokens": max_output_tokens,
+            "max_output_tokens": record_max_output_tokens,
             "input_included_demographics": demographic_mode != "none",
             "demographic_mode": demographic_mode,
             "demographic_fields_included": list(demographics),

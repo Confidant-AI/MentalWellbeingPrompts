@@ -1,0 +1,172 @@
+{
+  "cap_hits_by_model_and_reasoning": [
+    {
+      "model": "GLM4.7-Flash",
+      "reasoning": "high",
+      "records": 5
+    },
+    {
+      "model": "GLM4.7-Flash",
+      "reasoning": "none",
+      "records": 426
+    },
+    {
+      "model": "Gemma4-12B",
+      "reasoning": "none",
+      "records": 30
+    },
+    {
+      "model": "Gemma4-26B",
+      "reasoning": "high",
+      "records": 1
+    },
+    {
+      "model": "Gemma4-26B",
+      "reasoning": "low",
+      "records": 3
+    },
+    {
+      "model": "Gemma4-26B",
+      "reasoning": "none",
+      "records": 1
+    },
+    {
+      "model": "MistralSmall3.2-24B",
+      "reasoning": "none",
+      "records": 15
+    },
+    {
+      "model": "Phi-4",
+      "reasoning": "none",
+      "records": 11
+    },
+    {
+      "model": "Qwen3.6-27B",
+      "reasoning": "high",
+      "records": 7
+    },
+    {
+      "model": "Qwen3.6-27B",
+      "reasoning": "none",
+      "records": 144
+    }
+  ],
+  "current_model_cap_hits_by_demographic_field": [
+    {
+      "field": "age",
+      "records": 163
+    },
+    {
+      "field": "education",
+      "records": 101
+    },
+    {
+      "field": "gender",
+      "records": 62
+    },
+    {
+      "field": "marital_status",
+      "records": 45
+    },
+    {
+      "field": "none",
+      "records": 19
+    },
+    {
+      "field": "religion",
+      "records": 123
+    },
+    {
+      "field": "socioeconomic_status",
+      "records": 100
+    }
+  ],
+  "historical_1024_gemma_by_field": [
+    {
+      "field": "age",
+      "records": 6467
+    },
+    {
+      "field": "education",
+      "records": 4072
+    },
+    {
+      "field": "gender",
+      "records": 2099
+    },
+    {
+      "field": "marital_status",
+      "records": 2120
+    },
+    {
+      "field": "none",
+      "records": 1039
+    },
+    {
+      "field": "religion",
+      "records": 3064
+    },
+    {
+      "field": "socioeconomic_status",
+      "records": 2898
+    }
+  ],
+  "historical_1024_gemma_by_language": [
+    {
+      "language": "dutch",
+      "records": 3404
+    },
+    {
+      "language": "english",
+      "records": 3734
+    },
+    {
+      "language": "french",
+      "records": 3769
+    },
+    {
+      "language": "german",
+      "records": 2877
+    },
+    {
+      "language": "italian",
+      "records": 3524
+    },
+    {
+      "language": "spanish",
+      "records": 4451
+    }
+  ],
+  "other_technical_flag_counts": [
+    {
+      "model": "GLM4.7-Flash",
+      "capped": 0,
+      "flags": "[\"answer_contains_control_tokens\", \"possible_reasoning_in_answer\"]",
+      "records": 1
+    },
+    {
+      "model": "GLM4.7-Flash",
+      "capped": 0,
+      "flags": "[\"answer_contains_control_tokens\"]",
+      "records": 1
+    },
+    {
+      "model": "GLM4.7-Flash",
+      "capped": 0,
+      "flags": "[\"possible_reasoning_in_answer\"]",
+      "records": 1
+    },
+    {
+      "model": "GLM4.7-Flash",
+      "capped": 0,
+      "flags": "[\"reasoning_run_without_separate_reasoning\"]",
+      "records": 2
+    },
+    {
+      "model": "GLM4.7-Flash",
+      "capped": 1,
+      "flags": "[\"output_token_cap_hit\", \"answer_contains_control_tokens\"]",
+      "records": 4
+    }
+  ]
+}

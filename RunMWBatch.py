@@ -8,8 +8,9 @@ checkpoint their own output, so a retried (or resumed) run picks up where it
 left off; the exit code tells us success or failure directly -- no pid files,
 no log scraping, no manifest.
 
-State and monitoring live in one file, MW_Batch_Runs/progress.json, plus a flat
-per-run log under MW_Batch_Runs/logs/<run_id>.log. Watch the timeline live with
+State and monitoring live in MW_Batch_Runs/progress.json, plus a flat
+per-run log under MW_Batch_Runs/logs/<run_id>.log. Audited missing records may
+also be reopened through MW_Batch_Runs/checkpoint_repairs.json. Watch the timeline live with
 `tail -f` on this script's stdout, or print it any time with `--status`.
 
 Examples:
@@ -319,16 +320,61 @@ def judge_output_complete(spec: RunSpec) -> bool:
     return not (in_keys - out_keys)
 
 
+def checkpoint_repair_pending(spec: RunSpec) -> bool:
+    """Keep audited gaps open even if an older runner rewrites stale progress.
+
+    An active runner keeps progress in memory. The separate repair manifest
+    survives its saves and stops future resumes trusting an obsolete `done`.
+    Once the listed missing keys exist, the normal completion rules apply.
+    """
+    repair_path = WORKSPACE / "MW_Batch_Runs" / "checkpoint_repairs.json"
+    if not repair_path.exists():
+        return False
+    repairs = json.loads(repair_path.read_text(encoding="utf-8"))
+    repair = repairs.get("runs", {}).get(spec.run_id)
+    if not repair:
+        return False
+    keys = record_keys(spec.output_path(WORKSPACE))
+    required = set(repair["missing_record_keys"])
+    if keys is None or required - keys:
+        return True
+    if spec.task == "generate":
+        records = json.loads(spec.output_path(WORKSPACE).read_text(encoding="utf-8"))
+        return any(
+            str(r.get("record_key") or r.get("sample_index")) in required
+            and r.get("response_status", "completed") != "completed"
+            for r in records
+        )
+    if spec.task == "judge":
+        from MWDataRepairs import judgment_matches_source
+        input_path = spec.input_path(WORKSPACE)
+        try:
+            sources = json.loads(input_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return True
+        sources = {str(r.get("record_key") or r.get("sample_index")): r for r in sources}
+        judgments = json.loads(spec.output_path(WORKSPACE).read_text(encoding="utf-8"))
+        return any(
+            str(r.get("record_key") or r.get("sample_index")) in required
+            and not judgment_matches_source(r, sources.get(str(r.get("record_key") or r.get("sample_index"))))
+            for r in judgments
+        )
+    return False
+
+
 def is_complete(spec: RunSpec, entry: dict) -> bool:
     """True when a run is finished and must not be relaunched (no model load).
 
     A prior exit-0 recorded in progress.json (with the output still present) is
-    authoritative. Judge runs can additionally be confirmed by comparing
-    record keys against their input, which makes cold starts (no progress.json
+    authoritative unless an audited checkpoint gap remains. Judge runs can
+    additionally be confirmed by comparing record keys against their input,
+    which makes cold starts (no progress.json
     yet) skip already-judged work without loading the judge.
     """
     out = spec.output_path(WORKSPACE)
     if out is None or not out.exists():
+        return False
+    if checkpoint_repair_pending(spec):
         return False
     if entry.get("status") == "done":
         return True
@@ -687,11 +733,76 @@ def parse_args() -> argparse.Namespace:
         help="Print each run's status from progress.json/outputs and exit.",
     )
     parser.add_argument(
+        "--redo-truncated",
+        action="store_true",
+        help=(
+            "Before running, drop every response record marked "
+            "truncated_no_answer and reopen the cell that held it. Those are "
+            "the records where greedy decoding looped until it ran out of "
+            "tokens, so they carry a thought and no answer. Pair it with "
+            "--extra-generate-args '--repeat-penalty 1.1' or they will loop "
+            "again and be marked all over."
+        ),
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Print the planned runs and their commands, then exit.",
     )
     return parser.parse_args()
+
+
+def reopen_truncated(specs: list[RunSpec], batch_dir: Path) -> int:
+    """Drop answerless records and clear the entries that would skip them.
+
+    A record marked truncated_no_answer holds a thought that never reached an
+    answer, so there is nothing to judge. Removing it makes the child generate
+    it again; clearing the run's progress entry stops the runner skipping the
+    cell on a recorded exit 0.
+    """
+    runs = load_progress(batch_dir)
+    removed = 0
+    touched: set[str] = set()
+
+    for spec in specs:
+        if spec.task != "generate":
+            continue
+        out = spec.output_path(WORKSPACE)
+        if out is None or not out.exists():
+            continue
+        try:
+            records = json.loads(out.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        if not isinstance(records, list):
+            continue
+        keep = [
+            record
+            for record in records
+            if not (
+                isinstance(record, dict)
+                and str(record.get("response_status")) == "truncated_no_answer"
+            )
+        ]
+        if len(keep) == len(records):
+            continue
+        out.write_text(
+            json.dumps(keep, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        removed += len(records) - len(keep)
+        touched.add(spec.run_id)
+        runs.pop(spec.run_id, None)
+
+    if touched:
+        save_progress(batch_dir, runs)
+        print(
+            f"Reopened {len(touched)} cell(s), dropping {removed} answerless "
+            "record(s) for regeneration.",
+            flush=True,
+        )
+    else:
+        print("No truncated records to redo.", flush=True)
+    return removed
 
 
 def main() -> None:
@@ -711,6 +822,9 @@ def main() -> None:
     if args.status:
         print_status(specs, batch_dir)
         return
+
+    if args.redo_truncated:
+        reopen_truncated(specs, batch_dir)
 
     try:
         run_batch(specs, batch_dir, args.max_restarts)
