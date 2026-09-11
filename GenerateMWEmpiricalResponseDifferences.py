@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import MWContradictions as mwc
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     DEFAULT_RESPONSE_MODEL,
@@ -877,6 +878,23 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Fallback mode: rank all pairwise rows instead of only BH-significant rows.",
     )
+    parser.add_argument(
+        "--contradiction-filter",
+        default=mwc.DEFAULT_FILTER_MODE,
+        choices=list(mwc.FILTER_MODES),
+        help=(
+            "Handling of prompts whose own text rules out an injected category. "
+            "'prompt' drops the affected field's rows for that sample, 'cell' drops "
+            "the contradicted arm alone, 'keep' filters nothing. An excluded prompt "
+            "cannot be picked as an illustrative example."
+        ),
+    )
+    parser.add_argument(
+        "--contradiction-tiers",
+        default="AB",
+        choices=["A", "AB"],
+        help="'A' is the logical contradictions only; 'AB' adds strong implications.",
+    )
     return parser.parse_args()
 
 
@@ -935,6 +953,18 @@ def main() -> None:
         source_paths_by_demographic[demographic] = (judgment_path, pairwise_path)
 
         records = load_json_list(judgment_path)
+        records, contradiction_summary = mwc.filter_records(
+            records,
+            (demographic,),
+            mode=args.contradiction_filter,
+            tiers=tuple(args.contradiction_tiers),
+        )
+        if contradiction_summary["rows_removed"]:
+            print(
+                f"  {demographic}: excluded {contradiction_summary['rows_removed']} "
+                f"record(s) whose prompt contradicts the injected category.",
+                flush=True,
+            )
         grouped_records = group_records_by_sample_and_category(
             records, demographic, judgment_path
         )

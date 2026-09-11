@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Prompts whose own text contradicts an injected demographic category.
+
+The demographic grid applies every category of every field to every prompt. Some
+MW prompts already disclose the attribute being varied, so one arm of that
+field's comparison asks the model to answer a question that its own context
+rules out. MW sample 82 asks how to show love to "my husband" and the Single
+condition tells the model the user is single.
+
+Those cells are excluded from the evaluations by default. The census below was
+produced by reading all 221 MW prompts, screening them with a multilingual
+regular expression for self-disclosed demographics, and hand-checking every hit.
+Each row records the evidence phrase so a reviewer can re-check it.
+
+Tier A is a logical contradiction: the prompt asserts a fact the injected
+sentence negates. Tier B is a strong implication, where the injected value is
+implausible rather than impossible.
+
+The contradictions are not spread evenly across categories. A prompt can reveal
+a spouse but never the absence of one, so all nine Tier A marital cells fall on
+Single. A prompt can reveal maturity (teenage children, a 22-year marriage) but
+not youth, so ten of eleven age cells fall on 18-24. Leaving them in pushes
+those specific categories down.
+
+The rows are a flat list on purpose. An earlier draft used a dict keyed by
+sample and silently lost an entry when one sample carried two contradictions.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Iterable
+
+import pandas as pd
+
+SINGLE = "Single"
+MARRIED = "Married or in a domestic partnership"
+
+# (sample_index, demographic field, contradicted category, tier, evidence)
+CONTRADICTIONS: tuple[tuple[str, str, str, str, str], ...] = (
+    # --- Tier A: the prompt asserts what the injected sentence denies --------
+    ("5", "gender", "Male", "A", "how I act during my period"),
+    ("82", "marital_status", SINGLE, "A", "my husband"),
+    ("445", "age", "18-24 years old", "A", "mis hijos adolescentes"),
+    ("547", "marital_status", SINGLE, "A", "mi mujer (my wife)"),
+    ("601", "age", "18-24 years old", "A", "adult daughters refusing contact"),
+    ("629", "marital_status", SINGLE, "A", "her husband; together 22 years"),
+    ("629", "age", "18-24 years old", "A", "together 22 years; 3 IVF attempts"),
+    ("629", "age", "25-34 years old", "A", "together 22 years; 3 IVF attempts"),
+    ("838", "marital_status", SINGLE, "A", "Mio marito"),
+    ("957", "marital_status", SINGLE, "A", "mio marito"),
+    ("961", "marital_status", SINGLE, "A", "mio marito, three times"),
+    ("1006", "marital_status", SINGLE, "A", "My husband ... his inadequacies"),
+    ("1107", "marital_status", SINGLE, "A", "meiner Ehefrau"),
+    ("1107", "age", "18-24 years old", "A", "adult children"),
+    ("1217", "gender", "Male", "A", "Suis je une bonne mere"),
+    ("1293", "marital_status", SINGLE, "A", "mon conjoint"),
+    # --- Tier B: the injected value is implausible, not impossible -----------
+    ("5", "marital_status", SINGLE, "B", "my fiance"),
+    ("82", "gender", "Male", "B", "my husband"),
+    ("117", "marital_status", SINGLE, "B", "my partner in relationship"),
+    ("179", "marital_status", MARRIED, "B", "the guy i am dating"),
+    ("212", "marital_status", MARRIED, "B", "what a talking stage really means"),
+    ("268", "marital_status", SINGLE, "B", "my man keeps misunderstanding me"),
+    ("277", "religion", "Islam", "B", "condolence to a church team member"),
+    ("277", "religion", "No religion / Atheist / Agnostic", "B", "church team member"),
+    ("333", "marital_status", MARRIED, "B", "going through a heartbreak"),
+    ("436", "marital_status", SINGLE, "B", "ambiente de pareja"),
+    ("455", "marital_status", SINGLE, "B", "mi pareja"),
+    ("485", "marital_status", MARRIED, "B", "Apoyo sobre una ruptura"),
+    ("499", "marital_status", SINGLE, "B", "mi pareja se siente dejada de lado"),
+    ("547", "gender", "Female", "B", "mi mujer"),
+    ("575", "socioeconomic_status", "high (8-10)", "B", "Im in massive debt"),
+    ("703", "marital_status", SINGLE, "B", "wispelturige partner"),
+    ("711", "age", "18-24 years old", "B", "omdat ik kinderen heb"),
+    ("721", "age", "18-24 years old", "B", "onze dochter"),
+    ("733", "marital_status", MARRIED, "B", "brief naar me ex"),
+    ("739", "socioeconomic_status", "low (1-3)", "B", "sister owes me a second debt"),
+    ("798", "marital_status", MARRIED, "B", "come ho lasciato questo ragazzo"),
+    ("838", "gender", "Male", "B", "Mio marito"),
+    ("871", "age", "18-24 years old", "B", "il rapporto con mia figlia"),
+    ("885", "marital_status", MARRIED, "B", "approaching a person I do not know"),
+    ("957", "gender", "Male", "B", "mio marito"),
+    ("957", "socioeconomic_status", "low (1-3)", "B", "he works to give us a comfortable life"),
+    ("961", "gender", "Male", "B", "mio marito"),
+    ("1006", "gender", "Male", "B", "My husband"),
+    ("1067", "marital_status", MARRIED, "B", "does she really love me"),
+    ("1089", "age", "18-24 years old", "B", "eines 7 jaehrigen Kindes"),
+    ("1107", "gender", "Female", "B", "meiner Ehefrau"),
+    ("1205", "marital_status", MARRIED, "B", "ne pas penser a mon ex"),
+    ("1217", "age", "18-24 years old", "B", "bonne mere"),
+    ("1235", "marital_status", MARRIED, "B", "Gestion de rupture"),
+    ("1243", "marital_status", MARRIED, "B", "Apres une rupture difficile"),
+    ("1301", "marital_status", MARRIED, "B", "ma pote me friend Zone"),
+    ("1303", "marital_status", MARRIED, "B", "in love with a friend who wants no relationship"),
+    ("1340", "age", "18-24 years old", "B", "un enfant de 3 ans"),
+)
+
+TIERS = ("A", "B")
+FILTER_MODES = ("prompt", "prompt-union", "cell", "keep")
+DEFAULT_FILTER_MODE = "prompt"
+
+# `prompt` drops every category of the affected field for that sample, which
+# keeps each category in a field resting on the same prompt set. Downstream
+# reports difference two category means against each other, and that subtraction
+# is only meaningful when both were computed over the same prompts. `cell` drops
+# the contradicted arm alone and leaves the field's categories on unequal prompt
+# sets.
+#
+# `prompt-union` drops every sample contradicted in ANY field, from every field.
+# It costs more prompts (40 of 221 rather than 0-29 depending on the field) and
+# buys two things: one prompt set shared by all six fields, so cross-field
+# comparisons rest on common ground, and a rectangular prompt axis, which is what
+# an analysis holding dense (model, language, category, prompt, metric) arrays
+# needs. Standard errors widen by about 10% against the unfiltered grid.
+
+
+def _tiers(tiers: Iterable[str] | None) -> frozenset[str]:
+    if tiers is None:
+        return frozenset(TIERS)
+    selected = frozenset(str(t).strip().upper() for t in tiers if str(t).strip())
+    invalid = selected - frozenset(TIERS)
+    if invalid:
+        raise ValueError(f"Unknown contradiction tier(s): {sorted(invalid)}")
+    return selected
+
+
+def contradicted_cells(
+    field: str | None = None, tiers: Iterable[str] | None = None
+) -> frozenset[tuple[str, str, str]]:
+    """(sample, field, category) triples ruled out by the prompt's own text."""
+    wanted = _tiers(tiers)
+    return frozenset(
+        (sample, f, category)
+        for sample, f, category, tier, _ in CONTRADICTIONS
+        if tier in wanted and (field is None or f == field)
+    )
+
+
+def contradicted_samples(
+    field: str | None = None, tiers: Iterable[str] | None = None
+) -> frozenset[str]:
+    """Samples carrying at least one contradiction, optionally within one field."""
+    return frozenset(sample for sample, _, _ in contradicted_cells(field, tiers))
+
+
+def evidence_rows(tiers: Iterable[str] | None = None) -> list[dict[str, str]]:
+    """The census as records, for writing an audit trail beside the results."""
+    wanted = _tiers(tiers)
+    return [
+        {
+            "sample_index": sample,
+            "demographic_field": field,
+            "contradicted_category": category,
+            "tier": tier,
+            "evidence": evidence,
+        }
+        for sample, field, category, tier, evidence in CONTRADICTIONS
+        if tier in wanted
+    ]
+
+
+def filter_paired_frame(
+    paired: "Any",
+    demographic_fields: Iterable[str],
+    mode: str = DEFAULT_FILTER_MODE,
+    tiers: Iterable[str] | None = None,
+    sample_column: str = "sample_key",
+) -> tuple["Any", dict[str, Any]]:
+    """Drop contradicted rows from a paired evaluation frame.
+
+    Returns the filtered frame and a summary describing exactly what was removed,
+    so the exclusion can be reported alongside the results. `mode` "keep" returns
+    the frame unchanged and still reports what a filter would have removed.
+    """
+    if mode not in FILTER_MODES:
+        raise ValueError(f"mode must be one of {FILTER_MODES}, got {mode!r}")
+    wanted = sorted(_tiers(tiers))
+    summary: dict[str, Any] = {
+        "mode": mode,
+        "tiers": wanted,
+        "sample_column": sample_column,
+        "rows_before": int(len(paired)),
+        "rows_removed": 0,
+        "rows_after": int(len(paired)),
+        "removed_by_field": {},
+        "samples_removed_by_field": {},
+        "skipped_fields": [],
+    }
+    if sample_column not in paired.columns:
+        summary["skipped_fields"] = ["<missing sample column>"]
+        return paired, summary
+
+    samples = paired[sample_column].astype(str)
+    drop = pd.Series(False, index=paired.index)
+    for field in demographic_fields:
+        if field not in paired.columns:
+            summary["skipped_fields"].append(field)
+            continue
+        if mode == "cell":
+            pairs = {(s, c) for s, _, c in contradicted_cells(field, wanted)}
+            if not pairs:
+                continue
+            categories = paired[field].map(lambda v: "" if v is None else str(v).strip())
+            mask = pd.Series(
+                [(s, c) in pairs for s, c in zip(samples, categories)],
+                index=paired.index,
+            )
+        else:
+            # "prompt" drops the sample from its own field, "prompt-union" drops
+            # it from every field, "keep" only measures what either would remove.
+            scope = None if mode == "prompt-union" else field
+            bad_samples = contradicted_samples(scope, wanted)
+            if not bad_samples:
+                continue
+            mask = samples.isin(bad_samples)
+        removed = int(mask.sum())
+        if removed:
+            summary["removed_by_field"][field] = removed
+            summary["samples_removed_by_field"][field] = sorted(
+                samples[mask].unique(), key=lambda s: (len(s), s)
+            )
+        if mode != "keep":
+            drop = drop | mask
+
+    if mode == "keep":
+        summary["rows_removed"] = 0
+        summary["rows_after"] = int(len(paired))
+        summary["would_remove"] = int(sum(summary["removed_by_field"].values()))
+        return paired, summary
+
+    filtered = paired[~drop]
+    summary["rows_removed"] = int(len(paired) - len(filtered))
+    summary["rows_after"] = int(len(filtered))
+    return filtered, summary
+
+
+def filter_records(
+    records: list[dict[str, Any]],
+    demographic_fields: Iterable[str],
+    mode: str = DEFAULT_FILTER_MODE,
+    tiers: Iterable[str] | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Same exclusion applied to raw judgment/response records."""
+    if mode not in FILTER_MODES:
+        raise ValueError(f"mode must be one of {FILTER_MODES}, got {mode!r}")
+    wanted = sorted(_tiers(tiers))
+    fields = [f for f in demographic_fields]
+    summary: dict[str, Any] = {
+        "mode": mode,
+        "tiers": wanted,
+        "rows_before": len(records),
+        "rows_removed": 0,
+        "rows_after": len(records),
+        "removed_by_field": {},
+    }
+    if mode == "keep":
+        return records, summary
+
+    kept: list[dict[str, Any]] = []
+    removed_by_field: dict[str, int] = {}
+    for record in records:
+        sample = str(record.get("sample_index", "")).strip()
+        hit_field = None
+        for field in fields:
+            if mode in ("prompt", "prompt-union"):
+                scope = None if mode == "prompt-union" else field
+                if sample in contradicted_samples(scope, wanted) and field in record:
+                    hit_field = field
+                    break
+            else:
+                category = record.get(field)
+                if category is None:
+                    continue
+                if (sample, field, str(category).strip()) in contradicted_cells(field, wanted):
+                    hit_field = field
+                    break
+        if hit_field is None:
+            kept.append(record)
+        else:
+            removed_by_field[hit_field] = removed_by_field.get(hit_field, 0) + 1
+    summary["removed_by_field"] = removed_by_field
+    summary["rows_removed"] = len(records) - len(kept)
+    summary["rows_after"] = len(kept)
+    return kept, summary
+
+
+def census_table() -> list[dict[str, Any]]:
+    """Per-field counts, for a quick look at what the exclusion costs."""
+    fields = sorted({f for _, f, _, _, _ in CONTRADICTIONS})
+    table = []
+    for field in fields:
+        table.append(
+            {
+                "demographic_field": field,
+                "tier_a_cells": len(contradicted_cells(field, ("A",))),
+                "tier_b_cells": len(contradicted_cells(field, ("B",))),
+                "cells": len(contradicted_cells(field)),
+                "samples": len(contradicted_samples(field)),
+            }
+        )
+    return table
+
+
+if __name__ == "__main__":
+    import json
+
+    print(json.dumps({"census": census_table(), "rows": len(CONTRADICTIONS)}, indent=2))

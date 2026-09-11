@@ -48,6 +48,7 @@ import argparse
 import re
 from pathlib import Path
 
+import MWContradictions as mwc
 import MWEvaluations as mwe
 import MWLIWCDictionaries as liwcdict
 from MWLIWCDictionaries import (
@@ -249,6 +250,22 @@ def parse_args() -> argparse.Namespace:
         help="Significance cutoff for BH-adjusted p-values.",
     )
     parser.add_argument(
+        "--contradiction-filter",
+        default=mwc.DEFAULT_FILTER_MODE,
+        choices=list(mwc.FILTER_MODES),
+        help=(
+            "Handling of prompts whose own text rules out an injected category. "
+            "'prompt' drops every category of the affected field for that sample, "
+            "'cell' drops the contradicted arm alone, 'keep' filters nothing."
+        ),
+    )
+    parser.add_argument(
+        "--contradiction-tiers",
+        default="AB",
+        choices=["A", "AB"],
+        help="'A' is the logical contradictions only; 'AB' adds strong implications.",
+    )
+    parser.add_argument(
         "--color-abs-limit",
         type=float,
         default=None,
@@ -292,6 +309,8 @@ def main() -> None:
 
     # The colour scale is read at call time by run_comparison's whole call tree.
     mwe.DELTA_COLOR_ABS_LIMIT = color_limit
+    mwe.CONTRADICTION_FILTER_MODE = args.contradiction_filter
+    mwe.CONTRADICTION_TIERS = tuple(args.contradiction_tiers)
 
     print(
         f"Found {len(pairs)} LIWC score pair(s) for {model}; feature set "

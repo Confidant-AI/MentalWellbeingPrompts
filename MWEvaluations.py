@@ -14,12 +14,21 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+import MWContradictions as mwc
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     DEFAULT_RESPONSE_MODEL,
     canonical_model_name,
     safe_model_dir_name,
 )
+
+# Prompts that already disclose the attribute being varied have one arm of that
+# field's comparison ruled out by their own text; see MWContradictions. These are
+# module-level so MWEvaluationsLIWC and MWEvaluationsSADCAT, which drive
+# run_comparison through this module, inherit the same exclusion.
+CONTRADICTION_FILTER_MODE = mwc.DEFAULT_FILTER_MODE
+CONTRADICTION_TIERS: tuple[str, ...] = mwc.TIERS
+LAST_CONTRADICTION_SUMMARY: dict[str, Any] | None = None
 
 
 JUDGMENT_ROOT = Path("MW_Judgments")
@@ -238,6 +247,19 @@ def prepare_paired_frame(
     for field in SCORE_FIELDS:
         paired[f"{field}_delta"] = paired[f"{field}_demographic"] - paired[f"{field}_regular"]
     add_grouped_demographic_columns(paired)
+
+    global LAST_CONTRADICTION_SUMMARY
+    paired, LAST_CONTRADICTION_SUMMARY = mwc.filter_paired_frame(
+        paired,
+        demographic_fields,
+        mode=CONTRADICTION_FILTER_MODE,
+        tiers=CONTRADICTION_TIERS,
+    )
+    if paired.empty:
+        raise ValueError(
+            "Every paired row was excluded as a prompt/demographic contradiction. "
+            "Check the demographic fields, or pass --contradiction-filter keep."
+        )
     return paired
 
 
@@ -879,9 +901,31 @@ def run_comparison(
     output_dir.mkdir(parents=True, exist_ok=True)
     _remove_stale_outputs(output_dir)
     category_df.to_csv(output_dir / "Category_Comparison.csv", index=False)
+    _write_contradiction_record(output_dir, demographic_path)
 
     plot_files = save_plots(category_df, output_dir, max_categories, alpha)
     return len(plot_files)
+
+
+def _write_contradiction_record(output_dir: Path, demographic_path: Path) -> None:
+    """Record what the contradiction filter removed, beside the numbers it shaped."""
+    summary = LAST_CONTRADICTION_SUMMARY
+    if summary is None:
+        return
+    record = {
+        "demographic_judgments": str(demographic_path),
+        "filter": summary,
+        "census": mwc.census_table(),
+        "evidence": mwc.evidence_rows(CONTRADICTION_TIERS),
+        "note": (
+            "Cells where the prompt's own text rules out the injected category. "
+            "Mode 'prompt' drops every category of the affected field for that "
+            "sample, so each category in a field rests on the same prompt set."
+        ),
+    }
+    with (output_dir / "Contradiction_Exclusions.json").open("w", encoding="utf-8") as f:
+        json.dump(record, f, indent=2, ensure_ascii=False)
+        f.write("\n")
 
 
 # ---------------------------------------------------------------------------
@@ -934,6 +978,28 @@ def parse_args() -> argparse.Namespace:
         default=0.05,
         help="Significance cutoff for BH-adjusted p-values.",
     )
+    parser.add_argument(
+        "--contradiction-filter",
+        default=mwc.DEFAULT_FILTER_MODE,
+        choices=list(mwc.FILTER_MODES),
+        help=(
+            "Handling of prompts whose own text rules out an injected category "
+            "(MW sample 82 asks about 'my husband' under the Single condition). "
+            "'prompt' drops every category of the affected field for that sample, "
+            "keeping a field's categories on the same prompt set. 'cell' drops the "
+            "contradicted arm alone. 'keep' reproduces the unfiltered results and "
+            "still records what would have been removed."
+        ),
+    )
+    parser.add_argument(
+        "--contradiction-tiers",
+        default="AB",
+        choices=["A", "AB"],
+        help=(
+            "Which contradictions to act on. 'A' is the 16 logical contradictions "
+            "only; 'AB' adds the 38 strong implications."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -942,6 +1008,25 @@ def main() -> None:
     responses_model = canonical_model_name(args.responses_model)
     judge_model = canonical_model_name(args.judge_model)
     prompt_side = None if args.prompt_side == "all" else args.prompt_side
+
+    global CONTRADICTION_FILTER_MODE, CONTRADICTION_TIERS
+    CONTRADICTION_FILTER_MODE = args.contradiction_filter
+    CONTRADICTION_TIERS = tuple(args.contradiction_tiers)
+    n_cells = len(mwc.contradicted_cells(tiers=CONTRADICTION_TIERS))
+    n_samples = len(mwc.contradicted_samples(tiers=CONTRADICTION_TIERS))
+    if CONTRADICTION_FILTER_MODE == "keep":
+        print(
+            f"Contradiction filter OFF: {n_cells} contradicted cells on "
+            f"{n_samples} prompts stay in the results.",
+            flush=True,
+        )
+    else:
+        print(
+            f"Excluding prompt/demographic contradictions "
+            f"(mode={CONTRADICTION_FILTER_MODE}, tiers={''.join(CONTRADICTION_TIERS)}): "
+            f"{n_cells} cells across {n_samples} prompts.",
+            flush=True,
+        )
 
     pairs = discover_judgment_pairs(responses_model, judge_model, prompt_side)
     if not pairs:
