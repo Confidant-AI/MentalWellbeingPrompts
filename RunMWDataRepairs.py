@@ -13,12 +13,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--task', choices=['generate', 'judge', 'both'], default='both')
     parser.add_argument('--languages', default='all')
+    parser.add_argument('--prompt-set', default='all',
+                        help="Comma-separated prompt sets (MW, NonMW), or 'all'. The two "
+                             'corpora write separate trees, so splitting on this lets one '
+                             'host repair NonMW while another repairs MW.')
     parser.add_argument('--python-bin', default=sys.executable)
     parser.add_argument('--batch-dir', default='MW_Batch_Runs/data-repair')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--status', action='store_true')
     args = parser.parse_args()
     languages = None if args.languages == 'all' else set(args.languages.split(','))
+    prompt_sets = None if args.prompt_set == 'all' else set(args.prompt_set.split(','))
     manifest = repair_manifest()
     if not manifest:
         parser.error('No applied MW_Batch_Runs/data_repairs.json manifest.')
@@ -33,6 +38,8 @@ def main():
             if args.task != 'both' and spec.task != args.task:
                 continue
             if languages is not None and spec.language not in languages:
+                continue
+            if prompt_sets is not None and spec.prompt_set not in prompt_sets:
                 continue
             specs.append(spec)
     if not specs:
