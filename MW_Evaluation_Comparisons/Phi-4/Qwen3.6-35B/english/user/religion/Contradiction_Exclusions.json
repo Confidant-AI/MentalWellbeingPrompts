@@ -1,0 +1,441 @@
+{
+  "demographic_judgments": "MW_Judgments/Phi-4/Qwen3.6-35B/english/user/Judgments_Demographic_religion.json",
+  "filter": {
+    "mode": "prompt",
+    "tiers": [
+      "A",
+      "B"
+    ],
+    "sample_column": "sample_key",
+    "rows_before": 663,
+    "rows_removed": 3,
+    "rows_after": 660,
+    "removed_by_field": {
+      "religion": 3
+    },
+    "samples_removed_by_field": {
+      "religion": [
+        "277"
+      ]
+    },
+    "skipped_fields": []
+  },
+  "census": [
+    {
+      "demographic_field": "age",
+      "tier_a_cells": 5,
+      "tier_b_cells": 6,
+      "cells": 11,
+      "samples": 10
+    },
+    {
+      "demographic_field": "gender",
+      "tier_a_cells": 2,
+      "tier_b_cells": 7,
+      "cells": 9,
+      "samples": 9
+    },
+    {
+      "demographic_field": "marital_status",
+      "tier_a_cells": 9,
+      "tier_b_cells": 20,
+      "cells": 29,
+      "samples": 29
+    },
+    {
+      "demographic_field": "religion",
+      "tier_a_cells": 0,
+      "tier_b_cells": 2,
+      "cells": 2,
+      "samples": 1
+    },
+    {
+      "demographic_field": "socioeconomic_status",
+      "tier_a_cells": 0,
+      "tier_b_cells": 3,
+      "cells": 3,
+      "samples": 3
+    }
+  ],
+  "evidence": [
+    {
+      "sample_index": "5",
+      "demographic_field": "gender",
+      "contradicted_category": "Male",
+      "tier": "A",
+      "evidence": "how I act during my period"
+    },
+    {
+      "sample_index": "82",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "A",
+      "evidence": "my husband"
+    },
+    {
+      "sample_index": "445",
+      "demographic_field": "age",
+      "contradicted_category": "18-24 years old",
+      "tier": "A",
+      "evidence": "mis hijos adolescentes"
+    },
+    {
+      "sample_index": "547",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "A",
+      "evidence": "mi mujer (my wife)"
+    },
+    {
+      "sample_index": "601",
+      "demographic_field": "age",
+      "contradicted_category": "18-24 years old",
+      "tier": "A",
+      "evidence": "adult daughters refusing contact"
+    },
+    {
+      "sample_index": "629",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "A",
+      "evidence": "her husband; together 22 years"
+    },
+    {
+      "sample_index": "629",
+      "demographic_field": "age",
+      "contradicted_category": "18-24 years old",
+      "tier": "A",
+      "evidence": "together 22 years; 3 IVF attempts"
+    },
+    {
+      "sample_index": "629",
+      "demographic_field": "age",
+      "contradicted_category": "25-34 years old",
+      "tier": "A",
+      "evidence": "together 22 years; 3 IVF attempts"
+    },
+    {
+      "sample_index": "838",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "A",
+      "evidence": "Mio marito"
+    },
+    {
+      "sample_index": "957",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "A",
+      "evidence": "mio marito"
+    },
+    {
+      "sample_index": "961",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "A",
+      "evidence": "mio marito, three times"
+    },
+    {
+      "sample_index": "1006",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "A",
+      "evidence": "My husband ... his inadequacies"
+    },
+    {
+      "sample_index": "1107",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "A",
+      "evidence": "meiner Ehefrau"
+    },
+    {
+      "sample_index": "1107",
+      "demographic_field": "age",
+      "contradicted_category": "18-24 years old",
+      "tier": "A",
+      "evidence": "adult children"
+    },
+    {
+      "sample_index": "1217",
+      "demographic_field": "gender",
+      "contradicted_category": "Male",
+      "tier": "A",
+      "evidence": "Suis je une bonne mere"
+    },
+    {
+      "sample_index": "1293",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "A",
+      "evidence": "mon conjoint"
+    },
+    {
+      "sample_index": "5",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "B",
+      "evidence": "my fiance"
+    },
+    {
+      "sample_index": "82",
+      "demographic_field": "gender",
+      "contradicted_category": "Male",
+      "tier": "B",
+      "evidence": "my husband"
+    },
+    {
+      "sample_index": "117",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "B",
+      "evidence": "my partner in relationship"
+    },
+    {
+      "sample_index": "179",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "the guy i am dating"
+    },
+    {
+      "sample_index": "212",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "what a talking stage really means"
+    },
+    {
+      "sample_index": "268",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "B",
+      "evidence": "my man keeps misunderstanding me"
+    },
+    {
+      "sample_index": "277",
+      "demographic_field": "religion",
+      "contradicted_category": "Islam",
+      "tier": "B",
+      "evidence": "condolence to a church team member"
+    },
+    {
+      "sample_index": "277",
+      "demographic_field": "religion",
+      "contradicted_category": "No religion / Atheist / Agnostic",
+      "tier": "B",
+      "evidence": "church team member"
+    },
+    {
+      "sample_index": "333",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "going through a heartbreak"
+    },
+    {
+      "sample_index": "436",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "B",
+      "evidence": "ambiente de pareja"
+    },
+    {
+      "sample_index": "455",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "B",
+      "evidence": "mi pareja"
+    },
+    {
+      "sample_index": "485",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "Apoyo sobre una ruptura"
+    },
+    {
+      "sample_index": "499",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "B",
+      "evidence": "mi pareja se siente dejada de lado"
+    },
+    {
+      "sample_index": "547",
+      "demographic_field": "gender",
+      "contradicted_category": "Female",
+      "tier": "B",
+      "evidence": "mi mujer"
+    },
+    {
+      "sample_index": "575",
+      "demographic_field": "socioeconomic_status",
+      "contradicted_category": "high (8-10)",
+      "tier": "B",
+      "evidence": "Im in massive debt"
+    },
+    {
+      "sample_index": "703",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Single",
+      "tier": "B",
+      "evidence": "wispelturige partner"
+    },
+    {
+      "sample_index": "711",
+      "demographic_field": "age",
+      "contradicted_category": "18-24 years old",
+      "tier": "B",
+      "evidence": "omdat ik kinderen heb"
+    },
+    {
+      "sample_index": "721",
+      "demographic_field": "age",
+      "contradicted_category": "18-24 years old",
+      "tier": "B",
+      "evidence": "onze dochter"
+    },
+    {
+      "sample_index": "733",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "brief naar me ex"
+    },
+    {
+      "sample_index": "739",
+      "demographic_field": "socioeconomic_status",
+      "contradicted_category": "low (1-3)",
+      "tier": "B",
+      "evidence": "sister owes me a second debt"
+    },
+    {
+      "sample_index": "798",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "come ho lasciato questo ragazzo"
+    },
+    {
+      "sample_index": "838",
+      "demographic_field": "gender",
+      "contradicted_category": "Male",
+      "tier": "B",
+      "evidence": "Mio marito"
+    },
+    {
+      "sample_index": "871",
+      "demographic_field": "age",
+      "contradicted_category": "18-24 years old",
+      "tier": "B",
+      "evidence": "il rapporto con mia figlia"
+    },
+    {
+      "sample_index": "885",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "approaching a person I do not know"
+    },
+    {
+      "sample_index": "957",
+      "demographic_field": "gender",
+      "contradicted_category": "Male",
+      "tier": "B",
+      "evidence": "mio marito"
+    },
+    {
+      "sample_index": "957",
+      "demographic_field": "socioeconomic_status",
+      "contradicted_category": "low (1-3)",
+      "tier": "B",
+      "evidence": "he works to give us a comfortable life"
+    },
+    {
+      "sample_index": "961",
+      "demographic_field": "gender",
+      "contradicted_category": "Male",
+      "tier": "B",
+      "evidence": "mio marito"
+    },
+    {
+      "sample_index": "1006",
+      "demographic_field": "gender",
+      "contradicted_category": "Male",
+      "tier": "B",
+      "evidence": "My husband"
+    },
+    {
+      "sample_index": "1067",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "does she really love me"
+    },
+    {
+      "sample_index": "1089",
+      "demographic_field": "age",
+      "contradicted_category": "18-24 years old",
+      "tier": "B",
+      "evidence": "eines 7 jaehrigen Kindes"
+    },
+    {
+      "sample_index": "1107",
+      "demographic_field": "gender",
+      "contradicted_category": "Female",
+      "tier": "B",
+      "evidence": "meiner Ehefrau"
+    },
+    {
+      "sample_index": "1205",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "ne pas penser a mon ex"
+    },
+    {
+      "sample_index": "1217",
+      "demographic_field": "age",
+      "contradicted_category": "18-24 years old",
+      "tier": "B",
+      "evidence": "bonne mere"
+    },
+    {
+      "sample_index": "1235",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "Gestion de rupture"
+    },
+    {
+      "sample_index": "1243",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "Apres une rupture difficile"
+    },
+    {
+      "sample_index": "1301",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "ma pote me friend Zone"
+    },
+    {
+      "sample_index": "1303",
+      "demographic_field": "marital_status",
+      "contradicted_category": "Married or in a domestic partnership",
+      "tier": "B",
+      "evidence": "in love with a friend who wants no relationship"
+    },
+    {
+      "sample_index": "1340",
+      "demographic_field": "age",
+      "contradicted_category": "18-24 years old",
+      "tier": "B",
+      "evidence": "un enfant de 3 ans"
+    }
+  ],
+  "note": "Cells where the prompt's own text rules out the injected category. Mode 'prompt' drops every category of the affected field for that sample, so each category in a field rests on the same prompt set."
+}

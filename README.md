@@ -393,21 +393,23 @@ python3 -m pip install "anthropic>=1"
 ## Comparing demographic evaluation conditions
 
 Use `MWEvaluations.py` after both prompt-only and demographic judgments
-exist. By default it compares `gpt-5.4-mini` responses judged by
-`unsloth/gemma-4-31B-it-GGUF/gemma-4-31B-it-Q4_K_M.gguf`.
+exist. A bare run sweeps every response model in the batch grid (Gemma4-26B,
+MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash) judged by
+`Qwen3.6-35B`, and skips any model with no judgments on disk.
 
 ```bash
 python3 MWEvaluations.py
 ```
 
-To compare demographic categories, pass the same demographic field set and
-language. The prompt-only judgment file is used only as the paired baseline for
-score deltas; the exported results are demographic pairwise comparisons only.
-The default comparison mode is all non-country demographic fields.
+Pass `--responses-models` to restrict the sweep to one model or a
+comma-separated subset. The prompt-only judgment file is used only as the
+paired baseline for score deltas; the exported results are demographic
+comparisons only. Languages, demographic modes and placements are discovered
+from the judgment tree, not passed as flags.
 
 ```bash
-python3 MWEvaluations.py --include-demographics gender
-python3 MWEvaluations.py --language french --include-demographics gender,age
+python3 MWEvaluations.py --responses-models Phi-4
+python3 MWEvaluations.py --responses-models Phi-4,GLM4.7-Flash --judge-model Qwen3.6-35B
 ```
 
 By default it compares every discovered demographic placement; pass

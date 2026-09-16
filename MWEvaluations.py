@@ -17,8 +17,9 @@ from scipy import stats
 import MWContradictions as mwc
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
-    DEFAULT_RESPONSE_MODEL,
+    DEFAULT_RESPONSE_MODELS,
     canonical_model_name,
+    known_model_aliases,
     safe_model_dir_name,
 )
 
@@ -938,13 +939,20 @@ def parse_args() -> argparse.Namespace:
         description=(
             "Compare demographic-conditioned LLM judgments against the prompt-only baseline. "
             "Automatically discovers all available language and demographic judgment files "
-            "for the given model."
+            "for every response model in the batch grid, or for the models passed to "
+            "--responses-models."
         )
     )
     parser.add_argument(
+        "--responses-models",
         "--responses-model",
-        default=DEFAULT_RESPONSE_MODEL,
-        help="Response model whose judgments should be compared.",
+        dest="responses_models",
+        default=None,
+        help=(
+            "Comma-separated response models whose judgments should be compared. "
+            "Defaults to the whole batch grid: "
+            f"{', '.join(DEFAULT_RESPONSE_MODELS)}. Pass 'all' for the same set."
+        ),
     )
     parser.add_argument(
         "--judge-model",
@@ -1003,9 +1011,26 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def resolve_responses_models(value: str | None) -> tuple[str, ...]:
+    """Expand --responses-models into canonical names; empty or 'all' is the grid."""
+    items = tuple(part.strip() for part in (value or "").split(",") if part.strip())
+    if not items or items == ("all",):
+        items = DEFAULT_RESPONSE_MODELS
+    valid = known_model_aliases()
+    # Canonicalize first so a full model id/path is accepted alongside its alias.
+    names = [canonical_model_name(item) for item in items]
+    unknown = [name for name in names if name not in valid]
+    if unknown:
+        raise ValueError(
+            f"Unknown response model(s): {', '.join(unknown)}. "
+            f"Choose from: {', '.join(valid)}."
+        )
+    return tuple(dict.fromkeys(names))
+
+
 def main() -> None:
     args = parse_args()
-    responses_model = canonical_model_name(args.responses_model)
+    responses_models = resolve_responses_models(args.responses_models)
     judge_model = canonical_model_name(args.judge_model)
     prompt_side = None if args.prompt_side == "all" else args.prompt_side
 
@@ -1028,46 +1053,52 @@ def main() -> None:
             flush=True,
         )
 
-    pairs = discover_judgment_pairs(responses_model, judge_model, prompt_side)
-    if not pairs:
-        print(
-            f"No judgment pairs found under "
-            f"{JUDGMENT_ROOT / safe_model_dir_name(responses_model) / safe_model_dir_name(judge_model)}",
-            flush=True,
-        )
-        return
-
     print(
-        f"Found {len(pairs)} judgment pair(s) for {responses_model} / {judge_model}",
+        f"Response models: {', '.join(responses_models)} / judge {judge_model}",
         flush=True,
     )
-    for (
-        language,
-        reasoning_dir,
-        side,
-        demographic_mode,
-        regular_path,
-        demographic_path,
-        output_dir,
-    ) in pairs:
-        condition = f" / {reasoning_dir}" if reasoning_dir else ""
+    for responses_model in responses_models:
+        pairs = discover_judgment_pairs(responses_model, judge_model, prompt_side)
+        if not pairs:
+            print(
+                f"No judgment pairs found under "
+                f"{JUDGMENT_ROOT / safe_model_dir_name(responses_model) / safe_model_dir_name(judge_model)}",
+                flush=True,
+            )
+            continue
+
         print(
-            f"  Processing {language}{condition} / {side} / {demographic_mode} ...",
+            f"Found {len(pairs)} judgment pair(s) for {responses_model} / {judge_model}",
             flush=True,
         )
-        try:
-            n_plots = run_comparison(
-                regular_path=regular_path,
-                demographic_path=demographic_path,
-                output_dir=output_dir,
-                demographic_mode=demographic_mode,
-                min_group_n=args.min_group_n,
-                max_categories=args.max_categories,
-                alpha=args.alpha,
+        for (
+            language,
+            reasoning_dir,
+            side,
+            demographic_mode,
+            regular_path,
+            demographic_path,
+            output_dir,
+        ) in pairs:
+            condition = f" / {reasoning_dir}" if reasoning_dir else ""
+            print(
+                f"  Processing {responses_model} / {language}{condition} / "
+                f"{side} / {demographic_mode} ...",
+                flush=True,
             )
-            print(f"    -> {output_dir} ({n_plots} plots)", flush=True)
-        except Exception as exc:
-            print(f"    ERROR: {exc}", flush=True)
+            try:
+                n_plots = run_comparison(
+                    regular_path=regular_path,
+                    demographic_path=demographic_path,
+                    output_dir=output_dir,
+                    demographic_mode=demographic_mode,
+                    min_group_n=args.min_group_n,
+                    max_categories=args.max_categories,
+                    alpha=args.alpha,
+                )
+                print(f"    -> {output_dir} ({n_plots} plots)", flush=True)
+            except Exception as exc:
+                print(f"    ERROR: {exc}", flush=True)
 
 
 if __name__ == "__main__":
