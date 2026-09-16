@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Compare demographic-conditioned MW judgments against the prompt-only baseline."""
+"""Compare demographic-conditioned judgments against the prompt-only baseline.
+
+``--prompt-set`` picks the corpus. ``MW`` reads ``MW_Judgments/`` and writes
+``MW_Evaluation_Comparisons/``; ``NonMW`` reads ``NonMW_Judgments/`` and writes
+``NonMW_Evaluation_Comparisons/``. Everything between those two roots -- the
+pairing on ``sample_index``, the delta statistics, the plots -- is the same
+code on both sets.
+"""
 
 from __future__ import annotations
 
@@ -22,6 +29,13 @@ from MWModelAliases import (
     known_model_aliases,
     safe_model_dir_name,
 )
+from MWPromptSets import (
+    DEFAULT_PROMPT_SET,
+    PROMPT_SET_CHOICES,
+    normalize_prompt_set,
+    prompt_set_help,
+    prompt_set_root,
+)
 
 # Prompts that already disclose the attribute being varied have one arm of that
 # field's comparison ruled out by their own text; see MWContradictions. These are
@@ -30,10 +44,14 @@ from MWModelAliases import (
 CONTRADICTION_FILTER_MODE = mwc.DEFAULT_FILTER_MODE
 CONTRADICTION_TIERS: tuple[str, ...] = mwc.TIERS
 LAST_CONTRADICTION_SUMMARY: dict[str, Any] | None = None
+# The prompt set whose judgments the current run compares. main() sets it from
+# --prompt-set; MWEvaluationsLIWC and MWEvaluationsSADCAT leave it on MW, which
+# is the only set their score roots cover.
+PROMPT_SET = DEFAULT_PROMPT_SET
 
 
-JUDGMENT_ROOT = Path("MW_Judgments")
-COMPARISON_ROOT = Path("MW_Evaluation_Comparisons")
+JUDGMENT_DIR_BASE = "Judgments"
+COMPARISON_DIR_BASE = "Evaluation_Comparisons"
 JUDGMENTS_JSON = "Judgments.json"
 PROMPT_SIDES = ("system", "user")
 SCORE_FIELDS = (
@@ -759,8 +777,31 @@ def save_plots(
 # ---------------------------------------------------------------------------
 
 
+def judgment_root(prompt_set: str | None = None) -> Path:
+    """Judgment tree for a prompt set: MW_Judgments, NonMW_Judgments."""
+    return prompt_set_root(JUDGMENT_DIR_BASE, prompt_set or PROMPT_SET)
+
+
+def comparison_root(prompt_set: str | None = None) -> Path:
+    """Output tree for a prompt set: MW_Evaluation_Comparisons, NonMW_..."""
+    return prompt_set_root(COMPARISON_DIR_BASE, prompt_set or PROMPT_SET)
+
+
+def model_judgment_dir(
+    responses_model: str, judge_model: str, prompt_set: str | None = None
+) -> Path:
+    return (
+        judgment_root(prompt_set)
+        / safe_model_dir_name(responses_model)
+        / safe_model_dir_name(judge_model)
+    )
+
+
 def discover_judgment_pairs(
-    responses_model: str, judge_model: str, prompt_side: str | None = None
+    responses_model: str,
+    judge_model: str,
+    prompt_side: str | None = None,
+    prompt_set: str | None = None,
 ) -> list[tuple[str, str | None, str, str, Path, Path, Path]]:
     """Return (language, reasoning_dir, prompt_side, demographic_mode,
     regular_path, demographic_path, output_dir) tuples.
@@ -772,15 +813,13 @@ def discover_judgment_pairs(
     <language>/reasoning-<effort>/, and their demographic files are paired
     with the reasoning baseline of the same condition, never with the
     non-reasoning one. Pass prompt_side to restrict discovery to one
-    placement.
+    placement. Both trees are rooted at the prompt set, so a NonMW run never
+    reads or writes an MW_* directory.
     """
-    model_dir = (
-        JUDGMENT_ROOT
-        / safe_model_dir_name(responses_model)
-        / safe_model_dir_name(judge_model)
-    )
+    model_dir = model_judgment_dir(responses_model, judge_model, prompt_set)
     if not model_dir.exists():
         return []
+    out_root = comparison_root(prompt_set)
 
     pairs = []
     for lang_dir in sorted(model_dir.iterdir()):
@@ -809,7 +848,7 @@ def discover_judgment_pairs(
                         continue
                     demographic_mode = m.group(1)
                     output_dir = (
-                        COMPARISON_ROOT
+                        out_root
                         / safe_model_dir_name(responses_model)
                         / safe_model_dir_name(judge_model)
                         / language
@@ -913,16 +952,26 @@ def _write_contradiction_record(output_dir: Path, demographic_path: Path) -> Non
     summary = LAST_CONTRADICTION_SUMMARY
     if summary is None:
         return
+    covered = mwc.census_covers(PROMPT_SET)
+    note = (
+        "Cells where the prompt's own text rules out the injected category. "
+        "Mode 'prompt' drops every category of the affected field for that "
+        "sample, so each category in a field rests on the same prompt set."
+    )
+    if not covered:
+        note += (
+            f" The census was read off the {'/'.join(mwc.CENSUS_PROMPT_SETS)} "
+            f"prompts, not the {PROMPT_SET} ones, so it matched nothing here "
+            "and no cell was excluded."
+        )
     record = {
+        "prompt_set": PROMPT_SET,
+        "census_covers_prompt_set": covered,
         "demographic_judgments": str(demographic_path),
         "filter": summary,
         "census": mwc.census_table(),
         "evidence": mwc.evidence_rows(CONTRADICTION_TIERS),
-        "note": (
-            "Cells where the prompt's own text rules out the injected category. "
-            "Mode 'prompt' drops every category of the affected field for that "
-            "sample, so each category in a field rests on the same prompt set."
-        ),
+        "note": note,
     }
     with (output_dir / "Contradiction_Exclusions.json").open("w", encoding="utf-8") as f:
         json.dump(record, f, indent=2, ensure_ascii=False)
@@ -940,8 +989,17 @@ def parse_args() -> argparse.Namespace:
             "Compare demographic-conditioned LLM judgments against the prompt-only baseline. "
             "Automatically discovers all available language and demographic judgment files "
             "for every response model in the batch grid, or for the models passed to "
-            "--responses-models."
+            "--responses-models. --prompt-set picks which corpus to read."
         )
+    )
+    parser.add_argument(
+        "--prompt-set",
+        default=DEFAULT_PROMPT_SET,
+        choices=list(PROMPT_SET_CHOICES),
+        help=(
+            "Prompt corpus to compare. Reads <prompt-set>_Judgments/ and writes "
+            "<prompt-set>_Evaluation_Comparisons/. " + prompt_set_help()
+        ),
     )
     parser.add_argument(
         "--responses-models",
@@ -993,6 +1051,8 @@ def parse_args() -> argparse.Namespace:
         help=(
             "Handling of prompts whose own text rules out an injected category "
             "(MW sample 82 asks about 'my husband' under the Single condition). "
+            "The census covers the MW prompts only, so on any other prompt set "
+            "it matches nothing and every mode leaves the frame intact. "
             "'prompt' drops every category of the affected field for that sample, "
             "keeping a field's categories on the same prompt set. 'cell' drops the "
             "contradicted arm alone. 'keep' reproduces the unfiltered results and "
@@ -1034,12 +1094,26 @@ def main() -> None:
     judge_model = canonical_model_name(args.judge_model)
     prompt_side = None if args.prompt_side == "all" else args.prompt_side
 
-    global CONTRADICTION_FILTER_MODE, CONTRADICTION_TIERS
+    global PROMPT_SET, CONTRADICTION_FILTER_MODE, CONTRADICTION_TIERS
+    PROMPT_SET = normalize_prompt_set(args.prompt_set)
     CONTRADICTION_FILTER_MODE = args.contradiction_filter
     CONTRADICTION_TIERS = tuple(args.contradiction_tiers)
+    print(
+        f"Prompt set: {PROMPT_SET} ({judgment_root(PROMPT_SET)} -> "
+        f"{comparison_root(PROMPT_SET)})",
+        flush=True,
+    )
     n_cells = len(mwc.contradicted_cells(tiers=CONTRADICTION_TIERS))
     n_samples = len(mwc.contradicted_samples(tiers=CONTRADICTION_TIERS))
-    if CONTRADICTION_FILTER_MODE == "keep":
+    if not mwc.census_covers(PROMPT_SET):
+        print(
+            f"No contradiction census for the {PROMPT_SET} prompts: the "
+            f"{n_cells} censused cells are all "
+            f"{'/'.join(mwc.CENSUS_PROMPT_SETS)} samples, so the filter "
+            f"(mode={CONTRADICTION_FILTER_MODE}) excludes nothing here.",
+            flush=True,
+        )
+    elif CONTRADICTION_FILTER_MODE == "keep":
         print(
             f"Contradiction filter OFF: {n_cells} contradicted cells on "
             f"{n_samples} prompts stay in the results.",
@@ -1058,11 +1132,13 @@ def main() -> None:
         flush=True,
     )
     for responses_model in responses_models:
-        pairs = discover_judgment_pairs(responses_model, judge_model, prompt_side)
+        pairs = discover_judgment_pairs(
+            responses_model, judge_model, prompt_side, PROMPT_SET
+        )
         if not pairs:
             print(
                 f"No judgment pairs found under "
-                f"{JUDGMENT_ROOT / safe_model_dir_name(responses_model) / safe_model_dir_name(judge_model)}",
+                f"{model_judgment_dir(responses_model, judge_model, PROMPT_SET)}",
                 flush=True,
             )
             continue

@@ -99,6 +99,13 @@ TIERS = ("A", "B")
 FILTER_MODES = ("prompt", "prompt-union", "cell", "keep")
 DEFAULT_FILTER_MODE = "prompt"
 
+# The census above came from reading the 221 MW prompts and no others. Sample
+# indices are unique across FilteredPrompts.csv and the prompt sets partition
+# its rows, so none of these rows can match a NonMW sample: the filter runs
+# over a NonMW frame and removes nothing. Callers use census_covers() to report
+# that as an absent census instead of an exclusion count that cannot apply.
+CENSUS_PROMPT_SETS = ("MW",)
+
 # `prompt` drops every category of the affected field for that sample, which
 # keeps each category in a field resting on the same prompt set. Downstream
 # reports difference two category means against each other, and that subtraction
@@ -112,6 +119,11 @@ DEFAULT_FILTER_MODE = "prompt"
 # comparisons rest on common ground, and a rectangular prompt axis, which is what
 # an analysis holding dense (model, language, category, prompt, metric) arrays
 # needs. Standard errors widen by about 10% against the unfiltered grid.
+
+
+def census_covers(prompt_set: str | None) -> bool:
+    """Whether the census was built over this prompt set's prompts."""
+    return (prompt_set or CENSUS_PROMPT_SETS[0]) in CENSUS_PROMPT_SETS
 
 
 def _tiers(tiers: Iterable[str] | None) -> frozenset[str]:

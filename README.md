@@ -401,6 +401,24 @@ MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash) judged by
 python3 MWEvaluations.py
 ```
 
+`--prompt-set` picks the corpus, the same flag the generation and judging
+stages take. It roots both trees: the run reads `<prompt-set>_Judgments/` and
+writes `<prompt-set>_Evaluation_Comparisons/`, so a `NonMW` run never touches
+an `MW_*` directory. The pairing, the statistics and the plots are the same
+code on both sets.
+
+```bash
+python3 MWEvaluations.py --prompt-set NonMW
+python3 MWEvaluations.py --prompt-set NonMW --responses-models Phi-4
+```
+
+One thing differs between the two sets: the contradiction census in
+`MWContradictions.py` was read off the 221 MW prompts and covers no others.
+Sample indices are unique across `FilteredPrompts.csv`, so on `NonMW` the
+filter matches nothing and excludes nothing whatever `--contradiction-filter`
+says. A `NonMW` run announces that on its first line and records
+`census_covers_prompt_set: false` in each `Contradiction_Exclusions.json`.
+
 Pass `--responses-models` to restrict the sweep to one model or a
 comma-separated subset. The prompt-only judgment file is used only as the
 paired baseline for score deltas; the exported results are demographic
@@ -415,7 +433,7 @@ python3 MWEvaluations.py --responses-models Phi-4,GLM4.7-Flash --judge-model Qwe
 By default it compares every discovered demographic placement; pass
 `--prompt-side {system,user}` to restrict to one. It writes per-category
 demographic comparisons to
-`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<prompt-side>/<mode>/`.
+`<prompt-set>_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<prompt-side>/<mode>/`.
 Each run writes `Category_Comparison.csv` (one row per demographic category ×
 metric) plus baseline-relative delta heatmaps and per-metric
 significant-category delta plots in the same directory.
@@ -435,13 +453,16 @@ pair, run:
 
 ```bash
 python3 SummarizeMWEvaluationComparisons.py --responses-model Qwen3.6-27B --judge-model Gemma4-31B
+python3 SummarizeMWEvaluationComparisons.py --prompt-set NonMW --all
 ```
 
 It reads all available
-`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<prompt-side>/<field>/Category_Comparison.csv`
+`<prompt-set>_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<prompt-side>/<field>/Category_Comparison.csv`
 files for the selected `--prompt-side` (default `system`) and writes
-`MW_Evaluation_Comparisons/<responses-model>/<judge-model>/Cross_Language_Summary_<prompt-side>.md`.
-Use `--all` to regenerate summaries for every discovered model pair.
+`<prompt-set>_Evaluation_Comparisons/<responses-model>/<judge-model>/Cross_Language_Summary_<prompt-side>.md`.
+Use `--all` to regenerate summaries for every discovered model pair. Its
+`--prompt-set` sets the default comparison root; `--comparison-root` overrides
+that root outright, and `--pair-dir` bypasses both.
 
 ## LIWC feature scoring
 

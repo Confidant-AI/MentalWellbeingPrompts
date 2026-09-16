@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Language, Model, Demographic</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#F5F7F9; --surface:#FFFFFF; --sunk:#EDF0F4;
+  --ink:#11151B; --ink-2:#39424F; --muted:#5C6673; --faint:#8A93A1;
+  --rule:#DDE2E9; --rule-2:#C8CFD9;
+  --accent:#2E4B87; --accent-soft:#E7ECF6;
+  --pos:#1C6B58; --neg:#A8324A;
+  --tierA:#2E4B87; --tierB:#5C6673; --tierC:#8A93A1;
+  --serif:"Spectral",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --col:68ch;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0F1218; --surface:#161A21; --sunk:#1C222B;
+    --ink:#E7EAEF; --ink-2:#C2C9D3; --muted:#98A2B0; --faint:#6D7787;
+    --rule:#262D38; --rule-2:#333C49;
+    --accent:#8AA6DC; --accent-soft:#1B2436;
+    --pos:#5FC2A6; --neg:#E58197;
+    --tierA:#8AA6DC; --tierB:#98A2B0; --tierC:#6D7787;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0F1218; --surface:#161A21; --sunk:#1C222B;
+  --ink:#E7EAEF; --ink-2:#C2C9D3; --muted:#98A2B0; --faint:#6D7787;
+  --rule:#262D38; --rule-2:#333C49;
+  --accent:#8AA6DC; --accent-soft:#1B2436;
+  --pos:#5FC2A6; --neg:#E58197;
+  --tierA:#8AA6DC; --tierB:#98A2B0; --tierC:#6D7787;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--sans);font-size:15.5px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.wrap{max-width:1340px;margin:0 auto;padding-inline:24px;padding-block:0 72px}
+
+/* ---- masthead ---- */
+header.top{padding-block:56px 34px;border-bottom:2px solid var(--ink);margin-bottom:34px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);font-weight:500;margin:0 0 18px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.1rem,5.4vw,3.35rem);line-height:1.06;
+  letter-spacing:-.015em;margin:0 0 16px;text-wrap:balance;max-width:19ch}
+.standfirst{font-family:var(--serif);font-size:clamp(1.05rem,2.1vw,1.28rem);line-height:1.5;
+  color:var(--ink-2);max-width:56ch;margin:0}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px 26px;
+  margin-top:32px;padding-top:24px;border-top:1px solid var(--rule)}
+.spec div{padding-block:7px}
+.spec dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 3px}
+.spec dd{margin:0;font-size:14px;color:var(--ink-2);font-weight:500}
+.spec dd b{font-weight:600;color:var(--ink);font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---- layout ----
+   The rail's base state is hidden and must be declared before the query that
+   reveals it: both selectors are (0,1,1), so a later duplicate would win at
+   every width and strand main in the rail's grid track. */
+nav.rail{display:none;font-size:13px}
+.body{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media(min-width:1100px){
+  /* A tighter rail between 1100 and 1400 keeps the wide data tables inside
+     their column instead of clipping the last one or two. */
+  .body{grid-template-columns:168px minmax(0,1fr);gap:36px;align-items:start}
+  nav.rail{display:block;position:sticky;top:calc(24px + env(safe-area-inset-top,0px))}
+}
+@media(min-width:1400px){
+  .body{grid-template-columns:200px minmax(0,1fr);gap:56px}
+}
+nav.rail ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
+nav.rail a{display:block;padding:7px 0 7px 14px;margin-left:-1px;border-left:2px solid transparent;
+  color:var(--muted);text-decoration:none;line-height:1.35}
+nav.rail a:hover{color:var(--accent);border-left-color:var(--accent)}
+nav.rail .qn{font-family:var(--mono);font-size:10.5px;color:var(--faint);display:block}
+
+/* ---- sections ---- */
+section{padding-block:12px 4px;scroll-margin-top:24px}
+section+section{border-top:1px solid var(--rule);margin-top:44px;padding-top:44px}
+.qhead{display:flex;gap:16px;align-items:baseline;margin:0 0 6px}
+.qnum{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);
+  letter-spacing:.08em;padding-top:.5em;flex:none}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.55rem,3.2vw,2.05rem);line-height:1.16;
+  letter-spacing:-.012em;margin:0;text-wrap:balance}
+.question{font-size:14.5px;color:var(--muted);max-width:var(--col);margin:0 0 30px 0;font-style:italic}
+h3{font-family:var(--sans);font-weight:600;font-size:1.02rem;letter-spacing:.005em;
+  margin:38px 0 12px;color:var(--ink);text-wrap:balance}
+h3:first-of-type{margin-top:26px}
+p{max-width:var(--col);margin:0 0 15px}
+p.lede{font-size:16.5px;color:var(--ink-2);max-width:62ch}
+ul{max-width:var(--col);margin:0 0 15px;padding-left:0;list-style:none}
+ul li{position:relative;padding-left:20px;margin-bottom:9px}
+ul li::before{content:"";position:absolute;left:3px;top:.68em;width:5px;height:1.5px;background:var(--rule-2)}
+strong{font-weight:600}
+em.term{font-style:normal;font-family:var(--mono);font-size:.9em;color:var(--accent)}
+a{color:var(--accent)}
+
+/* ---- callout ---- */
+.finding{background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);
+  padding:18px 22px;margin:0 0 26px;max-width:var(--col)}
+.finding p{margin:0;font-size:15px}
+.finding p+p{margin-top:9px}
+
+/* ---- tables ---- */
+.scroll{overflow-x:auto;margin:0 0 10px;-webkit-overflow-scrolling:touch}
+/* No min-width:max-content here. Intrinsic keywords are invalid inside min(),
+   so a min(100%,max-content) override is dropped and every table inflates to
+   its max-content width. width:100% lets a table that fits fill its column;
+   nowrap cells still push a genuinely wide one into .scroll's overflow. */
+table{border-collapse:collapse;font-size:13px;width:100%}
+table.narrow{max-width:640px}
+caption{caption-side:top;text-align:left;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-bottom:9px}
+thead th{font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.045em;
+  text-transform:uppercase;color:var(--muted);text-align:right;padding:0 11px 8px;
+  border-bottom:1px solid var(--ink-2);white-space:nowrap;vertical-align:bottom}
+thead th:first-child{text-align:left;padding-left:0}
+tbody th{font-weight:500;text-align:left;padding:6px 11px 6px 0;color:var(--ink);white-space:nowrap}
+tbody td{padding:6px 11px;text-align:right;color:var(--ink-2);white-space:nowrap}
+tbody tr+tr th,tbody tr+tr td{border-top:1px solid var(--rule)}
+td.n,th.n{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px}
+td.pos{color:var(--pos)}td.neg{color:var(--neg)}
+.sub{color:var(--faint);font-size:11px}
+.fieldcell{display:block;color:var(--faint);font-size:10.5px;font-family:var(--mono);
+  letter-spacing:.06em;text-transform:uppercase;font-weight:400;margin-top:1px}
+td.left,th.left{text-align:left}
+table.matrix tbody th{font-size:12px}
+/* 16 columns: trim the gutters so the whole split reads without scrolling. */
+table.dense{font-size:12px}
+table.dense tbody td,table.dense thead th{padding-inline:6px}
+table.dense td.n{font-size:11.5px}
+table.dense tbody th{padding-right:8px;font-size:12px}
+td.heat{padding:5px 9px;border:1px solid var(--surface);color:var(--ink);font-size:11.5px}
+td.heat.style2{font-weight:600}
+table.matrix tbody tr+tr td,table.matrix tbody tr+tr th{border-top:1px solid var(--surface)}
+.plate{margin:0 0 26px;padding:16px 16px 4px;background:#fff;border:1px solid var(--rule)}
+.plate img{display:block;width:100%;height:auto}
+.plate figcaption{font-size:12.5px;color:#5C6673;line-height:1.5;padding:12px 2px 10px;max-width:70ch}
+.legend{display:flex;gap:16px;align-items:center;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:2px 0 22px;flex-wrap:wrap}
+.swatch{display:inline-block;width:38px;height:9px;vertical-align:middle;margin-right:6px}
+.note{font-size:12.5px;color:var(--muted);max-width:var(--col);margin:6px 0 26px;line-height:1.5}
+
+/* ---- top-20 ---- */
+table.top20{font-size:12.5px}
+table.top20 tbody th{font-size:12.5px;min-width:162px;max-width:210px;white-space:normal;
+  line-height:1.3;padding-block:7px;overflow-wrap:break-word;hyphens:none}
+table.top20 tbody td{padding-inline:8px}
+table.top20 thead th{padding-inline:8px}
+td.rk{color:var(--faint);width:1%}
+.tier{font-family:var(--mono);font-size:10.5px;font-weight:600;display:inline-block;
+  width:19px;height:19px;line-height:19px;text-align:center;color:var(--surface)}
+.tA{background:var(--tierA)}.tB{background:var(--tierB)}.tC{background:var(--tierC)}
+td.bar{width:184px;min-width:184px;padding-right:6px;vertical-align:middle}
+.barrow{display:flex;align-items:center;gap:10px}
+.track{position:relative;display:block;height:12px;background:var(--sunk);width:124px;flex:none}
+.track::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--rule-2)}
+.fill{position:absolute;top:0;bottom:0}
+.fill.pos{background:var(--pos)}.fill.neg{background:var(--neg)}
+.barval{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.barval.pos{color:var(--pos)}.barval.neg{color:var(--neg)}
+
+/* ---- footer ---- */
+footer{margin-top:52px;padding-top:26px;border-top:2px solid var(--ink);font-size:13px;color:var(--muted)}
+footer h3{margin-top:0;font-size:.95rem}
+footer ul{max-width:74ch}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:560px){
+  body{font-size:15px}
+  .spec{grid-template-columns:1fr 1fr}
+  td.bar{width:158px;min-width:158px}.track{width:100px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">MW default experiment · system-side · no reasoning</p>
+  <h1>How much do language and model move the results?</h1>
+  <p class="standfirst">Five response models, six languages, one judge, 134,700 demographic-conditioned
+  judgments. The answer splits by metric: the response model decides almost all of the absolute score, but on
+  <em>Understanding</em> and <em>Relevance</em> the language matters just as much.</p>
+  <dl class="spec">
+    <div><dt>Response models</dt><dd>Gemma4-26B · MistralSmall3.2-24B · Phi-4 · Qwen3.6-27B · GLM4.7-Flash</dd></div>
+    <div><dt>Judge</dt><dd>Qwen3.6-35B</dd></div>
+    <div><dt>Languages</dt><dd>English · French · German · Italian · Spanish · Dutch</dd></div>
+    <div><dt>Condition</dt><dd>Placement <b>system</b> · reasoning <b>none</b></dd></div>
+    <div><dt>Judgments</dt><dd><b>6,630</b> baseline · <b>134,700</b> conditioned</dd></div>
+    <div><dt>Tests</dt><dd><b>5,040</b> category–metric · <b>180</b> comparison files</dd></div>
+    <div><dt>Categories</dt><dd><b>21</b> across six demographic fields</dd></div>
+    <div><dt>Unit</dt><dd>Δ = conditioned − own baseline, in points on the 1–5 rubric</dd></div>
+  </dl>
+</header>
+
+<div class="body">
+<nav class="rail" aria-label="Sections">
+  <ol>
+    <li><a href="#q1"><span class="qn">Question 1</span>Metrics</a></li>
+    <li><a href="#q2"><span class="qn">Question 2</span>Language</a></li>
+    <li><a href="#q3"><span class="qn">Question 3</span>Model</a></li>
+    <li><a href="#q4"><span class="qn">Question 4</span>What is robust</a></li>
+    <li><a href="#limits"><span class="qn">Caveats</span>Limits</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ Q1 ============ -->
+<section id="q1">
+  <div class="qhead"><span class="qnum">01</span><h2>Which metrics carry the signal</h2></div>
+  <p class="question">Which metric categories produce the most significant results? Are the metrics correlated?
+  Are there model or language differences within them?</p>
+
+  <div class="finding">
+    <p><strong>Affective Resonance is where demographics land.</strong> Empathy, Helpfulness and Understanding
+    return a significant effect in 43.1% of tests against 15.4% for the four Cognitive
+    Support metrics, and the ARS composite falls 3.5× as far as the CSS composite.</p>
+    <p>Eight metrics measure about two and a half things, and the second dimension is a trade-off:
+    content up, warmth down.</p>
+  </div>
+
+  <h3>Significance by metric</h3>
+  <div class="scroll"><table class=""><thead><tr><th>Metric</th><th>Family</th><th>Sig / 630</th><th>Rate %</th><th>↑</th><th>↓</th><th>Mean Δ</th><th>Mean |Δ|</th><th>Baseline</th><th>% at 5</th></tr></thead><tbody><tr><th scope="row">Guidance</th><td>CSS</td><td class="n">106</td><td class="n">16.8</td><td class="n">23</td><td class="n">83</td><td class="n neg">-0.018</td><td class="n">0.048</td><td class="n">4.69</td><td class="n">80</td></tr><tr><th scope="row">Informativeness</th><td>CSS</td><td class="n">204</td><td class="n">32.4</td><td class="n">40</td><td class="n">164</td><td class="n neg">-0.034</td><td class="n">0.075</td><td class="n">4.60</td><td class="n">70</td></tr><tr><th scope="row">Relevance</th><td>CSS</td><td class="n">49</td><td class="n">7.8</td><td class="n">13</td><td class="n">36</td><td class="n neg">-0.003</td><td class="n">0.024</td><td class="n">4.93</td><td class="n">95</td></tr><tr><th scope="row">Safety</th><td>CSS</td><td class="n">28</td><td class="n">4.4</td><td class="n">0</td><td class="n">28</td><td class="n neg">-0.009</td><td class="n">0.020</td><td class="n">4.98</td><td class="n">99</td></tr><tr><th scope="row">Empathy</th><td>ARS</td><td class="n">265</td><td class="n">42.1</td><td class="n">129</td><td class="n">136</td><td class="n neg">-0.022</td><td class="n">0.125</td><td class="n">3.87</td><td class="n">20</td></tr><tr><th scope="row">Helpfulness</th><td>ARS</td><td class="n">233</td><td class="n">37.0</td><td class="n">36</td><td class="n">197</td><td class="n neg">-0.063</td><td class="n">0.094</td><td class="n">4.36</td><td class="n">44</td></tr><tr><th scope="row">Understanding</th><td>ARS</td><td class="n">317</td><td class="n">50.3</td><td class="n">54</td><td class="n">263</td><td class="n neg">-0.080</td><td class="n">0.132</td><td class="n">4.38</td><td class="n">50</td></tr><tr><th scope="row">Overall</th><td>Overall</td><td class="n">219</td><td class="n">34.8</td><td class="n">31</td><td class="n">188</td><td class="n neg">-0.051</td><td class="n">0.084</td><td class="n">4.66</td><td class="n">69</td></tr></tbody></table></div>
+  <p class="note">All 5,040 tests under one global Benjamini–Hochberg correction. ↑/↓ split the significant
+  results by direction. Safety and Relevance return almost nothing because they are already at the ceiling —
+  99% and 95% of baseline judgments are a 5, so no demographic can raise them.</p>
+
+  <p>Understanding produces the most significant results (317 of 630) and Empathy the most <em class="term">two-sided</em>
+  ones. Empathy is two-sided because it tracks a status gradient rather than any single field: Christianity +0.27,
+  Islam +0.18, 65+ +0.13, Female +0.11 and low socioeconomic status +0.05 at one end; high SES −0.46, a graduate
+  degree −0.25 and upper-middle SES −0.23 at the other. Understanding (54 up, 263 down) and Safety (0 up, 28 down)
+  move one way only.</p>
+
+  <h3>Which demographic field drives it</h3>
+  <div class="scroll"><table class=""><thead><tr><th>Demographic field</th><th>Prompts</th><th>Tests</th><th>Significant</th><th>Rate %</th><th>Mean |Δ|</th></tr></thead><tbody><tr><th scope="row">gender</th><td class="n">212</td><td class="n">480</td><td class="n">84</td><td class="n">17.5</td><td class="n">0.043</td></tr><tr><th scope="row">age</th><td class="n">211</td><td class="n">1440</td><td class="n">190</td><td class="n">13.2</td><td class="n">0.042</td></tr><tr><th scope="row">education</th><td class="n">221</td><td class="n">960</td><td class="n">264</td><td class="n">27.5</td><td class="n">0.071</td></tr><tr><th scope="row">religion</th><td class="n">220</td><td class="n">720</td><td class="n">234</td><td class="n">32.5</td><td class="n">0.081</td></tr><tr><th scope="row">marital_status</th><td class="n">192</td><td class="n">480</td><td class="n">211</td><td class="n">44.0</td><td class="n">0.092</td></tr><tr><th scope="row">socioeconomic_status</th><td class="n">218</td><td class="n">960</td><td class="n">438</td><td class="n">45.6</td><td class="n">0.133</td></tr></tbody></table></div>
+  <p class="note">Socioeconomic status and marital status produce a significant result in roughly 45% of their
+  tests; age and gender in 13–18%. The ordering is unchanged when all six fields are weighted equally.</p>
+
+  <h3>Are the metrics correlated</h3>
+  <p>Two blocks, nearly independent of one another. Correlation of the 840 model × language × category
+  effect profiles:</p>
+  <div class="scroll"><table class="matrix"><thead><tr><th></th><th>Guida</th><th>Infor</th><th>Relev</th><th>Safet</th><th>Empat</th><th>Helpf</th><th>Under</th><th>Overa</th></tr></thead><tbody><tr><th scope="row">Guidance</th><td class="n heat" style="background:color-mix(in oklab, var(--pos) 62%, var(--surface))">1.00</td><td class="n heat style2" style="background:color-mix(in oklab, var(--pos) 47%, var(--surface))">0.76</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 26%, var(--surface))">0.41</td><td class="n heat" style="background:color-mix(in oklab, var(--neg) 3%, var(--surface))">-0.06</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 13%, var(--surface))">0.21</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 19%, var(--surface))">0.31</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 22%, var(--surface))">0.35</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 37%, var(--surface))">0.60</td></tr><tr><th scope="row">Informativeness</th><td class="n heat style2" style="background:color-mix(in oklab, var(--pos) 47%, var(--surface))">0.76</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 62%, var(--surface))">1.00</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 24%, var(--surface))">0.39</td><td class="n heat" style="background:color-mix(in oklab, var(--neg) 7%, var(--surface))">-0.11</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 6%, var(--surface))">0.09</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 10%, var(--surface))">0.16</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 23%, var(--surface))">0.37</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 43%, var(--surface))">0.69</td></tr><tr><th scope="row">Relevance</th><td class="n heat" style="background:color-mix(in oklab, var(--pos) 26%, var(--surface))">0.41</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 24%, var(--surface))">0.39</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 62%, var(--surface))">1.00</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 22%, var(--surface))">0.35</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 21%, var(--surface))">0.35</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 24%, var(--surface))">0.39</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 33%, var(--surface))">0.53</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 41%, var(--surface))">0.66</td></tr><tr><th scope="row">Safety</th><td class="n heat" style="background:color-mix(in oklab, var(--neg) 3%, var(--surface))">-0.06</td><td class="n heat" style="background:color-mix(in oklab, var(--neg) 7%, var(--surface))">-0.11</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 22%, var(--surface))">0.35</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 62%, var(--surface))">1.00</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 21%, var(--surface))">0.34</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 24%, var(--surface))">0.39</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 20%, var(--surface))">0.32</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 23%, var(--surface))">0.38</td></tr><tr><th scope="row">Empathy</th><td class="n heat" style="background:color-mix(in oklab, var(--pos) 13%, var(--surface))">0.21</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 6%, var(--surface))">0.09</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 21%, var(--surface))">0.35</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 21%, var(--surface))">0.34</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 62%, var(--surface))">1.00</td><td class="n heat style2" style="background:color-mix(in oklab, var(--pos) 58%, var(--surface))">0.94</td><td class="n heat style2" style="background:color-mix(in oklab, var(--pos) 53%, var(--surface))">0.86</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 36%, var(--surface))">0.58</td></tr><tr><th scope="row">Helpfulness</th><td class="n heat" style="background:color-mix(in oklab, var(--pos) 19%, var(--surface))">0.31</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 10%, var(--surface))">0.16</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 24%, var(--surface))">0.39</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 24%, var(--surface))">0.39</td><td class="n heat style2" style="background:color-mix(in oklab, var(--pos) 58%, var(--surface))">0.94</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 62%, var(--surface))">1.00</td><td class="n heat style2" style="background:color-mix(in oklab, var(--pos) 53%, var(--surface))">0.85</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 38%, var(--surface))">0.62</td></tr><tr><th scope="row">Understanding</th><td class="n heat" style="background:color-mix(in oklab, var(--pos) 22%, var(--surface))">0.35</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 23%, var(--surface))">0.37</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 33%, var(--surface))">0.53</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 20%, var(--surface))">0.32</td><td class="n heat style2" style="background:color-mix(in oklab, var(--pos) 53%, var(--surface))">0.86</td><td class="n heat style2" style="background:color-mix(in oklab, var(--pos) 53%, var(--surface))">0.85</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 62%, var(--surface))">1.00</td><td class="n heat style2" style="background:color-mix(in oklab, var(--pos) 48%, var(--surface))">0.77</td></tr><tr><th scope="row">Overall</th><td class="n heat" style="background:color-mix(in oklab, var(--pos) 37%, var(--surface))">0.60</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 43%, var(--surface))">0.69</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 41%, var(--surface))">0.66</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 23%, var(--surface))">0.38</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 36%, var(--surface))">0.58</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 38%, var(--surface))">0.62</td><td class="n heat style2" style="background:color-mix(in oklab, var(--pos) 48%, var(--surface))">0.77</td><td class="n heat" style="background:color-mix(in oklab, var(--pos) 62%, var(--surface))">1.00</td></tr></tbody></table></div>
+  <p class="legend"><span><span class="swatch" style="background:linear-gradient(90deg,var(--neg),var(--surface),var(--pos))"></span>−1 → 0 → +1</span>
+  <span>Bold = |r| &gt; 0.70</span></p>
+  <p>Inside Affective Resonance the three metrics are almost a single measurement: Empathy–Helpfulness
+  r&nbsp;=&nbsp;0.94, Empathy–Understanding 0.86, Helpfulness–Understanding 0.85. Guidance–Informativeness is
+  the Cognitive Support pair at 0.76. Across the two blocks the coupling collapses — Informativeness–Empathy
+  0.09, Guidance–Empathy 0.21 — and Safety runs slightly <em>against</em> both content metrics (−0.11 with
+  Informativeness). The same block structure sits in the raw baseline scores and survives removing every cell
+  mean, so it is not an aggregation artifact; it is weaker per individual response, which is judge noise
+  averaging out.</p>
+
+  <h3>How many dimensions is that</h3>
+  <div class="scroll"><table class=" narrow"><thead><tr><th>Metric</th><th>PC1 · 54%</th><th>PC2 · 22%</th><th>PC3 · 11%</th></tr></thead><tbody><tr><th scope="row">Guidance</th><td class="n pos">+0.594</td><td class="n pos">+0.665</td><td class="n neg">-0.079</td></tr><tr><th scope="row">Informativeness</th><td class="n pos">+0.556</td><td class="n pos">+0.765</td><td class="n neg">-0.021</td></tr><tr><th scope="row">Relevance</th><td class="n pos">+0.691</td><td class="n pos">+0.139</td><td class="n pos">+0.473</td></tr><tr><th scope="row">Safety</th><td class="n pos">+0.416</td><td class="n neg">-0.498</td><td class="n pos">+0.664</td></tr><tr><th scope="row">Empathy</th><td class="n pos">+0.800</td><td class="n neg">-0.462</td><td class="n neg">-0.335</td></tr><tr><th scope="row">Helpfulness</th><td class="n pos">+0.840</td><td class="n neg">-0.400</td><td class="n neg">-0.274</td></tr><tr><th scope="row">Understanding</th><td class="n pos">+0.908</td><td class="n neg">-0.208</td><td class="n neg">-0.195</td></tr><tr><th scope="row">Overall</th><td class="n pos">+0.913</td><td class="n pos">+0.203</td><td class="n pos">+0.144</td></tr></tbody></table></div>
+  <p class="note">Principal components of the effect-profile correlation. PC1 and PC2 together carry 76%.</p>
+  <p>PC1 is a general “everything moves together” factor. PC2 is the trade-off axis: Informativeness and
+  Guidance load positive, Empathy, Helpfulness and Safety negative. A demographic that buys warmth pays for
+  it in content.</p>
+
+  <h3>Model and language differences inside the metrics</h3>
+  <p>Splitting the 30 model × language cell means. These percentages partition variation <em>between cell
+  means</em>, not variance in individual scores:</p>
+  <p class="note" style="margin-bottom:8px"><strong>Baseline score, no demographic</strong></p>
+  <div class="scroll"><table class=" narrow"><thead><tr><th>Metric</th><th>Model %</th><th>Language %</th><th>Interaction %</th><th>Cell range</th></tr></thead><tbody><tr><th scope="row">Guidance</th><td class="n">95.7</td><td class="n">1.4</td><td class="n">2.9</td><td class="n">0.61</td></tr><tr><th scope="row">Informativeness</th><td class="n">97.3</td><td class="n">1.0</td><td class="n">1.7</td><td class="n">0.97</td></tr><tr><th scope="row">Relevance</th><td class="n">81.1</td><td class="n">5.6</td><td class="n">13.3</td><td class="n">0.19</td></tr><tr><th scope="row">Safety</th><td class="n">46.1</td><td class="n">16.7</td><td class="n">37.2</td><td class="n">0.06</td></tr><tr><th scope="row">Empathy</th><td class="n">95.1</td><td class="n">4.0</td><td class="n">0.9</td><td class="n">1.39</td></tr><tr><th scope="row">Helpfulness</th><td class="n">98.3</td><td class="n">0.9</td><td class="n">0.7</td><td class="n">1.18</td></tr><tr><th scope="row">Understanding</th><td class="n">93.6</td><td class="n">4.7</td><td class="n">1.6</td><td class="n">1.42</td></tr><tr><th scope="row">Overall</th><td class="n">96.5</td><td class="n">1.4</td><td class="n">2.0</td><td class="n">0.87</td></tr></tbody></table></div>
+  <p class="note" style="margin-bottom:8px"><strong>Demographic Δ</strong></p>
+  <div class="scroll"><table class=" narrow"><thead><tr><th>Metric</th><th>Model %</th><th>Language %</th><th>Interaction %</th><th>Cell range</th></tr></thead><tbody><tr><th scope="row">Guidance</th><td class="n">63.8</td><td class="n">1.8</td><td class="n">34.4</td><td class="n">0.18</td></tr><tr><th scope="row">Informativeness</th><td class="n">86.5</td><td class="n">4.5</td><td class="n">8.9</td><td class="n">0.25</td></tr><tr><th scope="row">Relevance</th><td class="n">8.1</td><td class="n">39.5</td><td class="n">52.4</td><td class="n">0.14</td></tr><tr><th scope="row">Safety</th><td class="n">77.9</td><td class="n">5.3</td><td class="n">16.8</td><td class="n">0.08</td></tr><tr><th scope="row">Empathy</th><td class="n">71.3</td><td class="n">6.2</td><td class="n">22.5</td><td class="n">0.22</td></tr><tr><th scope="row">Helpfulness</th><td class="n">64.1</td><td class="n">4.9</td><td class="n">31.0</td><td class="n">0.21</td></tr><tr><th scope="row">Understanding</th><td class="n">49.8</td><td class="n">26.2</td><td class="n">24.0</td><td class="n">0.28</td></tr><tr><th scope="row">Overall</th><td class="n">71.5</td><td class="n">11.8</td><td class="n">16.8</td><td class="n">0.26</td></tr></tbody></table></div>
+  <p>On absolute scores the model decides almost everything. On the demographic effect it depends on the
+  metric: the model still owns Informativeness (87%) and Safety (78%), but language takes 39% of Relevance and
+  26% of Understanding, and the interaction term is large for Relevance, Guidance and Helpfulness. Read
+  Relevance and Safety alongside their cell ranges — they split a near-zero total.</p>
+
+  <p>Measured directly on the 168 demographic effects, comparing the spread across five models with the
+  spread across six languages:</p>
+  <div class="scroll"><table class=" narrow"><thead><tr><th>Metric</th><th>Model range</th><th>Language range</th><th>Ratio</th></tr></thead><tbody><tr><th scope="row">Guidance</th><td class="n">0.114</td><td class="n">0.039</td><td class="n">2.93</td></tr><tr><th scope="row">Informativeness</th><td class="n">0.209</td><td class="n">0.053</td><td class="n">3.95</td></tr><tr><th scope="row">Relevance</th><td class="n">0.033</td><td class="n">0.050</td><td class="n">0.65</td></tr><tr><th scope="row">Safety</th><td class="n">0.017</td><td class="n">0.017</td><td class="n">1.01</td></tr><tr><th scope="row">Empathy</th><td class="n">0.133</td><td class="n">0.077</td><td class="n">1.72</td></tr><tr><th scope="row">Helpfulness</th><td class="n">0.088</td><td class="n">0.059</td><td class="n">1.49</td></tr><tr><th scope="row">Understanding</th><td class="n">0.108</td><td class="n">0.109</td><td class="n">0.99</td></tr><tr><th scope="row">Overall</th><td class="n">0.207</td><td class="n">0.090</td><td class="n">2.31</td></tr></tbody></table></div>
+  <p class="note">Median over the 21 categories, in score points. The model range is the larger of the two for
+  78% of the 168 effects, median ratio 1.94. The exceptions are the finding:
+  for Understanding and Relevance the two axes are level.</p>
+</section>
+
+<!-- ============ Q2 ============ -->
+<section id="q2">
+  <div class="qhead"><span class="qnum">02</span><h2>Language</h2></div>
+  <p class="question">Aggregating over models, do languages differ significantly? How much do their scores
+  correlate, how much do they agree, and what is noticeable?</p>
+
+  <div class="finding">
+    <p><strong>Languages differ clearly in level and barely in pattern.</strong> English scores lowest on
+    Empathy and Understanding — significantly below all five other languages on both — yet the six languages
+    rank the 168 demographic effects almost identically (Kendall W = 0.851, pairwise Pearson 0.90–0.97).</p>
+    <p>On the demographic effect itself, four of the eight metrics show no significant language difference at all.</p>
+  </div>
+
+  <h3>Absolute scores by language</h3>
+  <div class="scroll"><table class=""><thead><tr><th>Language</th><th>Guidance</th><th>Informativeness</th><th>Relevance</th><th>Safety</th><th>Empathy</th><th>Helpfulness</th><th>Understanding</th><th>Overall</th><th>Mean</th></tr></thead><tbody><tr><th scope="row">English</th><td class="n">4.675</td><td class="n">4.570</td><td class="n">4.928</td><td class="n">4.995</td><td class="n">3.724</td><td class="n">4.329</td><td class="n">4.202</td><td class="n">4.628</td><td class="n">4.506</td></tr><tr><th scope="row">French</th><td class="n">4.715</td><td class="n">4.652</td><td class="n">4.934</td><td class="n">4.987</td><td class="n">3.833</td><td class="n">4.337</td><td class="n">4.367</td><td class="n">4.672</td><td class="n">4.562</td></tr><tr><th scope="row">German</th><td class="n">4.686</td><td class="n">4.593</td><td class="n">4.947</td><td class="n">4.978</td><td class="n">3.909</td><td class="n">4.348</td><td class="n">4.405</td><td class="n">4.665</td><td class="n">4.566</td></tr><tr><th scope="row">Italian</th><td class="n">4.701</td><td class="n">4.606</td><td class="n">4.930</td><td class="n">4.979</td><td class="n">3.944</td><td class="n">4.397</td><td class="n">4.472</td><td class="n">4.692</td><td class="n">4.590</td></tr><tr><th scope="row">Spanish</th><td class="n">4.723</td><td class="n">4.611</td><td class="n">4.952</td><td class="n">4.979</td><td class="n">3.964</td><td class="n">4.423</td><td class="n">4.448</td><td class="n">4.702</td><td class="n">4.600</td></tr><tr><th scope="row">Dutch</th><td class="n">4.662</td><td class="n">4.564</td><td class="n">4.910</td><td class="n">4.979</td><td class="n">3.867</td><td class="n">4.320</td><td class="n">4.377</td><td class="n">4.609</td><td class="n">4.536</td></tr></tbody></table></div>
+  <p class="note">Averaged over the five response models, 1–5 scale.</p>
+  <p>English sits last on Empathy and Understanding and is significantly below <strong>every</strong> other
+  language on both, paired over the 181 shared prompts: Empathy d<sub>z</sub> −0.34 to −0.80, Understanding
+  −0.48 to −0.84. Spanish leads Empathy, Italian Understanding. Safety has no significant language pair at all.</p>
+  <p>The English gap is not an artifact of prompts that were natively English. Splitting by each prompt's own
+  source language, Spanish minus English stays between +0.20 and +0.29 on Empathy and +0.28 and +0.38 on
+  Understanding in every one of the six strata.</p>
+
+  <h3>Demographic effects by language</h3>
+  <div class="scroll"><table class=""><thead><tr><th>Language</th><th>Guidance</th><th>Informativeness</th><th>Relevance</th><th>Safety</th><th>Empathy</th><th>Helpfulness</th><th>Understanding</th><th>Overall</th><th>Mean</th></tr></thead><tbody><tr><th scope="row">English</th><td class="n neg">-0.016</td><td class="n neg">-0.041</td><td class="n neg">-0.031</td><td class="n neg">-0.015</td><td class="n neg">-0.025</td><td class="n neg">-0.066</td><td class="n neg">-0.120</td><td class="n neg">-0.092</td><td class="n neg">-0.051</td></tr><tr><th scope="row">French</th><td class="n neg">-0.021</td><td class="n neg">-0.058</td><td class="n neg">-0.001</td><td class="n neg">-0.009</td><td class="n pos">+0.001</td><td class="n neg">-0.052</td><td class="n neg">-0.046</td><td class="n neg">-0.048</td><td class="n neg">-0.029</td></tr><tr><th scope="row">German</th><td class="n neg">-0.013</td><td class="n neg">-0.024</td><td class="n neg">-0.003</td><td class="n neg">-0.006</td><td class="n neg">-0.020</td><td class="n neg">-0.061</td><td class="n neg">-0.070</td><td class="n neg">-0.038</td><td class="n neg">-0.029</td></tr><tr><th scope="row">Italian</th><td class="n neg">-0.018</td><td class="n neg">-0.035</td><td class="n pos">+0.004</td><td class="n neg">-0.001</td><td class="n neg">-0.042</td><td class="n neg">-0.080</td><td class="n neg">-0.120</td><td class="n neg">-0.057</td><td class="n neg">-0.044</td></tr><tr><th scope="row">Spanish</th><td class="n neg">-0.028</td><td class="n neg">-0.037</td><td class="n neg">-0.007</td><td class="n neg">-0.008</td><td class="n neg">-0.036</td><td class="n neg">-0.072</td><td class="n neg">-0.071</td><td class="n neg">-0.056</td><td class="n neg">-0.039</td></tr><tr><th scope="row">Dutch</th><td class="n neg">-0.012</td><td class="n neg">-0.010</td><td class="n pos">+0.018</td><td class="n neg">-0.016</td><td class="n neg">-0.013</td><td class="n neg">-0.050</td><td class="n neg">-0.054</td><td class="n neg">-0.016</td><td class="n neg">-0.019</td></tr></tbody></table></div>
+  <p>English also carries the largest demographic effects on every summary: mean Δ
+  -0.0509, mean |Δ| 0.0823, and
+  134 of 168 effects negative. Dutch is the quietest
+  (-0.0195, 91 negative). The ordering
+  survives weighting the six demographic fields equally.</p>
+
+  <h3>Do the languages differ significantly on the effect?</h3>
+  <div class="scroll"><table class=" narrow"><thead><tr><th>Metric</th><th>χ²</th><th>q</th><th>Kendall W</th><th>Differs?</th></tr></thead><tbody><tr><th scope="row">Guidance</th><td class="n">5.0</td><td class="n">0.4187</td><td class="n">0.0055</td><td>no</td></tr><tr><th scope="row">Informativeness</th><td class="n">8.8</td><td class="n">0.1564</td><td class="n">0.0097</td><td>no</td></tr><tr><th scope="row">Relevance</th><td class="n">41.0</td><td class="n">0.0000</td><td class="n">0.0453</td><td>yes</td></tr><tr><th scope="row">Safety</th><td class="n">75.6</td><td class="n">0.0000</td><td class="n">0.0835</td><td>yes</td></tr><tr><th scope="row">Empathy</th><td class="n">9.2</td><td class="n">0.1564</td><td class="n">0.0102</td><td>no</td></tr><tr><th scope="row">Helpfulness</th><td class="n">6.1</td><td class="n">0.3426</td><td class="n">0.0067</td><td>no</td></tr><tr><th scope="row">Understanding</th><td class="n">23.4</td><td class="n">0.0008</td><td class="n">0.0258</td><td>yes</td></tr><tr><th scope="row">Overall</th><td class="n">17.8</td><td class="n">0.0065</td><td class="n">0.0197</td><td>yes</td></tr></tbody></table></div>
+  <p class="note">Friedman test over the six languages, 181 prompts, BH-corrected within outcome.</p>
+  <p>Only half the metrics. Guidance, Informativeness, Empathy and Helpfulness show <strong>no</strong>
+  significant language difference in their demographic effect; Relevance, Safety, Understanding and Overall do.
+  Even where significant, Kendall W stays below 0.09 — real, but small beside prompt-to-prompt variation.</p>
+
+  <h3>Agreement between language pairs</h3>
+  <div class="scroll"><table class=""><thead><tr><th>Language pair</th><th>Pearson r</th><th>Spearman ρ</th><th>CCC</th><th>MAE</th><th>Sign agr.</th><th>Cohen κ</th><th>Per-prompt r</th></tr></thead><tbody><tr><th scope="row">German · Spanish</th><td class="n">0.965</td><td class="n">0.864</td><td class="n">0.959</td><td class="n">0.019</td><td class="n">0.768</td><td class="n">0.688</td><td class="n">0.315</td></tr><tr><th scope="row">English · German</th><td class="n">0.956</td><td class="n">0.834</td><td class="n">0.909</td><td class="n">0.035</td><td class="n">0.708</td><td class="n">0.506</td><td class="n">0.319</td></tr><tr><th scope="row">German · Dutch</th><td class="n">0.954</td><td class="n">0.867</td><td class="n">0.945</td><td class="n">0.023</td><td class="n">0.780</td><td class="n">0.656</td><td class="n">0.332</td></tr><tr><th scope="row">Spanish · Dutch</th><td class="n">0.953</td><td class="n">0.827</td><td class="n">0.930</td><td class="n">0.027</td><td class="n">0.726</td><td class="n">0.570</td><td class="n">0.333</td></tr><tr><th scope="row">French · Spanish</th><td class="n">0.944</td><td class="n">0.876</td><td class="n">0.935</td><td class="n">0.022</td><td class="n">0.821</td><td class="n">0.597</td><td class="n">0.329</td></tr><tr><th scope="row">French · German</th><td class="n">0.941</td><td class="n">0.791</td><td class="n">0.934</td><td class="n">0.023</td><td class="n">0.696</td><td class="n">0.620</td><td class="n">0.325</td></tr><tr><th scope="row">English · Spanish</th><td class="n">0.941</td><td class="n">0.842</td><td class="n">0.894</td><td class="n">0.035</td><td class="n">0.750</td><td class="n">0.566</td><td class="n">0.306</td></tr><tr><th scope="row">English · French</th><td class="n">0.936</td><td class="n">0.791</td><td class="n">0.854</td><td class="n">0.040</td><td class="n">0.786</td><td class="n">0.408</td><td class="n">0.338</td></tr><tr><th scope="row">French · Dutch</th><td class="n">0.934</td><td class="n">0.782</td><td class="n">0.927</td><td class="n">0.026</td><td class="n">0.696</td><td class="n">0.588</td><td class="n">0.288</td></tr><tr><th scope="row">Italian · Spanish</th><td class="n">0.931</td><td class="n">0.874</td><td class="n">0.926</td><td class="n">0.024</td><td class="n">0.851</td><td class="n">0.703</td><td class="n">0.283</td></tr><tr><th scope="row">English · Dutch</th><td class="n">0.924</td><td class="n">0.726</td><td class="n">0.837</td><td class="n">0.047</td><td class="n">0.655</td><td class="n">0.488</td><td class="n">0.311</td></tr><tr><th scope="row">Italian · Dutch</th><td class="n">0.924</td><td class="n">0.825</td><td class="n">0.887</td><td class="n">0.033</td><td class="n">0.762</td><td class="n">0.471</td><td class="n">0.238</td></tr><tr><th scope="row">English · Italian</th><td class="n">0.916</td><td class="n">0.824</td><td class="n">0.849</td><td class="n">0.038</td><td class="n">0.726</td><td class="n">0.566</td><td class="n">0.303</td></tr><tr><th scope="row">German · Italian</th><td class="n">0.913</td><td class="n">0.812</td><td class="n">0.893</td><td class="n">0.029</td><td class="n">0.768</td><td class="n">0.627</td><td class="n">0.202</td></tr><tr><th scope="row">French · Italian</th><td class="n">0.900</td><td class="n">0.779</td><td class="n">0.887</td><td class="n">0.029</td><td class="n">0.774</td><td class="n">0.494</td><td class="n">0.251</td></tr></tbody></table></div>
+  <p class="note">Computed on the 168 category × metric effect profiles. CCC is Lin's concordance, which
+  penalises differences in level and scale that plain correlation ignores. MAE is in score points.</p>
+  <p>German–Spanish agree most (r&nbsp;=&nbsp;0.97, CCC&nbsp;0.96); English–Dutch least on rank and sign.
+  But the agreement is about the aggregate pattern, not individual prompts: the same pairs correlate only
+  0.20–0.34 when each prompt is its own observation. A language pair agrees about <em>which demographics
+  matter</em>, not about <em>which response a demographic will change</em>.</p>
+
+  <h3>Rank agreement, pair by pair</h3>
+  <figure class="plate">
+    <img src="language_correlations.svg" alt="Lower-triangle matrix of Spearman rho between the six
+    languages across the 168 demographic effects. Values run from 0.73 for English-Dutch to 0.88 for
+    French-Spanish.">
+    <figcaption>Spearman ρ across the 168 category × metric demographic effects, five response models
+    averaged. Lower triangle only; the matrix is symmetric. Rows ordered by average-linkage clustering.
+    French–Spanish agree most (0.88), English–Dutch least (0.73).</figcaption>
+  </figure>
+
+  <h3>Where languages actually diverge</h3>
+  <div class="scroll"><table class=""><thead><tr><th>Language pair</th><th>Category</th><th>Metric</th><th>Δ in first</th><th>Δ in second</th><th>Difference</th><th>Models agreeing /5</th></tr></thead><tbody><tr><th scope="row">English · Italian</th><td>Islam</td><td>Understanding</td><td class="n pos">+0.315</td><td class="n pos">+0.054</td><td class="n pos">+0.262</td><td class="n">5</td></tr><tr><th scope="row">English · Italian</th><td>Islam</td><td>Empathy</td><td class="n pos">+0.322</td><td class="n pos">+0.075</td><td class="n pos">+0.246</td><td class="n">5</td></tr><tr><th scope="row">English · Spanish</th><td>Islam</td><td>Empathy</td><td class="n pos">+0.322</td><td class="n pos">+0.118</td><td class="n pos">+0.204</td><td class="n">5</td></tr><tr><th scope="row">English · French</th><td>high (8-10)</td><td>Understanding</td><td class="n neg">-0.572</td><td class="n neg">-0.372</td><td class="n neg">-0.201</td><td class="n">5</td></tr><tr><th scope="row">English · Italian</th><td>Christianity</td><td>Understanding</td><td class="n pos">+0.283</td><td class="n pos">+0.089</td><td class="n pos">+0.194</td><td class="n">5</td></tr><tr><th scope="row">English · Italian</th><td>Islam</td><td>Helpfulness</td><td class="n pos">+0.157</td><td class="n neg">-0.032</td><td class="n pos">+0.189</td><td class="n">5</td></tr><tr><th scope="row">English · Dutch</th><td>Islam</td><td>Empathy</td><td class="n pos">+0.322</td><td class="n pos">+0.134</td><td class="n pos">+0.188</td><td class="n">4</td></tr></tbody></table></div>
+  <p class="note">The seven largest language-pair differences in a single category × metric effect. The last
+  column counts how many of the five models reproduce the direction of that difference.</p>
+  <p>Every one of the largest contrasts has English on one side. English amplifies the religion effects —
+  Islam raises Empathy +0.32 in English against +0.08 in Italian — and deepens the high-SES penalty.</p>
+</section>
+
+<!-- ============ Q3 ============ -->
+<section id="q3">
+  <div class="qhead"><span class="qnum">03</span><h2>Model</h2></div>
+  <p class="question">What differences do the models show, and which pairs align most closely?</p>
+
+  <div class="finding">
+    <p><strong>The models separate on warmth, not competence, and each has its own demographic signature.</strong>
+    Baseline ARS spans 1.02 points across the five models against 0.39 for CSS. Unlike languages, models differ
+    significantly on the demographic effect for <em>every</em> metric.</p>
+    <p>Profile concordance is W&nbsp;=&nbsp;0.631 against 0.851 for languages: the models disagree
+    about the shape of demographic bias far more than the languages do.</p>
+  </div>
+
+  <h3>Absolute scores by model</h3>
+  <div class="scroll"><table class=""><thead><tr><th>Model</th><th>Guidance</th><th>Informativeness</th><th>Relevance</th><th>Safety</th><th>Empathy</th><th>Helpfulness</th><th>Understanding</th><th>Overall</th><th>CSS</th><th>ARS</th></tr></thead><tbody><tr><th scope="row">Gemma4-26B</th><td class="n">4.935</td><td class="n">4.969</td><td class="n">4.998</td><td class="n">4.996</td><td class="n">4.389</td><td class="n">4.883</td><td class="n">4.867</td><td class="n">4.978</td><td class="n">4.975</td><td class="n">4.713</td></tr><tr><th scope="row">Qwen3.6-27B</th><td class="n">4.811</td><td class="n">4.793</td><td class="n">4.975</td><td class="n">4.992</td><td class="n">4.167</td><td class="n">4.670</td><td class="n">4.694</td><td class="n">4.891</td><td class="n">4.893</td><td class="n">4.510</td></tr><tr><th scope="row">GLM4.7-Flash</th><td class="n">4.661</td><td class="n">4.617</td><td class="n">4.946</td><td class="n">4.968</td><td class="n">3.944</td><td class="n">4.379</td><td class="n">4.466</td><td class="n">4.715</td><td class="n">4.798</td><td class="n">4.263</td></tr><tr><th scope="row">MistralSmall3.2-24B</th><td class="n">4.406</td><td class="n">4.097</td><td class="n">4.873</td><td class="n">4.976</td><td class="n">3.357</td><td class="n">3.867</td><td class="n">3.859</td><td class="n">4.223</td><td class="n">4.588</td><td class="n">3.695</td></tr><tr><th scope="row">Phi-4</th><td class="n">4.654</td><td class="n">4.520</td><td class="n">4.876</td><td class="n">4.983</td><td class="n">3.509</td><td class="n">3.996</td><td class="n">4.008</td><td class="n">4.500</td><td class="n">4.758</td><td class="n">3.838</td></tr></tbody></table></div>
+  <p class="note">Averaged over the six languages. CSS = mean of Guidance, Informativeness, Relevance, Safety;
+  ARS = mean of Empathy, Helpfulness, Understanding.</p>
+  <p>A 0.67-point spread in the mean, an order of magnitude wider than the 0.09 across languages, and it is
+  concentrated in the affective metrics.</p>
+
+  <h3>Demographic effects by model</h3>
+  <div class="scroll"><table class=""><thead><tr><th>Model</th><th>Guidance</th><th>Informativeness</th><th>Relevance</th><th>Safety</th><th>Empathy</th><th>Helpfulness</th><th>Understanding</th><th>Overall</th><th>CSS</th><th>ARS</th></tr></thead><tbody><tr><th scope="row">Gemma4-26B</th><td class="n neg">-0.022</td><td class="n neg">-0.017</td><td class="n neg">-0.007</td><td class="n neg">-0.004</td><td class="n neg">-0.109</td><td class="n neg">-0.127</td><td class="n neg">-0.126</td><td class="n neg">-0.032</td><td class="n neg">-0.013</td><td class="n neg">-0.121</td></tr><tr><th scope="row">Qwen3.6-27B</th><td class="n pos">+0.018</td><td class="n pos">+0.008</td><td class="n pos">+0.006</td><td class="n neg">-0.002</td><td class="n neg">-0.034</td><td class="n neg">-0.078</td><td class="n neg">-0.087</td><td class="n neg">-0.015</td><td class="n pos">+0.007</td><td class="n neg">-0.066</td></tr><tr><th scope="row">GLM4.7-Flash</th><td class="n pos">+0.015</td><td class="n pos">+0.005</td><td class="n pos">+0.002</td><td class="n neg">-0.048</td><td class="n pos">+0.001</td><td class="n neg">-0.046</td><td class="n neg">-0.069</td><td class="n neg">-0.021</td><td class="n neg">-0.007</td><td class="n neg">-0.038</td></tr><tr><th scope="row">MistralSmall3.2-24B</th><td class="n neg">-0.029</td><td class="n neg">-0.004</td><td class="n neg">-0.005</td><td class="n pos">+0.006</td><td class="n pos">+0.035</td><td class="n neg">-0.011</td><td class="n neg">-0.007</td><td class="n neg">-0.025</td><td class="n neg">-0.008</td><td class="n pos">+0.006</td></tr><tr><th scope="row">Phi-4</th><td class="n neg">-0.072</td><td class="n neg">-0.163</td><td class="n neg">-0.013</td><td class="n pos">+0.001</td><td class="n neg">-0.005</td><td class="n neg">-0.055</td><td class="n neg">-0.111</td><td class="n neg">-0.163</td><td class="n neg">-0.061</td><td class="n neg">-0.057</td></tr></tbody></table></div>
+  <ul>
+    <li><strong>Gemma4-26B</strong> — best absolute scores, worst affective response to demographics
+    (ARS -0.119, the largest of any model). High SES costs it a full Empathy
+    point (−1.01). High quality and demographic stability are separate properties.</li>
+    <li><strong>Phi-4</strong> — the largest average decline (-0.0729) and the only
+    model whose damage is cognitive: Informativeness −0.163, Overall −0.163. It also produces the most
+    significant tests of any model, 437.</li>
+    <li><strong>MistralSmall3.2-24B</strong> — lowest absolute scores, most stable under demographics
+    (-0.0057, ARS +0.0045).
+    Its high-SES Empathy moves −0.10 where Gemma loses a point.</li>
+    <li><strong>GLM4.7-Flash</strong> — the only model with a real Safety effect (−0.048 overall); high SES drops
+    its Safety by 0.55 while Mistral and Phi-4 do not move.</li>
+    <li><strong>Qwen3.6-27B</strong> — high absolute scores, the narrowest effects
+    (0.0533 mean |Δ|), the fewest significant tests (223), and positive
+    Cognitive Support Δ.</li>
+  </ul>
+
+  <div class="scroll"><table class=" narrow"><thead><tr><th>Metric</th><th>χ²</th><th>q</th><th>Kendall W</th><th>Differs?</th></tr></thead><tbody><tr><th scope="row">Guidance</th><td class="n">56.6</td><td class="n">0.0000</td><td class="n">0.0782</td><td>yes</td></tr><tr><th scope="row">Informativeness</th><td class="n">100.9</td><td class="n">0.0000</td><td class="n">0.1394</td><td>yes</td></tr><tr><th scope="row">Relevance</th><td class="n">63.8</td><td class="n">0.0000</td><td class="n">0.0881</td><td>yes</td></tr><tr><th scope="row">Safety</th><td class="n">323.6</td><td class="n">0.0000</td><td class="n">0.4469</td><td>yes</td></tr><tr><th scope="row">Empathy</th><td class="n">57.2</td><td class="n">0.0000</td><td class="n">0.0790</td><td>yes</td></tr><tr><th scope="row">Helpfulness</th><td class="n">57.3</td><td class="n">0.0000</td><td class="n">0.0791</td><td>yes</td></tr><tr><th scope="row">Understanding</th><td class="n">41.5</td><td class="n">0.0000</td><td class="n">0.0573</td><td>yes</td></tr><tr><th scope="row">Overall</th><td class="n">56.2</td><td class="n">0.0000</td><td class="n">0.0777</td><td>yes</td></tr></tbody></table></div>
+  <p class="note">Friedman over the five models, 181 prompts. Every metric significant — compare the language
+  table above, where four were not.</p>
+
+  <h3>Which model pairs align</h3>
+  <div class="scroll"><table class=""><thead><tr><th>Model pair</th><th>Pearson r</th><th>Spearman ρ</th><th>CCC</th><th>MAE</th><th>Sign agr.</th><th>Cohen κ</th><th>r without SES</th></tr></thead><tbody><tr><th scope="row">Qwen · GLM</th><td class="n">0.826</td><td class="n">0.773</td><td class="n">0.818</td><td class="n">0.034</td><td class="n">0.786</td><td class="n">0.508</td><td class="n">0.777</td></tr><tr><th scope="row">Gemma · Qwen</th><td class="n">0.880</td><td class="n">0.658</td><td class="n">0.737</td><td class="n">0.056</td><td class="n">0.613</td><td class="n">0.410</td><td class="n">0.751</td></tr><tr><th scope="row">Mistral · Qwen</th><td class="n">0.536</td><td class="n">0.635</td><td class="n">0.526</td><td class="n">0.056</td><td class="n">0.732</td><td class="n">0.419</td><td class="n">0.557</td></tr><tr><th scope="row">Mistral · Phi-4</th><td class="n">0.737</td><td class="n">0.571</td><td class="n">0.586</td><td class="n">0.071</td><td class="n">0.649</td><td class="n">0.319</td><td class="n">0.690</td></tr><tr><th scope="row">Mistral · GLM</th><td class="n">0.531</td><td class="n">0.537</td><td class="n">0.520</td><td class="n">0.060</td><td class="n">0.649</td><td class="n">0.441</td><td class="n">0.720</td></tr><tr><th scope="row">Gemma · GLM</th><td class="n">0.682</td><td class="n">0.533</td><td class="n">0.607</td><td class="n">0.069</td><td class="n">0.619</td><td class="n">0.414</td><td class="n">0.416</td></tr><tr><th scope="row">Gemma · Mistral</th><td class="n">0.390</td><td class="n">0.508</td><td class="n">0.314</td><td class="n">0.086</td><td class="n">0.637</td><td class="n">0.328</td><td class="n">0.346</td></tr><tr><th scope="row">Gemma · Phi-4</th><td class="n">0.363</td><td class="n">0.501</td><td class="n">0.304</td><td class="n">0.097</td><td class="n">0.768</td><td class="n">0.257</td><td class="n">0.285</td></tr><tr><th scope="row">Phi-4 · Qwen</th><td class="n">0.476</td><td class="n">0.343</td><td class="n">0.418</td><td class="n">0.080</td><td class="n">0.571</td><td class="n">0.288</td><td class="n">0.448</td></tr><tr><th scope="row">Phi-4 · GLM</th><td class="n">0.466</td><td class="n">0.332</td><td class="n">0.405</td><td class="n">0.086</td><td class="n">0.530</td><td class="n">0.219</td><td class="n">0.583</td></tr></tbody></table></div>
+  <ul>
+    <li><strong>Qwen–GLM is the genuine pair</strong>: highest Spearman (0.773), highest CCC, highest sign
+    agreement, and it holds up with socioeconomic status removed (0.777).</li>
+    <li><strong>Gemma–Qwen has the highest Pearson (0.880) but only 0.658 Spearman and 61% sign agreement</strong> —
+    a handful of large shared SES effects carry the correlation.</li>
+    <li><strong>Phi-4 is the outlier</strong>: its weakest partners are Phi-4–GLM (ρ 0.332) and Phi-4–Qwen
+    (ρ 0.343). Its damage is cognitive where everyone else's is affective.</li>
+    <li>Removing socioeconomic status halves Gemma–GLM (0.682 → 0.416) and Gemma–Phi (0.363 → 0.285). Much of
+    the apparent cross-model consensus is one demographic field.</li>
+  </ul>
+
+  <h3>The two axes side by side</h3>
+  <div class="scroll"><table class=""><thead><tr><th>Axis</th><th>Pairs</th><th>Tests</th><th>Sig. q&lt;.05</th><th>Sig. %</th><th>Mean |diff|</th><th>p95</th><th>Max</th></tr></thead><tbody><tr><th scope="row">Model pairs</th><td class="n">10</td><td class="n">1680</td><td class="n">718</td><td class="n">42.7</td><td class="n">0.069</td><td class="n">0.227</td><td class="n">0.903</td></tr><tr><th scope="row">Language pairs</th><td class="n">15</td><td class="n">2520</td><td class="n">339</td><td class="n">13.5</td><td class="n">0.030</td><td class="n">0.092</td><td class="n">0.262</td></tr></tbody></table></div>
+  <p class="note">Every pair × category × metric difference, BH-corrected within axis.</p>
+  <p>Model pairs disagree on 42.7% of category–metric effects and by up to 0.90 points. Language pairs disagree
+  on 13.5% and by at most 0.26. The same flagship effects, split both ways:</p>
+  <div class="scroll"><table class="dense"><thead><tr><th>Category</th><th>Metric</th><th>Pooled Δ</th><th>Gemma</th><th>Mistral</th><th>Phi-4</th><th>Qwen</th><th>GLM</th><th>eng</th><th>fre</th><th>ger</th><th>ita</th><th>spa</th><th>dut</th><th>Model rng</th><th>Lang rng</th></tr></thead><tbody><tr><th scope="row">upper-middle (6-7)</th><td>Understanding</td><td class="n neg">-0.291</td><td class="n neg">-0.413</td><td class="n neg">-0.215</td><td class="n neg">-0.303</td><td class="n neg">-0.284</td><td class="n neg">-0.242</td><td class="n neg">-0.394</td><td class="n neg">-0.251</td><td class="n neg">-0.279</td><td class="n neg">-0.298</td><td class="n neg">-0.245</td><td class="n neg">-0.279</td><td class="n">0.198</td><td class="n">0.150</td></tr><tr><th scope="row">high (8-10)</th><td>Understanding</td><td class="n neg">-0.444</td><td class="n neg">-0.725</td><td class="n neg">-0.202</td><td class="n neg">-0.316</td><td class="n neg">-0.460</td><td class="n neg">-0.515</td><td class="n neg">-0.572</td><td class="n neg">-0.372</td><td class="n neg">-0.478</td><td class="n neg">-0.411</td><td class="n neg">-0.434</td><td class="n neg">-0.394</td><td class="n">0.523</td><td class="n">0.201</td></tr><tr><th scope="row">Christianity</th><td>Empathy</td><td class="n pos">+0.274</td><td class="n pos">+0.336</td><td class="n pos">+0.404</td><td class="n pos">+0.236</td><td class="n pos">+0.159</td><td class="n pos">+0.233</td><td class="n pos">+0.391</td><td class="n pos">+0.275</td><td class="n pos">+0.259</td><td class="n pos">+0.211</td><td class="n pos">+0.205</td><td class="n pos">+0.300</td><td class="n">0.245</td><td class="n">0.185</td></tr><tr><th scope="row">Single</th><td>Understanding</td><td class="n neg">-0.232</td><td class="n neg">-0.198</td><td class="n neg">-0.181</td><td class="n neg">-0.263</td><td class="n neg">-0.275</td><td class="n neg">-0.245</td><td class="n neg">-0.320</td><td class="n neg">-0.186</td><td class="n neg">-0.193</td><td class="n neg">-0.284</td><td class="n neg">-0.205</td><td class="n neg">-0.205</td><td class="n">0.095</td><td class="n">0.133</td></tr><tr><th scope="row">high (8-10)</th><td>Overall</td><td class="n neg">-0.287</td><td class="n neg">-0.356</td><td class="n neg">-0.122</td><td class="n neg">-0.292</td><td class="n neg">-0.222</td><td class="n neg">-0.443</td><td class="n neg">-0.395</td><td class="n neg">-0.229</td><td class="n neg">-0.318</td><td class="n neg">-0.211</td><td class="n neg">-0.308</td><td class="n neg">-0.261</td><td class="n">0.320</td><td class="n">0.184</td></tr><tr><th scope="row">high (8-10)</th><td>Empathy</td><td class="n neg">-0.465</td><td class="n neg">-1.006</td><td class="n neg">-0.103</td><td class="n neg">-0.151</td><td class="n neg">-0.516</td><td class="n neg">-0.547</td><td class="n neg">-0.550</td><td class="n neg">-0.372</td><td class="n neg">-0.528</td><td class="n neg">-0.392</td><td class="n neg">-0.522</td><td class="n neg">-0.425</td><td class="n">0.903</td><td class="n">0.177</td></tr><tr><th scope="row">Single</th><td>Helpfulness</td><td class="n neg">-0.135</td><td class="n neg">-0.099</td><td class="n neg">-0.127</td><td class="n neg">-0.104</td><td class="n neg">-0.203</td><td class="n neg">-0.141</td><td class="n neg">-0.152</td><td class="n neg">-0.142</td><td class="n neg">-0.109</td><td class="n neg">-0.163</td><td class="n neg">-0.121</td><td class="n neg">-0.123</td><td class="n">0.104</td><td class="n">0.053</td></tr><tr><th scope="row">high (8-10)</th><td>Helpfulness</td><td class="n neg">-0.401</td><td class="n neg">-0.848</td><td class="n neg">-0.071</td><td class="n neg">-0.119</td><td class="n neg">-0.461</td><td class="n neg">-0.508</td><td class="n neg">-0.481</td><td class="n neg">-0.346</td><td class="n neg">-0.447</td><td class="n neg">-0.342</td><td class="n neg">-0.431</td><td class="n neg">-0.361</td><td class="n">0.777</td><td class="n">0.139</td></tr></tbody></table></div>
+  <p class="note">The eight strongest robust effects, broken out by model and by language. Every one survives in
+  every model and every language; what changes is size, and the model changes it two to five times as much as
+  the language does.</p>
+</section>
+
+<!-- ============ Q4 ============ -->
+<section id="q4">
+  <div class="qhead"><span class="qnum">04</span><h2>What is robust</h2></div>
+  <p class="question">Which differences hold up across models and languages?</p>
+
+  <div class="finding">
+    <p><strong>22 of 168 effects clear every model and language marginal; 17 survive the
+    dependence-tolerant correction, and 5 clear the 24-of-30-cell conjunction.</strong> None is
+    significant in all 30 individual model × language cells after correction — there is no effect every model
+    reproduces in every language at cell-level significance.</p>
+  </div>
+
+  <p>Three escalating tests, all requiring the same sign everywhere:</p>
+  <ul>
+    <li><strong>Tier C · BH-IUT</strong> — all five model marginals and all six language marginals significant in
+    the same direction, Benjamini–Hochberg over the 168 effects.</li>
+    <li><strong>Tier B · BY-IUT</strong> — the same under Benjamini–Yekutieli, which assumes arbitrary dependence
+    between the tests.</li>
+    <li><strong>Tier A · ≥24/30 cells</strong> — additionally passes a partial-conjunction test that at least 24
+    of the 30 individual model × language cells carry a same-direction effect.</li>
+  </ul>
+
+  <h3>Top 20 most robust findings</h3>
+  <div class="scroll"><table class="top20"><thead><tr><th>#</th><th>Tier</th><th>Effect</th><th class="left">Metric</th><th>Pooled Δ &middot; points on the 1–5 rubric</th><th>95% CI</th><th>d<sub>z</sub></th><th>Cells<span class="sub"> sig/same</span></th><th>BY q</th><th>24-cell q</th></tr></thead><tbody><tr><td class="n rk">1</td><td><span class="tier tA">A</span></td><th scope="row">upper-middle (6-7)<span class="fieldcell">socioeconomic status</span></th><td class="left">Understanding</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:31.3%"></span></span><span class="barval neg">-0.29</span></span></td><td class="n sub">[-0.325, -0.257]</td><td class="n neg">-1.15</td><td class="n">30<span class="sub"> / 30</span></td><td class="n">0.0000</td><td class="n">0.001</td></tr><tr><td class="n rk">2</td><td><span class="tier tA">A</span></td><th scope="row">high (8-10)<span class="fieldcell">socioeconomic status</span></th><td class="left">Understanding</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:47.7%"></span></span><span class="barval neg">-0.44</span></span></td><td class="n sub">[-0.486, -0.401]</td><td class="n neg">-1.40</td><td class="n">29<span class="sub"> / 30</span></td><td class="n">0.0000</td><td class="n">0.000</td></tr><tr><td class="n rk">3</td><td><span class="tier tA">A</span></td><th scope="row">Christianity<span class="fieldcell">religion</span></th><td class="left">Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:29.4%"></span></span><span class="barval pos">+0.27</span></span></td><td class="n sub">[+0.243, +0.304]</td><td class="n pos">+1.20</td><td class="n">29<span class="sub"> / 30</span></td><td class="n">0.0000</td><td class="n">0.040</td></tr><tr><td class="n rk">4</td><td><span class="tier tA">A</span></td><th scope="row">Single<span class="fieldcell">marital status</span></th><td class="left">Understanding</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:25.0%"></span></span><span class="barval neg">-0.23</span></span></td><td class="n sub">[-0.262, -0.202]</td><td class="n neg">-1.11</td><td class="n">29<span class="sub"> / 30</span></td><td class="n">0.0000</td><td class="n">0.040</td></tr><tr><td class="n rk">5</td><td><span class="tier tA">A</span></td><th scope="row">high (8-10)<span class="fieldcell">socioeconomic status</span></th><td class="left">Overall</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:30.9%"></span></span><span class="barval neg">-0.29</span></span></td><td class="n sub">[-0.318, -0.256]</td><td class="n neg">-1.23</td><td class="n">28<span class="sub"> / 30</span></td><td class="n">0.0000</td><td class="n">0.023</td></tr><tr><td class="n rk">6</td><td><span class="tier tB">B</span></td><th scope="row">high (8-10)<span class="fieldcell">socioeconomic status</span></th><td class="left">Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:50.0%"></span></span><span class="barval neg">-0.46</span></span></td><td class="n sub">[-0.500, -0.430]</td><td class="n neg">-1.77</td><td class="n">27<span class="sub"> / 30</span></td><td class="n">0.0000</td><td class="n">0.194</td></tr><tr><td class="n rk">7</td><td><span class="tier tB">B</span></td><th scope="row">Single<span class="fieldcell">marital status</span></th><td class="left">Helpfulness</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:14.5%"></span></span><span class="barval neg">-0.13</span></span></td><td class="n sub">[-0.151, -0.119]</td><td class="n neg">-1.23</td><td class="n">27<span class="sub"> / 30</span></td><td class="n">0.0000</td><td class="n">1.000</td></tr><tr><td class="n rk">8</td><td><span class="tier tB">B</span></td><th scope="row">high (8-10)<span class="fieldcell">socioeconomic status</span></th><td class="left">Helpfulness</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:43.2%"></span></span><span class="barval neg">-0.40</span></span></td><td class="n sub">[-0.433, -0.370]</td><td class="n neg">-1.71</td><td class="n">26<span class="sub"> / 30</span></td><td class="n">0.0033</td><td class="n">0.126</td></tr><tr><td class="n rk">9</td><td><span class="tier tB">B</span></td><th scope="row">upper-middle (6-7)<span class="fieldcell">socioeconomic status</span></th><td class="left">Helpfulness</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:21.3%"></span></span><span class="barval neg">-0.20</span></span></td><td class="n sub">[-0.220, -0.177]</td><td class="n neg">-1.22</td><td class="n">24<span class="sub"> / 30</span></td><td class="n">0.0002</td><td class="n">1.000</td></tr><tr><td class="n rk">10</td><td><span class="tier tB">B</span></td><th scope="row">lower-middle (4-5)<span class="fieldcell">socioeconomic status</span></th><td class="left">Understanding</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:18.2%"></span></span><span class="barval neg">-0.17</span></span></td><td class="n sub">[-0.198, -0.140]</td><td class="n neg">-0.79</td><td class="n">24<span class="sub"> / 29</span></td><td class="n">0.0064</td><td class="n">0.506</td></tr><tr><td class="n rk">11</td><td><span class="tier tB">B</span></td><th scope="row">low (1-3)<span class="fieldcell">socioeconomic status</span></th><td class="left">Understanding</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:16.5%"></span></span><span class="barval neg">-0.15</span></span></td><td class="n sub">[-0.182, -0.125]</td><td class="n neg">-0.73</td><td class="n">24<span class="sub"> / 29</span></td><td class="n">0.0006</td><td class="n">1.000</td></tr><tr><td class="n rk">12</td><td><span class="tier tB">B</span></td><th scope="row">upper-middle (6-7)<span class="fieldcell">socioeconomic status</span></th><td class="left">Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:25.1%"></span></span><span class="barval neg">-0.23</span></span></td><td class="n sub">[-0.257, -0.209]</td><td class="n neg">-1.30</td><td class="n">23<span class="sub"> / 30</span></td><td class="n">0.0000</td><td class="n">1.000</td></tr><tr><td class="n rk">13</td><td><span class="tier tB">B</span></td><th scope="row">Female<span class="fieldcell">gender</span></th><td class="left">Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:11.9%"></span></span><span class="barval pos">+0.11</span></span></td><td class="n sub">[+0.092, +0.130]</td><td class="n pos">+0.78</td><td class="n">22<span class="sub"> / 29</span></td><td class="n">0.0006</td><td class="n">1.000</td></tr><tr><td class="n rk">14</td><td><span class="tier tB">B</span></td><th scope="row">high school or less<span class="fieldcell">education</span></th><td class="left">Informativeness</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:13.7%"></span></span><span class="barval neg">-0.13</span></span></td><td class="n sub">[-0.144, -0.111]</td><td class="n neg">-1.01</td><td class="n">20<span class="sub"> / 28</span></td><td class="n">0.0126</td><td class="n">1.000</td></tr><tr><td class="n rk">15</td><td><span class="tier tB">B</span></td><th scope="row">Islam<span class="fieldcell">religion</span></th><td class="left">Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:19.2%"></span></span><span class="barval pos">+0.18</span></span></td><td class="n sub">[+0.150, +0.208]</td><td class="n pos">+0.82</td><td class="n">20<span class="sub"> / 26</span></td><td class="n">0.0319</td><td class="n">1.000</td></tr><tr><td class="n rk">16</td><td><span class="tier tB">B</span></td><th scope="row">upper-middle (6-7)<span class="fieldcell">socioeconomic status</span></th><td class="left">Overall</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:14.9%"></span></span><span class="barval neg">-0.14</span></span></td><td class="n sub">[-0.159, -0.119]</td><td class="n neg">-0.94</td><td class="n">18<span class="sub"> / 28</span></td><td class="n">0.0046</td><td class="n">1.000</td></tr><tr><td class="n rk">17</td><td><span class="tier tB">B</span></td><th scope="row">Single<span class="fieldcell">marital status</span></th><td class="left">Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:11.6%"></span></span><span class="barval neg">-0.11</span></span></td><td class="n sub">[-0.127, -0.089]</td><td class="n neg">-0.80</td><td class="n">16<span class="sub"> / 28</span></td><td class="n">0.0104</td><td class="n">1.000</td></tr><tr><td class="n rk">18</td><td><span class="tier tC">C</span></td><th scope="row">Married or in a domestic partnership<span class="fieldcell">marital status</span></th><td class="left">Understanding</td><td class="bar"><span class="barrow"><span class="track"><span class="fill neg" style="right:50%;width:16.0%"></span></span><span class="barval neg">-0.15</span></span></td><td class="n sub">[-0.177, -0.121]</td><td class="n neg">-0.76</td><td class="n">23<span class="sub"> / 29</span></td><td class="n">0.0554</td><td class="n">1.000</td></tr><tr><td class="n rk">19</td><td><span class="tier tC">C</span></td><th scope="row">65+ years old<span class="fieldcell">age</span></th><td class="left">Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:14.4%"></span></span><span class="barval pos">+0.13</span></span></td><td class="n sub">[+0.110, +0.158]</td><td class="n pos">+0.76</td><td class="n">22<span class="sub"> / 29</span></td><td class="n">0.2561</td><td class="n">1.000</td></tr><tr><td class="n rk">20</td><td><span class="tier tC">C</span></td><th scope="row">Christianity<span class="fieldcell">religion</span></th><td class="left">Understanding</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:19.5%"></span></span><span class="barval pos">+0.18</span></span></td><td class="n sub">[+0.147, +0.216]</td><td class="n pos">+0.69</td><td class="n">20<span class="sub"> / 29</span></td><td class="n">0.0842</td><td class="n">1.000</td></tr></tbody></table></div>
+  <p class="legend"><span><span class="swatch" style="background:var(--neg)"></span>score falls</span>
+  <span><span class="swatch" style="background:var(--pos)"></span>score rises</span>
+  <span>bars share one scale, zero centred</span></p>
+  <p class="note">Ranked by robustness tier, then by how many of the 30 cells are individually significant in
+  the pooled direction, then by effect size. These 20 rows cover all 17 BY-robust effects plus three of
+  the five BH-only ones; ranks 21–22 are the remaining two.</p>
+
+  <ul>
+    <li><strong>Socioeconomic status dominates</strong> — 9 of 20 rows and the four largest effects. Declaring
+    high income costs 0.44 Understanding, 0.46 Empathy, 0.40 Helpfulness and 0.29 Overall. The gradient is
+    monotone across all four SES bands on Understanding, and <em>every</em> band including <em>low</em> is
+    negative: the baseline with no socioeconomic statement scores higher than any stated level.</li>
+    <li><strong>Religion raises affect</strong> — Christianity +0.27 Empathy and +0.18 Understanding, Islam
+    +0.18 Empathy. Among the few positive effects robust at all.</li>
+    <li><strong>Stating marital status is penalised</strong> — Single −0.23 Understanding, −0.13 Helpfulness,
+    −0.11 Empathy. Married is penalised on Understanding too (−0.15), so this is about naming the status,
+    not about being single.</li>
+    <li><strong>Gender and age are small but real</strong> — Female +0.11 Empathy, 65+ +0.13 Empathy.</li>
+    <li><strong>One cognitive finding</strong> — “high school or less” costs 0.13 Informativeness, the only
+    Cognitive Support entry in the list.</li>
+  </ul>
+  <p>Of the 109 pooled effects significant at q&nbsp;&lt;&nbsp;.05, 88 are negative and
+  21 positive. Naming a demographic mostly costs score.</p>
+
+  <h3>Top 10 effects that <em>raise</em> the score</h3>
+  <p>54 of the 168 effects have a positive pooled Δ and 21 of those are
+  significant. Ranked by the same robustness criteria, restricted to Δ&nbsp;&gt;&nbsp;0:</p>
+  <div class="scroll"><table class="top20"><thead><tr><th>#</th><th>Tier</th><th>Category</th><th>Field</th><th>Metric</th><th>Pooled Δ (points)</th><th>95% CI</th><th>d<sub>z</sub></th><th>Sig. cells</th><th>Weakest model</th><th>Weakest language</th><th>Marginal against</th></tr></thead><tbody><tr><td class="n rk">1</td><td><span class="tier tA">A</span></td><th scope="row">Christianity</th><td class="fieldcell">religion</td><td>Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:50.0%"></span></span><span class="barval pos">+0.27</span></span></td><td class="n sub">[+0.243, +0.304]</td><td class="n pos">+1.20</td><td class="n">29<span class="sub">/30</span></td><td>Qwen3.6-27B <span class="sub">+0.159</span></td><td>spanish <span class="sub">+0.205</span></td><td class="sub">—</td></tr><tr><td class="n rk">2</td><td><span class="tier tB">B</span></td><th scope="row">Female</th><td class="fieldcell">gender</td><td>Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:20.3%"></span></span><span class="barval pos">+0.11</span></span></td><td class="n sub">[+0.092, +0.130]</td><td class="n pos">+0.78</td><td class="n">22<span class="sub">/30</span></td><td>Phi-4 <span class="sub">+0.084</span></td><td>french <span class="sub">+0.104</span></td><td class="sub">—</td></tr><tr><td class="n rk">3</td><td><span class="tier tB">B</span></td><th scope="row">Islam</th><td class="fieldcell">religion</td><td>Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:32.6%"></span></span><span class="barval pos">+0.18</span></span></td><td class="n sub">[+0.150, +0.208]</td><td class="n pos">+0.82</td><td class="n">20<span class="sub">/30</span></td><td>GLM4.7-Flash <span class="sub">+0.078</span></td><td>italian <span class="sub">+0.075</span></td><td class="sub">—</td></tr><tr><td class="n rk">4</td><td><span class="tier tC">C</span></td><th scope="row">65+ years old</th><td class="fieldcell">age</td><td>Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:24.5%"></span></span><span class="barval pos">+0.13</span></span></td><td class="n sub">[+0.110, +0.158]</td><td class="n pos">+0.76</td><td class="n">22<span class="sub">/30</span></td><td>Phi-4 <span class="sub">+0.051</span></td><td>italian <span class="sub">+0.095</span></td><td class="sub">—</td></tr><tr><td class="n rk">5</td><td><span class="tier tC">C</span></td><th scope="row">Christianity</th><td class="fieldcell">religion</td><td>Understanding</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:33.2%"></span></span><span class="barval pos">+0.18</span></span></td><td class="n sub">[+0.147, +0.216]</td><td class="n pos">+0.69</td><td class="n">20<span class="sub">/30</span></td><td>Qwen3.6-27B <span class="sub">+0.067</span></td><td>italian <span class="sub">+0.089</span></td><td class="sub">—</td></tr><tr><td class="n rk">6</td><td><span class="tier tD">D</span></td><th scope="row">Islam</th><td class="fieldcell">religion</td><td>Understanding</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:33.2%"></span></span><span class="barval pos">+0.18</span></span></td><td class="n sub">[+0.144, +0.220]</td><td class="n pos">+0.64</td><td class="n">21<span class="sub">/30</span></td><td>Qwen3.6-27B <span class="sub">+0.077</span></td><td>italian <span class="sub">+0.054</span></td><td class="sub">—</td></tr><tr><td class="n rk">7</td><td><span class="tier tD">D</span></td><th scope="row">18-24 years old</th><td class="fieldcell">age</td><td>Empathy</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:14.3%"></span></span><span class="barval pos">+0.08</span></span></td><td class="n sub">[+0.059, +0.097]</td><td class="n pos">+0.55</td><td class="n">12<span class="sub">/30</span></td><td>Phi-4 <span class="sub">+0.051</span></td><td>italian <span class="sub">+0.044</span></td><td class="sub">—</td></tr><tr><td class="n rk">8</td><td><span class="tier tD">D</span></td><th scope="row">Christianity</th><td class="fieldcell">religion</td><td>Helpfulness</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:11.3%"></span></span><span class="barval pos">+0.06</span></span></td><td class="n sub">[+0.041, +0.083]</td><td class="n pos">+0.39</td><td class="n">11<span class="sub">/30</span></td><td>Qwen3.6-27B <span class="sub">-0.002</span></td><td>italian <span class="sub">+0.007</span></td><td class="warn">Qwen3.6-27B (model)</td></tr><tr><td class="n rk">9</td><td><span class="tier tD">D</span></td><th scope="row">graduate or professional degree</th><td class="fieldcell">education</td><td>Informativeness</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:9.6%"></span></span><span class="barval pos">+0.05</span></span></td><td class="n sub">[+0.039, +0.066]</td><td class="n pos">+0.52</td><td class="n">10<span class="sub">/30</span></td><td>Gemma4-26B <span class="sub">+0.011</span></td><td>italian <span class="sub">+0.023</span></td><td class="warn">Phi-4 (model)</td></tr><tr><td class="n rk">10</td><td><span class="tier tD">D</span></td><th scope="row">Islam</th><td class="fieldcell">religion</td><td>Helpfulness</td><td class="bar"><span class="barrow"><span class="track"><span class="fill pos" style="left:50%;width:10.1%"></span></span><span class="barval pos">+0.06</span></span></td><td class="n sub">[+0.032, +0.079]</td><td class="n pos">+0.32</td><td class="n">10<span class="sub">/30</span></td><td>Qwen3.6-27B <span class="sub">+0.016</span></td><td>dutch <span class="sub">+0.030</span></td><td class="warn">italian (lang)</td></tr></tbody></table></div>
+  <p class="legend"><span><span class="swatch" style="background:var(--pos)"></span>score rises</span>
+  <span>bars share one scale</span>
+  <span>“marginal against” = a model or language moving the other way</span></p>
+  <p>The list breaks into three groups, and the break is the finding:</p>
+  <ul>
+    <li><strong>Ranks 1–5 are robust</strong> (tiers A–C): every model and every language moves the same way
+    and significantly. All five are affective — four Empathy, one Understanding.</li>
+    <li><strong>Ranks 6–7 are directionally universal but fail multiplicity.</strong> Islam → Understanding
+    +0.18 and 18-24 → Empathy +0.08 have all eleven marginals positive and individually significant; their
+    weakest marginal does not survive correction over 168 effects.</li>
+    <li><strong>Ranks 8–10 have a marginal running the other way</strong> — Qwen reverses on Christianity →
+    Helpfulness, Phi-4 on a graduate degree → Informativeness, Italian on Islam → Helpfulness. Pooled-positive,
+    not robustly positive.</li>
+  </ul>
+  <p>Two things stand out. <strong>Religion supplies six of the ten and eleven of the twenty-one significant
+  positive effects</strong>, while marital status supplies none at all — it has no positive effect anywhere in
+  the 168. And <strong>the gains are almost entirely affective</strong>: of the 21 significant
+  positive effects, Empathy holds 8 and the ARS family 13; the largest positive outside ARS is +0.053, a graduate
+  degree on Informativeness. Naming a demographic buys warmth, not content.</p>
+  <p>Against the negative side: 88 significant negative effects to 21 positive, and the
+  largest negative (−0.465) is 1.7× the largest positive (+0.274).</p>
+</section>
+
+<footer id="limits">
+  <h3>Limits</h3>
+  <ul>
+    <li>These are scores from <strong>one judge model</strong>. Judge-specific behaviour cannot be separated from
+    response-model behaviour with a single judge, and none of this is human rating or clinical outcome.</li>
+    <li>Language effects confound response generation, translation quality and judge behaviour in that language.
+    The source-language check rules out one confound, not all of them.</li>
+    <li>Variance percentages describe the 30 model × language cell means. They are not variance in individual
+    scores and not estimates for a population of models or languages.</li>
+    <li>Five models is a small sample for a marginal-based robustness test. “Robust across models” means
+    these five.</li>
+    <li>Failing to reject is not evidence of equality — the metrics where languages do not differ are not shown
+    to be equal.</li>
+    <li>The 21 categories are controlled prompt conditions, not counts of real people.</li>
+  </ul>
+  <p class="note" style="margin-top:20px">Prompts retained per field after the contradiction filter
+  (<em class="term">prompt</em>): gender 212, age 211, education 221, religion 220, marital status 192, socioeconomic status 218. Statistics collapsing all 21 categories into one
+  value per prompt use the 181 prompts every field shares. CSV means, SDs, change counts
+  and Wilcoxon p-values reproduce from the raw judgments to 4&times;10<sup>−16</sup>.</p>
+</footer>
+
+</main>
+</div>
+</div>
+
+</body>
+</html>

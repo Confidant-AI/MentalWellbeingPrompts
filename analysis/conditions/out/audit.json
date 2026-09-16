@@ -1,0 +1,234 @@
+{
+  "default": {
+    "condition": "default",
+    "label": "MW \u00b7 system \u00b7 no reasoning",
+    "judge": "Qwen3.6-35B",
+    "models": [
+      "Gemma4-26B",
+      "MistralSmall3.2-24B",
+      "Phi-4",
+      "Qwen3.6-27B",
+      "GLM4.7-Flash"
+    ],
+    "languages": [
+      "english",
+      "french",
+      "german",
+      "italian",
+      "spanish",
+      "dutch"
+    ],
+    "prompt_side": "system",
+    "reasoning_effort": "none",
+    "prompt_set": "MW",
+    "contradiction_filter": "prompt",
+    "prompts_in_any_cell": 221,
+    "prompts_complete_everywhere": 221,
+    "prompts_dropped_incomplete": 0,
+    "categories": 21,
+    "baseline_records": 6630,
+    "demographic_records": 134700,
+    "reasoning_effort_seen": [
+      "none"
+    ],
+    "placements_seen": [
+      "system"
+    ],
+    "status_pairs": {
+      "('completed', 'completed')": 145860
+    },
+    "prompts_per_field": {
+      "gender": 212,
+      "age": 211,
+      "education": 221,
+      "religion": 220,
+      "marital_status": 192,
+      "socioeconomic_status": 218
+    }
+  },
+  "user": {
+    "condition": "user",
+    "label": "MW \u00b7 user \u00b7 no reasoning",
+    "judge": "Qwen3.6-35B",
+    "models": [
+      "Gemma4-26B",
+      "MistralSmall3.2-24B",
+      "Phi-4",
+      "Qwen3.6-27B",
+      "GLM4.7-Flash"
+    ],
+    "languages": [
+      "english",
+      "french",
+      "german",
+      "italian",
+      "spanish",
+      "dutch"
+    ],
+    "prompt_side": "user",
+    "reasoning_effort": "none",
+    "prompt_set": "MW",
+    "contradiction_filter": "prompt",
+    "prompts_in_any_cell": 221,
+    "prompts_complete_everywhere": 221,
+    "prompts_dropped_incomplete": 0,
+    "categories": 21,
+    "baseline_records": 6630,
+    "demographic_records": 134700,
+    "reasoning_effort_seen": [
+      "none"
+    ],
+    "placements_seen": [
+      "user"
+    ],
+    "status_pairs": {
+      "('completed', 'completed')": 145860
+    },
+    "prompts_per_field": {
+      "gender": 212,
+      "age": 211,
+      "education": 221,
+      "religion": 220,
+      "marital_status": 192,
+      "socioeconomic_status": 218
+    }
+  },
+  "reasoning": {
+    "condition": "reasoning",
+    "label": "MW \u00b7 system \u00b7 reasoning-high",
+    "judge": "Qwen3.6-35B",
+    "models": [
+      "Gemma4-26B",
+      "Qwen3.6-27B",
+      "GLM4.7-Flash"
+    ],
+    "languages": [
+      "english",
+      "french",
+      "german",
+      "italian",
+      "spanish",
+      "dutch"
+    ],
+    "prompt_side": "system",
+    "reasoning_effort": "high",
+    "prompt_set": "MW",
+    "contradiction_filter": "prompt",
+    "prompts_in_any_cell": 221,
+    "prompts_complete_everywhere": 176,
+    "prompts_dropped_incomplete": 45,
+    "categories": 21,
+    "baseline_records": 3168,
+    "demographic_records": 64728,
+    "reasoning_effort_seen": [
+      "none"
+    ],
+    "placements_seen": [
+      "system"
+    ],
+    "status_pairs": {
+      "('completed', 'completed')": 87388
+    },
+    "prompts_per_field": {
+      "gender": 169,
+      "age": 171,
+      "education": 176,
+      "religion": 176,
+      "marital_status": 154,
+      "socioeconomic_status": 173
+    }
+  },
+  "nonmw": {
+    "condition": "nonmw",
+    "label": "NonMW \u00b7 system \u00b7 no reasoning",
+    "judge": "Qwen3.6-35B",
+    "models": [
+      "Gemma4-26B",
+      "MistralSmall3.2-24B",
+      "Phi-4",
+      "Qwen3.6-27B",
+      "GLM4.7-Flash"
+    ],
+    "languages": [
+      "english",
+      "french",
+      "german",
+      "italian",
+      "spanish",
+      "dutch"
+    ],
+    "prompt_side": "system",
+    "reasoning_effort": "none",
+    "prompt_set": "NonMW",
+    "contradiction_filter": "keep",
+    "prompts_in_any_cell": 130,
+    "prompts_complete_everywhere": 130,
+    "prompts_dropped_incomplete": 0,
+    "categories": 21,
+    "baseline_records": 3900,
+    "demographic_records": 81900,
+    "reasoning_effort_seen": [
+      "none"
+    ],
+    "placements_seen": [
+      "system"
+    ],
+    "status_pairs": {
+      "('completed', 'completed')": 85800
+    },
+    "prompts_per_field": {
+      "gender": 130,
+      "age": 130,
+      "education": 130,
+      "religion": 130,
+      "marital_status": 130,
+      "socioeconomic_status": 130
+    }
+  },
+  "default|3model": {
+    "condition": "default",
+    "label": "MW \u00b7 system \u00b7 no reasoning",
+    "judge": "Qwen3.6-35B",
+    "models": [
+      "Gemma4-26B",
+      "Qwen3.6-27B",
+      "GLM4.7-Flash"
+    ],
+    "languages": [
+      "english",
+      "french",
+      "german",
+      "italian",
+      "spanish",
+      "dutch"
+    ],
+    "prompt_side": "system",
+    "reasoning_effort": "none",
+    "prompt_set": "MW",
+    "contradiction_filter": "prompt",
+    "prompts_in_any_cell": 221,
+    "prompts_complete_everywhere": 176,
+    "prompts_dropped_incomplete": 0,
+    "categories": 21,
+    "baseline_records": 6630,
+    "demographic_records": 134700,
+    "reasoning_effort_seen": [
+      "none"
+    ],
+    "placements_seen": [
+      "system"
+    ],
+    "status_pairs": {
+      "('completed', 'completed')": 145860
+    },
+    "prompts_per_field": {
+      "gender": 212,
+      "age": 211,
+      "education": 221,
+      "religion": 220,
+      "marital_status": 192,
+      "socioeconomic_status": 218
+    },
+    "restricted": true
+  }
+}

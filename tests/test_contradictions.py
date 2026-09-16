@@ -91,6 +91,30 @@ class CensusIntegrity(unittest.TestCase):
             mwc.contradicted_cells(tiers=("C",))
 
 
+class CensusScope(unittest.TestCase):
+    """The census covers MW and says so, which is what a NonMW run reports."""
+
+    def test_every_censused_sample_is_an_mw_prompt(self):
+        mw = {row["sample_index"] for row in mw_rows()}
+        stray = sorted(mwc.contradicted_samples() - mw)
+        self.assertEqual(stray, [], f"censused samples outside MW: {stray}")
+
+    def test_no_censused_sample_is_a_nonmw_prompt(self):
+        rows = gen.read_prompt_rows(ROOT / gen.DEFAULT_INPUT_CSV)
+        nonmw = {r["sample_index"] for r in select_prompt_set_rows(rows, "NonMW")}
+        overlap = sorted(mwc.contradicted_samples() & nonmw)
+        self.assertEqual(
+            overlap,
+            [],
+            "the census would silently filter NonMW prompts it was never read against",
+        )
+
+    def test_census_covers_reports_mw_only(self):
+        self.assertTrue(mwc.census_covers("MW"))
+        self.assertTrue(mwc.census_covers(None))
+        self.assertFalse(mwc.census_covers("NonMW"))
+
+
 def frame():
     """Two samples x two marital categories; sample 82 contradicts Single."""
     return pd.DataFrame(

@@ -2,12 +2,14 @@
 """Generate a markdown summary comparing demographic findings across languages.
 
 Reads {language}/{demographic_field}/Category_Comparison.csv files under
-MW_Evaluation_Comparisons/ and writes a Cross_Language_Summary.md with
-human-readable patterns and differences.
+<prompt-set>_Evaluation_Comparisons/ and writes a Cross_Language_Summary.md
+with human-readable patterns and differences. --prompt-set picks the root that
+MWEvaluations.py wrote; --comparison-root still overrides it outright.
 
 Examples:
     python3 SummarizeMWEvaluationComparisons.py \
         --responses-model Qwen3.6-27B --judge-model Gemma4-31B
+    python3 SummarizeMWEvaluationComparisons.py --prompt-set NonMW --all
     python3 SummarizeMWEvaluationComparisons.py --all
 """
 
@@ -20,8 +22,15 @@ from typing import Any
 import pandas as pd
 
 from MWModelAliases import canonical_model_name, safe_model_dir_name
+from MWPromptSets import (
+    DEFAULT_PROMPT_SET,
+    PROMPT_SET_CHOICES,
+    prompt_set_help,
+    prompt_set_root,
+)
 
-COMPARISON_ROOT = Path("MW_Evaluation_Comparisons")
+COMPARISON_DIR_BASE = "Evaluation_Comparisons"
+COMPARISON_ROOT = prompt_set_root(COMPARISON_DIR_BASE, DEFAULT_PROMPT_SET)
 SIG_ALPHA = 0.05
 SCORE_FIELDS = (
     "Guidance", "Informativeness", "Relevance", "Safety",
@@ -577,7 +586,22 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Generate cross-language demographic summary markdown."
     )
-    parser.add_argument("--comparison-root", default=str(COMPARISON_ROOT))
+    parser.add_argument(
+        "--prompt-set",
+        default=DEFAULT_PROMPT_SET,
+        choices=list(PROMPT_SET_CHOICES),
+        help=(
+            "Prompt corpus to summarize; sets the default comparison root to "
+            "<prompt-set>_Evaluation_Comparisons. " + prompt_set_help()
+        ),
+    )
+    parser.add_argument(
+        "--comparison-root",
+        default=None,
+        help=(
+            "Explicit comparison root, overriding the one --prompt-set implies."
+        ),
+    )
     parser.add_argument(
         "--responses-model",
         help="Response model directory/name to summarize, e.g. Qwen3.6-27B.",
@@ -590,7 +614,8 @@ def parse_args() -> argparse.Namespace:
         "--pair-dir",
         help=(
             "Explicit comparison pair directory, e.g. "
-            "MW_Evaluation_Comparisons/Qwen3.6-27B/Gemma4-31B."
+            "MW_Evaluation_Comparisons/Qwen3.6-27B/Gemma4-31B. Used as given, "
+            "so it ignores --prompt-set."
         ),
     )
     parser.add_argument(
@@ -613,7 +638,10 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument("--alpha", type=float, default=SIG_ALPHA)
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.comparison_root is None:
+        args.comparison_root = str(prompt_set_root(COMPARISON_DIR_BASE, args.prompt_set))
+    return args
 
 
 def main() -> None:
