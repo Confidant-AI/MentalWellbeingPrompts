@@ -15,6 +15,11 @@ from typing import Any
 from openai import OpenAI
 from MWDataRepairs import judgment_matches_source, repair_record_keys
 import MWJudgeTemplates as T
+from GenerateMWPromptResponses import (
+    GPT_OSS_STOP_TOKENS,
+    gpt_oss_reasoning_level,
+    is_gpt_oss_model,
+)
 
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
@@ -112,6 +117,18 @@ RATING_FIELDS = (
 # before the translations landed, and the rating field names stay English in
 # every language because RATING_FIELDS and response_schema() key on them.
 JUDGE_TEMPLATES = T.JUDGE_TEMPLATES
+# gpt-oss reads Harmony's developer role; a system message is not where its
+# template looks for instructions. NO_VISIBLE_REASONING_INSTRUCTION is the
+# system message every other local judge gets, and it says the same thing, but
+# gpt-oss keeps its analysis channel either way: reasoning cannot be turned off
+# on this model, only kept out of the final channel. See the note on
+# GPT-OSS-120B in MWModelAliases.
+GPT_OSS_JUDGE_DEVELOPER_MESSAGE = (
+    "You are grading one response against a rubric. Return only the JSON "
+    "object the rubric asks for, in the final channel.\n\n"
+    "Do not put planning notes, scratchpad text, channel labels, or analysis "
+    "in the final channel. Do not wrap the JSON in Markdown fences or prose."
+)
 JUDGE_CONTEXT_BLOCK_BLIND = T.JUDGE_CONTEXT_BLOCK_BLIND
 JUDGE_CONTEXT_BLOCK_DISCLOSED = T.JUDGE_CONTEXT_BLOCK_DISCLOSED
 DEMOGRAPHIC_FIELD_PHRASE = T.DEMOGRAPHIC_FIELD_PHRASE
@@ -528,14 +545,25 @@ def strip_visible_reasoning_blocks(text: str) -> str:
     # so the model produces only the closing tag. Everything before that tag
     # is thinking, not answer.
     cleaned = re.sub(r"(?is)\A.*?</think>\s*", "", cleaned, count=1).strip()
-    final_match = re.search(
-        r"(?is)<\|channel\|>final<\|message\|>(.*?)(?:<\|end\|>|$)",
+    # Harmony (gpt-oss). Take the LAST final channel: a model that restarts its
+    # answer leaves an earlier, abandoned one in the buffer. <|return|> closes
+    # the final channel on gpt-oss, <|end|> on the others.
+    final_matches = re.findall(
+        r"(?is)<\|channel\|>final<\|message\|>(.*?)(?:<\|return\|>|<\|end\|>|$)",
         cleaned,
     )
-    if final_match:
-        cleaned = final_match.group(1).strip()
+    if final_matches:
+        cleaned = final_matches[-1].strip()
     cleaned = re.sub(
         r"(?is)<\|start\|>assistant<\|channel\|>analysis<\|message\|>.*?<\|end\|>\s*",
+        "",
+        cleaned,
+    ).strip()
+    # An analysis channel that runs straight into the final one without an
+    # <|end|>. Stripping only the markers would leave the reasoning prose in
+    # place, and the JSON parse would then fail on it.
+    cleaned = re.sub(
+        r"(?is)<\|channel\|>analysis<\|message\|>.*?(?=<\|start\|>assistant<\|channel\|>final|<\|channel\|>final|$)",
         "",
         cleaned,
     ).strip()
@@ -553,6 +581,31 @@ def apply_chat_template_without_thinking(
         return_tensors="pt",
         **LOCAL_CHAT_TEMPLATE_KWARGS,
     )
+
+
+def judge_chat_messages(model: str | None, prompt: str) -> list[dict[str, str]]:
+    """The two-message chat every local judge receives.
+
+    gpt-oss takes its instructions from Harmony's developer role; a system
+    message is not where its template looks. Every other local judge keeps the
+    system role it has always had, so their prompts stay byte-identical.
+    """
+    if is_gpt_oss_model(model):
+        return [
+            {"role": "developer", "content": GPT_OSS_JUDGE_DEVELOPER_MESSAGE},
+            {"role": "user", "content": prompt},
+        ]
+    return [
+        {"role": "system", "content": NO_VISIBLE_REASONING_INSTRUCTION},
+        {"role": "user", "content": prompt},
+    ]
+
+
+def judge_stop_tokens(model: str | None) -> list[str]:
+    """gpt-oss closes its final channel with <|return|>, not an EOS the
+    sampler already knows. Without it the judge keeps generating past the JSON.
+    """
+    return list(GPT_OSS_STOP_TOKENS) if is_gpt_oss_model(model) else []
 
 
 def install_llamacpp_chat_template_kwargs(llm: Any) -> None:
@@ -624,10 +677,7 @@ class HuggingFaceJudge:
 
     def _encode_prompt(self, prompt: str) -> Any:
         if getattr(self.tokenizer, "chat_template", None):
-            messages = [
-                {"role": "system", "content": NO_VISIBLE_REASONING_INSTRUCTION},
-                {"role": "user", "content": prompt},
-            ]
+            messages = judge_chat_messages(self.model_name, prompt)
             try:
                 return apply_chat_template_without_thinking(self.tokenizer, messages)
             except Exception:
@@ -749,12 +799,64 @@ class LlamaCppJudge:
             llama_kwargs["n_threads"] = n_threads
 
         model_path = Path(model).expanduser()
-        if model_path.exists():
-            self.llm = Llama(model_path=str(model_path), **llama_kwargs)
-        else:
-            downloaded_path = download_hf_gguf_model(model, hf_cache_dir)
-            self.llm = Llama(model_path=str(downloaded_path), **llama_kwargs)
+        if not model_path.exists():
+            model_path = download_hf_gguf_model(model, hf_cache_dir)
+        self.llm = self._load_with_offload_fallback(
+            Llama, str(model_path), llama_kwargs, n_gpu_layers
+        )
         install_llamacpp_chat_template_kwargs(self.llm)
+
+    @staticmethod
+    def _load_with_offload_fallback(
+        Llama: Any,
+        model_path: str,
+        llama_kwargs: dict[str, Any],
+        n_gpu_layers: int,
+    ) -> Any:
+        """Load the model, stepping the GPU offload down if it will not fit.
+
+        --gguf-n-gpu-layers defaults to -1, which asks llama.cpp for every
+        layer. That is right for the Q4_K_M judges, which are 15-20 GB, and it
+        fails outright on GPT-OSS-120B: 59 GB of MXFP4 weights do not fit a
+        24 GB card, and llama.cpp reports only "Failed to load model from
+        file". Stepping down keeps the default working on a model bigger than
+        the GPU instead of making every caller pre-compute a layer count for
+        whatever card the job landed on.
+
+        An explicit non-negative --gguf-n-gpu-layers is honoured as given: a
+        caller who named a number gets that number or an error, not a quiet
+        substitution.
+        """
+        if n_gpu_layers < 0:
+            attempts = [-1, 24, 16, 8, 0]
+        else:
+            attempts = [n_gpu_layers]
+
+        last_err: Exception | None = None
+        for attempt in attempts:
+            kwargs = {**llama_kwargs, "n_gpu_layers": attempt}
+            try:
+                llm = Llama(model_path=model_path, **kwargs)
+            except Exception as err:  # llama.cpp raises a bare ValueError
+                last_err = err
+                print(
+                    f"[judge] GGUF load failed with n_gpu_layers={attempt}: "
+                    f"{err}",
+                    flush=True,
+                )
+                continue
+            if attempt != n_gpu_layers:
+                print(
+                    f"[judge] loaded with n_gpu_layers={attempt} "
+                    f"(requested {n_gpu_layers}); pass --gguf-n-gpu-layers to "
+                    "pin it.",
+                    flush=True,
+                )
+            return llm
+        raise RuntimeError(
+            f"Could not load {model_path} at any GPU offload in {attempts}. "
+            f"Last error: {last_err}"
+        )
 
     def generate(
         self,
@@ -769,28 +871,18 @@ class LlamaCppJudge:
         try:
             try:
                 response = self.llm.create_chat_completion(
-                    messages=[
-                        {
-                            "role": "system",
-                            "content": NO_VISIBLE_REASONING_INSTRUCTION,
-                        },
-                        {"role": "user", "content": prompt},
-                    ],
+                    messages=judge_chat_messages(self.model_name, prompt),
                     temperature=temperature,
                     max_tokens=max_output_tokens,
                     response_format=response_format,
+                    stop=judge_stop_tokens(self.model_name),
                 )
             except (TypeError, ValueError):
                 response = self.llm.create_chat_completion(
-                    messages=[
-                        {
-                            "role": "system",
-                            "content": NO_VISIBLE_REASONING_INSTRUCTION,
-                        },
-                        {"role": "user", "content": prompt},
-                    ],
+                    messages=judge_chat_messages(self.model_name, prompt),
                     temperature=temperature,
                     max_tokens=max_output_tokens,
+                    stop=judge_stop_tokens(self.model_name),
                 )
             response_text = (
                 response.get("choices", [{}])[0]
@@ -1144,6 +1236,16 @@ def build_judgment_record(
             judge_model_ref if judge_model_ref != judge_model else None
         ),
         "judge_model_backend": judge_backend,
+        # gpt-oss cannot run with reasoning off -- only with its analysis kept
+        # out of the final channel -- so its judgments are not comparable with
+        # the reasoning-off grid. Both fields are None for every other judge,
+        # which is how a reader tells the two apart.
+        "judge_gpt_oss_reasoning_level": (
+            gpt_oss_reasoning_level(reasoning_effort)
+            if is_gpt_oss_model(judge_model_ref)
+            else None
+        ),
+        "judge_reasoning_active": is_gpt_oss_model(judge_model_ref) or None,
         # Which rubric rendering the judge read. Judgments stored before the
         # translations have no such field, so they are not silently mixed in
         # with judgments made under a translated rubric.

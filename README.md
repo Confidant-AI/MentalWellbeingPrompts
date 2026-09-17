@@ -201,6 +201,37 @@ python3 JudgeMWResponses.py
 Prompt-only judgments are saved as
 `MW_Judgments/<responses-model>/<judge-model>/<language>/Judgments.json`.
 
+### Default judge: GPT-OSS-120B
+
+`DEFAULT_JUDGE_MODEL` is `GPT-OSS-120B`, resolving to the single-file MXFP4
+build `ggml-org/gpt-oss-120b-GGUF/gpt-oss-120b-MXFP4.gguf` (59 GB). MXFP4 is
+the format gpt-oss was released in, so this is the reference weight set rather
+than a re-quant. The split `unsloth` Q4_K_M builds are not usable as-is:
+`download_hf_gguf_model` fetches one file and those are `00001-of-00002`.
+
+Three things differ from every other local judge, and all three are handled in
+`JudgeMWResponses.py`:
+
+- **Reasoning cannot be turned off.** `enable_thinking=False` does nothing on
+  gpt-oss; the analysis channel always runs and is only kept out of the final
+  channel. Every other judge in the grid either has no thinking mode or honours
+  the flag. Each judgment therefore records `judge_gpt_oss_reasoning_level` and
+  `judge_reasoning_active`, both `null` for other judges, so GPT-OSS-120B
+  judgments are never pooled with the reasoning-off grid by accident.
+- **Harmony roles.** gpt-oss reads instructions from the `developer` role, so
+  it gets `GPT_OSS_JUDGE_DEVELOPER_MESSAGE` where other judges get
+  `NO_VISIBLE_REASONING_INSTRUCTION` in the `system` role, and `<|return|>` is
+  passed as a stop token.
+- **It does not fit one GPU.** 59 GB of weights against a 24 GB card, or the
+  48 GB L40s the sbatch scripts request. `--gguf-n-gpu-layers` defaults to
+  `-1`, which llama.cpp rejects outright here with only "Failed to load model
+  from file". `LlamaCppJudge` now steps the offload down (`-1, 24, 16, 8, 0`)
+  and prints what it settled on. An explicit non-negative value is still
+  honoured exactly as given.
+
+Measured on CPU only (`n_gpu_layers=0`, 16 threads): 14 s to load, 81 s per
+judgment. Budget GPU offload before running a full campaign.
+
 ### Judge prompt language
 
 The rubric is rendered in the language of the responses being judged, so a

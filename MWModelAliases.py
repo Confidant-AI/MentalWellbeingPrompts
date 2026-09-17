@@ -44,6 +44,21 @@ MODEL_ALIASES = {
         "unsloth/GLM-4.7-Flash-GGUF/"
         "GLM-4.7-Flash-Q4_K_M.gguf"
     ),
+    # Reasoning cannot be disabled, only kept out of the final channel. Every
+    # other alias here either has no thinking mode or honours
+    # enable_thinking=False; gpt-oss honours neither, so a judgment it writes
+    # is not comparable with one from the reasoning-off grid. JudgeMWResponses
+    # records judge_gpt_oss_reasoning_level and judge_reasoning_active on every
+    # judgment so the two never pool silently.
+    #
+    # MXFP4 is what gpt-oss was released in, not a re-quant of a wider build,
+    # so this is the reference weight set rather than a lossy step below it. It
+    # is one 59 GB file: the split Q4_K_M builds need a multi-shard download
+    # that download_hf_gguf_model does not do.
+    "GPT-OSS-120B": (
+        "ggml-org/gpt-oss-120b-GGUF/"
+        "gpt-oss-120b-MXFP4.gguf"
+    ),
 }
 
 # The experiment grid. Every batch run defaults to this exact cross product:
@@ -58,8 +73,14 @@ DEFAULT_RESPONSE_MODELS = (
     "Qwen3.6-27B",
     "GLM4.7-Flash",
 )
+# GPT-OSS-120B leads, so DEFAULT_JUDGE_MODEL (the tail of this tuple) is the
+# one a bare script invocation picks up. Qwen3.6-35B stays in the grid: it
+# judged all six languages under the old instrument, it is the only judge here
+# that genuinely runs with reasoning off, and dropping it would leave no
+# reasoning-off judge to compare GPT-OSS-120B against.
 DEFAULT_JUDGE_MODELS = (
     "Qwen3.6-35B",
+    "GPT-OSS-120B",
 )
 
 # Single-model defaults for the one-shot scripts (generation, judging, the
