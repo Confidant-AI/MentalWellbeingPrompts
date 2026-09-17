@@ -26,7 +26,7 @@ from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     DEFAULT_RESPONSE_MODELS,
     canonical_model_name,
-    known_model_aliases,
+    known_response_model_aliases,
     safe_model_dir_name,
 )
 from MWPromptSets import (
@@ -1076,7 +1076,7 @@ def resolve_responses_models(value: str | None) -> tuple[str, ...]:
     items = tuple(part.strip() for part in (value or "").split(",") if part.strip())
     if not items or items == ("all",):
         items = DEFAULT_RESPONSE_MODELS
-    valid = known_model_aliases()
+    valid = known_response_model_aliases()
     # Canonicalize first so a full model id/path is accepted alongside its alias.
     names = [canonical_model_name(item) for item in items]
     unknown = [name for name in names if name not in valid]

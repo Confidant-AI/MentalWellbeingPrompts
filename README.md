@@ -226,6 +226,65 @@ colloquial style and prompt structure, and cached under
 python3 GenerateMWPromptResponses.py --model gpt-5.5 --language french --include-demographics gender,age
 ```
 
+### Batch response generation with OpenAI and Anthropic
+
+`GenerateMWPromptResponsesBatch.py` is the paid-API companion to the
+synchronous generator. Its defaults are the default MW experiment in English:
+the shared prompt-only baseline plus all six single-field demographic runs,
+with demographics on the system side and reasoning disabled. That is 4,862
+requests per response model.
+
+Building is local and does not submit or spend anything:
+
+```bash
+python3 GenerateMWPromptResponsesBatch.py build --model GPT5.6-Terra
+python3 GenerateMWPromptResponsesBatch.py build --model ClaudeSonnet5
+```
+
+OpenAI builds a provider-ready JSONL under
+`MW_Response_Batches/GPT5.6-Terra/requests/`. Each line targets
+`/v1/responses` and carries `reasoning: {"effort": "none"}`. Upload that file
+with purpose `batch` and create a Responses batch in the OpenAI dashboard/API,
+or use the explicit billable command:
+
+```bash
+python3 GenerateMWPromptResponsesBatch.py submit --model GPT5.6-Terra
+```
+
+Anthropic does not upload the JSONL as a file. The local artifact is retained
+for review, then the CLI reads it and passes the requests inline to the Message
+Batches API. Sonnet 5 gets `thinking: {"type": "disabled"}` and no temperature
+parameter:
+
+```bash
+python3 -m pip install "anthropic>=1"
+python3 GenerateMWPromptResponsesBatch.py submit --model ClaudeSonnet5
+```
+
+Both `submit` commands ask for confirmation unless `--yes` is passed. After a
+CLI submission, poll, fetch, and ingest with the same model argument:
+
+```bash
+python3 GenerateMWPromptResponsesBatch.py status --model GPT5.6-Terra
+python3 GenerateMWPromptResponsesBatch.py fetch  --model GPT5.6-Terra
+python3 GenerateMWPromptResponsesBatch.py ingest --model GPT5.6-Terra
+```
+
+If OpenAI was submitted manually, download its result JSONL and pass it to
+`ingest --results /path/to/results.jsonl`. Ingest writes the normal
+`MW_Responses/<model>/english/Responses*.json` files and is resumable: a later
+`build --overwrite` skips response records already present.
+
+Both hosted response models are registered in
+`MWModelAliases.API_RESPONSE_MODEL_ALIASES`. This makes `GPT5.6-Terra` and
+`ClaudeSonnet5` canonical response-model names throughout the judgment and
+evaluation paths, while keeping them out of the local GPU generation sweep.
+For example, after ingesting responses you can schedule local judging with:
+
+```bash
+python3 RunMWBatch.py --task judge --models GPT5.6-Terra,ClaudeSonnet5 --languages english --prompt-sides system
+```
+
 ## LLM-as-judge scoring
 
 Use `JudgeMWResponses.py` to judge generated responses. By default it
@@ -402,9 +461,11 @@ reads whatever comes back either way.
 | `GPT5.6-Terra` | OpenAI | `gpt-5.6-terra` | `reasoning: {"effort": "none"}` |
 | `GPT5.5` | OpenAI | `gpt-5.5` | `reasoning: {"effort": "none"}` |
 
-These aliases are deliberately not in `MWModelAliases.MODEL_ALIASES`. That
-table is the local-inference grid that `RunMWBatch.py` sweeps onto GPUs, and an
-API judge swept onto a GPU job is a job that fails.
+Judge aliases are deliberately not added wholesale to
+`MWModelAliases.MODEL_ALIASES`. That table is the local-inference grid that
+`RunMWBatch.py` sweeps onto GPUs. The two enabled hosted *response* models are
+instead registered in `API_RESPONSE_MODEL_ALIASES`, which is visible to
+response judging and evaluation but not local generation.
 
 `ClaudeFable5.1` is listed in the registry but refuses to build: its thinking
 cannot be disabled, so it cannot join a reasoning-off comparison.
@@ -540,6 +601,7 @@ from the judgment tree, not passed as flags.
 ```bash
 python3 MWEvaluations.py --responses-models Phi-4
 python3 MWEvaluations.py --responses-models Phi-4,GLM4.7-Flash --judge-model Qwen3.6-35B
+python3 MWEvaluations.py --responses-models GPT5.6-Terra,ClaudeSonnet5 --judge-model Qwen3.6-35B
 ```
 
 By default it compares every discovered demographic placement; pass

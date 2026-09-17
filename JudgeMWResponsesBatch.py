@@ -54,7 +54,7 @@ from MWModelAliases import (
     DEFAULT_RESPONSE_MODELS,
     REASONING_EFFORT_CHOICES,
     canonical_model_name,
-    known_model_aliases,
+    known_response_model_aliases,
     reasoning_is_active,
     safe_model_dir_name,
 )
@@ -225,7 +225,7 @@ def expand_tasks(args: argparse.Namespace, judge: ProprietaryJudge) -> list[Task
     models = normalize_axis(
         args.models,
         DEFAULT_RESPONSE_MODELS,
-        tuple(known_model_aliases()),
+        tuple(known_response_model_aliases()),
         "response model",
     )
     languages = normalize_axis(args.languages, LANGUAGES, LANGUAGES, "language")

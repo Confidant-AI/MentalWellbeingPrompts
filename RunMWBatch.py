@@ -56,6 +56,7 @@ from MWModelAliases import (
     canonical_model_name,
     default_batch_judge_models,
     default_batch_response_models,
+    is_api_response_model,
     known_model_aliases,
     reasoning_capable_models,
     reasoning_is_active,
@@ -207,6 +208,13 @@ def build_specs(
 def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
     judges = normalize_judges(args.judge_model)
     models = normalize_models(args.models)
+    hosted_models = tuple(model for model in models if is_api_response_model(model))
+    if args.task in ("generate", "both") and hosted_models:
+        raise ValueError(
+            f"{', '.join(hosted_models)} must be generated with "
+            "GenerateMWPromptResponsesBatch.py; RunMWBatch.py can use hosted "
+            "response models only with --task judge."
+        )
     if reasoning_is_active(args.reasoning_effort):
         # A reasoning batch is only defined for models that can think; the
         # others would emit ordinary text under a reasoning-* path.

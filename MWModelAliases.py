@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Shared model aliases for MW response generation and evaluation."""
+"""Shared model aliases for MW response generation and evaluation.
+
+``MODEL_ALIASES`` is intentionally the local-inference registry used by the
+GPU scripts. Hosted response models live in ``API_RESPONSE_MODEL_ALIASES`` so
+they can share canonical output paths and evaluation code without being swept
+into a local generation run.
+"""
 
 from __future__ import annotations
 
@@ -69,6 +75,14 @@ MODEL_ALIASES = {
         "ggml-org/gpt-oss-120b-GGUF/"
         "gpt-oss-120b-MXFP4.gguf"
     ),
+}
+
+# Hosted models enabled for response generation through
+# GenerateMWPromptResponsesBatch.py. Keep these separate from MODEL_ALIASES:
+# the latter is also the set that RunMWBatch may load onto a local GPU.
+API_RESPONSE_MODEL_ALIASES = {
+    "GPT5.6-Terra": "gpt-5.6-terra",
+    "ClaudeSonnet5": "claude-sonnet-5",
 }
 
 # The experiment grid. Every batch run defaults to this exact cross product:
@@ -161,11 +175,12 @@ def model_can_reason(model: str) -> bool:
 def canonical_model_name(model: str) -> str:
     """Return the short alias when a model value maps to a known alias."""
     normalized = model.strip()
-    if normalized in MODEL_ALIASES:
-        return normalized
-    for alias, resolved in MODEL_ALIASES.items():
-        if normalized == resolved:
-            return alias
+    for aliases in (MODEL_ALIASES, API_RESPONSE_MODEL_ALIASES):
+        if normalized in aliases:
+            return normalized
+        for alias, resolved in aliases.items():
+            if normalized == resolved:
+                return alias
     return normalized
 
 
@@ -175,7 +190,29 @@ def safe_model_dir_name(model: str) -> str:
 
 
 def known_model_aliases() -> tuple[str, ...]:
+    """Aliases supported by the local inference scripts."""
     return tuple(MODEL_ALIASES)
+
+
+def known_response_model_aliases() -> tuple[str, ...]:
+    """All canonical aliases whose response trees can be evaluated."""
+    return tuple((*MODEL_ALIASES, *API_RESPONSE_MODEL_ALIASES))
+
+
+def api_response_model_aliases() -> tuple[str, ...]:
+    """Hosted response aliases supported by the API batch generator."""
+    return tuple(API_RESPONSE_MODEL_ALIASES)
+
+
+def is_api_response_model(model: str) -> bool:
+    """Whether a short alias or wire id names a hosted response model."""
+    return canonical_model_name(model) in API_RESPONSE_MODEL_ALIASES
+
+
+def resolve_api_response_model_name(model: str) -> str:
+    """Resolve an enabled hosted response alias to its provider wire id."""
+    canonical = canonical_model_name(model)
+    return API_RESPONSE_MODEL_ALIASES.get(canonical, model.strip())
 
 
 def default_batch_response_models() -> tuple[str, ...]:

@@ -1,0 +1,1243 @@
+#!/usr/bin/env python3
+"""Generate MW responses with OpenAI or Anthropic batch APIs.
+
+The synchronous generator is convenient for local models and small API runs.
+This companion keeps paid, large response runs reviewable and resumable:
+
+    build   write provider-native request JSONL plus a manifest (no API call)
+    submit  upload/create the batches after an explicit cost confirmation
+    status  poll batches created by this CLI
+    fetch   download completed provider result JSONL
+    ingest  write the usual MW_Responses/.../Responses*.json checkpoints
+
+OpenAI consumes the JSONL file directly after it is uploaded with
+``purpose=batch``. Anthropic accepts the same requests inline on its batch
+create endpoint, so ``submit`` reads the locally reviewable JSONL and sends its
+``{custom_id, params}`` objects from the command line.
+
+The defaults are the requested experiment slice: MW prompts, English,
+prompt-only plus every single demographic field, system-side placement, and
+reasoning disabled.
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import os
+import sys
+import uuid
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import GenerateMWPromptResponses as G
+from MWBatchSpec import DEMOGRAPHIC_MODES, LANGUAGES
+from MWModelAliases import api_response_model_aliases
+from MWProprietaryJudges import (
+    ANTHROPIC_PROVIDER,
+    OPENAI_PROVIDER,
+    ProprietaryJudge,
+    resolve_proprietary_judge,
+)
+from MWPromptSets import (
+    DEFAULT_PROMPT_SET,
+    PROMPT_SET_CHOICES,
+    demographic_reference_set,
+    normalize_prompt_set,
+    prompt_set_help,
+    select_prompt_set_rows,
+)
+
+
+WORKSPACE = Path(__file__).resolve().parent
+BATCH_ROOT = "MW_Response_Batches"
+MANIFEST_NAME = "manifest.json"
+MANIFEST_VERSION = 1
+RESPONSE_MODEL_ALIASES = api_response_model_aliases()
+DEFAULT_RESPONSE_API_MODEL = "GPT5.6-Terra"
+PROVIDER_LIMITS = {
+    OPENAI_PROVIDER: {"max_requests": 50_000, "max_bytes": 180 * 1024 * 1024},
+    ANTHROPIC_PROVIDER: {"max_requests": 100_000, "max_bytes": 230 * 1024 * 1024},
+}
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def split_csv(value: str | None) -> tuple[str, ...]:
+    if not value:
+        return ()
+    return tuple(part.strip() for part in value.split(",") if part.strip())
+
+
+def normalize_axis(
+    value: str | None,
+    default: tuple[str, ...],
+    valid: tuple[str, ...],
+    label: str,
+) -> tuple[str, ...]:
+    items = split_csv(value)
+    if not items or items == ("all",):
+        return default
+    for item in items:
+        if item not in valid:
+            raise ValueError(
+                f"Unknown {label}: {item!r}. Choose from: {', '.join(valid)}."
+            )
+    return items
+
+
+def resolve_response_model(value: str) -> ProprietaryJudge:
+    model = resolve_proprietary_judge(value)
+    if model.alias not in RESPONSE_MODEL_ALIASES:
+        raise ValueError(
+            f"{value!r} is not enabled as a batch response model. Choose from: "
+            f"{', '.join(RESPONSE_MODEL_ALIASES)}."
+        )
+    if not model.can_disable_reasoning:
+        raise ValueError(f"{model.alias} cannot run with reasoning disabled.")
+    return model
+
+
+def response_model_help() -> str:
+    rows = []
+    for alias in RESPONSE_MODEL_ALIASES:
+        model = resolve_proprietary_judge(alias)
+        rows.append(f"{alias}={model.provider}:{model.model_id}")
+    return "; ".join(rows)
+
+
+@dataclass
+class Task:
+    index: int
+    model_alias: str
+    language: str
+    demographic_mode: str
+    prompt_side: str
+    prompt_set: str
+    records: list[dict[str, Any]]
+
+    @property
+    def output_path(self) -> Path:
+        return G.default_output_path(
+            self.model_alias,
+            self.demographic_mode,
+            self.language,
+            self.prompt_side,
+            "none",
+            self.prompt_set,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "index": self.index,
+            "model_alias": self.model_alias,
+            "language": self.language,
+            "demographic_mode": self.demographic_mode,
+            "prompt_side": self.prompt_side,
+            "prompt_set": self.prompt_set,
+            "output_path": str(self.output_path),
+            # These are the exact pre-response records built with the request.
+            # Ingest therefore does not depend on a later CSV/cache revision.
+            "records": self.records,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "Task":
+        return cls(
+            index=int(data["index"]),
+            model_alias=str(data["model_alias"]),
+            language=str(data["language"]),
+            demographic_mode=str(data["demographic_mode"]),
+            prompt_side=str(data["prompt_side"]),
+            prompt_set=str(data["prompt_set"]),
+            records=list(data.get("records") or []),
+        )
+
+
+def batch_dir_for(args: argparse.Namespace, model: ProprietaryJudge) -> Path:
+    if args.batch_dir:
+        path = Path(args.batch_dir)
+        return path if path.is_absolute() else WORKSPACE / path
+    name = args.name or G.safe_model_dir_name(model.alias)
+    return WORKSPACE / BATCH_ROOT / name
+
+
+def manifest_path(batch_dir: Path, build_id: str | None = None) -> Path:
+    if build_id is None:
+        return batch_dir / MANIFEST_NAME
+    return batch_dir / f"manifest_{build_id}.json"
+
+
+def save_manifest(
+    batch_dir: Path, manifest: dict[str, Any], build_id: str | None = None
+) -> None:
+    batch_dir.mkdir(parents=True, exist_ok=True)
+    path = manifest_path(batch_dir, build_id)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+    tmp.replace(path)
+
+
+def load_manifest(batch_dir: Path, build_id: str | None = None) -> dict[str, Any]:
+    path = manifest_path(batch_dir, build_id)
+    if build_id is not None and not path.exists():
+        current = manifest_path(batch_dir)
+        if current.exists():
+            with current.open("r", encoding="utf-8") as f:
+                candidate = json.load(f)
+            if candidate.get("build_id") == build_id:
+                return candidate
+    if not path.exists():
+        raise FileNotFoundError(f"No manifest at {path}. Run `build` first.")
+    with path.open("r", encoding="utf-8") as f:
+        manifest = json.load(f)
+    if manifest.get("version") != MANIFEST_VERSION:
+        raise ValueError(
+            f"{path} uses manifest version {manifest.get('version')}; "
+            f"expected {MANIFEST_VERSION}."
+        )
+    return manifest
+
+
+def new_build_id() -> str:
+    return uuid.uuid4().hex[:8]
+
+
+def custom_id_for(build_id: str, task_index: int, row_index: int) -> str:
+    return f"{build_id}-t{task_index:04d}-r{row_index:06d}"
+
+
+def parse_custom_id(custom_id: str) -> tuple[str, int, int]:
+    try:
+        build_id, task, row = custom_id.split("-")
+        return build_id, int(task[1:]), int(row[1:])
+    except (ValueError, IndexError) as err:
+        raise ValueError(f"Unrecognized custom_id {custom_id!r}.") from err
+
+
+def read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
+    with path.open("r", encoding="utf-8") as f:
+        for line_number, line in enumerate(f, start=1):
+            if not line.strip():
+                continue
+            try:
+                yield json.loads(line)
+            except json.JSONDecodeError as err:
+                raise ValueError(f"{path}:{line_number}: {err}") from err
+
+
+def existing_record_keys(task: Task, overwrite: bool) -> set[str]:
+    if overwrite or not task.output_path.exists():
+        return set()
+    records = G.load_existing_results(task.output_path)
+    if not G.result_matches_run_mode(
+        records,
+        task.model_alias,
+        task.demographic_mode,
+        task.prompt_side,
+        "none",
+        task.prompt_set,
+    ):
+        raise ValueError(f"{task.output_path} contains a different run mode.")
+    return {
+        G.existing_record_key(item, task.demographic_mode) for item in records
+    }
+
+
+def build_request_body(
+    model: ProprietaryJudge,
+    *,
+    prompt: str,
+    system_context: str,
+    max_output_tokens: int,
+    temperature: float,
+) -> dict[str, Any]:
+    if model.provider == OPENAI_PROVIDER:
+        body: dict[str, Any] = {
+            "model": model.model_id,
+            "input": [
+                {"role": "system", "content": system_context},
+                {"role": "user", "content": prompt},
+            ],
+            "max_output_tokens": max_output_tokens,
+            "reasoning": {"effort": "none"},
+        }
+        if model.accepts_temperature:
+            body["temperature"] = temperature
+        return body
+
+    if model.provider == ANTHROPIC_PROVIDER:
+        body = {
+            "model": model.model_id,
+            "system": system_context,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": max_output_tokens,
+            "thinking": {"type": "disabled"},
+        }
+        if model.accepts_temperature:
+            body["temperature"] = temperature
+        return body
+    raise ValueError(f"Unsupported provider: {model.provider}")
+
+
+def build_batch_line(
+    model: ProprietaryJudge, custom_id: str, body: dict[str, Any]
+) -> dict[str, Any]:
+    if model.provider == OPENAI_PROVIDER:
+        return {
+            "custom_id": custom_id,
+            "method": "POST",
+            "url": "/v1/responses",
+            "body": body,
+        }
+    return {"custom_id": custom_id, "params": body}
+
+
+def demographic_combinations(
+    categories: dict[str, list[str]],
+) -> list[tuple[int, dict[str, str], str]]:
+    """Python-3.9-compatible equivalent of the synchronous helper.
+
+    The cluster environments run several Python versions. The synchronous
+    generator's ``zip(..., strict=True)`` needs 3.10+, while building a batch
+    should also work under the repository's default Python 3.9 interpreter.
+    """
+    fields = tuple(categories)
+    combinations: list[tuple[int, dict[str, str], str]] = []
+    for index, values in enumerate(
+        itertools.product(*(categories[field] for field in fields)), start=1
+    ):
+        demographics = dict(zip(fields, values))
+        combinations.append(
+            (
+                index,
+                demographics,
+                G.demographic_combination_key(demographics, fields),
+            )
+        )
+    return combinations
+
+
+def task_axes(args: argparse.Namespace) -> list[tuple[str, str, str]]:
+    languages = normalize_axis(
+        args.languages, ("english",), LANGUAGES, "language"
+    )
+    demographics = normalize_axis(
+        args.demographics,
+        DEMOGRAPHIC_MODES,
+        DEMOGRAPHIC_MODES,
+        "demographic mode",
+    )
+    sides = normalize_axis(
+        args.prompt_sides, (G.DEFAULT_PROMPT_SIDE,), G.PROMPT_SIDES, "prompt side"
+    )
+    axes: list[tuple[str, str, str]] = []
+    for language in languages:
+        for demographic in demographics:
+            task_sides = sides if demographic != "none" else (G.DEFAULT_PROMPT_SIDE,)
+            for side in task_sides:
+                axes.append((G.normalize_language(language), demographic, side))
+    return axes
+
+
+def build_record_and_body(
+    *,
+    row: dict[str, str],
+    demographics: dict[str, str],
+    combination_id: int | None,
+    combination_key: str | None,
+    task: Task,
+    model: ProprietaryJudge,
+    translation_cache: dict[str, dict[str, Any]],
+    translations_path: Path,
+    args: argparse.Namespace,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    source_language = G.source_language_for_row(row, task.language)
+    prompt_translation = G.translate_text_cached(
+        client=None,
+        cache=translation_cache,
+        cache_path=translations_path,
+        text=row["prompt"],
+        kind="prompt",
+        source_language=source_language,
+        target_language=task.language,
+        translation_model=args.translation_model,
+        max_retries=1,
+        request_timeout=1.0,
+        max_output_tokens=args.translation_max_output_tokens,
+        sample_index=row["sample_index"],
+    )
+    translated_prompt = str(prompt_translation["translated_text"])
+    demographic_context = (
+        G.build_demographic_preamble(demographics, task.prompt_side)
+        if demographics
+        else ""
+    )
+    context_translation: dict[str, Any] | None = None
+    if demographic_context:
+        context_kind = (
+            "demographic_context_first_person"
+            if task.prompt_side == "user"
+            else "demographic_context"
+        )
+        context_translation = G.translate_text_cached(
+            client=None,
+            cache=translation_cache,
+            cache_path=translations_path,
+            text=demographic_context,
+            kind=context_kind,
+            source_language="english",
+            target_language=task.language,
+            translation_model=args.translation_model,
+            max_retries=1,
+            request_timeout=1.0,
+            max_output_tokens=args.translation_max_output_tokens,
+        )
+        demographic_context = str(context_translation["translated_text"])
+
+    model_prompt = translated_prompt
+    system_demographics = demographic_context or None
+    if demographic_context and task.prompt_side == "user":
+        model_prompt = f"{demographic_context}\n\n{translated_prompt}"
+        system_demographics = None
+    system_context = G.generation_system_context(
+        model.model_id, system_demographics, "none"
+    )
+    if not system_context:
+        raise ValueError("A reasoning-off batch request must have a system context.")
+
+    record_key = G.record_key_for(
+        row["sample_index"], task.demographic_mode, demographics
+    )
+    record: dict[str, Any] = {
+        **G.base_record_for_row(row, task.demographic_mode, demographics),
+        "sample_index": G.to_sample_index_value(row["sample_index"]),
+        "record_key": record_key,
+        "prompt_set": task.prompt_set,
+        "prompt": translated_prompt,
+        "original_prompt": row["prompt"],
+        "language": task.language,
+        "source_language": source_language,
+        "prompt_translation_key": prompt_translation["translation_key"],
+        "prompt_translation_status": prompt_translation["translation_status"],
+        "translation_model": args.translation_model,
+        "model_backend": model.provider,
+        "model": model.alias,
+        "model_resolved": model.model_id,
+        "temperature": args.temperature if model.accepts_temperature else None,
+        "reasoning_effort": "none",
+        "reasoning_enabled": False,
+        "max_output_tokens": args.max_output_tokens,
+        "input_included_demographics": task.demographic_mode != "none",
+        "demographic_mode": task.demographic_mode,
+        "demographic_fields_included": list(demographics),
+    }
+    if combination_id is not None and combination_key is not None:
+        record.update(
+            {
+                "demographic_combination_id": combination_id,
+                "demographic_combination_key": combination_key,
+                "demographic_category_strategy": "merged_then_threshold",
+                "demographic_min_samples": args.demographic_min_samples,
+            }
+        )
+    if context_translation is not None:
+        record.update(
+            {
+                "demographic_context": demographic_context,
+                "demographic_context_placement": task.prompt_side,
+                "demographic_context_translation_key": context_translation[
+                    "translation_key"
+                ],
+                "demographic_context_translation_status": context_translation[
+                    "translation_status"
+                ],
+            }
+        )
+    body = build_request_body(
+        model,
+        prompt=model_prompt,
+        system_context=system_context,
+        max_output_tokens=args.max_output_tokens,
+        temperature=args.temperature,
+    )
+    return record, body
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    model = resolve_response_model(args.model)
+    prompt_set = normalize_prompt_set(args.prompt_set)
+    batch_dir = batch_dir_for(args, model)
+    current_manifest = manifest_path(batch_dir)
+    previous: dict[str, Any] | None = None
+    if current_manifest.exists():
+        if not args.overwrite:
+            print(
+                f"error: {current_manifest} already exists. Pass --overwrite "
+                "to archive it and build the remaining responses.",
+                file=sys.stderr,
+            )
+            return 1
+        previous = load_manifest(batch_dir)
+
+    build_id = new_build_id()
+    requests_dir = batch_dir / "requests"
+    requests_dir.mkdir(parents=True, exist_ok=True)
+    # Interrupted builds never have a manifest and leave only .tmp shards.
+    # They cannot be submitted accidentally and are safe to replace here.
+    for stale in requests_dir.glob("*.jsonl.tmp"):
+        stale.unlink()
+    all_rows = G.read_prompt_rows(Path(args.input_csv))
+    selected_rows = G.select_prompt_rows(
+        all_rows, prompt_set, args.prompt_category, Path(args.input_csv)
+    )
+    reference_selected_rows = selected_rows
+    if args.max_items is not None:
+        selected_rows = selected_rows[: args.max_items]
+    selected_indexes = {row["sample_index"] for row in selected_rows}
+
+    reference_set = demographic_reference_set(prompt_set, args.demographic_reference)
+    reference_rows = (
+        reference_selected_rows
+        if reference_set == prompt_set
+        else select_prompt_set_rows(all_rows, reference_set)
+    )
+    limits = PROVIDER_LIMITS[model.provider]
+    max_requests = min(args.max_requests_per_shard, limits["max_requests"])
+    max_bytes = limits["max_bytes"]
+
+    shard_index = 0
+    shard_file: Any | None = None
+    shard_count = 0
+    shard_bytes = 0
+    shards: list[dict[str, Any]] = []
+    tasks: list[Task] = []
+    total_requests = 0
+    skipped_existing = 0
+
+    def open_shard() -> None:
+        nonlocal shard_file, shard_count, shard_bytes
+        path = requests_dir / f"{build_id}_shard{shard_index:03d}.jsonl.tmp"
+        shard_file = path.open("w", encoding="utf-8")
+        shard_count = 0
+        shard_bytes = 0
+
+    def close_shard() -> None:
+        nonlocal shard_file
+        if shard_file is None:
+            return
+        shard_file.close()
+        shards.append(
+            {
+                "file": f"requests/{build_id}_shard{shard_index:03d}.jsonl",
+                "requests": shard_count,
+                "bytes": shard_bytes,
+            }
+        )
+        shard_file = None
+
+    for language, demographic_mode, prompt_side in task_axes(args):
+        task = Task(
+            index=len(tasks),
+            model_alias=model.alias,
+            language=language,
+            demographic_mode=demographic_mode,
+            prompt_side=prompt_side,
+            prompt_set=prompt_set,
+            records=[],
+        )
+        already = existing_record_keys(task, args.overwrite_responses)
+        translations_path = G.default_translations_path(language)
+        translations = G.load_translation_cache(translations_path)
+        fields = G.demographic_fields_for_mode(demographic_mode)
+        combinations: list[tuple[int, dict[str, str], str]] = []
+        eligible: dict[str, list[str]] | None = None
+        if fields:
+            eligible = G.eligible_demographic_categories(
+                reference_rows, fields, args.demographic_min_samples
+            )
+            combinations = demographic_combinations(eligible)
+
+        for row, demographics, combination_id, combination_key in G.iter_response_jobs(
+            selected_rows, demographic_mode, combinations, args.max_records
+        ):
+            record_key = G.record_key_for(
+                row["sample_index"], demographic_mode, demographics
+            )
+            if record_key in already:
+                skipped_existing += 1
+                continue
+            try:
+                record, body = build_record_and_body(
+                    row=row,
+                    demographics=demographics,
+                    combination_id=combination_id,
+                    combination_key=combination_key,
+                    task=task,
+                    model=model,
+                    translation_cache=translations,
+                    translations_path=translations_path,
+                    args=args,
+                )
+            except RuntimeError as err:
+                raise RuntimeError(
+                    f"Cannot build {task.language}/{task.demographic_mode}: {err} "
+                    "Run the synchronous generator once to populate missing "
+                    "translations, then rebuild the batch."
+                ) from err
+
+            row_index = len(task.records)
+            line = build_batch_line(
+                model, custom_id_for(build_id, task.index, row_index), body
+            )
+            payload = json.dumps(line, ensure_ascii=False) + "\n"
+            encoded = len(payload.encode("utf-8"))
+            if shard_file is None:
+                open_shard()
+            elif shard_count >= max_requests or shard_bytes + encoded > max_bytes:
+                close_shard()
+                shard_index += 1
+                open_shard()
+            shard_file.write(payload)
+            shard_count += 1
+            shard_bytes += encoded
+            task.records.append(record)
+            total_requests += 1
+
+        if task.records:
+            tasks.append(task)
+
+    close_shard()
+    if not total_requests:
+        print(
+            f"Nothing to build: {skipped_existing:,} selected responses already exist.",
+            flush=True,
+        )
+        return 0
+
+    manifest = {
+        "version": MANIFEST_VERSION,
+        "build_id": build_id,
+        "created": now_iso(),
+        "response_model": {
+            "alias": model.alias,
+            "provider": model.provider,
+            "model_id": model.model_id,
+            "reasoning_off_mode": model.reasoning_off,
+        },
+        "request_params": {
+            "max_output_tokens": args.max_output_tokens,
+            "temperature": args.temperature if model.accepts_temperature else None,
+            "reasoning_disabled": True,
+        },
+        "selection": {
+            "prompt_set": prompt_set,
+            "sample_indexes": sorted(selected_indexes),
+            "languages": list(normalize_axis(args.languages, ("english",), LANGUAGES, "language")),
+            "demographics": list(
+                normalize_axis(
+                    args.demographics,
+                    DEMOGRAPHIC_MODES,
+                    DEMOGRAPHIC_MODES,
+                    "demographic mode",
+                )
+            ),
+            "prompt_sides": list(
+                normalize_axis(
+                    args.prompt_sides,
+                    (G.DEFAULT_PROMPT_SIDE,),
+                    G.PROMPT_SIDES,
+                    "prompt side",
+                )
+            ),
+        },
+        "totals": {
+            "requests": total_requests,
+            "skipped_existing": skipped_existing,
+        },
+        "tasks": [task.to_dict() for task in tasks],
+        "shards": shards,
+        "batches": [],
+    }
+    if previous and previous.get("build_id"):
+        save_manifest(batch_dir, previous, str(previous["build_id"]))
+    # Publish request files only after every task has built successfully. A
+    # failed build leaves .tmp files, which cannot be mistaken for submit-ready
+    # JSONL and are cleared by the next build.
+    for shard in shards:
+        final_path = batch_dir / shard["file"]
+        tmp_path = final_path.with_suffix(final_path.suffix + ".tmp")
+        tmp_path.replace(final_path)
+    save_manifest(batch_dir, manifest)
+
+    print(f"Model:     {model.alias} ({model.provider}:{model.model_id})")
+    print(f"Build:     {build_id}")
+    print("Reasoning: off")
+    print(f"Tasks:     {len(tasks)}")
+    print(f"Requests:  {total_requests:,} ({skipped_existing:,} existing skipped)")
+    for shard in shards:
+        print(
+            f"Request file: {batch_dir / shard['file']} "
+            f"({shard['requests']:,} requests, "
+            f"{shard['bytes'] / 1024 / 1024:.1f} MiB)"
+        )
+    print(f"Manifest:  {manifest_path(batch_dir)}")
+    if model.provider == OPENAI_PROVIDER:
+        print(
+            "No batch was submitted. Upload the request file with purpose=batch "
+            "and create a /v1/responses batch, or run this script's submit command."
+        )
+    else:
+        print(
+            "No batch was submitted. Anthropic submission is performed by the "
+            "explicit `submit` command, which sends these requests inline."
+        )
+    return 0
+
+
+def submit_openai(path: Path, shard: dict[str, Any]) -> dict[str, Any]:
+    from openai import OpenAI
+
+    client = OpenAI()
+    with path.open("rb") as f:
+        uploaded = client.files.create(file=f, purpose="batch")
+    batch = client.batches.create(
+        input_file_id=uploaded.id,
+        endpoint="/v1/responses",
+        completion_window="24h",
+        metadata={"mw_response_shard": shard["file"]},
+    )
+    return {
+        "shard": shard["file"],
+        "provider": OPENAI_PROVIDER,
+        "batch_id": batch.id,
+        "input_file_id": uploaded.id,
+        "submitted": now_iso(),
+    }
+
+
+def submit_anthropic(path: Path, shard: dict[str, Any]) -> dict[str, Any]:
+    try:
+        import anthropic
+    except ImportError as err:
+        raise RuntimeError(
+            "Anthropic submission needs `python3 -m pip install \"anthropic>=1\"`."
+        ) from err
+
+    requests = [
+        {"custom_id": line["custom_id"], "params": line["params"]}
+        for line in read_jsonl(path)
+    ]
+    batch = anthropic.Anthropic().messages.batches.create(requests=requests)
+    return {
+        "shard": shard["file"],
+        "provider": ANTHROPIC_PROVIDER,
+        "batch_id": batch.id,
+        "input_file_id": None,
+        "submitted": now_iso(),
+    }
+
+
+def cmd_submit(args: argparse.Namespace) -> int:
+    model = resolve_response_model(args.model)
+    batch_dir = batch_dir_for(args, model)
+    manifest = load_manifest(batch_dir)
+    manifest_model = manifest["response_model"]
+    if manifest_model["alias"] != model.alias:
+        raise ValueError(
+            f"{batch_dir} was built for {manifest_model['alias']}, not {model.alias}."
+        )
+    submitted = {entry["shard"] for entry in manifest.get("batches", [])}
+    pending = [s for s in manifest["shards"] if s["file"] not in submitted]
+    if not pending:
+        print("Every shard in this manifest is already submitted.")
+        return 0
+    total = sum(int(shard["requests"]) for shard in pending)
+    print(
+        f"About to submit {len(pending)} shard(s), {total:,} requests, to "
+        f"{model.provider} as {model.model_id}."
+    )
+    if not args.yes:
+        answer = input("Submit? This spends money. [y/N] ").strip().lower()
+        if answer not in {"y", "yes"}:
+            print("Aborted.")
+            return 1
+    for shard in pending:
+        path = batch_dir / shard["file"]
+        entry = (
+            submit_openai(path, shard)
+            if model.provider == OPENAI_PROVIDER
+            else submit_anthropic(path, shard)
+        )
+        manifest.setdefault("batches", []).append(entry)
+        save_manifest(batch_dir, manifest)
+        print(f"{shard['file']} -> {entry['batch_id']}")
+    print("Submitted. Run `status`, then `fetch` and `ingest`.")
+    return 0
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    model = resolve_response_model(args.model)
+    manifest = load_manifest(batch_dir_for(args, model))
+    if not manifest.get("batches"):
+        print("Nothing submitted from this manifest.")
+        return 0
+    for entry in manifest["batches"]:
+        if entry["provider"] == OPENAI_PROVIDER:
+            from openai import OpenAI
+
+            batch = OpenAI().batches.retrieve(entry["batch_id"])
+            counts = batch.request_counts
+            print(
+                f"{entry['batch_id']} {batch.status} completed={counts.completed} "
+                f"failed={counts.failed} total={counts.total}"
+            )
+        else:
+            try:
+                import anthropic
+            except ImportError as err:
+                raise RuntimeError(
+                    "Anthropic status needs `python3 -m pip install \"anthropic>=1\"`."
+                ) from err
+            batch = anthropic.Anthropic().messages.batches.retrieve(entry["batch_id"])
+            counts = batch.request_counts
+            print(
+                f"{entry['batch_id']} {batch.processing_status} "
+                f"succeeded={counts.succeeded} errored={counts.errored} "
+                f"processing={counts.processing}"
+            )
+    return 0
+
+
+def cmd_fetch(args: argparse.Namespace) -> int:
+    model = resolve_response_model(args.model)
+    batch_dir = batch_dir_for(args, model)
+    manifest = load_manifest(batch_dir)
+    results_dir = batch_dir / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    fetched = 0
+    for entry in manifest.get("batches", []):
+        target = results_dir / f"{Path(entry['shard']).stem}_results.jsonl"
+        if target.exists() and not args.overwrite:
+            print(f"{target} exists; skipping.")
+            continue
+        if entry["provider"] == OPENAI_PROVIDER:
+            from openai import OpenAI
+
+            client = OpenAI()
+            batch = client.batches.retrieve(entry["batch_id"])
+            if batch.status != "completed":
+                print(f"{entry['batch_id']}: {batch.status}, not ready.")
+                continue
+            written = 0
+            with target.open("wb") as out:
+                for file_id in (batch.output_file_id, batch.error_file_id):
+                    if file_id:
+                        out.write(client.files.content(file_id).read())
+                        written += 1
+            if not written:
+                target.unlink(missing_ok=True)
+                continue
+        else:
+            try:
+                import anthropic
+            except ImportError as err:
+                raise RuntimeError(
+                    "Anthropic fetch needs `python3 -m pip install \"anthropic>=1\"`."
+                ) from err
+            client = anthropic.Anthropic()
+            batch = client.messages.batches.retrieve(entry["batch_id"])
+            if batch.processing_status != "ended":
+                print(f"{entry['batch_id']}: {batch.processing_status}, not ready.")
+                continue
+            with target.open("w", encoding="utf-8") as out:
+                for result in client.messages.batches.results(entry["batch_id"]):
+                    out.write(json.dumps(result.to_dict(), ensure_ascii=False) + "\n")
+        fetched += 1
+        print(f"{entry['batch_id']} -> {target}")
+    print(f"Fetched {fetched} result file(s).")
+    return 0
+
+
+@dataclass(frozen=True)
+class GenerationResult:
+    custom_id: str
+    status: str
+    text: str | None
+    response_id: str | None
+    usage: dict[str, Any] | None
+    error: str | None
+
+
+def openai_result(line: dict[str, Any]) -> GenerationResult:
+    custom_id = str(line.get("custom_id") or "")
+    response = line.get("response") or {}
+    body = response.get("body") or {}
+    error = line.get("error")
+    if error or response.get("status_code") != 200:
+        message = error or (body.get("error") or {}).get("message")
+        return GenerationResult(custom_id, "errored", None, None, None, str(message))
+    chunks = [
+        part["text"]
+        for item in body.get("output") or []
+        for part in item.get("content") or []
+        if part.get("type") == "output_text" and part.get("text")
+    ]
+    text = "\n".join(chunks) or body.get("output_text")
+    status = "incomplete" if body.get("status") == "incomplete" else "completed"
+    if not text:
+        reason = (body.get("incomplete_details") or {}).get("reason")
+        return GenerationResult(
+            custom_id, "errored", None, body.get("id"), body.get("usage"),
+            f"Response contained no output text (reason={reason})."
+        )
+    return GenerationResult(
+        custom_id, status, str(text), body.get("id"), body.get("usage"), None
+    )
+
+
+def anthropic_result(line: dict[str, Any]) -> GenerationResult:
+    custom_id = str(line.get("custom_id") or "")
+    result = line.get("result") or {}
+    if result.get("type") != "succeeded":
+        error = result.get("error") or result.get("type") or "unknown error"
+        return GenerationResult(custom_id, "errored", None, None, None, str(error))
+    message = result.get("message") or {}
+    if message.get("stop_reason") == "refusal":
+        return GenerationResult(
+            custom_id, "errored", None, message.get("id"), message.get("usage"),
+            "Model refused the request."
+        )
+    chunks = [
+        block["text"]
+        for block in message.get("content") or []
+        if block.get("type") == "text" and block.get("text")
+    ]
+    if not chunks:
+        return GenerationResult(
+            custom_id, "errored", None, message.get("id"), message.get("usage"),
+            "Message contained no text block."
+        )
+    status = "incomplete" if message.get("stop_reason") == "max_tokens" else "completed"
+    return GenerationResult(
+        custom_id, status, "\n".join(chunks), message.get("id"),
+        message.get("usage"), None
+    )
+
+
+def parse_generation_result(provider: str, line: dict[str, Any]) -> GenerationResult:
+    if provider == OPENAI_PROVIDER:
+        return openai_result(line)
+    if provider == ANTHROPIC_PROVIDER:
+        return anthropic_result(line)
+    raise ValueError(f"Unsupported provider: {provider}")
+
+
+def result_paths(args: argparse.Namespace, batch_dir: Path) -> list[Path]:
+    if args.results:
+        paths: list[Path] = []
+        for value in args.results:
+            path = Path(value)
+            if not path.is_absolute():
+                path = Path.cwd() / path
+            paths.extend(sorted(path.glob("*.jsonl")) if path.is_dir() else [path])
+        return paths
+    default = batch_dir / "results"
+    return sorted(default.glob("*.jsonl")) if default.exists() else []
+
+
+def first_build_id(path: Path) -> str | None:
+    for line in read_jsonl(path):
+        custom_id = str(line.get("custom_id") or "")
+        if not custom_id:
+            continue
+        try:
+            return parse_custom_id(custom_id)[0]
+        except ValueError:
+            continue
+    return None
+
+
+def write_retry_file(
+    batch_dir: Path,
+    manifest: dict[str, Any],
+    failed_ids: set[str],
+) -> Path | None:
+    if not failed_ids:
+        return None
+    retry_dir = batch_dir / "retry"
+    retry_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    target = retry_dir / f"retry_{manifest['build_id']}_{stamp}.jsonl"
+    emitted: set[str] = set()
+    with target.open("w", encoding="utf-8") as out:
+        for shard in manifest["shards"]:
+            for line in read_jsonl(batch_dir / shard["file"]):
+                custom_id = str(line.get("custom_id") or "")
+                if custom_id in failed_ids and custom_id not in emitted:
+                    out.write(json.dumps(line, ensure_ascii=False) + "\n")
+                    emitted.add(custom_id)
+    if not emitted:
+        target.unlink(missing_ok=True)
+        return None
+    return target
+
+
+def ingest_group(
+    args: argparse.Namespace,
+    batch_dir: Path,
+    manifest: dict[str, Any],
+    paths: list[Path],
+) -> int:
+    provider = str(manifest["response_model"]["provider"])
+    build_id = str(manifest["build_id"])
+    tasks = {
+        int(data["index"]): Task.from_dict(data) for data in manifest["tasks"]
+    }
+    batch_by_shard = {
+        str(entry["shard"]): entry.get("batch_id")
+        for entry in manifest.get("batches", [])
+    }
+    outputs: dict[Path, list[dict[str, Any]]] = {}
+    seen: dict[Path, set[str]] = {}
+
+    def output_for(task: Task) -> tuple[list[dict[str, Any]], set[str]]:
+        path = task.output_path
+        if path not in outputs:
+            records = [] if args.overwrite else G.load_existing_results(path)
+            if records and not G.result_matches_run_mode(
+                records,
+                task.model_alias,
+                task.demographic_mode,
+                task.prompt_side,
+                "none",
+                task.prompt_set,
+            ):
+                raise ValueError(f"{path} contains a different run mode.")
+            outputs[path] = records
+            seen[path] = {
+                G.existing_record_key(item, task.demographic_mode) for item in records
+            }
+        return outputs[path], seen[path]
+
+    ingested = 0
+    duplicates = 0
+    unknown = 0
+    failures: list[tuple[str, str]] = []
+    for path in paths:
+        shard_stem = path.stem.replace("_results", "")
+        batch_id = batch_by_shard.get(f"requests/{shard_stem}.jsonl")
+        for line in read_jsonl(path):
+            result = parse_generation_result(provider, line)
+            try:
+                line_build, task_index, row_index = parse_custom_id(result.custom_id)
+            except ValueError:
+                unknown += 1
+                continue
+            task = tasks.get(task_index)
+            if (
+                line_build != build_id
+                or task is None
+                or row_index >= len(task.records)
+            ):
+                unknown += 1
+                continue
+            if result.status == "errored" or not result.text:
+                failures.append((result.custom_id, result.error or "unknown failure"))
+                continue
+            record = dict(task.records[row_index])
+            record_key = str(record["record_key"])
+            target_records, target_keys = output_for(task)
+            if record_key in target_keys:
+                duplicates += 1
+                continue
+            record.update(
+                {
+                    "response_id": result.response_id,
+                    "response_status": result.status,
+                    "response_text": result.text,
+                    "usage": result.usage,
+                    "reasoning_effort_applied": False,
+                    "thinking_disabled_applied": True,
+                    "response_delivery": "batch",
+                    "response_batch_id": batch_id,
+                }
+            )
+            target_records.append(record)
+            target_keys.add(record_key)
+            ingested += 1
+
+    for path, records in outputs.items():
+        G.write_results(path, records)
+        print(f"{len(records):>6} responses -> {path}")
+    print(
+        f"Ingested {ingested:,} new responses from {len(paths)} result file(s) "
+        f"(build {build_id})."
+    )
+    if duplicates:
+        print(f"{duplicates:,} responses were already present.")
+    if unknown:
+        print(f"{unknown:,} result lines had unknown custom_ids.")
+    if failures:
+        retry = write_retry_file(
+            batch_dir, manifest, {custom_id for custom_id, _ in failures}
+        )
+        print(f"{len(failures):,} requests failed. First few:")
+        for custom_id, reason in failures[:5]:
+            print(f"  {custom_id}: {reason}")
+        if retry:
+            print(f"Retry requests -> {retry}")
+    return 0
+
+
+def cmd_ingest(args: argparse.Namespace) -> int:
+    model = resolve_response_model(args.model)
+    batch_dir = batch_dir_for(args, model)
+    paths = result_paths(args, batch_dir)
+    if not paths:
+        print(
+            "No result JSONL files. Pass --results, or run `fetch` after the "
+            "submitted batch completes.",
+            file=sys.stderr,
+        )
+        return 1
+    grouped: dict[str | None, list[Path]] = {}
+    for path in paths:
+        grouped.setdefault(first_build_id(path), []).append(path)
+    exit_code = 0
+    for build_id, group in grouped.items():
+        if build_id is None:
+            print(f"No recognizable custom_id in {group}.", file=sys.stderr)
+            exit_code = 1
+            continue
+        manifest = load_manifest(batch_dir, build_id)
+        exit_code = ingest_group(args, batch_dir, manifest, group) or exit_code
+    return exit_code
+
+
+def add_common_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--model",
+        default=DEFAULT_RESPONSE_API_MODEL,
+        help=f"Batch response model. {response_model_help()}",
+    )
+    parser.add_argument(
+        "--batch-dir",
+        default=None,
+        help=f"Working directory; defaults to {BATCH_ROOT}/<model>.",
+    )
+    parser.add_argument("--name", default=None, help=f"Name under {BATCH_ROOT}/.")
+
+
+def add_selection_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--input-csv", default=G.DEFAULT_INPUT_CSV)
+    parser.add_argument(
+        "--prompt-set",
+        default=DEFAULT_PROMPT_SET,
+        choices=list(PROMPT_SET_CHOICES),
+        help=prompt_set_help(),
+    )
+    parser.add_argument("--prompt-category", default=None)
+    parser.add_argument(
+        "--languages", default="english", help="Comma-separated target languages."
+    )
+    parser.add_argument(
+        "--demographics",
+        default="all",
+        help=(
+            "Comma-separated modes. 'all' means prompt-only plus every single "
+            "demographic field, not their Cartesian product."
+        ),
+    )
+    parser.add_argument(
+        "--prompt-sides", default="system", help="system, user, or system,user."
+    )
+    parser.add_argument(
+        "--demographic-reference",
+        default="set",
+        choices=list(G.DEMOGRAPHIC_REFERENCE_CHOICES),
+    )
+    parser.add_argument(
+        "--demographic-min-samples",
+        type=int,
+        default=G.DEFAULT_DEMOGRAPHIC_MIN_SAMPLES,
+    )
+    parser.add_argument("--max-items", type=int, default=None)
+    parser.add_argument("--max-records", type=int, default=None)
+    parser.add_argument(
+        "--overwrite-responses",
+        action="store_true",
+        help="Build requests even for records already present in MW_Responses.",
+    )
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    build = sub.add_parser("build", help="Write request JSONL without submitting.")
+    add_common_args(build)
+    add_selection_args(build)
+    build.add_argument("--translation-model", default=G.DEFAULT_TRANSLATION_MODEL)
+    build.add_argument(
+        "--translation-max-output-tokens",
+        type=int,
+        default=1024,
+    )
+    build.add_argument("--max-output-tokens", type=int, default=G.DEFAULT_MAX_OUTPUT_TOKENS)
+    build.add_argument("--temperature", type=float, default=0.0)
+    build.add_argument("--max-requests-per-shard", type=int, default=50_000)
+    build.add_argument("--overwrite", action="store_true")
+    build.set_defaults(func=cmd_build)
+
+    submit = sub.add_parser("submit", help="Create billable provider batches.")
+    add_common_args(submit)
+    submit.add_argument("--yes", action="store_true")
+    submit.set_defaults(func=cmd_submit)
+
+    status = sub.add_parser("status", help="Poll batches submitted by this CLI.")
+    add_common_args(status)
+    status.set_defaults(func=cmd_status)
+
+    fetch = sub.add_parser("fetch", help="Download completed batch result JSONL.")
+    add_common_args(fetch)
+    fetch.add_argument("--overwrite", action="store_true")
+    fetch.set_defaults(func=cmd_fetch)
+
+    ingest = sub.add_parser("ingest", help="Write normal MW response JSON files.")
+    add_common_args(ingest)
+    ingest.add_argument("--results", nargs="+", default=None)
+    ingest.add_argument("--overwrite", action="store_true")
+    ingest.set_defaults(func=cmd_ingest)
+    return parser.parse_args(argv)
+
+
+def require_key(model: ProprietaryJudge) -> None:
+    variable = (
+        "OPENAI_API_KEY"
+        if model.provider == OPENAI_PROVIDER
+        else "ANTHROPIC_API_KEY"
+    )
+    if not os.environ.get(variable):
+        raise RuntimeError(f"{variable} is required for {model.alias}.")
+
+
+def main() -> None:
+    args = parse_args()
+    model = resolve_response_model(args.model)
+    if args.command in {"submit", "status", "fetch"}:
+        require_key(model)
+    raise SystemExit(args.func(args))
+
+
+if __name__ == "__main__":
+    main()

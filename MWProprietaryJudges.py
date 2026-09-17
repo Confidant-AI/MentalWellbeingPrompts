@@ -16,10 +16,11 @@ to, how that model's reasoning is switched off, and how a request/result is
 shaped for its provider. JudgeMWResponsesBatch.py owns the file and path logic
 and calls in here for anything provider-specific.
 
-Aliases are kept out of MWModelAliases.MODEL_ALIASES on purpose. That table is
-the local-inference grid: RunMWBatch.py sweeps it onto GPUs, and an API judge
-swept onto a GPU job is a job that fails. These live in their own registry and
-are reached by name.
+Judge aliases live in this provider registry rather than the local-inference
+``MWModelAliases.MODEL_ALIASES`` table. The two models also enabled for hosted
+response generation are mirrored in
+``MWModelAliases.API_RESPONSE_MODEL_ALIASES`` so response paths, judging, and
+evaluation share their canonical names without sweeping them onto local GPUs.
 """
 
 from __future__ import annotations
