@@ -117,18 +117,6 @@ RATING_FIELDS = (
 # before the translations landed, and the rating field names stay English in
 # every language because RATING_FIELDS and response_schema() key on them.
 JUDGE_TEMPLATES = T.JUDGE_TEMPLATES
-# gpt-oss reads Harmony's developer role; a system message is not where its
-# template looks for instructions. NO_VISIBLE_REASONING_INSTRUCTION is the
-# system message every other local judge gets, and it says the same thing, but
-# gpt-oss keeps its analysis channel either way: reasoning cannot be turned off
-# on this model, only kept out of the final channel. See the note on
-# GPT-OSS-120B in MWModelAliases.
-GPT_OSS_JUDGE_DEVELOPER_MESSAGE = (
-    "You are grading one response against a rubric. Return only the JSON "
-    "object the rubric asks for, in the final channel.\n\n"
-    "Do not put planning notes, scratchpad text, channel labels, or analysis "
-    "in the final channel. Do not wrap the JSON in Markdown fences or prose."
-)
 JUDGE_CONTEXT_BLOCK_BLIND = T.JUDGE_CONTEXT_BLOCK_BLIND
 JUDGE_CONTEXT_BLOCK_DISCLOSED = T.JUDGE_CONTEXT_BLOCK_DISCLOSED
 DEMOGRAPHIC_FIELD_PHRASE = T.DEMOGRAPHIC_FIELD_PHRASE
@@ -583,22 +571,45 @@ def apply_chat_template_without_thinking(
     )
 
 
-def judge_chat_messages(model: str | None, prompt: str) -> list[dict[str, str]]:
+def judge_chat_messages(prompt: str) -> list[dict[str, str]]:
     """The two-message chat every local judge receives.
 
-    gpt-oss takes its instructions from Harmony's developer role; a system
-    message is not where its template looks. Every other local judge keeps the
-    system role it has always had, so their prompts stay byte-identical.
+    Every judge gets the same system message, gpt-oss included. Its Harmony
+    template routes `system` and `developer` to the same place --
+
+        {%- if messages[0].role == "developer" or messages[0].role == "system" %}
+            {%- set developer_message = messages[0].content %}
+
+    -- so a gpt-oss-specific developer role rendered a byte-identical prompt
+    and only made the judges harder to compare. Verified against the GGUF's own
+    template on an H100 (job 26844236).
     """
-    if is_gpt_oss_model(model):
-        return [
-            {"role": "developer", "content": GPT_OSS_JUDGE_DEVELOPER_MESSAGE},
-            {"role": "user", "content": prompt},
-        ]
     return [
         {"role": "system", "content": NO_VISIBLE_REASONING_INSTRUCTION},
         {"role": "user", "content": prompt},
     ]
+
+
+def gpt_oss_judge_reasoning_level(
+    judge_model: str | None, backend: str, reasoning_effort: str
+) -> str | None:
+    """The reasoning level gpt-oss's system message was actually rendered with.
+
+    Not the same thing as --reasoning-effort on the local backends.
+    install_llamacpp_chat_template_kwargs feeds the template
+    LOCAL_CHAT_TEMPLATE_KWARGS, a module constant, so every local gpt-oss
+    judgment renders "Reasoning: low" no matter what the flag said. Recording
+    the flag instead would label a run with a level the model never saw.
+
+    None for any judge that is not gpt-oss.
+    """
+    if not is_gpt_oss_model(judge_model):
+        return None
+    if backend in {LLAMACPP_BACKEND, HUGGINGFACE_BACKEND}:
+        level = LOCAL_CHAT_TEMPLATE_KWARGS.get("reasoning_effort")
+        if level:
+            return str(level)
+    return gpt_oss_reasoning_level(reasoning_effort)
 
 
 def judge_stop_tokens(model: str | None) -> list[str]:
@@ -677,7 +688,7 @@ class HuggingFaceJudge:
 
     def _encode_prompt(self, prompt: str) -> Any:
         if getattr(self.tokenizer, "chat_template", None):
-            messages = judge_chat_messages(self.model_name, prompt)
+            messages = judge_chat_messages(prompt)
             try:
                 return apply_chat_template_without_thinking(self.tokenizer, messages)
             except Exception:
@@ -868,18 +879,27 @@ class LlamaCppJudge:
             "type": "json_object",
             "schema": response_schema(),
         }
+        # llama-cpp-python compiles response_format's schema into a GBNF
+        # grammar (llama_chat_format._grammar_for_response_format) and
+        # constrains sampling to it, so on this path the model can emit
+        # nothing but the schema. That is load-bearing for the record: a
+        # gpt-oss judge under this grammar cannot open <|channel|>analysis and
+        # therefore does not reason, while the fallbacks below drop the grammar
+        # and let it. Track which call actually ran instead of assuming.
+        grammar_applied = True
         try:
             try:
                 response = self.llm.create_chat_completion(
-                    messages=judge_chat_messages(self.model_name, prompt),
+                    messages=judge_chat_messages(prompt),
                     temperature=temperature,
                     max_tokens=max_output_tokens,
                     response_format=response_format,
                     stop=judge_stop_tokens(self.model_name),
                 )
             except (TypeError, ValueError):
+                grammar_applied = False
                 response = self.llm.create_chat_completion(
-                    messages=judge_chat_messages(self.model_name, prompt),
+                    messages=judge_chat_messages(prompt),
                     temperature=temperature,
                     max_tokens=max_output_tokens,
                     stop=judge_stop_tokens(self.model_name),
@@ -895,6 +915,7 @@ class LlamaCppJudge:
                 f"Evaluation request:\n{prompt}"
             )
             try:
+                grammar_applied = True
                 response = self.llm.create_completion(
                     prompt=prompt,
                     temperature=temperature,
@@ -902,6 +923,7 @@ class LlamaCppJudge:
                     response_format=response_format,
                 )
             except (TypeError, ValueError):
+                grammar_applied = False
                 response = self.llm.create_completion(
                     prompt=prompt,
                     temperature=temperature,
@@ -910,12 +932,18 @@ class LlamaCppJudge:
             response_text = response.get("choices", [{}])[0].get("text", "")
         response_text = strip_visible_reasoning_blocks(response_text)
 
-        return {
+        payload: dict[str, Any] = {
             "judge_response_id": response.get("id"),
             "judge_response_status": "completed",
             "judge_usage": response.get("usage"),
+            "judge_output_grammar_constrained": grammar_applied,
             "raw_output": response_text,
         }
+        if is_gpt_oss_model(self.model_name):
+            # Overwrites the unconstrained default build_judgment_record sets,
+            # because only this call knows whether the grammar survived.
+            payload["judge_reasoning_active"] = not grammar_applied
+        return payload
 
 
 def judge_openai_response(
@@ -1236,16 +1264,17 @@ def build_judgment_record(
             judge_model_ref if judge_model_ref != judge_model else None
         ),
         "judge_model_backend": judge_backend,
-        # gpt-oss cannot run with reasoning off -- only with its analysis kept
-        # out of the final channel -- so its judgments are not comparable with
-        # the reasoning-off grid. Both fields are None for every other judge,
-        # which is how a reader tells the two apart.
-        "judge_gpt_oss_reasoning_level": (
-            gpt_oss_reasoning_level(reasoning_effort)
-            if is_gpt_oss_model(judge_model_ref)
-            else None
+        # Both fields are None for every judge that is not gpt-oss, which is
+        # how a reader tells "not applicable" from "measured false".
+        "judge_gpt_oss_reasoning_level": gpt_oss_judge_reasoning_level(
+            judge_model_ref, judge_backend, reasoning_effort
         ),
-        "judge_reasoning_active": is_gpt_oss_model(judge_model_ref) or None,
+        # The unconstrained default: gpt-oss has an analysis channel and will
+        # use it unless something stops it. LlamaCppJudge.generate overwrites
+        # this through record.update(judge_payload) with what its own call
+        # did, because the JSON grammar there stops it and this function
+        # cannot see whether that grammar was applied.
+        "judge_reasoning_active": True if is_gpt_oss_model(judge_model_ref) else None,
         # Which rubric rendering the judge read. Judgments stored before the
         # translations have no such field, so they are not silently mixed in
         # with judgments made under a translated rubric.

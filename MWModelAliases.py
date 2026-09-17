@@ -44,12 +44,22 @@ MODEL_ALIASES = {
         "unsloth/GLM-4.7-Flash-GGUF/"
         "GLM-4.7-Flash-Q4_K_M.gguf"
     ),
-    # Reasoning cannot be disabled, only kept out of the final channel. Every
-    # other alias here either has no thinking mode or honours
-    # enable_thinking=False; gpt-oss honours neither, so a judgment it writes
-    # is not comparable with one from the reasoning-off grid. JudgeMWResponses
-    # records judge_gpt_oss_reasoning_level and judge_reasoning_active on every
-    # judgment so the two never pool silently.
+    # gpt-oss honours neither enable_thinking=False nor a reasoning-off
+    # setting -- its Harmony template always offers an analysis channel -- but
+    # as a local GGUF judge it does not reach for one. JudgeMWResponses passes
+    # response_schema() to llama.cpp as a GBNF grammar, and a model whose
+    # sampler admits only schema tokens cannot open <|channel|>analysis.
+    # Measured over 60 judgments on an H100 (job 26843621): 75.7 mean
+    # completion tokens, max 96, no channel markers, against 96 for the
+    # reasoning-off Qwen judge. Dropping the grammar restores the analysis
+    # channel immediately (job 26844236), so this is the grammar's doing and
+    # not the model's.
+    #
+    # So it IS comparable with the reasoning-off grid on this path. Do not
+    # assume that; read it off the record. judge_reasoning_active is False
+    # when the grammar constrained the call, True when it did not, and None
+    # for a judge that is not gpt-oss, and judge_output_grammar_constrained
+    # says which call ran.
     #
     # MXFP4 is what gpt-oss was released in, not a re-quant of a wider build,
     # so this is the reference weight set rather than a lossy step below it. It
@@ -74,10 +84,14 @@ DEFAULT_RESPONSE_MODELS = (
     "GLM4.7-Flash",
 )
 # GPT-OSS-120B leads, so DEFAULT_JUDGE_MODEL (the tail of this tuple) is the
-# one a bare script invocation picks up. Qwen3.6-35B stays in the grid: it
-# judged all six languages under the old instrument, it is the only judge here
-# that genuinely runs with reasoning off, and dropping it would leave no
-# reasoning-off judge to compare GPT-OSS-120B against.
+# one a bare script invocation picks up. Qwen3.6-35B stays in the grid because
+# it judged all six languages under the old instrument and because a second
+# judge from an unrelated family is what makes a rating a finding rather than
+# one model's opinion.
+#
+# It is NOT kept as the grid's only reasoning-off judge: the note on
+# GPT-OSS-120B above has the measurements showing that the GGUF judge's JSON
+# grammar leaves gpt-oss reasoning-off too, on the local path both judges use.
 DEFAULT_JUDGE_MODELS = (
     "Qwen3.6-35B",
     "GPT-OSS-120B",

@@ -209,28 +209,50 @@ the format gpt-oss was released in, so this is the reference weight set rather
 than a re-quant. The split `unsloth` Q4_K_M builds are not usable as-is:
 `download_hf_gguf_model` fetches one file and those are `00001-of-00002`.
 
-Three things differ from every other local judge, and all three are handled in
+Two things differ from every other local judge, and both are handled in
 `JudgeMWResponses.py`:
 
-- **Reasoning cannot be turned off.** `enable_thinking=False` does nothing on
-  gpt-oss; the analysis channel always runs and is only kept out of the final
-  channel. Every other judge in the grid either has no thinking mode or honours
-  the flag. Each judgment therefore records `judge_gpt_oss_reasoning_level` and
-  `judge_reasoning_active`, both `null` for other judges, so GPT-OSS-120B
-  judgments are never pooled with the reasoning-off grid by accident.
-- **Harmony roles.** gpt-oss reads instructions from the `developer` role, so
-  it gets `GPT_OSS_JUDGE_DEVELOPER_MESSAGE` where other judges get
-  `NO_VISIBLE_REASONING_INSTRUCTION` in the `system` role, and `<|return|>` is
-  passed as a stop token.
-- **It does not fit one GPU.** 59 GB of weights against a 24 GB card, or the
-  48 GB L40s the sbatch scripts request. `--gguf-n-gpu-layers` defaults to
-  `-1`, which llama.cpp rejects outright here with only "Failed to load model
-  from file". `LlamaCppJudge` now steps the offload down (`-1, 24, 16, 8, 0`)
-  and prints what it settled on. An explicit non-negative value is still
-  honoured exactly as given.
+- **It does not fit a 40 GB card.** The weights hold 62,295 MiB once the KV
+  cache at `--gguf-n-ctx 8192` and llama.cpp's compute buffers are on the
+  device, against 40,960 MiB on an A100 and 95,830 MiB on an H100.
+  `--gguf-n-gpu-layers` defaults to `-1`; where that does not fit,
+  `LlamaCppJudge` steps the offload down (`-1, 24, 16, 8, 0`) and prints what
+  it settled on, so a card that is too small yields a slow run rather than an
+  error. An explicit non-negative value is honoured exactly as given.
+  `slurm/snellius/` targets `gpu_h100` for this reason and refuses to start on
+  a card that cannot hold the model.
+- **Harmony end token.** `<|return|>` closes gpt-oss's final channel and is not
+  an EOS the sampler already knows, so it is passed as a stop token and
+  `strip_visible_reasoning_blocks` understands Harmony channel markers. Both
+  matter only on the unconstrained fallback path described below.
 
-Measured on CPU only (`n_gpu_layers=0`, 16 threads): 14 s to load, 81 s per
-judgment. Budget GPU offload before running a full campaign.
+**It does not reason here, despite the model.** `enable_thinking=False` does
+nothing on gpt-oss and its Harmony template always offers an analysis channel,
+so the natural assumption is that its judgments are not comparable with the
+reasoning-off grid. They are. `LlamaCppJudge.generate` passes
+`response_schema()` to llama.cpp as `response_format`, which llama-cpp-python
+compiles to a GBNF grammar, and a model whose sampler admits only schema tokens
+cannot emit `<|channel|>analysis`. Measured over 60 judgments on an H100:
+**75.7 mean completion tokens, max 96, no channel markers**, against 96 for the
+reasoning-off Qwen judge. Removing the grammar brings the analysis channel
+straight back, which is what identifies the grammar as the cause.
+
+Read it off the record rather than assuming either way:
+
+| field | meaning |
+|---|---|
+| `judge_output_grammar_constrained` | whether that call was schema-constrained |
+| `judge_reasoning_active` | `false` under the grammar, `true` without it, `null` for a judge that is not gpt-oss |
+| `judge_gpt_oss_reasoning_level` | the level the system message was rendered with — always `low` on the local backends, which feed the template `LOCAL_CHAT_TEMPLATE_KWARGS` rather than `--reasoning-effort` |
+
+gpt-oss gets the same `NO_VISIBLE_REASONING_INSTRUCTION` system message as every
+other judge. Its template routes `system` and `developer` to the same developer
+block, so a gpt-oss-specific role rendered a byte-identical prompt and only made
+the judges harder to compare.
+
+Measured on one H100 (`slurm/snellius/01_check.sbatch`, full offload): 78 s to
+load, **1.88–1.91 s per judgment** — faster than the 20.6 GiB Qwen judge on an
+A100, and 102 SBU per 1,000 judgments against 177.
 
 ### Judge prompt language
 
