@@ -72,12 +72,23 @@ BATCH_DISCOUNT = 0.5
 # counter, so its row stays a measured constant.
 TOKEN_MODEL = {
     OPENAI_PROVIDER: {
-        # 3.67 on an English prompt, 3.87-3.91 on three real Dutch batch
-        # requests; 3.78 sits between them. Expect a few percent either way
-        # per language.
-        "chars_per_token": 3.78,
+        # Re-measured 17 Sep 2026 against one real probe per language, after
+        # the rubric itself was translated. A translated rubric tokenizes less
+        # efficiently than the English one, so the old 3.78 (set when every
+        # language read an English rubric) now under-predicts input tokens by
+        # 8-22% outside English:
+        #
+        #   english 3.69   spanish 3.49   french 3.48
+        #   dutch   3.34   german  3.38   italian 3.10
+        #
+        # 3.40 sits inside the translated range. A single-language run should
+        # pass --chars-per-token with its own row above; an English-only run
+        # wants 3.69.
+        "chars_per_token": 3.40,
         "overhead_tokens": 0,
         # Three real judgments came back at 106, 90 and 89 output tokens.
+        # The six probes above came back at 85-115, so 95 still holds: the
+        # Explanation is one sentence in every language.
         "output_tokens": 95,
     },
     ANTHROPIC_PROVIDER: {
@@ -86,6 +97,12 @@ TOKEN_MODEL = {
         # more efficiently, so 2.55 sits between the two. Expect a few percent
         # either way per language, and use `estimate --calibrate` when the
         # number has to be right.
+        #
+        # NOT re-measured since the rubric was translated. Those three requests
+        # put a Dutch prompt inside an English rubric, so this row now
+        # under-predicts non-English input the same way the OpenAI row did.
+        # `estimate --calibrate` re-derives it exactly and for free; run it per
+        # language before costing a non-English Anthropic batch.
         "chars_per_token": 2.55,
         "overhead_tokens": 664,
         # Three real judgments came back at 191, 189 and 218 output tokens.
@@ -294,10 +311,11 @@ def build_request_body(
     """The provider-native request body for one judgment.
 
     ``judge_input`` is the fully rendered rubric prompt from
-    ``JudgeMWResponses.build_judge_input`` and is sent verbatim as a single user
-    message. Nothing is hoisted into a system prompt or a cached prefix: the
-    local judges see exactly this string, and a judge comparison is only worth
-    anything if every judge reads the same words.
+    ``JudgeMWResponses.build_judge_input``, in the language of the responses
+    being judged, and is sent verbatim as a single user message. Nothing is
+    hoisted into a system prompt or a cached prefix: the local judges see
+    exactly this string, and a judge comparison is only worth anything if every
+    judge reads the same words.
     """
     if reasoning_off and not judge.can_disable_reasoning:
         raise ValueError(

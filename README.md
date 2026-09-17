@@ -201,6 +201,28 @@ python3 JudgeMWResponses.py
 Prompt-only judgments are saved as
 `MW_Judgments/<responses-model>/<judge-model>/<language>/Judgments.json`.
 
+### Judge prompt language
+
+The rubric is rendered in the language of the responses being judged, so a
+Dutch run shows the judge a Dutch rubric and gets a Dutch `Explanation` back.
+French, German, Italian, Spanish, and Dutch have their own renderings in
+`MWJudgeTemplates.py`; a language without one falls back to English.
+
+Rating field names stay English inside the JSON object in every language,
+because `RATING_FIELDS` and the enforced response schema key on them and every
+stored judgment uses them. Each rubric heading reads `Guidance (Orientierung)`:
+the English key first, the local gloss after.
+
+Every judgment records which rendering the judge read, as
+`judge_prompt_language`. Judgments written before the translations have no such
+field, so they are not silently pooled with judgments made under a translated
+rubric. Runs made before this change judged every language with the English
+rubric and can be reproduced with:
+
+```bash
+python3 JudgeMWResponses.py --language dutch --judge-prompt-language english
+```
+
 The judge can also be a local Hugging Face or GGUF model. If `--judge-model`
 ends in `.gguf`, the judge uses `llama-cpp-python`; remote GGUF references
 are downloaded with `huggingface_hub` as `namespace/repo/filename.gguf`. If

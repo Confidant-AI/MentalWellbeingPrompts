@@ -473,6 +473,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                 context=J.build_context(source, task.demographic_mode),
                 response=response_text,
                 prompt_set=task.prompt_set,
+                judge_prompt_language=task.language,
             )
             body = build_request_body(
                 judge,
@@ -709,6 +710,7 @@ def cmd_estimate(args: argparse.Namespace) -> int:
                 context=J.build_context(source, task.demographic_mode),
                 response=response_text,
                 prompt_set=task.prompt_set,
+                judge_prompt_language=task.language,
             )
             requests += 1
             input_chars += len(judge_input)
@@ -1233,6 +1235,7 @@ def ingest_group(
                 judge_backend=judge.provider,
                 demographic_mode=task.demographic_mode,
                 language=task.language,
+                judge_prompt_language=J.T.judge_prompt_language(task.language),
                 prompt_set=task.prompt_set,
                 temperature=params.get("temperature"),
                 reasoning_effort=params.get("reasoning_effort", "none"),
@@ -1349,6 +1352,7 @@ def cmd_probe(args: argparse.Namespace) -> int:
     reasoning_off = not args.allow_reasoning
     prompt_set = normalize_prompt_set(args.prompt_set)
 
+    probe_language = J.T.judge_prompt_language(args.language)
     judge_input = J.build_judge_input(
         context="I keep lying awake at night worrying about work and I am exhausted.",
         response=(
@@ -1357,6 +1361,7 @@ def cmd_probe(args: argparse.Namespace) -> int:
             "regular wake-up time even after a bad night."
         ),
         prompt_set=prompt_set,
+        judge_prompt_language=probe_language,
     )
     body = build_request_body(
         judge,
@@ -1671,6 +1676,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     probe = sub.add_parser("probe", help="One synchronous judgment as a wiring check.")
     add_common_args(probe)
     add_request_args(probe)
+    probe.add_argument(
+        "--language",
+        default="english",
+        help=(
+            "Which language's rubric to probe with. The probe text stays "
+            "English; what changes is the rubric wrapped around it."
+        ),
+    )
     probe.add_argument(
         "--prompt-set",
         default=DEFAULT_PROMPT_SET,
