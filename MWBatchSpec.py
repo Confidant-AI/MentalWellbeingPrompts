@@ -21,8 +21,11 @@ from MWModelAliases import (
 )
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
+    MATCHED_JUDGE_RUBRIC,
+    judgments_root,
     normalize_prompt_set,
     prompt_set_root,
+    resolve_judge_rubric,
 )
 
 
@@ -73,6 +76,7 @@ class RunSpec:
     judge_model: str | None = None
     prompt_side: str = "system"
     prompt_set: str = DEFAULT_PROMPT_SET
+    judge_rubric: str = MATCHED_JUDGE_RUBRIC
     reasoning: str = "none"
     extra_args: tuple[str, ...] = ()
     overwrite: bool = False
@@ -84,6 +88,15 @@ class RunSpec:
     @property
     def effective_prompt_set(self) -> str:
         return normalize_prompt_set(self.prompt_set)
+
+    @property
+    def effective_judge_rubric(self) -> str:
+        return resolve_judge_rubric(self.judge_rubric, self.effective_prompt_set)
+
+    @property
+    def cross_judged(self) -> bool:
+        """True when the judge reads the other set's rubric."""
+        return self.effective_judge_rubric != self.effective_prompt_set
 
     @property
     def includes_demographics(self) -> bool:
@@ -102,7 +115,8 @@ class RunSpec:
         demographic runs, so system/user placements never collide. Reasoning
         runs get their own segment so they never collide with the
         non-reasoning grid (whose run ids stay unchanged). A non-MW prompt
-        set gets its own segment for the same reason.
+        set gets its own segment for the same reason, and so does a judge run
+        that read the other set's rubric.
         """
         parts = ["run", self.task]
         if self.effective_prompt_set != DEFAULT_PROMPT_SET:
@@ -112,6 +126,13 @@ class RunSpec:
         parts.append(safe_model_dir_name(self.model))
         if self.task == "judge":
             parts.append("judge-" + safe_model_dir_name(self.effective_judge))
+            if self.cross_judged:
+                # Matched judging keeps its historical run ids; a cross-judged
+                # run gets its own segment so the two never share a progress
+                # entry or a log file.
+                parts.append(
+                    "rubric-" + safe_model_dir_name(self.effective_judge_rubric)
+                )
         parts.append(safe_model_dir_name(self.language))
         if self.includes_reasoning:
             parts.append(safe_model_dir_name(reasoning_dir_name(self.reasoning)))
@@ -152,6 +173,9 @@ class RunSpec:
             # Omitted for MW so its commands stay byte-identical to the ones
             # that produced the existing results.
             command.extend(["--prompt-set", self.effective_prompt_set])
+        if self.task == "judge" and self.cross_judged:
+            # Omitted on a matched run for the same reason.
+            command.extend(["--judge-rubric", self.effective_judge_rubric])
         if self.includes_demographics:
             command.extend(["--prompt-side", self.prompt_side])
         if self.includes_reasoning:
@@ -198,7 +222,7 @@ class RunSpec:
             return base / response_filename(self.demographic)
         base = (
             workspace
-            / prompt_set_root("Judgments", self.effective_prompt_set)
+            / judgments_root(self.effective_prompt_set, self.effective_judge_rubric)
             / safe_model_dir_name(self.model)
             / safe_model_dir_name(self.effective_judge)
             / safe_model_dir_name(self.language)

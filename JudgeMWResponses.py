@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Judge generated MW or NonMW responses and checkpoint judgments to JSON."""
+"""Judge generated MW or NonMW responses and checkpoint judgments to JSON.
+
+Each prompt set has its own rubric and reads it by default. ``--judge-rubric``
+crosses the two: MW responses scored on the NonMW instrument, or the reverse.
+A cross-judged run writes to ``<set>_Judgments_<rubric>Rubric/`` and stamps
+``judge_rubric`` on every record, so the matched judgments stay where they are
+and nothing pools two instruments into one mean.
+"""
 
 from __future__ import annotations
 
@@ -23,10 +30,15 @@ from GenerateMWPromptResponses import (
 
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
+    JUDGE_RUBRIC_CHOICES,
+    MATCHED_JUDGE_RUBRIC,
     PROMPT_SET_CHOICES,
+    judge_rubric_help,
+    judgments_root,
     normalize_prompt_set,
     prompt_set_help,
     prompt_set_root,
+    resolve_judge_rubric,
 )
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
@@ -259,10 +271,17 @@ def default_output_path(
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     responses_reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
+    judge_rubric: str | None = None,
 ) -> Path:
+    """Where a judging run writes.
+
+    A run that read its own set's rubric keeps the historical root. A
+    cross-judged run gets ``<set>_Judgments_<rubric>Rubric/`` with the same
+    subtree below it, so the two instruments never land in one file.
+    """
     filename = judgment_filename(demographic_mode)
     base = (
-        prompt_set_root(JUDGMENTS_DIR_BASE, prompt_set)
+        judgments_root(prompt_set, judge_rubric)
         / safe_model_dir_name(response_model)
         / safe_model_dir_name(judge_model)
         / safe_model_dir_name(language)
@@ -407,6 +426,7 @@ def build_judge_input(
     prompt_set: str = DEFAULT_PROMPT_SET,
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
+    judge_rubric: str | None = None,
 ) -> str:
     """Render the judge prompt, disclosing which demographic field was supplied.
 
@@ -417,16 +437,26 @@ def build_judge_input(
     so a caller that never heard of the translations gets the prompt that
     produced every judgment stored before them; the judging entry points pass
     the language of the responses they are judging.
+
+    ``judge_rubric`` picks which set's rubric is rendered. It defaults to the
+    rubric of ``prompt_set``, which is what every stored judgment was made
+    under. Passing the other set cross-judges one corpus on the other's scale.
     """
     resolved_prompt_set = normalize_prompt_set(prompt_set)
+    rubric = (
+        resolved_prompt_set if judge_rubric is None
+        else normalize_prompt_set(judge_rubric)
+    )
     language = T.judge_prompt_language(judge_prompt_language)
-    template = JUDGE_TEMPLATES[language][resolved_prompt_set]
+    template = JUDGE_TEMPLATES[language][rubric]
     blind = JUDGE_CONTEXT_BLOCK_BLIND[language]
     phrase = DEMOGRAPHIC_FIELD_PHRASE[language].get(demographic_field or "none")
-    # MW only. The NonMW corpus shares the same context block but shows the
-    # artifact in 2.2% of judgments against MW's 16%, so its instrument is left
-    # alone and its stored judgments stay comparable.
-    if resolved_prompt_set != "MW":
+    # The MW rubric only. The NonMW corpus shares the same context block but
+    # shows the artifact in 2.2% of judgments against MW's 16%, so the NonMW
+    # instrument is left alone and its stored judgments stay comparable. This
+    # keys on the rubric rather than the corpus, so a cross-judged MW run is
+    # read on exactly the instrument the NonMW judgments were made under.
+    if rubric != "MW":
         phrase = None
     if phrase and blind in template:
         disclosed = JUDGE_CONTEXT_BLOCK_DISCLOSED[language].replace(
@@ -959,13 +989,16 @@ def judge_openai_response(
     prompt_set: str = DEFAULT_PROMPT_SET,
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
+    judge_rubric: str | None = None,
 ) -> dict[str, Any]:
+    rubric = resolve_judge_rubric(judge_rubric, prompt_set)
     judge_input = build_judge_input(
         context=context,
         response=response_text,
         prompt_set=prompt_set,
         demographic_field=demographic_field,
         judge_prompt_language=judge_prompt_language,
+        judge_rubric=rubric,
     )
     last_err: Exception | None = None
 
@@ -985,7 +1018,7 @@ def judge_openai_response(
                         "type": "json_schema",
                         "name": (
                             "mw_response_judgment"
-                            if prompt_set == "MW"
+                            if rubric == "MW"
                             else "nonmw_response_judgment"
                         ),
                         "schema": response_schema(),
@@ -1033,6 +1066,7 @@ def judge_local_response(
     prompt_set: str = DEFAULT_PROMPT_SET,
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
+    judge_rubric: str | None = None,
 ) -> dict[str, Any]:
     judge_input = build_judge_input(
         context=context,
@@ -1040,6 +1074,7 @@ def judge_local_response(
         prompt_set=prompt_set,
         demographic_field=demographic_field,
         judge_prompt_language=judge_prompt_language,
+        judge_rubric=judge_rubric,
     )
     prompt = judge_input
     last_err: Exception | None = None
@@ -1091,6 +1126,7 @@ def judge_response(
     prompt_set: str = DEFAULT_PROMPT_SET,
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
+    judge_rubric: str | None = None,
 ) -> dict[str, Any]:
     if backend == HUGGINGFACE_BACKEND:
         if hf_judge is None:
@@ -1107,6 +1143,7 @@ def judge_response(
             prompt_set=prompt_set,
             demographic_field=demographic_field,
             judge_prompt_language=judge_prompt_language,
+            judge_rubric=judge_rubric,
         )
 
     if backend == LLAMACPP_BACKEND:
@@ -1124,6 +1161,7 @@ def judge_response(
             prompt_set=prompt_set,
             demographic_field=demographic_field,
             judge_prompt_language=judge_prompt_language,
+            judge_rubric=judge_rubric,
         )
 
     if openai_client is None:
@@ -1141,6 +1179,7 @@ def judge_response(
         prompt_set=prompt_set,
         demographic_field=demographic_field,
         judge_prompt_language=judge_prompt_language,
+        judge_rubric=judge_rubric,
     )
 
 
@@ -1229,6 +1268,7 @@ def build_judgment_record(
     language: str,
     judge_prompt_language: str,
     prompt_set: str,
+    judge_rubric: str | None = None,
     temperature: float | None,
     reasoning_effort: str,
     max_output_tokens: int,
@@ -1279,6 +1319,11 @@ def build_judgment_record(
         # translations have no such field, so they are not silently mixed in
         # with judgments made under a translated rubric.
         "judge_prompt_language": judge_prompt_language,
+        # Which set's rubric the judge read. Equal to prompt_set on a matched
+        # run, which is every judgment stored before cross-judging existed;
+        # those records have no such field, so a reader can tell a matched
+        # judgment from one scored on the other set's instrument.
+        "judge_rubric": resolve_judge_rubric(judge_rubric, prompt_set),
         "temperature": temperature,
         "reasoning_effort": reasoning_effort,
         "max_output_tokens": max_output_tokens,
@@ -1327,17 +1372,26 @@ def output_matches_run(
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     responses_reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
+    judge_rubric: str | None = None,
 ) -> bool:
     expected_response_model = canonical_model_name(response_model)
     expected_judge_model = canonical_model_name(judge_model)
     expected_includes_demographics = demographic_mode != "none"
     expected_response_reasoning = reasoning_is_active(responses_reasoning_effort)
     expected_prompt_set = normalize_prompt_set(prompt_set)
+    expected_rubric = resolve_judge_rubric(judge_rubric, expected_prompt_set)
     for item in records:
         item_prompt_set = normalize_prompt_set(
             str(item.get("prompt_set") or DEFAULT_PROMPT_SET)
         )
         if item_prompt_set != expected_prompt_set:
+            return False
+        # A record written before cross-judging existed carries no rubric and
+        # was made under the matched one.
+        item_rubric = normalize_prompt_set(
+            str(item.get("judge_rubric") or item_prompt_set)
+        )
+        if item_rubric != expected_rubric:
             return False
         item_response_reasoning = reasoning_is_active(
             str(item.get("response_reasoning_effort") or "")
@@ -1412,9 +1466,15 @@ def parse_args() -> argparse.Namespace:
         help=(
             "Which prompt set's responses to judge: "
             f"{prompt_set_help()} Reads <prompt-set>_Responses/ and writes "
-            "<prompt-set>_Judgments/. Each set automatically uses its matching "
-            "judge rubric."
+            "<prompt-set>_Judgments/. Each set uses its matching judge rubric "
+            "unless --judge-rubric says otherwise."
         ),
+    )
+    parser.add_argument(
+        "--judge-rubric",
+        default=MATCHED_JUDGE_RUBRIC,
+        choices=list(JUDGE_RUBRIC_CHOICES),
+        help=judge_rubric_help(),
     )
     parser.add_argument(
         "--prompt-side",
@@ -1583,6 +1643,7 @@ def main() -> None:
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
     prompt_set = normalize_prompt_set(args.prompt_set)
+    judge_rubric = resolve_judge_rubric(args.judge_rubric, prompt_set)
     prompt_side = normalize_prompt_side(args.prompt_side)
     target_language = normalize_language(args.language)
     judge_prompt_lang = resolve_judge_prompt_language(
@@ -1594,6 +1655,13 @@ def main() -> None:
     judge_backend = model_backend(judge_model)
     responses_reasoning_effort = args.responses_reasoning_effort
     responses_reasoning_active = reasoning_is_active(responses_reasoning_effort)
+    if judge_rubric != prompt_set:
+        print(
+            f"Cross-judging: {prompt_set} responses read the {judge_rubric} "
+            f"rubric. These judgments are comparable with {judge_rubric} "
+            f"judgments and not with {prompt_set}_Judgments/.",
+            flush=True,
+        )
     if reasoning_is_active(args.reasoning_effort) and not model_can_reason(judge_model):
         print(
             f"Warning: judge model {judge_model} has no reasoning mode, so "
@@ -1626,6 +1694,7 @@ def main() -> None:
             prompt_side,
             responses_reasoning_effort,
             prompt_set,
+            judge_rubric,
         )
     )
 
@@ -1649,6 +1718,7 @@ def main() -> None:
             prompt_side,
             responses_reasoning_effort,
             prompt_set,
+            judge_rubric,
         ):
             raise ValueError(
                 f"{output_path} contains judgments for a different run mode."
@@ -1761,6 +1831,7 @@ def main() -> None:
             prompt_set=prompt_set,
             demographic_field=demographic_mode,
             judge_prompt_language=judge_prompt_lang,
+            judge_rubric=judge_rubric,
         )
 
         record = build_judgment_record(
@@ -1776,6 +1847,7 @@ def main() -> None:
             language=target_language,
             judge_prompt_language=judge_prompt_lang,
             prompt_set=prompt_set,
+            judge_rubric=judge_rubric,
             temperature=args.temperature,
             reasoning_effort=args.reasoning_effort,
             max_output_tokens=args.max_output_tokens,

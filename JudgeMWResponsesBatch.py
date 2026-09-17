@@ -73,9 +73,13 @@ from MWProprietaryJudges import (
 )
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
+    JUDGE_RUBRIC_CHOICES,
+    MATCHED_JUDGE_RUBRIC,
     PROMPT_SET_CHOICES,
+    judge_rubric_help,
     normalize_prompt_set,
     prompt_set_help,
+    resolve_judge_rubric,
 )
 
 
@@ -146,6 +150,7 @@ class Task:
         prompt_set: str,
         responses_reasoning_effort: str,
         judge_alias: str,
+        judge_rubric: str | None = None,
     ) -> None:
         self.index = index
         self.response_model = response_model
@@ -153,6 +158,9 @@ class Task:
         self.demographic_mode = demographic_mode
         self.prompt_side = prompt_side
         self.prompt_set = prompt_set
+        # A manifest written before cross-judging existed carries no rubric,
+        # and every task in it read the matched one.
+        self.judge_rubric = resolve_judge_rubric(judge_rubric, prompt_set)
         self.responses_reasoning_effort = responses_reasoning_effort
         self.judge_alias = judge_alias
         self.record_keys: list[str] = []
@@ -178,6 +186,7 @@ class Task:
             self.prompt_side,
             self.responses_reasoning_effort,
             self.prompt_set,
+            self.judge_rubric,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -188,6 +197,7 @@ class Task:
             "demographic_mode": self.demographic_mode,
             "prompt_side": self.prompt_side,
             "prompt_set": self.prompt_set,
+            "judge_rubric": self.judge_rubric,
             "responses_reasoning_effort": self.responses_reasoning_effort,
             "input_path": str(self.input_path),
             "output_path": str(self.output_path),
@@ -203,6 +213,7 @@ class Task:
             demographic_mode=data["demographic_mode"],
             prompt_side=data["prompt_side"],
             prompt_set=data["prompt_set"],
+            judge_rubric=data.get("judge_rubric"),
             responses_reasoning_effort=data["responses_reasoning_effort"],
             judge_alias=judge_alias,
         )
@@ -225,6 +236,9 @@ def expand_tasks(args: argparse.Namespace, judge: ProprietaryJudge) -> list[Task
         args.prompt_sides, J.PROMPT_SIDES, J.PROMPT_SIDES, "prompt side"
     )
     prompt_set = normalize_prompt_set(args.prompt_set)
+    judge_rubric = resolve_judge_rubric(
+        getattr(args, "judge_rubric", None), prompt_set
+    )
 
     tasks: list[Task] = []
     for model in models:
@@ -242,6 +256,7 @@ def expand_tasks(args: argparse.Namespace, judge: ProprietaryJudge) -> list[Task
                             demographic_mode=demographic,
                             prompt_side=side,
                             prompt_set=prompt_set,
+                            judge_rubric=judge_rubric,
                             responses_reasoning_effort=args.responses_reasoning_effort,
                             judge_alias=judge.alias,
                         )
@@ -473,7 +488,9 @@ def cmd_build(args: argparse.Namespace) -> int:
                 context=J.build_context(source, task.demographic_mode),
                 response=response_text,
                 prompt_set=task.prompt_set,
+                demographic_field=task.demographic_mode,
                 judge_prompt_language=task.language,
+                judge_rubric=task.judge_rubric,
             )
             body = build_request_body(
                 judge,
@@ -481,7 +498,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                 schema=schema,
                 schema_name=(
                     "mw_response_judgment"
-                    if task.prompt_set == "MW"
+                    if task.judge_rubric == "MW"
                     else "nonmw_response_judgment"
                 ),
                 max_output_tokens=args.max_output_tokens,
@@ -710,7 +727,9 @@ def cmd_estimate(args: argparse.Namespace) -> int:
                 context=J.build_context(source, task.demographic_mode),
                 response=response_text,
                 prompt_set=task.prompt_set,
+                demographic_field=task.demographic_mode,
                 judge_prompt_language=task.language,
+                judge_rubric=task.judge_rubric,
             )
             requests += 1
             input_chars += len(judge_input)
@@ -1237,6 +1256,7 @@ def ingest_group(
                 language=task.language,
                 judge_prompt_language=J.T.judge_prompt_language(task.language),
                 prompt_set=task.prompt_set,
+                judge_rubric=task.judge_rubric,
                 temperature=params.get("temperature"),
                 reasoning_effort=params.get("reasoning_effort", "none"),
                 max_output_tokens=params.get("max_output_tokens", 1024),
@@ -1351,6 +1371,7 @@ def cmd_probe(args: argparse.Namespace) -> int:
     judge = resolve_proprietary_judge(args.judge)
     reasoning_off = not args.allow_reasoning
     prompt_set = normalize_prompt_set(args.prompt_set)
+    judge_rubric = resolve_judge_rubric(args.judge_rubric, prompt_set)
 
     probe_language = J.T.judge_prompt_language(args.language)
     judge_input = J.build_judge_input(
@@ -1362,13 +1383,14 @@ def cmd_probe(args: argparse.Namespace) -> int:
         ),
         prompt_set=prompt_set,
         judge_prompt_language=probe_language,
+        judge_rubric=judge_rubric,
     )
     body = build_request_body(
         judge,
         judge_input=judge_input,
         schema=J.response_schema(),
         schema_name=(
-            "mw_response_judgment" if prompt_set == "MW" else "nonmw_response_judgment"
+            "mw_response_judgment" if judge_rubric == "MW" else "nonmw_response_judgment"
         ),
         max_output_tokens=args.max_output_tokens,
         temperature=args.temperature,
@@ -1453,6 +1475,12 @@ def add_selection_args(parser: argparse.ArgumentParser) -> None:
         default=DEFAULT_PROMPT_SET,
         choices=list(PROMPT_SET_CHOICES),
         help=f"Which prompt set's responses to judge. {prompt_set_help()}",
+    )
+    parser.add_argument(
+        "--judge-rubric",
+        default=MATCHED_JUDGE_RUBRIC,
+        choices=list(JUDGE_RUBRIC_CHOICES),
+        help=judge_rubric_help(),
     )
     parser.add_argument(
         "--responses-reasoning-effort",
@@ -1688,7 +1716,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--prompt-set",
         default=DEFAULT_PROMPT_SET,
         choices=list(PROMPT_SET_CHOICES),
-        help="Which rubric to probe with.",
+        help="Which corpus's rubric to probe with.",
+    )
+    probe.add_argument(
+        "--judge-rubric",
+        default=MATCHED_JUDGE_RUBRIC,
+        choices=list(JUDGE_RUBRIC_CHOICES),
+        help=judge_rubric_help(),
     )
     probe.add_argument(
         "--request-timeout",

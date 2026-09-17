@@ -42,7 +42,10 @@ from MWBatchSpec import (
 )
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
+    JUDGE_RUBRIC_CHOICES,
+    MATCHED_JUDGE_RUBRIC,
     PROMPT_SET_CHOICES,
+    judge_rubric_help,
     normalize_prompt_set,
     prompt_set_help,
 )
@@ -163,6 +166,7 @@ def build_specs(
     demographic_modes: tuple[str, ...],
     prompt_sides: tuple[str, ...],
     prompt_sets: tuple[str, ...],
+    judge_rubric: str,
     reasoning: str,
     python_bin: str,
     overwrite: bool,
@@ -190,6 +194,7 @@ def build_specs(
                                     demographic=demographic,
                                     prompt_side=prompt_side,
                                     prompt_set=prompt_set,
+                                    judge_rubric=judge_rubric,
                                     reasoning=reasoning,
                                     python_bin=python_bin,
                                     extra_args=extra_args,
@@ -235,6 +240,7 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
                 demographic_modes=demographic_modes,
                 prompt_sides=prompt_sides,
                 prompt_sets=prompt_sets,
+                judge_rubric=args.judge_rubric,
                 reasoning=args.reasoning_effort,
                 python_bin=args.python_bin,
                 overwrite=args.overwrite,
@@ -684,6 +690,12 @@ def parse_args() -> argparse.Namespace:
         "roots. Default: "
         + DEFAULT_PROMPT_SET
         + ". This is the prompt corpus, not --prompt-sides.",
+    )
+    parser.add_argument(
+        "--judge-rubric",
+        default=MATCHED_JUDGE_RUBRIC,
+        choices=list(JUDGE_RUBRIC_CHOICES),
+        help=judge_rubric_help() + " Judge runs only; generation ignores it.",
     )
     parser.add_argument(
         "--prompt-sides",

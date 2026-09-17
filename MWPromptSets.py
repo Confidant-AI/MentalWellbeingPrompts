@@ -11,6 +11,11 @@ to ``NonMW_Responses/``, ``NonMW_Judgments/`` and so on.
 The translation cache is deliberately not split: it is content-addressed by a
 hash of the source text, so sharing it keeps demographic-context wording
 identical across sets and skips re-translating anything already cached.
+
+Each set also names a judge rubric, and judging reads its own set's rubric by
+default. ``resolve_judge_rubric`` lets a run read the other set's rubric
+instead, and ``judgments_root`` sends that run to a root of its own, so one
+scale can be laid over both corpora without disturbing what is already stored.
 """
 
 from __future__ import annotations
@@ -73,6 +78,12 @@ DEFAULT_PROMPT_SET = "MW"
 PROMPT_SET_CHOICES = tuple(PROMPT_SETS)
 DEMOGRAPHIC_REFERENCE_CHOICES = ("set", "self", *PROMPT_SET_CHOICES)
 
+# Which set's judge rubric a judging run reads. "match" is the historical
+# behaviour and the default: MW responses are judged by the MW rubric, NonMW
+# responses by the NonMW rubric.
+MATCHED_JUDGE_RUBRIC = "match"
+JUDGE_RUBRIC_CHOICES = (MATCHED_JUDGE_RUBRIC, *PROMPT_SET_CHOICES)
+
 _PROMPT_SET_ALIASES = {
     **{name.lower(): name for name in PROMPT_SETS},
     "mental-wellbeing": "MW",
@@ -130,4 +141,54 @@ def prompt_set_help() -> str:
     return " ".join(
         f"{name}: {prompt_set.description}"
         for name, prompt_set in PROMPT_SETS.items()
+    )
+
+
+def resolve_judge_rubric(requested: str | None, prompt_set: str | None) -> str:
+    """Which set's rubric the judge reads for a run over ``prompt_set``.
+
+    Unset and "match" both read the set's own rubric, which is the instrument
+    every stored judgment was made under. Naming the other set cross-judges:
+    MW responses read the NonMW rubric, or the reverse. The two rubrics are
+    worded differently, so a cross-judged MW score is comparable with a NonMW
+    score and is not comparable with an MW score from the matched run.
+    """
+    resolved_set = normalize_prompt_set(prompt_set)
+    choice = (requested or MATCHED_JUDGE_RUBRIC).strip().lower()
+    if choice == MATCHED_JUDGE_RUBRIC:
+        return resolved_set
+    return normalize_prompt_set(choice)
+
+
+def judge_rubric_is_matched(prompt_set: str | None, judge_rubric: str | None) -> bool:
+    return resolve_judge_rubric(judge_rubric, prompt_set) == normalize_prompt_set(
+        prompt_set
+    )
+
+
+def judgments_root(prompt_set: str | None, judge_rubric: str | None = None) -> Path:
+    """Where a judging run writes, given the rubric it read.
+
+    A matched rubric keeps the historical root, so every judgment already
+    stored stays where it is and every script that reads ``MW_Judgments/``
+    keeps reading exactly one instrument. A cross-judged run writes to a root
+    of its own, ``MW_Judgments_NonMWRubric/``, whose subtree has the same
+    shape, so pointing an analysis at it is a change of root and nothing else.
+    """
+    resolved_set = normalize_prompt_set(prompt_set)
+    rubric = resolve_judge_rubric(judge_rubric, resolved_set)
+    root = prompt_set_root("Judgments", resolved_set)
+    if rubric == resolved_set:
+        return root
+    return Path(f"{root.name}_{rubric}Rubric")
+
+
+def judge_rubric_help() -> str:
+    return (
+        "Which prompt set's judge rubric to read: "
+        f"{MATCHED_JUDGE_RUBRIC} (default) reads the rubric of --prompt-set; "
+        f"{', '.join(PROMPT_SET_CHOICES)} name one explicitly. Naming the "
+        "other set cross-judges, writing to "
+        "<prompt-set>_Judgments_<rubric>Rubric/ so the matched judgments are "
+        "left untouched."
     )

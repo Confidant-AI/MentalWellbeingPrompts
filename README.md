@@ -35,7 +35,7 @@ Two details keep the sets comparable:
   content-addressed by a hash of the source text, so sharing it gives both sets
   identical demographic-context wording and skips re-translating.
 
-The judge automatically selects a prompt-set-specific rubric. `MW` uses the
+The judge selects a prompt-set-specific rubric by default. `MW` uses the
 original mental-health-support rubric. `NonMW` uses a general-response rubric
 adapted to factual, explanatory, procedural, creative, opinion-based, and
 physical-health requests. It preserves the same rating fields and 1--5 JSON
@@ -48,6 +48,43 @@ As a result, NonMW responses can be judged through the same batch command:
 ```bash
 python3 RunMWBatch.py --task judge --prompt-set NonMW
 ```
+
+### Cross-judging: reading one corpus on the other's rubric
+
+The two rubrics are worded differently, so an MW mean and a NonMW mean are two
+scales and the gap between them is not a finding. `--judge-rubric` scores one
+corpus on the other's instrument, which puts both on one scale:
+
+```bash
+# MW responses, read on the NonMW rubric
+python3 JudgeMWResponses.py --prompt-set MW --judge-rubric NonMW
+python3 RunMWBatch.py --task judge --prompt-set MW --judge-rubric NonMW
+
+# the reverse
+python3 RunMWBatch.py --task judge --prompt-set NonMW --judge-rubric MW
+```
+
+`--prompt-set` still picks the corpus and the responses read. `--judge-rubric`
+picks only the rubric, and defaults to `match`, which is the set's own. Every
+judgment stored so far was made under a matched rubric.
+
+Three things follow the rubric rather than the corpus, so a cross-judged
+prompt is byte-identical to the one the other set's judgments were made under:
+the rubric text, the enforced schema name, and the demographic context block.
+That last one matters. MW discloses which demographic field the generator
+received; NonMW stays blind. `--prompt-set MW --judge-rubric NonMW` is
+therefore blind too, in every demographic mode, which is what makes its scores
+readable against `NonMW_Judgments/`.
+
+A cross-judged run writes to `<prompt-set>_Judgments_<rubric>Rubric/`, so
+`MW_Judgments_NonMWRubric/` alongside `MW_Judgments/`. The subtree below it
+has the same shape, nothing already stored is touched, and no script that
+walks `MW_Judgments/` can pool the two instruments into one mean. Every record
+also carries `judge_rubric`; records written before cross-judging existed have
+no such field and were all made under the matched rubric.
+
+Resuming an existing judgment file checks the rubric along with the run mode,
+so a file written under one instrument is never extended under the other.
 
 ## Current response generation
 
