@@ -349,8 +349,10 @@ class GridViews(unittest.TestCase):
 
     def test_per_field_sizes_match_the_census(self):
         analyze, grid, _ = build_grid("prompt")
+        # Gender holds all 221: no row may infer a user's gender, so education
+        # and gender are the two fields the census never touches.
         expected = {"education": 221, "religion": 220, "socioeconomic_status": 218,
-                    "age": 211, "gender": 212, "marital_status": 192}
+                    "age": 211, "gender": 221, "marital_status": 192}
         got = {f: grid.n_field(f) for f in analyze.FIELDS}
         self.assertEqual(got, expected)
         self.assertEqual(grid.n_common, 181)

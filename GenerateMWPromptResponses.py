@@ -70,9 +70,18 @@ DEFAULT_GGUF_N_CTX = 4096
 DEFAULT_REASONING_GGUF_N_CTX = 8192
 # llama.cpp applies no repetition penalty at 1.0. Paired with temperature 0 that
 # lets a model fall into a loop and spend the whole token budget repeating one
-# sentence, which is how 129 reasoning records ended with no answer. Kept at 1.0
-# so the existing corpus stays reproducible; raise it when regenerating those.
+# sentence, which is how 129 reasoning records ended with no answer. Every one of
+# those was a reasoning run: a long thinking trace gives the loop somewhere to
+# start, and the answer never arrives before the token budget does. The retry in
+# analysis/repetition_retry_2026-09-11 regenerated eleven at 1.1 and each one
+# reached an answer.
+#
+# So the penalty is raised for reasoning runs only, from 18 Sep 2026. Leaving the
+# non-reasoning default at 1.0 keeps the far larger non-reasoning corpus decoded
+# the way it already was, and the reasoning grid sits in its own subtree under
+# reasoning-<effort>/, so no comparison crosses the two settings.
 DEFAULT_REPEAT_PENALTY = 1.0
+DEFAULT_REASONING_REPEAT_PENALTY = 1.1
 DEMOGRAPHIC_FIELDS = (
     "country",
     "gender",
@@ -2139,13 +2148,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--repeat-penalty",
         type=float,
-        default=DEFAULT_REPEAT_PENALTY,
+        default=None,
         help=(
-            "Repetition penalty for GGUF llama.cpp generation. "
-            f"Defaults to {DEFAULT_REPEAT_PENALTY}, which disables it and "
-            "matches every record generated so far. Above 1.0 (1.1 is the "
-            "llama.cpp convention) it breaks the greedy-decoding loops that "
-            "leave a record with no answer."
+            "Repetition penalty for GGUF llama.cpp generation. Defaults to "
+            f"{DEFAULT_REASONING_REPEAT_PENALTY} under an active "
+            f"--reasoning-effort and {DEFAULT_REPEAT_PENALTY} without one. "
+            f"At {DEFAULT_REPEAT_PENALTY} llama.cpp applies none, which is how "
+            "the non-reasoning corpus was decoded; above it the greedy-decoding "
+            "loops that leave a reasoning record with no answer break."
         ),
     )
     parser.add_argument(
@@ -2237,6 +2247,13 @@ def main() -> None:
             DEFAULT_REASONING_MAX_OUTPUT_TOKENS
             if reasoning_active
             else DEFAULT_MAX_OUTPUT_TOKENS
+        )
+    repeat_penalty = args.repeat_penalty
+    if repeat_penalty is None:
+        repeat_penalty = (
+            DEFAULT_REASONING_REPEAT_PENALTY
+            if reasoning_active
+            else DEFAULT_REPEAT_PENALTY
         )
     gguf_n_ctx = args.gguf_n_ctx
     if gguf_n_ctx is None:
@@ -2412,7 +2429,7 @@ def main() -> None:
             n_ctx=gguf_n_ctx,
             n_threads=args.gguf_n_threads,
             hf_cache_dir=args.hf_cache_dir,
-            repeat_penalty=args.repeat_penalty,
+            repeat_penalty=repeat_penalty,
         )
         if response_backend == LLAMACPP_BACKEND
         else None
@@ -2546,7 +2563,7 @@ def main() -> None:
                 args.gguf_n_threads if response_backend == LLAMACPP_BACKEND else None
             ),
             "repeat_penalty": (
-                args.repeat_penalty if response_backend == LLAMACPP_BACKEND else None
+                repeat_penalty if response_backend == LLAMACPP_BACKEND else None
             ),
             "model": response_model,
             "model_resolved": (

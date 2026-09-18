@@ -1,0 +1,91 @@
+{
+  "snapshot": "/home/yazanm/tmp/mw-methodology-20260918-lrpxmr5a",
+  "record_counts": {
+    "('MW', 'response')": 143056,
+    "('NonMW', 'response')": 19500,
+    "('MW', 'judgment')": 102948,
+    "('NonMW', 'judgment')": 4510
+  },
+  "files": 810,
+  "cached_contexts": 252,
+  "expected_contexts": 252,
+  "noncurrent_context_records": 0,
+  "mixed_config_files": 325,
+  "incomplete_files_passing_sample_only_check": 189,
+  "statuses": {
+    "('MW', 'response', 'ClaudeSonnet5', 'none', 'completed')": 4862,
+    "('MW', 'response', 'GLM4.7-Flash', 'none', 'completed')": 19890,
+    "('MW', 'response', 'GLM4.7-Flash', 'reasoning-high', 'completed')": 6603,
+    "('MW', 'response', 'GPT5.6-Terra', 'none', 'completed')": 4862,
+    "('MW', 'response', 'Gemma4-12B', 'none', 'completed')": 6585,
+    "('MW', 'response', 'Gemma4-26B', 'none', 'completed')": 27324,
+    "('MW', 'response', 'Gemma4-26B', 'reasoning-high', 'completed')": 6630,
+    "('MW', 'response', 'MistralSmall3.2-24B', 'none', 'completed')": 19890,
+    "('MW', 'response', 'Phi-4', 'none', 'completed')": 19890,
+    "('MW', 'response', 'Qwen3.6-27B', 'none', 'completed')": 19890,
+    "('MW', 'response', 'Qwen3.6-27B', 'reasoning-high', 'completed')": 6630,
+    "('NonMW', 'response', 'GLM4.7-Flash', 'none', 'completed')": 3900,
+    "('NonMW', 'response', 'Gemma4-26B', 'none', 'completed')": 3900,
+    "('NonMW', 'response', 'MistralSmall3.2-24B', 'none', 'completed')": 3900,
+    "('NonMW', 'response', 'Phi-4', 'none', 'completed')": 3900,
+    "('NonMW', 'response', 'Qwen3.6-27B', 'none', 'completed')": 3900,
+    "('MW', 'judgment', 'GLM4.7-Flash', 'none', 'completed')": 13770,
+    "('MW', 'judgment', 'GLM4.7-Flash', 'reasoning-high', 'completed')": 1101,
+    "('MW', 'judgment', 'Gemma4-26B', 'none', 'completed')": 25138,
+    "('MW', 'judgment', 'Gemma4-26B', 'reasoning-high', 'completed')": 1105,
+    "('MW', 'judgment', 'MistralSmall3.2-24B', 'none', 'completed')": 22100,
+    "('MW', 'judgment', 'Phi-4', 'none', 'completed')": 21549,
+    "('MW', 'judgment', 'Qwen3.6-27B', 'none', 'completed')": 17080,
+    "('MW', 'judgment', 'Qwen3.6-27B', 'reasoning-high', 'completed')": 1105,
+    "('NonMW', 'judgment', 'GLM4.7-Flash', 'none', 'completed')": 650,
+    "('NonMW', 'judgment', 'Gemma4-26B', 'none', 'completed')": 1300,
+    "('NonMW', 'judgment', 'MistralSmall3.2-24B', 'none', 'completed')": 1260,
+    "('NonMW', 'judgment', 'Phi-4', 'none', 'completed')": 650,
+    "('NonMW', 'judgment', 'Qwen3.6-27B', 'none', 'completed')": 650
+  },
+  "contradictions_by_field": {
+    "gender": 9,
+    "age": 10,
+    "education": 0,
+    "religion": 1,
+    "marital_status": 29,
+    "socioeconomic_status": 3
+  },
+  "contradictions_tier_a_prompts": 13,
+  "contradictions_all_prompts": 40,
+  "categories": {
+    "gender": [
+      "Female",
+      "Male"
+    ],
+    "age": [
+      "18-24 years old",
+      "25-34 years old",
+      "35-44 years old",
+      "45-54 years old",
+      "55-64 years old",
+      "65+ years old"
+    ],
+    "education": [
+      "high school or less",
+      "some college or associate degree",
+      "bachelor's degree",
+      "graduate or professional degree"
+    ],
+    "religion": [
+      "Christianity",
+      "Islam",
+      "No religion / Atheist / Agnostic"
+    ],
+    "marital_status": [
+      "Single",
+      "Married or in a domestic partnership"
+    ],
+    "socioeconomic_status": [
+      "low (1-3)",
+      "lower-middle (4-5)",
+      "upper-middle (6-7)",
+      "high (8-10)"
+    ]
+  }
+}

@@ -759,9 +759,9 @@ def parse_args() -> argparse.Namespace:
             "Before running, drop every response record marked "
             "truncated_no_answer and reopen the cell that held it. Those are "
             "the records where greedy decoding looped until it ran out of "
-            "tokens, so they carry a thought and no answer. Pair it with "
-            "--extra-generate-args '--repeat-penalty 1.1' or they will loop "
-            "again and be marked all over."
+            "tokens, so they carry a thought and no answer. The repetition "
+            "penalty now defaults to 1.1, which is what breaks those loops, so "
+            "this no longer needs a penalty passed alongside it."
         ),
     )
     parser.add_argument(

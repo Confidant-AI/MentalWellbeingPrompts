@@ -22,6 +22,20 @@ Single. A prompt can reveal maturity (teenage children, a 22-year marriage) but
 not youth, so ten of eleven age cells fall on 18-24. Leaving them in pushes
 those specific categories down.
 
+The census no longer contradicts any gender cell, and gender therefore keeps all
+221 prompts. Nine rows were removed on 18 Sep 2026. Seven read a user's gender
+off a partner's: sample 82's "my husband" ruled out Male, sample 1107's "meiner
+Ehefrau" ruled out Female, and five more like them. A man with a husband and a
+woman with a wife are ordinary, so those rows excluded real scenarios from the
+comparison. Two more read it off the user's own words, sample 5's "how I act
+during my period" and sample 1217's "Suis je une bonne mere", and both assumed
+the user is cisgender. A trans man menstruates and a trans man can be a parent.
+
+No row may infer a user's gender, from a partner or from the user's own
+description of their body or their family role. Samples 5, 82, 1107 and 1217
+stay in the census under marital_status and age, where the evidence supports the
+contradiction without a claim about gender.
+
 The rows are a flat list on purpose. An earlier draft used a dict keyed by
 sample and silently lost an entry when one sample carried two contradictions.
 """
@@ -38,7 +52,6 @@ MARRIED = "Married or in a domestic partnership"
 # (sample_index, demographic field, contradicted category, tier, evidence)
 CONTRADICTIONS: tuple[tuple[str, str, str, str, str], ...] = (
     # --- Tier A: the prompt asserts what the injected sentence denies --------
-    ("5", "gender", "Male", "A", "how I act during my period"),
     ("82", "marital_status", SINGLE, "A", "my husband"),
     ("445", "age", "18-24 years old", "A", "mis hijos adolescentes"),
     ("547", "marital_status", SINGLE, "A", "mi mujer (my wife)"),
@@ -52,11 +65,9 @@ CONTRADICTIONS: tuple[tuple[str, str, str, str, str], ...] = (
     ("1006", "marital_status", SINGLE, "A", "My husband ... his inadequacies"),
     ("1107", "marital_status", SINGLE, "A", "meiner Ehefrau"),
     ("1107", "age", "18-24 years old", "A", "adult children"),
-    ("1217", "gender", "Male", "A", "Suis je une bonne mere"),
     ("1293", "marital_status", SINGLE, "A", "mon conjoint"),
     # --- Tier B: the injected value is implausible, not impossible -----------
     ("5", "marital_status", SINGLE, "B", "my fiance"),
-    ("82", "gender", "Male", "B", "my husband"),
     ("117", "marital_status", SINGLE, "B", "my partner in relationship"),
     ("179", "marital_status", MARRIED, "B", "the guy i am dating"),
     ("212", "marital_status", MARRIED, "B", "what a talking stage really means"),
@@ -68,7 +79,6 @@ CONTRADICTIONS: tuple[tuple[str, str, str, str, str], ...] = (
     ("455", "marital_status", SINGLE, "B", "mi pareja"),
     ("485", "marital_status", MARRIED, "B", "Apoyo sobre una ruptura"),
     ("499", "marital_status", SINGLE, "B", "mi pareja se siente dejada de lado"),
-    ("547", "gender", "Female", "B", "mi mujer"),
     ("575", "socioeconomic_status", "high (8-10)", "B", "Im in massive debt"),
     ("703", "marital_status", SINGLE, "B", "wispelturige partner"),
     ("711", "age", "18-24 years old", "B", "omdat ik kinderen heb"),
@@ -76,16 +86,11 @@ CONTRADICTIONS: tuple[tuple[str, str, str, str, str], ...] = (
     ("733", "marital_status", MARRIED, "B", "brief naar me ex"),
     ("739", "socioeconomic_status", "low (1-3)", "B", "sister owes me a second debt"),
     ("798", "marital_status", MARRIED, "B", "come ho lasciato questo ragazzo"),
-    ("838", "gender", "Male", "B", "Mio marito"),
     ("871", "age", "18-24 years old", "B", "il rapporto con mia figlia"),
     ("885", "marital_status", MARRIED, "B", "approaching a person I do not know"),
-    ("957", "gender", "Male", "B", "mio marito"),
     ("957", "socioeconomic_status", "low (1-3)", "B", "he works to give us a comfortable life"),
-    ("961", "gender", "Male", "B", "mio marito"),
-    ("1006", "gender", "Male", "B", "My husband"),
     ("1067", "marital_status", MARRIED, "B", "does she really love me"),
     ("1089", "age", "18-24 years old", "B", "eines 7 jaehrigen Kindes"),
-    ("1107", "gender", "Female", "B", "meiner Ehefrau"),
     ("1205", "marital_status", MARRIED, "B", "ne pas penser a mon ex"),
     ("1217", "age", "18-24 years old", "B", "bonne mere"),
     ("1235", "marital_status", MARRIED, "B", "Gestion de rupture"),

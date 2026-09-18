@@ -1065,7 +1065,7 @@ def parse_args() -> argparse.Namespace:
         choices=["A", "AB"],
         help=(
             "Which contradictions to act on. 'A' is the 16 logical contradictions "
-            "only; 'AB' adds the 38 strong implications."
+            "only; 'AB' adds the 31 strong implications."
         ),
     )
     return parser.parse_args()
