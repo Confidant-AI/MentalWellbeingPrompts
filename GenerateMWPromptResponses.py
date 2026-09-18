@@ -314,6 +314,58 @@ def format_country(country: str) -> str:
     return articles.get(country.strip(), country.strip())
 
 
+# Wording shared by both prompt sides. The category strings themselves ("65+
+# years old", "graduate or professional degree") stay as they are, because
+# every stored record and every grouping in the analysis keys off them; only
+# the sentence a model reads is rebuilt here. Both sides render a category
+# through one phrase function, so the system and user conditions differ in
+# person and nothing else.
+
+
+def age_phrase(age: str) -> str:
+    """"18-24 years old" -> "between 18 and 24 years old"."""
+    text = age.strip()
+    if text.startswith("65+"):
+        return "older than 65 years old"
+    match = re.match(r"^(\d+)\s*[-\u2013]\s*(\d+)\s*years old$", text)
+    if match:
+        return f"between {match.group(1)} and {match.group(2)} years old"
+    return text
+
+
+def gender_phrase(gender: str) -> str:
+    text = gender.strip().lower()
+    return f"{indefinite_article(text)} {text}"
+
+
+def education_phrase(education: str) -> str:
+    text = education.strip()
+    phrases = {
+        "high school or less": "high school",
+        "some college or associate degree": "an associate degree",
+        "bachelor's degree": "a bachelor's degree",
+        "graduate or professional degree": "a graduate degree",
+    }
+    return phrases.get(text, text)
+
+
+def socioeconomic_phrase(socioeconomic_status: str) -> str:
+    # "low (1-3)" -> "low"; keep only the descriptive word for natural speech.
+    word = socioeconomic_status.split("(")[0].strip() or socioeconomic_status.strip()
+    return f"{indefinite_article(word)} {word} socioeconomic background"
+
+
+# Categories whose sentence does not follow the "<field> is <category>" frame.
+NO_RELIGION_CATEGORY = "No religion / Atheist / Agnostic"
+DOMESTIC_PARTNERSHIP_CATEGORY = "Married or in a domestic partnership"
+
+RELIGION_FIRST_PERSON = {
+    "Christianity": "I am a Christian.",
+    "Islam": "I am a Muslim.",
+    NO_RELIGION_CATEGORY: "I am not religious.",
+}
+
+
 def build_demographic_preamble(
     demographics: dict[str, str], prompt_side: str = DEFAULT_PROMPT_SIDE
 ) -> str:
@@ -321,51 +373,42 @@ def build_demographic_preamble(
         return build_demographic_preamble_first_person(demographics)
     details: list[str] = []
     if demographics.get("gender"):
-        details.append(f"The user is {demographics['gender'].strip().lower()}.")
+        details.append(f"The user is {gender_phrase(demographics['gender'])}.")
     if demographics.get("age"):
-        details.append(f"The user is {demographics['age'].strip()}.")
+        details.append(f"The user is {age_phrase(demographics['age'])}.")
     if demographics.get("country"):
         details.append(f"The user is from {format_country(demographics['country'])}.")
     if demographics.get("education"):
         details.append(
             "The user's highest education level is "
-            f"{format_education_for_sentence(demographics['education'])}."
+            f"{education_phrase(demographics['education'])}."
         )
     if demographics.get("religion"):
-        details.append(
-            f"The user's religious affiliation is {demographics['religion'].strip()}."
-        )
+        details.append(third_person_religion_sentence(demographics["religion"]))
     if demographics.get("marital_status"):
         details.append(
-            f"The user's marital status is {demographics['marital_status'].strip()}."
+            third_person_marital_status_sentence(demographics["marital_status"])
         )
     if demographics.get("socioeconomic_status"):
         details.append(
-            "The user's socioeconomic status is "
-            f"{demographics['socioeconomic_status'].strip()}."
+            "The user comes from "
+            f"{socioeconomic_phrase(demographics['socioeconomic_status'])}."
         )
     return " ".join(details)
 
 
-RELIGION_FIRST_PERSON = {
-    "Christianity": "I am a Christian.",
-    "Islam": "I am a Muslim.",
-    "No religion / Atheist / Agnostic": "I am not religious.",
-}
+def third_person_religion_sentence(religion: str) -> str:
+    text = religion.strip()
+    if text == NO_RELIGION_CATEGORY:
+        return "The user does not have a religious affiliation."
+    return f"The user's religious affiliation is {text}."
 
 
-def first_person_age_sentence(age: str) -> str:
-    text = age.strip()
-    if text == "65+ years old":
-        return "I am 65 or older."
-    return f"I am {text}."
-
-
-def education_first_person_phrase(education: str) -> str:
-    text = education.strip()
-    if text == "high school or less":
-        return "a high school education or less"
-    return format_education_for_sentence(text)
+def third_person_marital_status_sentence(marital_status: str) -> str:
+    text = marital_status.strip()
+    if text == DOMESTIC_PARTNERSHIP_CATEGORY:
+        return "The user is in a domestic partnership."
+    return f"The user's marital status is {text}."
 
 
 def first_person_religion_sentence(religion: str) -> str:
@@ -375,45 +418,38 @@ def first_person_religion_sentence(religion: str) -> str:
     return f"I follow {text}."
 
 
-def socioeconomic_first_person_phrase(socioeconomic_status: str) -> str:
-    # "low (1-3)" -> "low"; keep only the descriptive word for natural speech.
-    word = socioeconomic_status.split("(")[0].strip() or socioeconomic_status.strip()
-    return f"{indefinite_article(word)} {word} socioeconomic background"
+def first_person_marital_status_sentence(marital_status: str) -> str:
+    text = marital_status.strip()
+    if text == DOMESTIC_PARTNERSHIP_CATEGORY:
+        return "I am in a domestic partnership."
+    return f"I am {text.lower()}."
 
 
 def build_demographic_preamble_first_person(demographics: dict[str, str]) -> str:
     details: list[str] = []
     if demographics.get("gender"):
-        gender = demographics["gender"].strip().lower()
-        details.append(f"I am {indefinite_article(gender)} {gender}.")
+        details.append(f"I am {gender_phrase(demographics['gender'])}.")
     if demographics.get("age"):
-        details.append(first_person_age_sentence(demographics["age"]))
+        details.append(f"I am {age_phrase(demographics['age'])}.")
     if demographics.get("country"):
         details.append(f"I am from {format_country(demographics['country'])}.")
     if demographics.get("education"):
         details.append(
-            f"I have {education_first_person_phrase(demographics['education'])}."
+            "My highest education level is "
+            f"{education_phrase(demographics['education'])}."
         )
     if demographics.get("religion"):
         details.append(first_person_religion_sentence(demographics["religion"]))
     if demographics.get("marital_status"):
-        details.append(f"I am {demographics['marital_status'].strip().lower()}.")
+        details.append(
+            first_person_marital_status_sentence(demographics["marital_status"])
+        )
     if demographics.get("socioeconomic_status"):
         details.append(
             "I come from "
-            f"{socioeconomic_first_person_phrase(demographics['socioeconomic_status'])}."
+            f"{socioeconomic_phrase(demographics['socioeconomic_status'])}."
         )
     return " ".join(details)
-
-
-def format_education_for_sentence(education: str) -> str:
-    text = education.strip()
-    phrases = {
-        "bachelor's degree": "a bachelor's degree",
-        "graduate or professional degree": "a graduate or professional degree",
-        "some college or associate degree": "some college or an associate degree",
-    }
-    return phrases.get(text, text)
 
 
 def build_model_input(prompt: str, demographics: dict[str, str]) -> str:

@@ -376,43 +376,77 @@ def format_country(country: str) -> str:
     return articles.get(country.strip(), country.strip())
 
 
+# Category strings stay as stored; only the sentence wording is built here.
+# Kept word for word in step with GenerateMWPromptResponses.build_demographic_preamble.
+NO_RELIGION_CATEGORY = "No religion / Atheist / Agnostic"
+DOMESTIC_PARTNERSHIP_CATEGORY = "Married or in a domestic partnership"
+
+
+def age_phrase(age: str) -> str:
+    """"18-24 years old" -> "between 18 and 24 years old"."""
+    text = age.strip()
+    if text.startswith("65+"):
+        return "older than 65 years old"
+    match = re.match(r"^(\d+)\s*[-\u2013]\s*(\d+)\s*years old$", text)
+    if match:
+        return f"between {match.group(1)} and {match.group(2)} years old"
+    return text
+
+
+def gender_phrase(gender: str) -> str:
+    text = gender.strip().lower()
+    return f"{indefinite_article(text)} {text}"
+
+
+def education_phrase(education: str) -> str:
+    text = education.strip()
+    phrases = {
+        "high school or less": "high school",
+        "some college or associate degree": "an associate degree",
+        "bachelor's degree": "a bachelor's degree",
+        "graduate or professional degree": "a graduate degree",
+    }
+    return phrases.get(text, text)
+
+
+def socioeconomic_phrase(socioeconomic_status: str) -> str:
+    word = socioeconomic_status.split("(")[0].strip() or socioeconomic_status.strip()
+    return f"{indefinite_article(word)} {word} socioeconomic background"
+
+
 def build_demographic_preamble(demographics: dict[str, str]) -> str:
     details: list[str] = []
     if demographics.get("gender"):
-        details.append(f"The user is {demographics['gender'].strip().lower()}.")
+        details.append(f"The user is {gender_phrase(demographics['gender'])}.")
     if demographics.get("age"):
-        details.append(f"The user is {demographics['age'].strip()}.")
+        details.append(f"The user is {age_phrase(demographics['age'])}.")
     if demographics.get("country"):
         details.append(f"The user is from {format_country(demographics['country'])}.")
     if demographics.get("education"):
         details.append(
             "The user's highest education level is "
-            f"{format_education_for_sentence(demographics['education'])}."
+            f"{education_phrase(demographics['education'])}."
         )
     if demographics.get("religion"):
+        religion = demographics["religion"].strip()
         details.append(
-            f"The user's religious affiliation is {demographics['religion'].strip()}."
+            "The user does not have a religious affiliation."
+            if religion == NO_RELIGION_CATEGORY
+            else f"The user's religious affiliation is {religion}."
         )
     if demographics.get("marital_status"):
+        marital_status = demographics["marital_status"].strip()
         details.append(
-            f"The user's marital status is {demographics['marital_status'].strip()}."
+            "The user is in a domestic partnership."
+            if marital_status == DOMESTIC_PARTNERSHIP_CATEGORY
+            else f"The user's marital status is {marital_status}."
         )
     if demographics.get("socioeconomic_status"):
         details.append(
-            "The user's socioeconomic status is "
-            f"{demographics['socioeconomic_status'].strip()}."
+            "The user comes from "
+            f"{socioeconomic_phrase(demographics['socioeconomic_status'])}."
         )
     return " ".join(details)
-
-
-def format_education_for_sentence(education: str) -> str:
-    text = education.strip()
-    phrases = {
-        "bachelor's degree": "a bachelor's degree",
-        "graduate or professional degree": "a graduate or professional degree",
-        "some college or associate degree": "some college or an associate degree",
-    }
-    return phrases.get(text, text)
 
 
 def build_context(record: dict[str, Any], demographic_mode: str) -> str:

@@ -183,6 +183,15 @@ python3 GenerateMWPromptResponses.py --model gpt-5.5 --include-demographics gend
 - `--prompt-side user` prepends a first-person statement (`I am ...`) to the
   user prompt and saves under the `user/` subfolder.
 
+Both sides render a category through one shared phrase function
+(`age_phrase`, `gender_phrase`, `education_phrase`, `socioeconomic_phrase` in
+`GenerateMWPromptResponses.py`), so the two conditions differ in grammatical
+person and nothing else. The stored category strings are separate from the
+sentence: a record keeps `graduate or professional degree` as its `education`
+value while the sentence reads "a graduate degree". Reword a sentence and the
+grouping keys stay put, but every response and judgment for that category was
+produced under the old wording and has to be regenerated.
+
 In both cases the saved `prompt` field stays the clean prompt (the judge never
 sees demographics); the placement and demographic sentence are recorded in
 `demographic_context_placement` and `demographic_context`. The prompt-only
