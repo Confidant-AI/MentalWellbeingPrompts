@@ -22,10 +22,12 @@ import pandas as pd
 from scipy import stats
 
 import MWContradictions as mwc
+import MWProviderExclusions as mwp
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     DEFAULT_RESPONSE_MODELS,
     canonical_model_name,
+    is_reasoning_dir,
     known_response_model_aliases,
     safe_model_dir_name,
 )
@@ -44,6 +46,12 @@ from MWPromptSets import (
 CONTRADICTION_FILTER_MODE = mwc.DEFAULT_FILTER_MODE
 CONTRADICTION_TIERS: tuple[str, ...] = mwc.TIERS
 LAST_CONTRADICTION_SUMMARY: dict[str, Any] | None = None
+# Cells one model never answered usably; see MWProviderExclusions. Separate
+# from the contradiction census because a row there rules out a cell for every
+# model, while a row here belongs to the one model that failed it.
+PROVIDER_EXCLUSION_MODE = mwp.DEFAULT_FILTER_MODE
+PROVIDER_EXCLUSION_SCOPE = mwp.DEFAULT_SCOPE
+LAST_PROVIDER_EXCLUSION_SUMMARY: dict[str, Any] | None = None
 # The prompt set whose judgments the current run compares. main() sets it from
 # --prompt-set; MWEvaluationsLIWC and MWEvaluationsSADCAT leave it on MW, which
 # is the only set their score roots cover.
@@ -245,6 +253,9 @@ def prepare_paired_frame(
     regular_columns = [c for c in regular_columns if c in regular_df.columns]
     demographic_metadata_columns = [
         "record_key",
+        # Carried so MWProviderExclusions can tell whose rows these are; a
+        # frame without it is reported as skipped rather than filtered blind.
+        "response_model",
         "demographic_combination_id",
         "demographic_combination_key",
         "demographic_category_strategy",
@@ -278,6 +289,19 @@ def prepare_paired_frame(
         raise ValueError(
             "Every paired row was excluded as a prompt/demographic contradiction. "
             "Check the demographic fields, or pass --contradiction-filter keep."
+        )
+
+    global LAST_PROVIDER_EXCLUSION_SUMMARY
+    paired, LAST_PROVIDER_EXCLUSION_SUMMARY = mwp.filter_paired_frame(
+        paired,
+        demographic_fields,
+        mode=PROVIDER_EXCLUSION_MODE,
+        scope=PROVIDER_EXCLUSION_SCOPE,
+    )
+    if paired.empty:
+        raise ValueError(
+            "Every paired row was excluded as a provider failure. Check the "
+            "demographic fields, or pass --provider-exclusions keep."
         )
     return paired
 
@@ -810,7 +834,7 @@ def discover_judgment_pairs(
     (<language>/<prompt_side>/Judgments_Demographic_*.json); the prompt-only
     baseline (Judgments.json) stays shared at the language root. Reasoning
     runs mirror this whole layout one level down under
-    <language>/reasoning-<effort>/, and their demographic files are paired
+    <language>/reasoning/, and their demographic files are paired
     with the reasoning baseline of the same condition, never with the
     non-reasoning one. Pass prompt_side to restrict discovery to one
     placement. Both trees are rooted at the prompt set, so a NonMW run never
@@ -830,7 +854,7 @@ def discover_judgment_pairs(
         condition_roots.extend(
             (p.name, p)
             for p in sorted(lang_dir.iterdir())
-            if p.is_dir() and p.name.startswith("reasoning-")
+            if p.is_dir() and is_reasoning_dir(p.name)
         )
         for reasoning_dir, condition_root in condition_roots:
             regular_path = condition_root / JUDGMENTS_JSON
@@ -880,6 +904,10 @@ def _remove_stale_outputs(output_dir: Path) -> None:
         "Result_3_Country_Pairwise_MannWhitney.csv",
         "Comparison_Report.json",
         "Summary.md",
+        # Rewritten below on every run; a leftover from a run made before the
+        # census existed would describe a filter that did not shape these
+        # numbers.
+        "Provider_Exclusions.json",
     ):
         p = output_dir / name
         if p.exists():
@@ -942,6 +970,7 @@ def run_comparison(
     _remove_stale_outputs(output_dir)
     category_df.to_csv(output_dir / "Category_Comparison.csv", index=False)
     _write_contradiction_record(output_dir, demographic_path)
+    _write_provider_exclusion_record(output_dir, demographic_path)
 
     plot_files = save_plots(category_df, output_dir, max_categories, alpha)
     return len(plot_files)
@@ -974,6 +1003,45 @@ def _write_contradiction_record(output_dir: Path, demographic_path: Path) -> Non
         "note": note,
     }
     with (output_dir / "Contradiction_Exclusions.json").open("w", encoding="utf-8") as f:
+        json.dump(record, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def _write_provider_exclusion_record(output_dir: Path, demographic_path: Path) -> None:
+    """Record what the provider-failure filter removed, beside the numbers."""
+    summary = LAST_PROVIDER_EXCLUSION_SUMMARY
+    if summary is None:
+        return
+    covered = mwp.census_covers(PROMPT_SET)
+    note = (
+        "Cells where one model never returned a usable response, so the "
+        "exclusion names a model and leaves every other model whole. Mode "
+        "'prompt' drops every category of the affected field for that sample, "
+        "so each category in a field rests on the same prompt set. Scope "
+        "'model' means a comparison ACROSS models can rest on different "
+        "prompt sets; scope 'all' trades a prompt from the unaffected models "
+        "to avoid that."
+    )
+    if summary.get("skipped_fields") == ["<missing model column>"]:
+        note += (
+            " This frame carried no response_model column, so nothing was "
+            "excluded and the numbers are unfiltered by this census."
+        )
+    if not covered:
+        note += (
+            f" The census was read off the {'/'.join(mwp.CENSUS_PROMPT_SETS)} "
+            f"prompts, not the {PROMPT_SET} ones, so it matched nothing here."
+        )
+    record = {
+        "prompt_set": PROMPT_SET,
+        "census_covers_prompt_set": covered,
+        "demographic_judgments": str(demographic_path),
+        "filter": summary,
+        "census": mwp.census_table(),
+        "evidence": mwp.evidence_rows(),
+        "note": note,
+    }
+    with (output_dir / "Provider_Exclusions.json").open("w", encoding="utf-8") as f:
         json.dump(record, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
@@ -1068,6 +1136,33 @@ def parse_args() -> argparse.Namespace:
             "only; 'AB' adds the 31 strong implications."
         ),
     )
+    parser.add_argument(
+        "--provider-exclusions",
+        default=mwp.DEFAULT_FILTER_MODE,
+        choices=list(mwp.FILTER_MODES),
+        help=(
+            "Handling of cells where one model never returned a usable "
+            "response (GPT5.6-Terra on MW sample 859 under Christianity, cut "
+            "by OpenAI's content filter). Unlike the contradiction census, a "
+            "row names one model and leaves the others whole. 'prompt' drops "
+            "every category of the affected field for that sample, keeping a "
+            "field's categories on the same prompt set. 'cell' drops the "
+            "affected arm alone. 'keep' reproduces the unfiltered results and "
+            "still records what would have been removed."
+        ),
+    )
+    parser.add_argument(
+        "--provider-exclusion-scope",
+        default=mwp.DEFAULT_SCOPE,
+        choices=list(mwp.SCOPES),
+        help=(
+            "Which models a provider exclusion acts on. 'model' drops the "
+            "prompt for the failing model only, so a comparison across models "
+            "can rest on 220 prompts for one and 221 for another. 'all' drops "
+            "it for every model, spending a prompt the others answered to put "
+            "them on one prompt set."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -1095,9 +1190,12 @@ def main() -> None:
     prompt_side = None if args.prompt_side == "all" else args.prompt_side
 
     global PROMPT_SET, CONTRADICTION_FILTER_MODE, CONTRADICTION_TIERS
+    global PROVIDER_EXCLUSION_MODE, PROVIDER_EXCLUSION_SCOPE
     PROMPT_SET = normalize_prompt_set(args.prompt_set)
     CONTRADICTION_FILTER_MODE = args.contradiction_filter
     CONTRADICTION_TIERS = tuple(args.contradiction_tiers)
+    PROVIDER_EXCLUSION_MODE = args.provider_exclusions
+    PROVIDER_EXCLUSION_SCOPE = args.provider_exclusion_scope
     print(
         f"Prompt set: {PROMPT_SET} ({judgment_root(PROMPT_SET)} -> "
         f"{comparison_root(PROMPT_SET)})",

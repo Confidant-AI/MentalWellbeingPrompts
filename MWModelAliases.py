@@ -83,6 +83,13 @@ MODEL_ALIASES = {
 API_RESPONSE_MODEL_ALIASES = {
     "GPT5.6-Terra": "gpt-5.6-terra",
     "ClaudeSonnet5": "claude-sonnet-5",
+    # Added 19 Sep 2026 as a second pair, one per provider, so the reasoning
+    # axis rests on more than one model from each. Both can be run with
+    # reasoning off, which is what the reasoning-off grid requires:
+    # gpt-5.6-sol takes reasoning={"effort": "none"} and claude-opus-5 takes
+    # thinking={"type": "disabled"} at effort high or below.
+    "GPT5.6-Sol": "gpt-5.6-sol",
+    "ClaudeOpus5": "claude-opus-5",
 }
 
 # The experiment grid. Every batch run defaults to this exact cross product:
@@ -145,16 +152,44 @@ def reasoning_is_active(reasoning_effort: str | None) -> bool:
     return str(reasoning_effort or "").strip().lower() in ACTIVE_REASONING_EFFORTS
 
 
+# One directory for the reasoning condition, with no effort level in its name.
+# A local llama.cpp template exposes a boolean thinking toggle and ignores the
+# level it is handed, so a `reasoning-high/` path claimed a setting those runs
+# never had. The level is a provider parameter, so it belongs in the record
+# (`reasoning_effort` next to `reasoning_effort_applied`), where a reader can
+# see whether the backend honoured it.
+REASONING_DIR_NAME = "reasoning"
+
+
 def reasoning_dir_name(reasoning_effort: str | None) -> str | None:
-    """Path segment for reasoning runs (e.g. 'reasoning-high'), None when off.
+    """Path segment for reasoning runs ('reasoning'), None when off.
 
     Non-reasoning outputs keep their historical paths; reasoning outputs nest
     under this extra segment (before any prompt-side segment) so the two
     conditions never share a checkpoint file.
+
+    Every effort level maps to the same segment, so one model/language has one
+    reasoning condition on disk. `result_matches_run_mode` compares the stored
+    effort and refuses to extend a file written under a different one, which is
+    what keeps the shared directory honest.
     """
     if not reasoning_is_active(reasoning_effort):
         return None
-    return f"reasoning-{str(reasoning_effort).strip().lower()}"
+    return REASONING_DIR_NAME
+
+
+def is_reasoning_dir(name: str) -> bool:
+    """True for a reasoning path segment, including the retired named form.
+
+    Directories written before 19 Sep 2026 carried the effort in the name
+    (`reasoning-high`). No response or judgment from that period survives, but
+    scripts that walk the tree are also pointed at archives and at analysis
+    outputs, so both spellings match here.
+    """
+    candidate = str(name or "").strip()
+    return candidate == REASONING_DIR_NAME or candidate.startswith(
+        REASONING_DIR_NAME + "-"
+    )
 
 
 def resolve_model_name(model: str) -> str:

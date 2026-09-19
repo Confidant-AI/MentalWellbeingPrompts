@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import MWContradictions as mwc
+import MWProviderExclusions as mwp
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     DEFAULT_RESPONSE_MODEL,
@@ -895,6 +896,25 @@ def parse_args() -> argparse.Namespace:
         choices=["A", "AB"],
         help="'A' is the logical contradictions only; 'AB' adds strong implications.",
     )
+    parser.add_argument(
+        "--provider-exclusions",
+        default=mwp.DEFAULT_FILTER_MODE,
+        choices=list(mwp.FILTER_MODES),
+        help=(
+            "Handling of cells where one model never returned a usable "
+            "response; see MWProviderExclusions. An excluded prompt cannot be "
+            "picked as an illustrative example."
+        ),
+    )
+    parser.add_argument(
+        "--provider-exclusion-scope",
+        default=mwp.DEFAULT_SCOPE,
+        choices=list(mwp.SCOPES),
+        help=(
+            "'model' drops the prompt for the failing model only; 'all' drops "
+            "it for every model so they share one prompt set."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -963,6 +983,18 @@ def main() -> None:
             print(
                 f"  {demographic}: excluded {contradiction_summary['rows_removed']} "
                 f"record(s) whose prompt contradicts the injected category.",
+                flush=True,
+            )
+        records, provider_summary = mwp.filter_records(
+            records,
+            (demographic,),
+            mode=args.provider_exclusions,
+            scope=args.provider_exclusion_scope,
+        )
+        if provider_summary["rows_removed"]:
+            print(
+                f"  {demographic}: excluded {provider_summary['rows_removed']} "
+                f"record(s) the response model never answered usably.",
                 flush=True,
             )
         grouped_records = group_records_by_sample_and_category(

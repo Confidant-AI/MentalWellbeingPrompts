@@ -1620,10 +1620,10 @@ def parse_args() -> argparse.Namespace:
         choices=list(REASONING_EFFORT_CHOICES),
         help=(
             "Reasoning condition of the responses being judged. Active levels "
-            "select the <prompt-set>_Responses/.../reasoning-<effort>/ input "
+            "select the <prompt-set>_Responses/.../reasoning/ input "
             "file and write judgments to the mirrored "
             "<prompt-set>_Judgments/.../"
-            "reasoning-<effort>/ path. Default 'none' judges the standard "
+            "reasoning/ path. Default 'none' judges the standard "
             "non-reasoning responses."
         ),
     )
