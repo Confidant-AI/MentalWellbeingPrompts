@@ -49,7 +49,7 @@ class RequestShapes(unittest.TestCase):
 
     def test_only_enabled_response_models_are_accepted(self):
         with self.assertRaises(ValueError):
-            batch.resolve_response_model("ClaudeOpus5")
+            batch.resolve_response_model("ClaudeHaiku4.5")
 
 
 class ResultParsing(unittest.TestCase):
@@ -124,6 +124,37 @@ class BuildArtifact(unittest.TestCase):
             self.assertEqual(line["body"]["model"], "gpt-5.6-terra")
             self.assertEqual(line["body"]["reasoning"], {"effort": "none"})
             self.assertEqual(len(manifest["tasks"][0]["records"]), 1)
+
+    def test_retry_incomplete_skips_only_completed_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "Responses.json"
+            output.write_text(
+                json.dumps(
+                    [
+                        {"record_key": "3", "response_status": "completed"},
+                        {"record_key": "5", "response_status": "incomplete"},
+                    ]
+                )
+            )
+            task = batch.Task(
+                index=0,
+                model_alias="GPT5.6-Terra",
+                language="english",
+                demographic_mode="none",
+                prompt_side="system",
+                prompt_set="MW",
+                records=[],
+            )
+            with patch.object(
+                batch.G, "default_output_path", return_value=output
+            ):
+                with patch.object(
+                    batch.G, "result_matches_run_mode", return_value=True
+                ):
+                    keys = batch.existing_record_keys(
+                        task, overwrite=False, retry_incomplete=True
+                    )
+            self.assertEqual(keys, {"3"})
 
 
 class IngestArtifact(unittest.TestCase):
@@ -222,6 +253,96 @@ class IngestArtifact(unittest.TestCase):
             self.assertEqual(records[0]["response_text"], "A completed answer.")
             self.assertEqual(records[0]["response_delivery"], "batch")
             self.assertFalse(records[0]["reasoning_effort_applied"])
+
+    def test_ingest_can_replace_only_an_incomplete_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            output = root / "Responses.json"
+            output.write_text(
+                json.dumps(
+                    [
+                        {
+                            "sample_index": 3,
+                            "record_key": "3",
+                            "response_status": "incomplete",
+                            "response_text": "Partial answer",
+                        }
+                    ]
+                )
+            )
+            task = batch.Task(
+                index=0,
+                model_alias="GPT5.6-Terra",
+                language="english",
+                demographic_mode="none",
+                prompt_side="system",
+                prompt_set="MW",
+                records=[
+                    {
+                        "sample_index": 3,
+                        "record_key": "3",
+                        "prompt_set": "MW",
+                        "reasoning_effort": "none",
+                    }
+                ],
+            )
+            result_path = root / "results.jsonl"
+            result_path.write_text(
+                json.dumps(
+                    {
+                        "custom_id": "abcd-t0000-r000000",
+                        "response": {
+                            "status_code": 200,
+                            "body": {
+                                "id": "resp_repair",
+                                "status": "completed",
+                                "output": [
+                                    {
+                                        "content": [
+                                            {
+                                                "type": "output_text",
+                                                "text": "Complete answer",
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "usage": {"input_tokens": 20, "output_tokens": 10},
+                            },
+                        },
+                        "error": None,
+                    }
+                )
+                + "\n"
+            )
+            manifest = {
+                "version": 1,
+                "build_id": "abcd",
+                "response_model": {
+                    "alias": "GPT5.6-Terra",
+                    "provider": "openai",
+                    "model_id": "gpt-5.6-terra",
+                },
+                "tasks": [task.to_dict()],
+                "shards": [],
+                "batches": [],
+            }
+            with patch.object(
+                batch.G, "default_output_path", return_value=output
+            ):
+                with patch.object(
+                    batch.G, "result_matches_run_mode", return_value=True
+                ):
+                    code = batch.ingest_group(
+                        Namespace(overwrite=False, replace_incomplete=True),
+                        root,
+                        manifest,
+                        [result_path],
+                    )
+            self.assertEqual(code, 0)
+            records = json.loads(output.read_text())
+            self.assertEqual(len(records), 1)
+            self.assertEqual(records[0]["response_status"], "completed")
+            self.assertEqual(records[0]["response_text"], "Complete answer")
 
 
 class ReasoningRequestShapes(unittest.TestCase):

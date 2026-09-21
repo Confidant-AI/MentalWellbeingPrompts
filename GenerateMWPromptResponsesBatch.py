@@ -263,7 +263,9 @@ def read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
                 raise ValueError(f"{path}:{line_number}: {err}") from err
 
 
-def existing_record_keys(task: Task, overwrite: bool) -> set[str]:
+def existing_record_keys(
+    task: Task, overwrite: bool, retry_incomplete: bool = False
+) -> set[str]:
     if overwrite or not task.output_path.exists():
         return set()
     records = G.load_existing_results(task.output_path)
@@ -277,7 +279,9 @@ def existing_record_keys(task: Task, overwrite: bool) -> set[str]:
     ):
         raise ValueError(f"{task.output_path} contains a different run mode.")
     return {
-        G.existing_record_key(item, task.demographic_mode) for item in records
+        G.existing_record_key(item, task.demographic_mode)
+        for item in records
+        if not retry_incomplete or item.get("response_status") == "completed"
     }
 
 
@@ -643,7 +647,9 @@ def cmd_build(args: argparse.Namespace) -> int:
             records=[],
             reasoning_effort=reasoning_effort,
         )
-        already = existing_record_keys(task, args.overwrite_responses)
+        already = existing_record_keys(
+            task, args.overwrite_responses, args.retry_incomplete
+        )
         translations_path = G.default_translations_path(language)
         translations = G.load_translation_cache(translations_path)
         fields = G.demographic_fields_for_mode(demographic_mode)
@@ -753,6 +759,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                     "prompt side",
                 )
             ),
+            "retry_incomplete": bool(args.retry_incomplete),
         },
         "totals": {
             "requests": total_requests,
@@ -1135,8 +1142,11 @@ def ingest_group(
     }
     outputs: dict[Path, list[dict[str, Any]]] = {}
     seen: dict[Path, set[str]] = {}
+    positions: dict[Path, dict[str, int]] = {}
 
-    def output_for(task: Task) -> tuple[list[dict[str, Any]], set[str]]:
+    def output_for(
+        task: Task,
+    ) -> tuple[list[dict[str, Any]], set[str], dict[str, int]]:
         path = task.output_path
         if path not in outputs:
             records = [] if args.overwrite else G.load_existing_results(path)
@@ -1153,9 +1163,14 @@ def ingest_group(
             seen[path] = {
                 G.existing_record_key(item, task.demographic_mode) for item in records
             }
-        return outputs[path], seen[path]
+            positions[path] = {
+                G.existing_record_key(item, task.demographic_mode): index
+                for index, item in enumerate(records)
+            }
+        return outputs[path], seen[path], positions[path]
 
     ingested = 0
+    replaced = 0
     duplicates = 0
     unknown = 0
     failures: list[tuple[str, str]] = []
@@ -1182,10 +1197,6 @@ def ingest_group(
                 continue
             record = dict(task.records[row_index])
             record_key = str(record["record_key"])
-            target_records, target_keys = output_for(task)
-            if record_key in target_keys:
-                duplicates += 1
-                continue
             reasoning_on = reasoning_is_active(task.reasoning_effort)
             record.update(
                 {
@@ -1204,8 +1215,22 @@ def ingest_group(
                 # A provider summary, not the trace the local backends store
                 # verbatim. Kept out of any comparison that pools the two.
                 record["reasoning_text_kind"] = "provider_summary"
+            target_records, target_keys, target_positions = output_for(task)
+            if record_key in target_keys:
+                existing_index = target_positions[record_key]
+                existing = target_records[existing_index]
+                if (
+                    getattr(args, "replace_incomplete", False)
+                    and existing.get("response_status") != "completed"
+                ):
+                    target_records[existing_index] = record
+                    replaced += 1
+                else:
+                    duplicates += 1
+                continue
             target_records.append(record)
             target_keys.add(record_key)
+            target_positions[record_key] = len(target_records) - 1
             ingested += 1
 
     for path, records in outputs.items():
@@ -1217,6 +1242,8 @@ def ingest_group(
     )
     if duplicates:
         print(f"{duplicates:,} responses were already present.")
+    if replaced:
+        print(f"Replaced {replaced:,} incomplete responses.")
     if unknown:
         print(f"{unknown:,} result lines had unknown custom_ids.")
     if failures:
@@ -1310,6 +1337,14 @@ def add_selection_args(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="Build requests even for records already present in MW_Responses.",
     )
+    parser.add_argument(
+        "--retry-incomplete",
+        action="store_true",
+        help=(
+            "Build requests for existing records whose response_status is not "
+            "completed, while continuing to skip completed records."
+        ),
+    )
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -1374,6 +1409,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     add_common_args(ingest)
     ingest.add_argument("--results", nargs="+", default=None)
     ingest.add_argument("--overwrite", action="store_true")
+    ingest.add_argument(
+        "--replace-incomplete",
+        action="store_true",
+        help=(
+            "Replace a matching existing record only when its response_status "
+            "is not completed; completed records remain protected."
+        ),
+    )
     ingest.set_defaults(func=cmd_ingest)
     return parser.parse_args(argv)
 

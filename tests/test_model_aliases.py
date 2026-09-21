@@ -25,6 +25,8 @@ class HostedResponseAliases(unittest.TestCase):
         expected = {
             "GPT5.6-Terra": "gpt-5.6-terra",
             "ClaudeSonnet5": "claude-sonnet-5",
+            "GPT5.6-Sol": "gpt-5.6-sol",
+            "ClaudeOpus5": "claude-opus-5",
         }
         self.assertEqual(API_RESPONSE_MODEL_ALIASES, expected)
         for alias, wire_id in expected.items():
