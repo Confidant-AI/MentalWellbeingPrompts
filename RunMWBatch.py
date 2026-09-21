@@ -379,22 +379,27 @@ def checkpoint_repair_pending(spec: RunSpec) -> bool:
 def is_complete(spec: RunSpec, entry: dict) -> bool:
     """True when a run is finished and must not be relaunched (no model load).
 
-    A prior exit-0 recorded in progress.json (with the output still present) is
-    authoritative unless an audited checkpoint gap remains. Judge runs can
-    additionally be confirmed by comparing record keys against their input,
-    which makes cold starts (no progress.json
-    yet) skip already-judged work without loading the judge.
+    A judge run is measured against its input every time, never against a
+    recorded exit. Responses get regenerated and grow new demographic groups
+    under a judge run that already finished, and a `done` written before that
+    growth would retire the run while most of its input sits unjudged. Reading
+    the record keys costs one file load and no model, so there is no reason to
+    trust the flag over the files. It also lets cold starts (no progress.json
+    yet) skip already-judged work.
+
+    A generate run has no equivalent key-coverage test -- its output defines
+    its own input -- so a prior exit-0 with the output still present stays
+    authoritative there. Either task reopens while an audited checkpoint gap
+    remains.
     """
     out = spec.output_path(WORKSPACE)
     if out is None or not out.exists():
         return False
     if checkpoint_repair_pending(spec):
         return False
-    if entry.get("status") == "done":
-        return True
     if spec.task == "judge":
         return judge_output_complete(spec)
-    return False
+    return entry.get("status") == "done"
 
 
 # --------------------------------------------------------------------------- #
