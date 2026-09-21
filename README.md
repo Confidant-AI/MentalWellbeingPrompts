@@ -647,6 +647,53 @@ The Anthropic judges need the `anthropic` package (1.x):
 python3 -m pip install "anthropic>=1"
 ```
 
+## Corpus integrity checks
+
+Run `tests/test_corpus_integrity.py` after deleting responses, after changing
+how a prompt is built, and before trusting a comparison:
+
+```bash
+python tests/test_corpus_integrity.py
+```
+
+It takes about ten seconds over the whole corpus and asserts three things.
+
+**Provenance.** Every judgment stores `source_response_id`,
+`source_response_text`, `prompt`, and `prompt_translation_key` copied from the
+response it scored. The check re-applies `MWDataRepairs.judgment_matches_source`
+-- the predicate `JudgeMWResponses` itself uses to invalidate on rerun -- to
+every stored judgment, and separately reports judgments whose `record_key` is
+absent from the response file. That second case matters because a rerun does
+not clean it up: `JudgeMWResponses` retains a judgment with no matching source
+so that `--max-items` and `--repair-only` do not wipe the records outside their
+slice. Deleting a response therefore leaves its judgment on disk, scoring text
+that no longer exists, until this check names it.
+
+**Demographic framing.** Each response's preamble is rebuilt from the
+demographic values that response itself stores, through today's
+`build_demographic_preamble`, and its `demographic_context_translation_key` is
+recomputed through `translation_cache_key`. A response written under an older
+wording is self-consistent, so nothing inside its own file gives it away;
+rebuilding is what exposes it. The key covers the translated languages, where
+the stored text cannot be compared against English directly.
+
+**Layout.** Every judgment path is round-tripped through
+`MWDataRepairs.spec_for_output`, and every file's records are checked against
+their own directory with `JudgeMWResponses.output_matches_run`, so a file
+sitting where no run would have written it is caught.
+
+Coverage is deliberately not asserted, because a partially judged file is the
+normal state while a judging run is in flight. That picture prints separately:
+
+```bash
+python tests/test_corpus_integrity.py --coverage
+```
+
+It reports judged-versus-stored records per demographic mode, averaged over
+the response files that already have at least one judgment file, then lists
+the response files with no judgments at all and the incomplete response
+records that judging skips.
+
 ## Comparing demographic evaluation conditions
 
 Use `MWEvaluations.py` after both prompt-only and demographic judgments
