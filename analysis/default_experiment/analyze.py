@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import MWContradictions as mwc
+import MWProviderExclusions as mwp
 from MWModelAliases import DEFAULT_RESPONSE_MODELS, DEFAULT_JUDGE_MODEL
 from MWBatchSpec import LANGUAGES
 from MWEvaluations import SCORE_FIELDS, EXPERIMENT_DEMOGRAPHIC_FIELDS
@@ -238,10 +239,26 @@ def load_data(mode):
     expected_n = {f: 221 - len(excluded_samples(f, mode)) for f in FIELDS}
     got_n = summary.groupby('demographic_field').n.agg(lambda s: sorted(set(s)))
     bad = {f: got_n[f] for f in FIELDS if got_n[f] != [expected_n[f]]}
+    # This analysis holds one prompt count per field, shared by every model,
+    # which MWProviderExclusions breaks under its default scope: a model with
+    # a provider failure carries one prompt fewer than the rest. MODELS is the
+    # five local aliases today and none of them has a census row, so the guard
+    # is exact. Point a reader at the right census if that changes.
+    provider_hint = ''
+    if bad:
+        hit = {f: sorted(mwp.excluded_samples(m, f, scope='all'))
+               for f in FIELDS for m in {r[0] for r in mwp.PROVIDER_EXCLUSIONS}
+               if mwp.excluded_samples(m, f, scope='all')}
+        if hit:
+            provider_hint = (
+                f' MWProviderExclusions also removes {hit}; this analysis assumes one '
+                'prompt count per field across models, so run MWEvaluations.py with '
+                '--provider-exclusion-scope all to restore that, or give this script a '
+                'per-model prompt axis.')
     assert not bad, (
         f'Category_Comparison.csv prompt counts {bad} do not match the expected per-field '
         f'counts {expected_n}. Re-run MWEvaluations.py with --contradiction-filter '
-        f'{"keep" if mode == "keep" else "prompt"}.')
+        f'{"keep" if mode == "keep" else "prompt"}.{provider_hint}')
     cat_index = {c:i for i,c in enumerate(cats)}
     baseline = np.full((5,6,221,8), np.nan)
     demo = np.full((5,6,21,221,8), np.nan)

@@ -717,7 +717,7 @@ def parse_args() -> argparse.Namespace:
         choices=list(REASONING_EFFORT_CHOICES),
         help="Reasoning condition for every run in this batch. Active levels "
         "(minimal..xhigh) make generation think visibly and route all outputs "
-        "under .../reasoning-<effort>/; judge runs then read/write the "
+        "under .../reasoning/; judge runs then read/write the "
         "matching reasoning paths (the judge model itself stays as "
         "configured). Default: none (the existing non-reasoning grid).",
     )

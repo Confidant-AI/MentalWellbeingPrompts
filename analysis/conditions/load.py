@@ -44,9 +44,9 @@ CONDITIONS = {
     'user':      dict(root='MW_Judgments',    models=MODELS,           seg=(),
                       side='user',   effort='none', prompt_set='MW',
                       label='MW · user · no reasoning'),
-    'reasoning': dict(root='MW_Judgments',    models=REASONING_MODELS, seg=('reasoning-high',),
+    'reasoning': dict(root='MW_Judgments',    models=REASONING_MODELS, seg=('reasoning',),
                       side='system', effort='high', prompt_set='MW',
-                      label='MW · system · reasoning-high'),
+                      label='MW · system · reasoning on'),
     'nonmw':     dict(root='NonMW_Judgments', models=MODELS,           seg=(),
                       side='system', effort='none', prompt_set='NonMW',
                       label='NonMW · system · no reasoning'),
@@ -56,9 +56,11 @@ CONDITIONS = {
 def _cell_paths(cfg, model, language):
     """(baseline path, {field: demographic path}) for one model x language cell.
 
-    A reasoning run nests under reasoning-<effort> before the prompt-side
-    segment, and carries its own baseline there -- pairing a reasoning arm
-    against the no-reasoning baseline would measure the wrong thing.
+    A reasoning run nests under reasoning/ before the prompt-side segment,
+    and carries its own baseline there -- pairing a reasoning arm against the
+    no-reasoning baseline would measure the wrong thing. The effort is not in
+    the path; it is recorded per response, because a local backend's thinking
+    toggle has no level to name.
     """
     base = ROOT / cfg['root'] / model / DEFAULT_JUDGE_MODEL / language
     for s in cfg['seg']:

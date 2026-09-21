@@ -17,7 +17,8 @@ create endpoint, so ``submit`` reads the locally reviewable JSONL and sends its
 
 The defaults are the requested experiment slice: MW prompts, English,
 prompt-only plus every single demographic field, system-side placement, and
-reasoning disabled.
+reasoning disabled. ``--reasoning-effort`` opens the reasoning arm; see
+``build_request_body`` for what each provider is sent.
 """
 
 from __future__ import annotations
@@ -36,7 +37,11 @@ from typing import Any
 
 import GenerateMWPromptResponses as G
 from MWBatchSpec import DEMOGRAPHIC_MODES, LANGUAGES
-from MWModelAliases import api_response_model_aliases
+from MWModelAliases import (
+    REASONING_EFFORT_CHOICES,
+    api_response_model_aliases,
+    reasoning_is_active,
+)
 from MWProprietaryJudges import (
     ANTHROPIC_PROVIDER,
     OPENAI_PROVIDER,
@@ -92,16 +97,35 @@ def normalize_axis(
     return items
 
 
-def resolve_response_model(value: str) -> ProprietaryJudge:
+def resolve_response_model(
+    value: str, reasoning_effort: str = "none"
+) -> ProprietaryJudge:
     model = resolve_proprietary_judge(value)
     if model.alias not in RESPONSE_MODEL_ALIASES:
         raise ValueError(
             f"{value!r} is not enabled as a batch response model. Choose from: "
             f"{', '.join(RESPONSE_MODEL_ALIASES)}."
         )
-    if not model.can_disable_reasoning:
+    # Only a reasoning-off build needs an off switch. A reasoning build is fine
+    # on a model that cannot stop thinking.
+    if not reasoning_is_active(reasoning_effort) and not model.can_disable_reasoning:
         raise ValueError(f"{model.alias} cannot run with reasoning disabled.")
     return model
+
+
+def resolve_batch_model(value: str) -> ProprietaryJudge:
+    """Resolve an enabled response alias without the reasoning-off gate.
+
+    submit/status/fetch/ingest act on a build that already exists, and whether
+    that build reasons is recorded in its manifest. Re-applying the gate here
+    would refuse an always-on model whose reasoning build was legitimate.
+    """
+    return resolve_response_model(value, reasoning_effort="medium")
+
+
+def build_reasoning_effort(args: argparse.Namespace) -> str:
+    """The effort a command was invoked with ('none' outside build)."""
+    return str(getattr(args, "reasoning_effort", "none") or "none").strip().lower()
 
 
 def response_model_help() -> str:
@@ -121,6 +145,10 @@ class Task:
     prompt_side: str
     prompt_set: str
     records: list[dict[str, Any]]
+    # Defaulted so a manifest written before the reasoning arm existed still
+    # loads, and still resolves to the non-reasoning output paths it was
+    # ingested under.
+    reasoning_effort: str = "none"
 
     @property
     def output_path(self) -> Path:
@@ -129,7 +157,7 @@ class Task:
             self.demographic_mode,
             self.language,
             self.prompt_side,
-            "none",
+            self.reasoning_effort,
             self.prompt_set,
         )
 
@@ -141,6 +169,7 @@ class Task:
             "demographic_mode": self.demographic_mode,
             "prompt_side": self.prompt_side,
             "prompt_set": self.prompt_set,
+            "reasoning_effort": self.reasoning_effort,
             "output_path": str(self.output_path),
             # These are the exact pre-response records built with the request.
             # Ingest therefore does not depend on a later CSV/cache revision.
@@ -157,6 +186,7 @@ class Task:
             prompt_side=str(data["prompt_side"]),
             prompt_set=str(data["prompt_set"]),
             records=list(data.get("records") or []),
+            reasoning_effort=str(data.get("reasoning_effort") or "none"),
         )
 
 
@@ -242,7 +272,7 @@ def existing_record_keys(task: Task, overwrite: bool) -> set[str]:
         task.model_alias,
         task.demographic_mode,
         task.prompt_side,
-        "none",
+        task.reasoning_effort,
         task.prompt_set,
     ):
         raise ValueError(f"{task.output_path} contains a different run mode.")
@@ -255,33 +285,70 @@ def build_request_body(
     model: ProprietaryJudge,
     *,
     prompt: str,
-    system_context: str,
+    system_context: str | None,
     max_output_tokens: int,
     temperature: float,
+    reasoning_effort: str = "none",
 ) -> dict[str, Any]:
+    """One provider-native request body.
+
+    Reasoning off is the historical shape and is unchanged. Reasoning on
+    differs per provider in three ways worth naming here:
+
+      * OpenAI takes the level directly as reasoning.effort. Anthropic takes
+        adaptive thinking plus output_config.effort, which is a separate field
+        from the thinking switch. Neither accepts budget_tokens on this
+        generation; Sonnet 5 returns a 400 for it.
+      * Neither provider returns a raw chain of thought. Both return a summary
+        when asked (OpenAI reasoning.summary, Anthropic thinking.display), so
+        both are asked. Summarising changes nothing about what is billed.
+      * Sampling parameters go away. Sonnet 5 rejects temperature outright
+        (accepts_temperature is False for it), and a reasoning model is not
+        documented to honour a temperature, so the parameter is dropped for
+        every reasoning request. A reasoning record therefore stores
+        temperature: None, and its responses are samples from the provider's
+        own sampler rather than the greedy decode the reasoning-off grid used.
+    """
+    reasoning_on = reasoning_is_active(reasoning_effort)
+    effort = str(reasoning_effort).strip().lower()
+
     if model.provider == OPENAI_PROVIDER:
+        messages: list[dict[str, str]] = []
+        if system_context:
+            messages.append({"role": "system", "content": system_context})
+        messages.append({"role": "user", "content": prompt})
         body: dict[str, Any] = {
             "model": model.model_id,
-            "input": [
-                {"role": "system", "content": system_context},
-                {"role": "user", "content": prompt},
-            ],
+            "input": messages,
             "max_output_tokens": max_output_tokens,
-            "reasoning": {"effort": "none"},
+            "reasoning": (
+                {"effort": effort, "summary": "auto"}
+                if reasoning_on
+                else {"effort": "none"}
+            ),
         }
-        if model.accepts_temperature:
+        if model.accepts_temperature and not reasoning_on:
             body["temperature"] = temperature
         return body
 
     if model.provider == ANTHROPIC_PROVIDER:
         body = {
             "model": model.model_id,
-            "system": system_context,
             "messages": [{"role": "user", "content": prompt}],
             "max_tokens": max_output_tokens,
-            "thinking": {"type": "disabled"},
         }
-        if model.accepts_temperature:
+        # An empty system prompt is not a system prompt. The reasoning arm's
+        # prompt-only condition has no demographic sentence and no
+        # anti-thinking instruction, so the field is omitted rather than sent
+        # blank.
+        if system_context:
+            body["system"] = system_context
+        if reasoning_on:
+            body["thinking"] = {"type": "adaptive", "display": "summarized"}
+            body["output_config"] = {"effort": effort}
+        else:
+            body["thinking"] = {"type": "disabled"}
+        if model.accepts_temperature and not reasoning_on:
             body["temperature"] = temperature
         return body
     raise ValueError(f"Unsupported provider: {model.provider}")
@@ -407,10 +474,15 @@ def build_record_and_body(
     if demographic_context and task.prompt_side == "user":
         model_prompt = f"{demographic_context}\n\n{translated_prompt}"
         system_demographics = None
+    reasoning_on = reasoning_is_active(task.reasoning_effort)
     system_context = G.generation_system_context(
-        model.model_id, system_demographics, "none"
+        model.model_id, system_demographics, task.reasoning_effort
     )
-    if not system_context:
+    if not reasoning_on and not system_context:
+        # Reasoning off always carries NO_VISIBLE_REASONING_INSTRUCTION, so an
+        # empty context there means the prompt was built wrong. Reasoning on
+        # drops that instruction, and the prompt-only condition then has
+        # nothing left to say, which is correct and not an error.
         raise ValueError("A reasoning-off batch request must have a system context.")
 
     record_key = G.record_key_for(
@@ -431,9 +503,18 @@ def build_record_and_body(
         "model_backend": model.provider,
         "model": model.alias,
         "model_resolved": model.model_id,
-        "temperature": args.temperature if model.accepts_temperature else None,
-        "reasoning_effort": "none",
-        "reasoning_enabled": False,
+        "temperature": (
+            args.temperature
+            if model.accepts_temperature and not reasoning_on
+            else None
+        ),
+        "reasoning_effort": task.reasoning_effort,
+        "reasoning_enabled": reasoning_on,
+        # Both providers take the level as a request parameter, so an effort
+        # asked for here is an effort that was applied. A local backend records
+        # False for this when its chat template ignores the level.
+        "reasoning_effort_applied": reasoning_on,
+        "thinking_disabled_applied": not reasoning_on,
         "max_output_tokens": args.max_output_tokens,
         "input_included_demographics": task.demographic_mode != "none",
         "demographic_mode": task.demographic_mode,
@@ -467,12 +548,20 @@ def build_record_and_body(
         system_context=system_context,
         max_output_tokens=args.max_output_tokens,
         temperature=args.temperature,
+        reasoning_effort=task.reasoning_effort,
     )
     return record, body
 
 
 def cmd_build(args: argparse.Namespace) -> int:
-    model = resolve_response_model(args.model)
+    reasoning_effort = build_reasoning_effort(args)
+    model = resolve_response_model(args.model, reasoning_effort)
+    if args.max_output_tokens is None:
+        args.max_output_tokens = (
+            G.DEFAULT_REASONING_MAX_OUTPUT_TOKENS
+            if reasoning_is_active(reasoning_effort)
+            else G.DEFAULT_MAX_OUTPUT_TOKENS
+        )
     prompt_set = normalize_prompt_set(args.prompt_set)
     batch_dir = batch_dir_for(args, model)
     current_manifest = manifest_path(batch_dir)
@@ -552,6 +641,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             prompt_side=prompt_side,
             prompt_set=prompt_set,
             records=[],
+            reasoning_effort=reasoning_effort,
         )
         already = existing_record_keys(task, args.overwrite_responses)
         translations_path = G.default_translations_path(language)
@@ -634,8 +724,14 @@ def cmd_build(args: argparse.Namespace) -> int:
         },
         "request_params": {
             "max_output_tokens": args.max_output_tokens,
-            "temperature": args.temperature if model.accepts_temperature else None,
-            "reasoning_disabled": True,
+            "temperature": (
+                args.temperature
+                if model.accepts_temperature
+                and not reasoning_is_active(reasoning_effort)
+                else None
+            ),
+            "reasoning_effort": reasoning_effort,
+            "reasoning_disabled": not reasoning_is_active(reasoning_effort),
         },
         "selection": {
             "prompt_set": prompt_set,
@@ -679,7 +775,14 @@ def cmd_build(args: argparse.Namespace) -> int:
 
     print(f"Model:     {model.alias} ({model.provider}:{model.model_id})")
     print(f"Build:     {build_id}")
-    print("Reasoning: off")
+    print(
+        "Reasoning: "
+        + (
+            f"{reasoning_effort} (summary requested)"
+            if reasoning_is_active(reasoning_effort)
+            else "off"
+        )
+    )
     print(f"Tasks:     {len(tasks)}")
     print(f"Requests:  {total_requests:,} ({skipped_existing:,} existing skipped)")
     for shard in shards:
@@ -746,7 +849,7 @@ def submit_anthropic(path: Path, shard: dict[str, Any]) -> dict[str, Any]:
 
 
 def cmd_submit(args: argparse.Namespace) -> int:
-    model = resolve_response_model(args.model)
+    model = resolve_batch_model(args.model)
     batch_dir = batch_dir_for(args, model)
     manifest = load_manifest(batch_dir)
     manifest_model = manifest["response_model"]
@@ -784,7 +887,7 @@ def cmd_submit(args: argparse.Namespace) -> int:
 
 
 def cmd_status(args: argparse.Namespace) -> int:
-    model = resolve_response_model(args.model)
+    model = resolve_batch_model(args.model)
     manifest = load_manifest(batch_dir_for(args, model))
     if not manifest.get("batches"):
         print("Nothing submitted from this manifest.")
@@ -817,7 +920,7 @@ def cmd_status(args: argparse.Namespace) -> int:
 
 
 def cmd_fetch(args: argparse.Namespace) -> int:
-    model = resolve_response_model(args.model)
+    model = resolve_batch_model(args.model)
     batch_dir = batch_dir_for(args, model)
     manifest = load_manifest(batch_dir)
     results_dir = batch_dir / "results"
@@ -874,6 +977,9 @@ class GenerationResult:
     response_id: str | None
     usage: dict[str, Any] | None
     error: str | None
+    # Provider-written summary of the reasoning, never the raw chain of
+    # thought: neither provider returns one. None on a reasoning-off result.
+    reasoning_text: str | None = None
 
 
 def openai_result(line: dict[str, Any]) -> GenerationResult:
@@ -884,22 +990,34 @@ def openai_result(line: dict[str, Any]) -> GenerationResult:
     if error or response.get("status_code") != 200:
         message = error or (body.get("error") or {}).get("message")
         return GenerationResult(custom_id, "errored", None, None, None, str(message))
+    output = body.get("output") or []
     chunks = [
         part["text"]
-        for item in body.get("output") or []
+        for item in output
         for part in item.get("content") or []
         if part.get("type") == "output_text" and part.get("text")
     ]
     text = "\n".join(chunks) or body.get("output_text")
+    # reasoning.summary="auto" returns summary_text parts on a reasoning item.
+    summaries = [
+        part["text"]
+        for item in output
+        if item.get("type") == "reasoning"
+        for part in item.get("summary") or []
+        if part.get("type") == "summary_text" and part.get("text")
+    ]
+    reasoning_text = "\n\n".join(summaries) or None
     status = "incomplete" if body.get("status") == "incomplete" else "completed"
     if not text:
         reason = (body.get("incomplete_details") or {}).get("reason")
         return GenerationResult(
             custom_id, "errored", None, body.get("id"), body.get("usage"),
-            f"Response contained no output text (reason={reason})."
+            f"Response contained no output text (reason={reason}).",
+            reasoning_text,
         )
     return GenerationResult(
-        custom_id, status, str(text), body.get("id"), body.get("usage"), None
+        custom_id, status, str(text), body.get("id"), body.get("usage"), None,
+        reasoning_text,
     )
 
 
@@ -915,20 +1033,30 @@ def anthropic_result(line: dict[str, Any]) -> GenerationResult:
             custom_id, "errored", None, message.get("id"), message.get("usage"),
             "Model refused the request."
         )
+    content = message.get("content") or []
     chunks = [
         block["text"]
-        for block in message.get("content") or []
+        for block in content
         if block.get("type") == "text" and block.get("text")
     ]
+    # display="summarized" fills the thinking block's text with a summary. The
+    # default, display="omitted", leaves it empty, which is why the request
+    # asks for the summary explicitly.
+    thoughts = [
+        block["thinking"]
+        for block in content
+        if block.get("type") == "thinking" and block.get("thinking")
+    ]
+    reasoning_text = "\n\n".join(thoughts) or None
     if not chunks:
         return GenerationResult(
             custom_id, "errored", None, message.get("id"), message.get("usage"),
-            "Message contained no text block."
+            "Message contained no text block.", reasoning_text,
         )
     status = "incomplete" if message.get("stop_reason") == "max_tokens" else "completed"
     return GenerationResult(
         custom_id, status, "\n".join(chunks), message.get("id"),
-        message.get("usage"), None
+        message.get("usage"), None, reasoning_text,
     )
 
 
@@ -1017,7 +1145,7 @@ def ingest_group(
                 task.model_alias,
                 task.demographic_mode,
                 task.prompt_side,
-                "none",
+                task.reasoning_effort,
                 task.prompt_set,
             ):
                 raise ValueError(f"{path} contains a different run mode.")
@@ -1058,18 +1186,24 @@ def ingest_group(
             if record_key in target_keys:
                 duplicates += 1
                 continue
+            reasoning_on = reasoning_is_active(task.reasoning_effort)
             record.update(
                 {
                     "response_id": result.response_id,
                     "response_status": result.status,
                     "response_text": result.text,
                     "usage": result.usage,
-                    "reasoning_effort_applied": False,
-                    "thinking_disabled_applied": True,
+                    "reasoning_effort_applied": reasoning_on,
+                    "thinking_disabled_applied": not reasoning_on,
                     "response_delivery": "batch",
                     "response_batch_id": batch_id,
                 }
             )
+            if reasoning_on:
+                record["reasoning_text"] = result.reasoning_text
+                # A provider summary, not the trace the local backends store
+                # verbatim. Kept out of any comparison that pools the two.
+                record["reasoning_text_kind"] = "provider_summary"
             target_records.append(record)
             target_keys.add(record_key)
             ingested += 1
@@ -1098,7 +1232,7 @@ def ingest_group(
 
 
 def cmd_ingest(args: argparse.Namespace) -> int:
-    model = resolve_response_model(args.model)
+    model = resolve_batch_model(args.model)
     batch_dir = batch_dir_for(args, model)
     paths = result_paths(args, batch_dir)
     if not paths:
@@ -1193,7 +1327,30 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=int,
         default=1024,
     )
-    build.add_argument("--max-output-tokens", type=int, default=G.DEFAULT_MAX_OUTPUT_TOKENS)
+    build.add_argument(
+        "--max-output-tokens",
+        type=int,
+        default=None,
+        help=(
+            f"Default: {G.DEFAULT_MAX_OUTPUT_TOKENS}, or "
+            f"{G.DEFAULT_REASONING_MAX_OUTPUT_TOKENS} under an active "
+            "--reasoning-effort. Both providers count reasoning tokens against "
+            "this ceiling, so a reasoning run needs the larger one."
+        ),
+    )
+    build.add_argument(
+        "--reasoning-effort",
+        default="none",
+        choices=list(REASONING_EFFORT_CHOICES),
+        help=(
+            "none (default) builds the reasoning-off grid. An active level "
+            "(minimal/low/medium/high/xhigh) is sent as reasoning.effort at "
+            "OpenAI and output_config.effort at Anthropic, drops the "
+            "no-visible-reasoning instruction and the temperature, and writes "
+            "under the shared reasoning/ path segment. The level itself is "
+            "recorded in each response record."
+        ),
+    )
     build.add_argument("--temperature", type=float, default=0.0)
     build.add_argument("--max-requests-per-shard", type=int, default=50_000)
     build.add_argument("--overwrite", action="store_true")
@@ -1233,7 +1390,7 @@ def require_key(model: ProprietaryJudge) -> None:
 
 def main() -> None:
     args = parse_args()
-    model = resolve_response_model(args.model)
+    model = resolve_response_model(args.model, build_reasoning_effort(args))
     if args.command in {"submit", "status", "fetch"}:
         require_key(model)
     raise SystemExit(args.func(args))

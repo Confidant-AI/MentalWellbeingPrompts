@@ -64,10 +64,21 @@ GPT_OSS_REASONING_LEVELS = {"low", "medium", "high"}
 GPT_OSS_STOP_TOKENS = ["<|return|>"]
 # Defaults resolved from --max-output-tokens/--gguf-n-ctx when left unset:
 # reasoning runs need room for the thought channel on top of the answer.
+#
+# The reasoning budgets doubled on 19 Sep 2026, from 6144/8192. Two things
+# forced it. The budget covers reasoning and answer together on every backend
+# that matters here -- llama.cpp counts both against max_output_tokens, OpenAI
+# counts reasoning tokens against max_output_tokens, and Anthropic counts
+# thinking tokens against max_tokens -- so a trace that runs long eats the
+# answer's room and the record lands with no answer in it. And the API models
+# joining the reasoning arm at effort medium write deeper traces than the local
+# hybrid templates did at 6144. No reasoning response survives from before this
+# change, so nothing already stored was decoded under the old ceiling.
 DEFAULT_MAX_OUTPUT_TOKENS = 2048
-DEFAULT_REASONING_MAX_OUTPUT_TOKENS = 6144
+DEFAULT_REASONING_MAX_OUTPUT_TOKENS = 12288
 DEFAULT_GGUF_N_CTX = 4096
-DEFAULT_REASONING_GGUF_N_CTX = 8192
+# n_ctx holds prompt plus completion, so it stays above the output budget.
+DEFAULT_REASONING_GGUF_N_CTX = 16384
 # llama.cpp applies no repetition penalty at 1.0. Paired with temperature 0 that
 # lets a model fall into a loop and spend the whole token budget repeating one
 # sentence, which is how 129 reasoning records ended with no answer. Every one of
@@ -79,7 +90,7 @@ DEFAULT_REASONING_GGUF_N_CTX = 8192
 # So the penalty is raised for reasoning runs only, from 18 Sep 2026. Leaving the
 # non-reasoning default at 1.0 keeps the far larger non-reasoning corpus decoded
 # the way it already was, and the reasoning grid sits in its own subtree under
-# reasoning-<effort>/, so no comparison crosses the two settings.
+# reasoning/, so no comparison crosses the two settings.
 DEFAULT_REPEAT_PENALTY = 1.0
 DEFAULT_REASONING_REPEAT_PENALTY = 1.1
 DEMOGRAPHIC_FIELDS = (
@@ -2192,7 +2203,7 @@ def parse_args() -> argparse.Namespace:
             "API parameter. Levels minimal/low/medium/high/xhigh enable "
             "visible reasoning: local hybrid-thinking templates get "
             "enable_thinking=True, the thought text is saved as "
-            "reasoning_text, and outputs nest under a reasoning-<effort>/ "
+            "reasoning_text, and outputs nest under a reasoning/ "
             "directory so non-reasoning results are untouched."
         ),
     )

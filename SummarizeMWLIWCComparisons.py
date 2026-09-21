@@ -68,9 +68,11 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+
 from scipy import stats
 
 from MWLIWCDictionaries import FEATURE_GROUP_ORDER, feature_group
+from MWModelAliases import is_reasoning_dir
 
 
 COMPARISON_ROOT = Path("MW_LIWC_Evaluation_Comparisons")
@@ -90,7 +92,7 @@ def discover_comparisons(
 ) -> list[tuple[dict[str, str], Path]]:
     """Find every Category_Comparison.csv matching the requested condition.
 
-    Path shape: <model>/<language>/[reasoning-<effort>/]<side>/<mode>/<set>/.
+    Path shape: <model>/<language>/[reasoning/]<side>/<mode>/<set>/.
     """
     found: list[tuple[dict[str, str], Path]] = []
     if not root.exists():
@@ -104,7 +106,7 @@ def discover_comparisons(
             reasoning_dir = None
         else:
             model, language, reasoning_dir, side, mode, fset, _ = parts
-            if not reasoning_dir.startswith("reasoning-"):
+            if not is_reasoning_dir(reasoning_dir):
                 continue
         if side != prompt_side or fset != feature_set:
             continue
@@ -886,7 +888,7 @@ def parse_args() -> argparse.Namespace:
         "--reasoning",
         default=None,
         help=(
-            "Reasoning condition directory (e.g. reasoning-high). Omit for the "
+            "Reasoning condition directory (\"reasoning\"). Omit for the "
             "non-reasoning condition, which is the one with a full model grid."
         ),
     )

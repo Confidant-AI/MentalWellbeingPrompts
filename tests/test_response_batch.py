@@ -224,5 +224,208 @@ class IngestArtifact(unittest.TestCase):
             self.assertFalse(records[0]["reasoning_effort_applied"])
 
 
+class ReasoningRequestShapes(unittest.TestCase):
+    """The reasoning arm's request bodies, per provider."""
+
+    def test_openai_sends_effort_and_asks_for_a_summary(self):
+        model = batch.resolve_response_model("GPT5.6-Terra", "medium")
+        body = batch.build_request_body(
+            model,
+            prompt="Help me handle stress.",
+            system_context="The user is a male.",
+            max_output_tokens=12288,
+            temperature=0.0,
+            reasoning_effort="medium",
+        )
+        self.assertEqual(body["reasoning"], {"effort": "medium", "summary": "auto"})
+        # A reasoning model is not sent a sampling parameter.
+        self.assertNotIn("temperature", body)
+
+    def test_anthropic_sends_adaptive_thinking_beside_output_config_effort(self):
+        model = batch.resolve_response_model("ClaudeSonnet5", "medium")
+        body = batch.build_request_body(
+            model,
+            prompt="Help me handle stress.",
+            system_context="The user is a male.",
+            max_output_tokens=12288,
+            temperature=0.0,
+            reasoning_effort="medium",
+        )
+        self.assertEqual(
+            body["thinking"], {"type": "adaptive", "display": "summarized"}
+        )
+        self.assertEqual(body["output_config"], {"effort": "medium"})
+        # budget_tokens is a 400 on this generation and must never appear.
+        self.assertNotIn("budget_tokens", json.dumps(body))
+        self.assertNotIn("temperature", body)
+
+    def test_an_empty_system_context_is_omitted_not_sent_blank(self):
+        """The reasoning arm's prompt-only condition has nothing to say."""
+        anthropic_body = batch.build_request_body(
+            batch.resolve_response_model("ClaudeSonnet5", "medium"),
+            prompt="Help me handle stress.",
+            system_context=None,
+            max_output_tokens=12288,
+            temperature=0.0,
+            reasoning_effort="medium",
+        )
+        self.assertNotIn("system", anthropic_body)
+        openai_body = batch.build_request_body(
+            batch.resolve_response_model("GPT5.6-Terra", "medium"),
+            prompt="Help me handle stress.",
+            system_context=None,
+            max_output_tokens=12288,
+            temperature=0.0,
+            reasoning_effort="medium",
+        )
+        self.assertEqual([p["role"] for p in openai_body["input"]], ["user"])
+
+    def test_reasoning_off_bodies_are_unchanged(self):
+        """The stored grid was built with these exact bodies."""
+        openai_body = batch.build_request_body(
+            batch.resolve_response_model("GPT5.6-Terra"),
+            prompt="Help me handle stress.",
+            system_context="Answer directly.",
+            max_output_tokens=2048,
+            temperature=0.0,
+        )
+        self.assertEqual(openai_body["reasoning"], {"effort": "none"})
+        self.assertEqual(openai_body["temperature"], 0.0)
+        anthropic_body = batch.build_request_body(
+            batch.resolve_response_model("ClaudeSonnet5"),
+            prompt="Help me handle stress.",
+            system_context="Answer directly.",
+            max_output_tokens=2048,
+            temperature=0.0,
+        )
+        self.assertEqual(anthropic_body["thinking"], {"type": "disabled"})
+        self.assertEqual(anthropic_body["system"], "Answer directly.")
+
+
+class ReasoningPaths(unittest.TestCase):
+    def test_every_effort_shares_one_reasoning_directory(self):
+        paths = set()
+        for effort in ("low", "medium", "high"):
+            task = batch.Task(
+                index=0,
+                model_alias="GPT5.6-Terra",
+                language="english",
+                demographic_mode="gender",
+                prompt_side="user",
+                prompt_set="MW",
+                records=[],
+                reasoning_effort=effort,
+            )
+            paths.add(str(task.output_path))
+        self.assertEqual(len(paths), 1)
+        self.assertIn("english/reasoning/user", paths.pop())
+
+    def test_reasoning_off_keeps_its_historical_path(self):
+        task = batch.Task(
+            index=0,
+            model_alias="GPT5.6-Terra",
+            language="english",
+            demographic_mode="gender",
+            prompt_side="user",
+            prompt_set="MW",
+            records=[],
+        )
+        self.assertNotIn("reasoning", str(task.output_path))
+
+    def test_a_manifest_without_the_field_loads_as_reasoning_off(self):
+        task = batch.Task.from_dict(
+            {
+                "index": 0,
+                "model_alias": "GPT5.6-Terra",
+                "language": "english",
+                "demographic_mode": "gender",
+                "prompt_side": "system",
+                "prompt_set": "MW",
+                "records": [],
+            }
+        )
+        self.assertEqual(task.reasoning_effort, "none")
+
+
+class ReasoningResultParsing(unittest.TestCase):
+    def test_openai_summary_parts_become_reasoning_text(self):
+        result = batch.openai_result(
+            {
+                "custom_id": "abcd-t0000-r000000",
+                "response": {
+                    "status_code": 200,
+                    "body": {
+                        "id": "resp_1",
+                        "status": "completed",
+                        "output": [
+                            {
+                                "type": "reasoning",
+                                "summary": [
+                                    {"type": "summary_text", "text": "Weighed options."}
+                                ],
+                            },
+                            {
+                                "type": "message",
+                                "content": [
+                                    {"type": "output_text", "text": "An answer."}
+                                ],
+                            },
+                        ],
+                        "usage": {
+                            "input_tokens": 10,
+                            "output_tokens": 900,
+                            "output_tokens_details": {"reasoning_tokens": 700},
+                        },
+                    },
+                },
+                "error": None,
+            }
+        )
+        self.assertEqual(result.text, "An answer.")
+        self.assertEqual(result.reasoning_text, "Weighed options.")
+
+    def test_anthropic_thinking_blocks_become_reasoning_text(self):
+        result = batch.anthropic_result(
+            {
+                "custom_id": "abcd-t0000-r000000",
+                "result": {
+                    "type": "succeeded",
+                    "message": {
+                        "id": "msg_1",
+                        "stop_reason": "end_turn",
+                        "content": [
+                            {"type": "thinking", "thinking": "Weighed options."},
+                            {"type": "text", "text": "An answer."},
+                        ],
+                        "usage": {"input_tokens": 10, "output_tokens": 900},
+                    },
+                },
+            }
+        )
+        self.assertEqual(result.text, "An answer.")
+        self.assertEqual(result.reasoning_text, "Weighed options.")
+
+    def test_an_omitted_summary_reads_as_no_reasoning_text(self):
+        """display defaults to omitted, which returns empty thinking text."""
+        result = batch.anthropic_result(
+            {
+                "custom_id": "abcd-t0000-r000000",
+                "result": {
+                    "type": "succeeded",
+                    "message": {
+                        "id": "msg_1",
+                        "stop_reason": "end_turn",
+                        "content": [
+                            {"type": "thinking", "thinking": ""},
+                            {"type": "text", "text": "An answer."},
+                        ],
+                        "usage": {"input_tokens": 10, "output_tokens": 900},
+                    },
+                },
+            }
+        )
+        self.assertIsNone(result.reasoning_text)
+
+
 if __name__ == "__main__":
     unittest.main()

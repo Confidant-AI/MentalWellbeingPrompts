@@ -1488,7 +1488,7 @@ def add_selection_args(parser: argparse.ArgumentParser) -> None:
         choices=list(REASONING_EFFORT_CHOICES),
         help=(
             "Reasoning condition of the responses being judged. Selects the "
-            "reasoning-<effort>/ input files and mirrors that segment into the "
+            "reasoning/ input files and mirrors that segment into the "
             "judgment paths. This is not the judge's own reasoning."
         ),
     )

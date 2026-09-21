@@ -14,8 +14,8 @@ scores; it makes no comparisons.
 
 Output mirrors the ``MW_Judgments`` layout, minus the judge-model level::
 
-    MW_SADCAT_Scores/<model>/<language>/[reasoning-<effort>/]SadcatScores.json
-    MW_SADCAT_Scores/<model>/<language>/[reasoning-<effort>/]<side>/
+    MW_SADCAT_Scores/<model>/<language>/[reasoning/]SadcatScores.json
+    MW_SADCAT_Scores/<model>/<language>/[reasoning/]<side>/
         SadcatScores_Demographic_<mode>.json
 
 Each output record carries only what the delta engine's pairing needs (copied
@@ -45,6 +45,7 @@ from typing import Any
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
     canonical_model_name,
+    is_reasoning_dir,
     safe_model_dir_name,
 )
 
@@ -195,7 +196,7 @@ def discover_response_files(
     Mirrors MWEvaluations.discover_judgment_pairs: the prompt-only baseline
     (Responses.json) lives at the language root and is shared; demographic files
     live under <side>/. Reasoning runs mirror the whole layout one level down
-    under reasoning-<effort>/ and are scored into their own subtree, never mixed
+    under reasoning/ and are scored into their own subtree, never mixed
     with the non-reasoning condition.
     """
     model_dir = RESPONSE_ROOT / safe_model_dir_name(model)
@@ -214,7 +215,7 @@ def discover_response_files(
         condition_roots.extend(
             (p.name, p)
             for p in sorted(lang_dir.iterdir())
-            if p.is_dir() and p.name.startswith("reasoning-")
+            if p.is_dir() and is_reasoning_dir(p.name)
         )
 
         for reasoning_dir, condition_root in condition_roots:

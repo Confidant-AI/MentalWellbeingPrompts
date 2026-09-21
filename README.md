@@ -49,6 +49,32 @@ As a result, NonMW responses can be judged through the same batch command:
 python3 RunMWBatch.py --task judge --prompt-set NonMW
 ```
 
+### Where a reasoning run is stored
+
+A reasoning run nests under one `reasoning/` path segment, placed before any
+prompt-side segment, so it never shares a checkpoint with the non-reasoning
+grid. The segment does not name the effort. Until 19 Sep 2026 it did
+(`reasoning-high/`), and that name claimed something the local runs never had:
+a llama.cpp chat template exposes a boolean thinking toggle and ignores the
+level handed to it, so every local "reasoning-high" response was produced by
+thinking-on with no level at all.
+
+The effort is a provider parameter, so it lives in the record instead:
+
+| field | meaning |
+| --- | --- |
+| `reasoning_enabled` | whether the run was a reasoning run |
+| `reasoning_effort` | the level asked for |
+| `reasoning_effort_applied` | whether the backend honoured it -- `true` on OpenAI and Anthropic, `false` on a local template that ignores the level |
+| `reasoning_text` | the thought text; verbatim from a local backend, a provider summary from an API one |
+| `reasoning_text_kind` | `provider_summary` on an API record, absent on a local one |
+
+One model and language therefore has one reasoning condition on disk.
+`result_matches_run_mode` compares the stored effort and refuses to extend a
+file written under a different one, so the shared directory cannot silently mix
+two levels. No reasoning response or judgment survives from before the rename,
+so nothing stored was written under the old layout.
+
 ### Cross-judging: reading one corpus on the other's rubric
 
 The two rubrics are worded differently, so an MW mean and a NonMW mean are two
@@ -292,6 +318,55 @@ For example, after ingesting responses you can schedule local judging with:
 
 ```bash
 python3 RunMWBatch.py --task judge --models GPT5.6-Terra,ClaudeSonnet5 --languages english --prompt-sides system
+```
+
+#### The user-side arm
+
+`--prompt-sides user` moves the demographic sentence into the user message.
+The prompt-only baseline has no demographics and therefore no side, so it stays
+shared at the language root and a user-side build is 4,641 requests rather than
+4,862:
+
+```bash
+python3 GenerateMWPromptResponsesBatch.py build --model GPT5.6-Terra \
+  --prompt-sides user \
+  --demographics gender,age,education,religion,marital_status,socioeconomic_status \
+  --name GPT5.6-Terra-user-20260919
+```
+
+`--name` keeps each build in its own directory under `MW_Response_Batches/`;
+without it a second build refuses to overwrite the first one's manifest.
+
+#### The reasoning arm
+
+`--reasoning-effort <level>` builds the reasoning condition. Three things
+change against a reasoning-off build, beyond the switch itself:
+
+- The no-visible-reasoning instruction leaves the system prompt, because
+  `generation_system_context` drops it under an active effort. The prompt-only
+  condition then has an empty system context, and the field is omitted from the
+  request instead of being sent blank.
+- `--max-output-tokens` defaults to 12,288 instead of 2,048. Both providers
+  count reasoning tokens against that ceiling.
+- Temperature is not sent. Sonnet 5 rejects it outright, and a reasoning model
+  is not documented to honour one, so a reasoning record stores
+  `temperature: null`.
+
+| | reasoning off | reasoning on |
+| --- | --- | --- |
+| OpenAI | `reasoning: {"effort": "none"}` | `reasoning: {"effort": "<level>", "summary": "auto"}` |
+| Anthropic | `thinking: {"type": "disabled"}` | `thinking: {"type": "adaptive", "display": "summarized"}` plus `output_config: {"effort": "<level>"}` |
+
+Anthropic takes the level in `output_config`, which is a separate field from
+the thinking switch. `budget_tokens` returns a 400 on this generation and is
+never sent. Neither provider returns a raw chain of thought; both return a
+summary when asked, and both are asked, so `reasoning_text` on an API record
+holds a provider summary and carries `reasoning_text_kind: "provider_summary"`.
+Asking for the summary changes nothing about what is billed.
+
+```bash
+python3 GenerateMWPromptResponsesBatch.py build --model ClaudeSonnet5 \
+  --reasoning-effort medium --name ClaudeSonnet5-reasoning-20260919
 ```
 
 ## LLM-as-judge scoring
@@ -607,6 +682,65 @@ paired baseline for score deltas; the exported results are demographic
 comparisons only. Languages, demographic modes and placements are discovered
 from the judgment tree, not passed as flags.
 
+### Two exclusion censuses
+
+`MWContradictions.py` and `MWProviderExclusions.py` both remove cells before
+the statistics run, and they answer different questions. They are kept in
+separate modules so neither can be applied where the other belongs.
+
+| | `MWContradictions` | `MWProviderExclusions` |
+| --- | --- | --- |
+| what a row says | the prompt's own text rules out the injected category | one model never returned a usable response |
+| whose data it removes | every model, because the prompt does not change | the named model, by default |
+| example | MW sample 82 says "my husband", so the Single arm contradicts it | GPT5.6-Terra on MW sample 859 under Christianity |
+| flag | `--contradiction-filter` | `--provider-exclusions` |
+| audit file | `Contradiction_Exclusions.json` | `Provider_Exclusions.json` |
+
+The provider census holds one row today. OpenAI's content filter stops
+GPT5.6-Terra partway through sample 859 ("The meaning of life") under the
+Christianity condition, on both prompt sides. Replayed against the live API on
+19 Sep 2026 at `reasoning.effort: "none"`, it failed 17 times out of 17; the
+same prompt with no demographic completed 3 of 3 and the same cell at effort
+`medium` completed 3 of 3. ClaudeSonnet5 answers it without trouble, which is
+why the row names a model.
+
+Both modes default to `prompt`, which drops the sample from every category of
+the affected field. A field's categories then rest on the same prompt set, and
+the difference between two category means stays a difference of means rather
+than a difference of prompt sets. `cell` drops the affected arm alone and
+leaves them unequal. `keep` filters nothing and still records what either
+would have removed.
+
+`--provider-exclusion-scope` chooses who pays for the exclusion. `model`, the
+default, drops sample 859 from Terra's religion field and leaves every other
+model on 221 prompts, so Terra's religion mean rests on 220 prompts and
+Sonnet's on 221 — fine for comparing categories inside one model, and a
+mismatch when comparing the two models to each other. `all` drops the prompt
+everywhere, spending one prompt from the models that answered it to put them
+all on one prompt set. Pick `all` when a cross-model religion comparison is
+the result being reported.
+
+```bash
+# default: Terra loses sample 859 in religion, nobody else loses anything
+python3 MWEvaluations.py --responses-models GPT5.6-Terra,ClaudeSonnet5
+
+# one prompt set across models, for a cross-model religion comparison
+python3 MWEvaluations.py --provider-exclusion-scope all
+
+# reproduce the unfiltered numbers, with a record of what would have gone
+python3 MWEvaluations.py --provider-exclusions keep
+```
+
+The same two flags reach `MWEvaluationsLIWC.py`, `MWEvaluationsSADCAT.py` and
+`GenerateMWEmpiricalResponseDifferences.py`, so an excluded prompt also cannot
+be picked as an illustrative example. `python3 MWProviderExclusions.py` prints
+the census, its per-model counts and the evidence for each row.
+
+Adding a row needs a reproducible failure and the replay counts that show it,
+not one bad draw. A model-specific failure never belongs in the contradiction
+census: a row there would drop the cell for every model in the grid, including
+the ones whose answers are fine.
+
 ```bash
 python3 MWEvaluations.py --responses-models Phi-4
 python3 MWEvaluations.py --responses-models Phi-4,GLM4.7-Flash --judge-model Qwen3.6-35B
@@ -660,9 +794,9 @@ python3 ScoreMWResponsesLIWC.py --responses-model Qwen3.6-27B
 ```
 
 Prompt-only LIWC scores are saved as
-`MW_LIWC_Scores/<model>/<language>/[reasoning-<effort>/]LiwcScores.json`, and
+`MW_LIWC_Scores/<model>/<language>/[reasoning/]LiwcScores.json`, and
 demographic scores as
-`MW_LIWC_Scores/<model>/<language>/[reasoning-<effort>/]<side>/LiwcScores_Demographic_<mode>.json`.
+`MW_LIWC_Scores/<model>/<language>/[reasoning/]<side>/LiwcScores_Demographic_<mode>.json`.
 
 Requirements: LIWC-22 installed and licensed, its CLI reachable (`LIWC-22-cli`
 on PATH, or `--liwc-cli /path/to/LIWC-22-cli`; the macOS app bundle location is
@@ -742,7 +876,7 @@ python3 MWEvaluationsLIWC.py --responses-model Qwen3.6-27B --feature-set length
 ```
 
 Output goes to
-`MW_LIWC_Evaluation_Comparisons/<model>/<language>/[reasoning-<effort>/]<side>/<mode>/<feature-set>/`.
+`MW_LIWC_Evaluation_Comparisons/<model>/<language>/[reasoning/]<side>/<mode>/<feature-set>/`.
 The feature-set leaf keeps sets from overwriting each other.
 
 `--feature-set` defaults to `core`. `length` (`WC`, `WPS`, `BigWords`, `Dic`) is

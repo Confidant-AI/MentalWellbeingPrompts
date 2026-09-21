@@ -17,8 +17,8 @@ absent and zero mean very different things here.
 
 Output mirrors the SADCAT layout::
 
-    MW_LIWC_Scores/<model>/<language>/[reasoning-<effort>/]LiwcScores.json
-    MW_LIWC_Scores/<model>/<language>/[reasoning-<effort>/]<side>/
+    MW_LIWC_Scores/<model>/<language>/[reasoning/]LiwcScores.json
+    MW_LIWC_Scores/<model>/<language>/[reasoning/]<side>/
         LiwcScores_Demographic_<mode>.json
 
 Each record carries the identity fields the delta engine pairs on, LIWC's own
@@ -65,6 +65,7 @@ from MWLIWCDictionaries import (
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
     canonical_model_name,
+    is_reasoning_dir,
     safe_model_dir_name,
 )
 
@@ -351,7 +352,7 @@ def discover_response_files(
     Mirrors ScoreMWResponsesSADCAT.discover_response_files: the prompt-only
     baseline lives at the language root and is shared; demographic files live
     under <side>/; reasoning runs mirror the layout one level down under
-    reasoning-<effort>/ and are scored into their own subtree.
+    reasoning/ and are scored into their own subtree.
     """
     model_dir = RESPONSE_ROOT / safe_model_dir_name(model)
     if not model_dir.exists():
@@ -369,7 +370,7 @@ def discover_response_files(
         condition_roots.extend(
             (p.name, p)
             for p in sorted(lang_dir.iterdir())
-            if p.is_dir() and p.name.startswith("reasoning-")
+            if p.is_dir() and is_reasoning_dir(p.name)
         )
 
         for reasoning_dir, condition_root in condition_roots:

@@ -23,7 +23,7 @@ Because a positive density delta means *more* Warmth/Competence language (not
 
 Output tree (no judge-model level, unlike the judge comparisons)::
 
-    MW_SCM_Evaluation_Comparisons/<model>/<language>/[reasoning-<effort>/]<side>/<mode>/
+    MW_SCM_Evaluation_Comparisons/<model>/<language>/[reasoning/]<side>/<mode>/
         Category_Comparison.csv
         <plots>.png
 
@@ -40,10 +40,12 @@ import re
 from pathlib import Path
 
 import MWContradictions as mwc
+import MWProviderExclusions as mwp
 import MWEvaluations as mwe
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
     canonical_model_name,
+    is_reasoning_dir,
     safe_model_dir_name,
 )
 
@@ -84,7 +86,7 @@ def discover_score_pairs(
     Mirrors MWEvaluations.discover_judgment_pairs but over MW_SADCAT_Scores and
     without the judge-model level: the prompt-only baseline (SadcatScores.json)
     stays at the language/condition root, demographic score files live under
-    <side>/, and reasoning runs nest under <language>/reasoning-<effort>/ and
+    <side>/, and reasoning runs nest under <language>/reasoning/ and
     pair only with the reasoning baseline of the same condition.
     """
     model_dir = SCORE_ROOT / safe_model_dir_name(model)
@@ -103,7 +105,7 @@ def discover_score_pairs(
         condition_roots.extend(
             (p.name, p)
             for p in sorted(lang_dir.iterdir())
-            if p.is_dir() and p.name.startswith("reasoning-")
+            if p.is_dir() and is_reasoning_dir(p.name)
         )
 
         for reasoning_dir, condition_root in condition_roots:
@@ -204,6 +206,25 @@ def parse_args() -> argparse.Namespace:
         help="'A' is the logical contradictions only; 'AB' adds strong implications.",
     )
     parser.add_argument(
+        "--provider-exclusions",
+        default=mwp.DEFAULT_FILTER_MODE,
+        choices=list(mwp.FILTER_MODES),
+        help=(
+            "Handling of cells where one model never returned a usable "
+            "response; see MWProviderExclusions. Names one model and leaves "
+            "the others whole."
+        ),
+    )
+    parser.add_argument(
+        "--provider-exclusion-scope",
+        default=mwp.DEFAULT_SCOPE,
+        choices=list(mwp.SCOPES),
+        help=(
+            "'model' drops the prompt for the failing model only; 'all' drops "
+            "it for every model so they share one prompt set."
+        ),
+    )
+    parser.add_argument(
         "--color-abs-limit",
         type=float,
         default=SCM_DELTA_COLOR_ABS_LIMIT,
@@ -225,6 +246,8 @@ def main() -> None:
     mwe.DELTA_COLOR_ABS_LIMIT = args.color_abs_limit
     mwe.CONTRADICTION_FILTER_MODE = args.contradiction_filter
     mwe.CONTRADICTION_TIERS = tuple(args.contradiction_tiers)
+    mwe.PROVIDER_EXCLUSION_MODE = args.provider_exclusions
+    mwe.PROVIDER_EXCLUSION_SCOPE = args.provider_exclusion_scope
 
     pairs = discover_score_pairs(model, languages, prompt_side)
     if not pairs:

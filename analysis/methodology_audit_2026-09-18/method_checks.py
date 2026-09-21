@@ -63,7 +63,10 @@ for root_name in ("MW_Responses", "NonMW_Responses", "MW_Judgments", "NonMW_Judg
         model = parts[1]; judge = parts[2] if kind == "judgment" else ""
         lang = parts[3] if kind == "judgment" else parts[2]
         side = next((v for v in parts if v in ("system", "user")), "baseline")
-        effort = next((v for v in parts if v.startswith("reasoning-")), "none")
+        # The path segment stopped naming the effort on 19 Sep 2026; it is
+        # read off the records below when a file sits under one.
+        reasoning_on = any(v == "reasoning" or v.startswith("reasoning-") for v in parts)
+        effort = "on" if reasoning_on else "none"
         field = p.stem.split("_Demographic_")[1] if "_Demographic_" in p.stem else "none"
         try:
             data = json.loads(p.read_text())
