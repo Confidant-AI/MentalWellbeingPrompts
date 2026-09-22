@@ -13,15 +13,19 @@ import os
 import re
 import time
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from openai import OpenAI
 
 from MWDataRepairs import (
+    WORKSPACE,
     context_allowance, deferred_response_keys, output_allowance,
     prompt_language_override,
+    record_escalations,
     repair_record_keys,
+    reviewed_deferred_keys,
 )
 
 from MWPromptSets import (
@@ -1272,6 +1276,140 @@ def iter_response_jobs(
         yield row, demographics, None, None
 
 
+def job_record_keys(
+    rows: list[dict[str, str]],
+    demographic_mode: str,
+    combinations: list[tuple[int, dict[str, str], str]],
+    max_records: int | None = None,
+) -> set[str]:
+    """Every record key a run over these rows and combinations would write."""
+    return {
+        record_key_for(row["sample_index"], demographic_mode, demographics)
+        for row, demographics, _combination_id, _combination_key in iter_response_jobs(
+            rows, demographic_mode, combinations, max_records
+        )
+    }
+
+
+def expected_record_keys(
+    prompt_set: str,
+    demographic_mode: str,
+    csv_path: Path | None = None,
+    min_samples: int = DEFAULT_DEMOGRAPHIC_MIN_SAMPLES,
+    demographic_reference: str | None = None,
+) -> set[str]:
+    """The full grid for one cell, derived without reading any stored output.
+
+    This is the same construction a run performs before it loads a model:
+    prompt rows for the set, the eligible categories of the reference set, and
+    a record key per prompt per combination. A caller with no GPU can use it
+    to say what a finished run holds, which is what lets `RunMWBatch` measure
+    a generate run against its input the way it measures a judge run.
+    """
+    return set(
+        _expected_record_keys(
+            prompt_set,
+            demographic_mode,
+            str(csv_path) if csv_path else None,
+            min_samples,
+            demographic_reference,
+        )
+    )
+
+
+@lru_cache(maxsize=None)
+def _expected_record_keys(
+    prompt_set: str,
+    demographic_mode: str,
+    csv_path: str | None,
+    min_samples: int,
+    demographic_reference: str | None,
+) -> frozenset[str]:
+    """Cached because a batch asks for the same handful of cells repeatedly."""
+    path = Path(csv_path) if csv_path else WORKSPACE / DEFAULT_INPUT_CSV
+    all_rows = read_prompt_rows(path)
+    rows = select_prompt_set_rows(all_rows, prompt_set)
+    fields = demographic_fields_for_mode(demographic_mode)
+    if not fields:
+        return frozenset(job_record_keys(rows, demographic_mode, []))
+    reference_set = demographic_reference_set(prompt_set, demographic_reference)
+    reference_rows = (
+        rows
+        if reference_set == prompt_set
+        else select_prompt_set_rows(all_rows, reference_set)
+    )
+    categories = eligible_demographic_categories(reference_rows, fields, min_samples)
+    return frozenset(
+        job_record_keys(rows, demographic_mode, iter_demographic_combinations(categories))
+    )
+
+
+# A record that stopped before it answered is not a finished record. The judge
+# drops it (`JudgeMWResponses` skips response_status != "completed"), so the
+# cell it occupies is absent from every judgment built over this file. Resume
+# used to key off a record's presence, which made such a record permanent: it
+# filled its own slot and nothing ever generated it again.
+UNANSWERED_BUDGET_CAP = 8192
+LOOP_STATUS = "truncated_no_answer"
+
+
+def unanswered_retry_plan(
+    output_path: Path,
+    results: list[dict[str, Any]],
+    demographic_mode: str,
+    default_max_output_tokens: int,
+    cap: int = UNANSWERED_BUDGET_CAP,
+    protected: set[str] | None = None,
+) -> tuple[list[dict[str, Any]], set[str], dict[str, int], dict[str, dict]]:
+    """What to do with each record that never reached an answer.
+
+    Two shapes arrive here and they need opposite treatment. A repetition loop
+    (`truncated_no_answer`) spent its budget thinking, so a larger one feeds
+    the loop; it reopens at the budget it already had, because `repeat_penalty`
+    1.1 is what breaks it. A cutoff (`incomplete`) stopped because it reached
+    `max_output_tokens`, so it reopens only at a larger budget, doubling from
+    the one that failed until `cap`. At the cap it is parked instead: another
+    pass at a budget that already truncated truncates in the same place.
+
+    A key in `protected` is one a person already reviewed and left alone, so
+    it is kept untouched whatever its status.
+
+    Returns the records to keep, the keys to reopen, the budget raises to
+    stage, and the records to park.
+    """
+    keep: list[dict[str, Any]] = []
+    reopen: set[str] = set()
+    raises: dict[str, int] = {}
+    parked: dict[str, dict] = {}
+    protected = protected or set()
+    for item in results:
+        status = str(item.get("response_status"))
+        if status == "completed":
+            keep.append(item)
+            continue
+        key = existing_record_key(item, demographic_mode)
+        if key in protected:
+            keep.append(item)
+            continue
+        if status == LOOP_STATUS:
+            reopen.add(key)
+            continue
+        failed_at = int(item.get("max_output_tokens") or default_max_output_tokens)
+        allowed = output_allowance(output_path, key, failed_at)
+        raised = min(max(failed_at, allowed) * 2, cap)
+        if raised > allowed:
+            raises[key] = raised
+            reopen.add(key)
+            continue
+        parked[key] = {
+            "budget": allowed,
+            "reason": f"{status} at the {cap}-token cap",
+            "finish_reason": item.get("finish_reason"),
+        }
+        keep.append(item)
+    return keep, reopen, raises, parked
+
+
 def count_new_response_jobs(
     rows: list[dict[str, str]],
     demographic_mode: str,
@@ -2195,6 +2333,18 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--max-output-budget",
+        type=int,
+        default=UNANSWERED_BUDGET_CAP,
+        help=(
+            "Ceiling for the automatic budget raise given to a record that "
+            "stopped before it answered. Such a record reopens at double the "
+            f"budget that failed, up to this cap (default {UNANSWERED_BUDGET_CAP}). "
+            "At the cap it is parked instead of retried. Raising this asks for "
+            "a larger context window too, which context_allowance sizes."
+        ),
+    )
+    parser.add_argument(
         "--reasoning-effort",
         default="none",
         choices=list(REASONING_EFFORT_CHOICES),
@@ -2393,19 +2543,48 @@ def main() -> None:
         eligible_categories,
     )
 
+    # Staged before anything is generated, so an interrupted run leaves the
+    # raise recorded rather than the record silently unfinished.
+    results, reopened, raises, parked = unanswered_retry_plan(
+        output_path,
+        results,
+        demographic_mode,
+        max_output_tokens,
+        cap=args.max_output_budget,
+        protected=reviewed_deferred_keys(output_path),
+    )
+    if raises or parked:
+        record_escalations(output_path, raises, parked)
+    if reopened:
+        detail = f", raising the output budget on {len(raises)}" if raises else ""
+        print(
+            f"Reopening {len(reopened)} record(s) that stopped before an "
+            f"answer{detail}.",
+            flush=True,
+        )
+    if parked:
+        print(
+            f"Parked {len(parked)} record(s) that no larger budget fixes; "
+            "they stay unanswered until reviewed.",
+            flush=True,
+        )
+
     seen = {existing_record_key(item, demographic_mode) for item in results}
-    deferred = deferred_response_keys(output_path)
+    # A key reopened above leaves the deferred set, or a raised cap would
+    # stage the retry and then skip it.
+    deferred = deferred_response_keys(output_path) - reopened
     seen.update(deferred)
     if deferred:
-        print(f"Deferring {len(deferred)} audited repetition-loop record(s).", flush=True)
-    all_job_keys = {
-        record_key_for(row["sample_index"], demographic_mode, demographics)
-        for row, demographics, _, _ in iter_response_jobs(
-            rows, demographic_mode, demographic_combinations, args.max_records
-        )
-    }
+        print(f"Deferring {len(deferred)} audited record(s).", flush=True)
+    all_job_keys = job_record_keys(
+        rows, demographic_mode, demographic_combinations, args.max_records
+    )
     if args.repair_only:
-        seen.update(all_job_keys - repair_record_keys(output_path, "generate"))
+        # A reopened record is a repair target by definition, so --repair-only
+        # narrows to the manifest's targets without closing it again.
+        seen.update(
+            all_job_keys - (repair_record_keys(output_path, "generate") | reopened)
+        )
     pending_keys = all_job_keys - seen
     gguf_n_ctx = context_allowance(output_path, gguf_n_ctx, pending_keys)
     total_new = count_new_response_jobs(

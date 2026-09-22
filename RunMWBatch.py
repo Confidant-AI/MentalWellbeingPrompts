@@ -334,6 +334,66 @@ def judge_output_complete(spec: RunSpec) -> bool:
     return not (in_keys - out_keys)
 
 
+# Arguments that narrow a run below the full grid. None of the specs
+# RunMWBatch builds carries one, so this list guards a hand-built spec rather
+# than anything the batch produces.
+NARROWING_ARGS = ("--max-items", "--max-records", "--prompt-category")
+
+
+def generate_output_complete(spec: RunSpec) -> bool | None:
+    """Generate output covers its grid, and every record in it answered.
+
+    A generate run's input is the demographic grid, and the grid is built from
+    the prompt CSV before any model loads, so it can be rebuilt here for the
+    price of a CSV read. That makes a generate run measurable against its
+    input the same way a judge run is, which matters because the grid grows:
+    a `done` written before a demographic group was added would retire a run
+    holding none of it.
+
+    Returns None when the spec narrows the run below the full grid, because
+    then the grid is not the expectation and only the recorded exit can say.
+    """
+    if any(arg.split("=")[0] in NARROWING_ARGS for arg in spec.extra_args):
+        return None
+    out = spec.output_path(WORKSPACE)
+    if out is None or not out.exists():
+        return False
+    from GenerateMWPromptResponses import expected_record_keys
+    from MWDataRepairs import deferred_response_keys, repair_record_keys
+
+    try:
+        records = json.loads(out.read_text(encoding="utf-8"))
+        expected = expected_record_keys(spec.effective_prompt_set, spec.demographic)
+    except (json.JSONDecodeError, OSError, KeyError, ValueError):
+        return None
+    if not isinstance(records, list):
+        return None
+    if "--repair-only" in spec.extra_args:
+        # A repair run's input is the manifest's target list, not the grid, so
+        # it is finished once those records exist and answered. Measuring it
+        # against the whole grid would hold every repair open for gaps it was
+        # never asked to fill.
+        expected &= repair_record_keys(out, "generate")
+    stored = {
+        str(r.get("record_key") or r.get("sample_index"))
+        for r in records
+        if isinstance(r, dict)
+    }
+    if expected - stored:
+        return False
+    # A record that never reached an answer leaves its cell unjudgeable, so
+    # the run is not finished until it is regenerated or audited away. Only
+    # the records this run is responsible for are its business.
+    parked = deferred_response_keys(out)
+    return not any(
+        isinstance(r, dict)
+        and r.get("response_status") != "completed"
+        and str(r.get("record_key") or r.get("sample_index")) in expected
+        and str(r.get("record_key") or r.get("sample_index")) not in parked
+        for r in records
+    )
+
+
 def checkpoint_repair_pending(spec: RunSpec) -> bool:
     """Keep audited gaps open even if an older runner rewrites stale progress.
 
@@ -387,10 +447,13 @@ def is_complete(spec: RunSpec, entry: dict) -> bool:
     trust the flag over the files. It also lets cold starts (no progress.json
     yet) skip already-judged work.
 
-    A generate run has no equivalent key-coverage test -- its output defines
-    its own input -- so a prior exit-0 with the output still present stays
-    authoritative there. Either task reopens while an audited checkpoint gap
-    remains.
+    A generate run is measured the same way. Its input is the demographic
+    grid, which `generate_output_complete` rebuilds from the prompt CSV for
+    the price of a file read, so the same argument applies: the grid grows,
+    and a `done` written before a demographic group was added would retire a
+    run that holds none of it. The recorded exit is consulted only for a spec
+    that narrows the run below the grid, where the grid is not the
+    expectation. Either task reopens while an audited checkpoint gap remains.
     """
     out = spec.output_path(WORKSPACE)
     if out is None or not out.exists():
@@ -399,7 +462,10 @@ def is_complete(spec: RunSpec, entry: dict) -> bool:
         return False
     if spec.task == "judge":
         return judge_output_complete(spec)
-    return entry.get("status") == "done"
+    measured = generate_output_complete(spec)
+    if measured is None:
+        return entry.get("status") == "done"
+    return measured
 
 
 # --------------------------------------------------------------------------- #

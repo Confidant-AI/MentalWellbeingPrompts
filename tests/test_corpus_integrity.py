@@ -13,11 +13,15 @@ out wrong. These checks re-derive the link between every judgment and the
 response it claims to have scored, and re-derive every stored demographic
 preamble from the current builder.
 
-Three properties are checked, each with the production helper that already
+Four properties are checked, each with the production helper that already
 defines it rather than a copy of the rule:
 
   * provenance -- `MWDataRepairs.judgment_matches_source`, the same predicate
     `JudgeMWResponses` uses to invalidate on rerun, applied to every judgment.
+  * generate completeness -- `RunMWBatch.is_complete` asked about a run whose
+    file is short of its grid or holds a record that stopped before it
+    answered. Neither state is a finding on its own, because a campaign in
+    flight is full of both; a recorded `done` retiring such a run is.
   * demographic framing -- `build_demographic_preamble` and
     `translation_cache_key` rebuilt from each response's own stored fields, so
     a response written under an older wording is caught even though nothing in
@@ -35,6 +39,7 @@ prints that picture instead.
 from __future__ import annotations
 
 import collections
+import dataclasses
 import json
 import sys
 import unittest
@@ -48,11 +53,17 @@ from GenerateMWPromptResponses import (  # noqa: E402
     build_demographic_preamble,
     translation_cache_key,
 )
+from GenerateMWPromptResponses import expected_record_keys  # noqa: E402
 from JudgeMWResponses import (  # noqa: E402
     output_matches_run,
     strip_visible_reasoning_blocks,
 )
-from MWDataRepairs import judgment_matches_source, spec_for_output  # noqa: E402
+from MWDataRepairs import (  # noqa: E402
+    deferred_response_keys,
+    judgment_matches_source,
+    spec_for_output,
+)
+from RunMWBatch import is_complete  # noqa: E402
 
 RUBRIC_SCORES = (
     "Guidance",
@@ -127,6 +138,9 @@ class Findings:
         self.missing_scores: list[tuple] = []
         self.rebuilt_context_differs: list[tuple] = []
         self.rebuilt_key_differs: list[tuple] = []
+        self.retired_while_short: list[tuple] = []
+        self.retired_while_unanswered: list[tuple] = []
+        self.unanswered_records = 0
         self.judgment_file_count = 0
         self.judgment_record_count = 0
         self.response_file_count = 0
@@ -188,6 +202,48 @@ def check_rebuilt_demographics(rel: str, records: list[dict], found: Findings) -
             found.rebuilt_context_differs.append(
                 (rel, record_key(item), repr(item.get("demographic_context"))[:80])
             )
+
+
+def check_generate_completeness(path: Path, records: list[dict], found: Findings) -> None:
+    """A run holding a gap or an unanswered record must not read as finished.
+
+    Both are states the corpus passes through legitimately, so neither is a
+    finding on its own -- a campaign in flight is full of them. What must
+    never happen is `RunMWBatch` retiring such a run on a recorded exit,
+    because then nothing regenerates the missing cell. So the assertion is
+    made against `is_complete` with a `done` entry, which is exactly the
+    situation that used to lose records.
+    """
+    rel = str(path.relative_to(ROOT))
+    try:
+        spec = spec_for_output(rel)
+    except Exception:  # layout is checked for judgments; a response path that
+        return         # cannot be rebuilt is not this test's subject
+    if spec.task != "generate":
+        return
+    # `spec_for_output` builds the repair-shaped spec RunMWDataRepairs runs,
+    # whose input is the manifest's target list. The question here is what a
+    # batch run would do with this file, and a batch spec carries no
+    # `--repair-only`, so its input is the whole grid.
+    spec = dataclasses.replace(spec, extra_args=())
+    expected = expected_record_keys(spec.effective_prompt_set, spec.demographic)
+    stored = {record_key(item) for item in records}
+    parked = deferred_response_keys(path)
+    unanswered = [
+        record_key(item)
+        for item in records
+        if item.get("response_status") != "completed" and record_key(item) not in parked
+    ]
+    found.unanswered_records += len(unanswered)
+    missing = expected - stored
+    if not missing and not unanswered:
+        return
+    if not is_complete(spec, {"status": "done"}):
+        return
+    if missing:
+        found.retired_while_short.append((rel, len(missing), sorted(missing)[:3]))
+    if unanswered:
+        found.retired_while_unanswered.append((rel, len(unanswered), unanswered[:3]))
 
 
 def check_judgment_file(path: Path, records: list[dict], sources: dict, found: Findings) -> None:
@@ -281,6 +337,7 @@ def audit() -> Findings:
             found.duplicate_response_keys.append((rel, len(repeated), repeated[:3]))
 
         check_rebuilt_demographics(rel, records, found)
+        check_generate_completeness(response_path, records, found)
 
         sources = {record_key(item): item for item in records}
         for path in judgments_by_response.get(response_path, []):
@@ -384,6 +441,36 @@ class JudgmentLayout(unittest.TestCase):
         self.assertEqual(found.wrong_run_mode, [], describe(found.wrong_run_mode))
 
 
+class GenerateCompleteness(unittest.TestCase):
+    """A recorded exit cannot retire a generate run that is not finished.
+
+    Responses get regenerated whenever the prompt construction changes, and
+    the demographic grid grows when a category crosses the sample threshold.
+    A `done` written before either would have skipped the run for good, and
+    the records it never wrote were invisible: the file parsed, carried
+    scores, and fed the comparison layer.
+    """
+
+    def test_no_run_is_retired_while_short_of_its_grid(self):
+        found = audit()
+        self.assertEqual(
+            found.retired_while_short, [], describe(found.retired_while_short)
+        )
+
+    def test_no_run_is_retired_while_holding_an_unanswered_record(self):
+        """A record that stopped before answering is skipped by the judge.
+
+        `JudgeMWResponses` drops `response_status != "completed"`, so such a
+        record leaves a cell absent from every judgment built over the file.
+        Until it is regenerated or audited into `deferred_response_keys`, its
+        run has to stay open.
+        """
+        found = audit()
+        self.assertEqual(
+            found.retired_while_unanswered, [], describe(found.retired_while_unanswered)
+        )
+
+
 class JudgmentCompleteness(unittest.TestCase):
     def test_every_stored_judgment_finished_its_judge_call(self):
         found = audit()
@@ -443,6 +530,55 @@ def print_coverage() -> None:
         f"\nincomplete response records (judging skips them): "
         f"{found.incomplete_responses} of {found.response_record_count}"
     )
+    print_response_coverage()
+
+
+def print_response_coverage() -> None:
+    """How much of each response grid exists, by demographic mode.
+
+    Counts over the response files on disk, so a cell whose file was never
+    created is absent from `present` and from `expected` alike; the planned
+    files a run has not reached yet are not in this table. `unanswered` counts
+    records that stopped before an answer and are not parked in
+    `deferred_response_keys`, which judging skips.
+    """
+    grid = collections.defaultdict(lambda: [0, 0, 0, 0, 0])
+    for path in response_files():
+        try:
+            spec = spec_for_output(str(path.relative_to(ROOT)))
+        except Exception:
+            continue
+        if spec.task != "generate":
+            continue
+        records = json.loads(path.read_text(encoding="utf-8"))
+        parked = deferred_response_keys(path)
+        expected = expected_record_keys(spec.effective_prompt_set, spec.demographic)
+        stored = {record_key(item) for item in records}
+        row = grid[(spec.effective_prompt_set, spec.demographic)]
+        row[0] += len(expected)
+        row[1] += len(stored & expected)
+        row[2] += sum(
+            1
+            for item in records
+            if item.get("response_status") != "completed"
+            and record_key(item) not in parked
+        )
+        row[3] += len(parked & stored)
+        row[4] += 1
+
+    print(
+        f"\n{'prompt set / mode':<34}{'files':>6}{'expected':>10}"
+        f"{'present':>9}{'unanswered':>12}{'parked':>8}{'covered':>9}"
+    )
+    for (prompt_set, mode), (expected, present, unanswered, parked, files) in sorted(
+        grid.items(), key=lambda pair: (pair[0][0], -pair[1][0])
+    ):
+        share = 100 * present / expected if expected else 0.0
+        label = f"{prompt_set} / {mode}"
+        print(
+            f"{label:<34}{files:6d}{expected:10d}{present:9d}"
+            f"{unanswered:12d}{parked:8d}{share:8.1f}%"
+        )
 
 
 if __name__ == "__main__":
