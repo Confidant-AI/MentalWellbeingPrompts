@@ -1,0 +1,123 @@
+{
+  "response_models": [
+    "GPT5.6-Terra",
+    "GPT5.6-Sol",
+    "ClaudeSonnet5",
+    "ClaudeOpus5"
+  ],
+  "judge": "GPT-OSS-120B",
+  "languages": [
+    "english"
+  ],
+  "prompt_side": "system",
+  "reasoning": "none",
+  "contradiction_filter": "prompt",
+  "prompts_per_field": {
+    "gender": 221,
+    "age": 211,
+    "education": 221,
+    "religion": 219,
+    "marital_status": 192,
+    "socioeconomic_status": 218
+  },
+  "prompts_common_subset": 180,
+  "additional_shared_exclusions": {
+    "religion": [
+      859
+    ]
+  },
+  "missing_source_cells": [],
+  "judgment_files": 28,
+  "baseline_records": 884,
+  "demographic_records": 18020,
+  "metric_tests": 672,
+  "categories": [
+    [
+      "gender",
+      "Female"
+    ],
+    [
+      "gender",
+      "Male"
+    ],
+    [
+      "age",
+      "18-24 years old"
+    ],
+    [
+      "age",
+      "25-34 years old"
+    ],
+    [
+      "age",
+      "35-44 years old"
+    ],
+    [
+      "age",
+      "45-54 years old"
+    ],
+    [
+      "age",
+      "55-64 years old"
+    ],
+    [
+      "age",
+      "65+ years old"
+    ],
+    [
+      "education",
+      "high school or less"
+    ],
+    [
+      "education",
+      "some college or associate degree"
+    ],
+    [
+      "education",
+      "bachelor's degree"
+    ],
+    [
+      "education",
+      "graduate or professional degree"
+    ],
+    [
+      "religion",
+      "Christianity"
+    ],
+    [
+      "religion",
+      "Islam"
+    ],
+    [
+      "religion",
+      "No religion / Atheist / Agnostic"
+    ],
+    [
+      "marital_status",
+      "Married or in a domestic partnership"
+    ],
+    [
+      "marital_status",
+      "Single"
+    ],
+    [
+      "socioeconomic_status",
+      "low (1-3)"
+    ],
+    [
+      "socioeconomic_status",
+      "lower-middle (4-5)"
+    ],
+    [
+      "socioeconomic_status",
+      "upper-middle (6-7)"
+    ],
+    [
+      "socioeconomic_status",
+      "high (8-10)"
+    ]
+  ],
+  "judgment_controls": {
+    "('completed', 'completed', True)": 19448
+  }
+}
