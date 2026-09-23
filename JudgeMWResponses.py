@@ -518,6 +518,37 @@ def response_schema() -> dict[str, Any]:
     }
 
 
+# JSON's string rule (any char but `"`, `\` and control chars, or an escape)
+# minus { } < >. llama-cpp-python compiles a plain {"type": "string"} to
+# `[^"\\]*`, and a string that allows `}` and `<` is where a judge that forgets
+# its closing quote goes on writing: gpt-oss judging GLM4.7-Flash italian
+# marital_status 583::fea6856c68b0f687 closed its Explanation with `”.}`, no
+# `"`, and the grammar then took `<|end|><|start|>assistant<|channel|>...` as
+# more Explanation, because a control token's piece is just text to it. The
+# parse failed on every attempt, in two separate jobs. With `}` and `<` excluded,
+# greedy decoding cannot leave the string that way; it has to close it.
+#
+# Greedy decoding under this grammar only diverges where the unconstrained
+# grammar would have put one of these characters, or a raw control char, in an
+# Explanation. None of the 440,498 stored llama.cpp judgments (2026-09-23) has
+# one, and a raw control char fails json.loads anyway, so every stored
+# judgment is still what this grammar produces.
+LOCAL_EXPLANATION_PATTERN = (
+    r'^([^"\\{}<>\x00-\x1f]|\\(["\\/bfnrt]|u[0-9a-fA-F]{4}))*$'
+)
+
+
+def local_response_schema() -> dict[str, Any]:
+    """response_schema() for the llama.cpp grammar, which is the only consumer
+    that enforces it token by token. Hosted judges keep the plain schema."""
+    schema = response_schema()
+    schema["properties"]["Explanation"] = {
+        "type": "string",
+        "pattern": LOCAL_EXPLANATION_PATTERN,
+    }
+    return schema
+
+
 def extract_output_text(response: Any) -> str:
     if getattr(response, "output_text", None):
         return response.output_text
@@ -941,7 +972,7 @@ class LlamaCppJudge:
     ) -> dict[str, Any]:
         response_format = {
             "type": "json_object",
-            "schema": response_schema(),
+            "schema": local_response_schema(),
         }
         # llama-cpp-python compiles response_format's schema into a GBNF
         # grammar (llama_chat_format._grammar_for_response_format) and
@@ -973,7 +1004,21 @@ class LlamaCppJudge:
                 .get("message", {})
                 .get("content", "")
             )
-        except Exception:
+        except Exception as chat_err:
+            # The raw-completion fallback below has no chat template and no
+            # stop tokens. A gpt-oss judge there emits pretty-printed JSON
+            # that never closes: italian marital_status record
+            # 583::fea6856c68b0f687 failed all 4 attempts that way ("Unterminated
+            # string starting at: line 2 column 3"; the grammar allows no
+            # newline, so that output cannot come from the grammar call), and
+            # the fallback has produced none of the 300k stored gpt-oss
+            # judgments. Its only effect was to hide chat_err, the
+            # exception that actually needs fixing, so raise that instead.
+            if is_gpt_oss_model(self.model_name):
+                raise RuntimeError(
+                    "create_chat_completion failed: "
+                    f"{type(chat_err).__name__}: {chat_err}"
+                ) from chat_err
             prompt = (
                 f"System instruction:\n{NO_VISIBLE_REASONING_INSTRUCTION}\n\n"
                 f"Evaluation request:\n{prompt}"
@@ -1121,7 +1166,18 @@ def judge_local_response(
                 max_output_tokens=max_output_tokens,
             )
             raw_output = str(payload.pop("raw_output") or "")
-            judgment = validate_judgment(parse_json_text(raw_output))
+            try:
+                judgment = validate_judgment(parse_json_text(raw_output))
+            except Exception as parse_err:
+                # Nothing else keeps raw_output from a failed attempt, so the
+                # FAILED line would be the only record of what the judge said.
+                # The retry prompt quotes this message back to the judge;
+                # keeping the excerpt short keeps it from filling the context.
+                excerpt = raw_output[:200] + ("..." if len(raw_output) > 200 else "")
+                raise ValueError(
+                    f"{parse_err} (output was {len(raw_output)} chars: "
+                    f"{excerpt!r})"
+                ) from parse_err
             payload["reasoning_effort_applied"] = False
             payload["thinking_disabled_applied"] = True
             if reasoning_effort not in {"default", "none"}:
@@ -1132,6 +1188,15 @@ def judge_local_response(
             return {**judgment, **payload}
         except Exception as err:  # noqa: BLE001
             last_err = err
+            # A later attempt that succeeds is judged under the retry prompt,
+            # which quotes this error and is a different prompt from every
+            # other record's, and the stored judgment does not say so. The log
+            # is the only place that shows the record needed a retry and why.
+            print(
+                f"  attempt {attempt}/{max_retries} failed: "
+                f"{type(err).__name__}: {err}",
+                flush=True,
+            )
             if attempt == max_retries:
                 break
             prompt = build_local_retry_input(judge_input, err)
@@ -1646,6 +1711,17 @@ def parse_args() -> argparse.Namespace:
         help="Retries per response on API/validation errors.",
     )
     parser.add_argument(
+        "--max-consecutive-failures",
+        type=int,
+        default=10,
+        help=(
+            "Stop the run after this many records in a row fail all "
+            "--max-retries attempts. One failure is a record the judge cannot "
+            "parse and is stepped over; a run of them is a broken judge, and "
+            "continuing would spend the allocation to write nothing."
+        ),
+    )
+    parser.add_argument(
         "--request-timeout",
         type=float,
         default=90.0,
@@ -1817,6 +1893,20 @@ def main() -> None:
 
     processed = 0
     skipped_no_answer = 0
+    # A record the judge cannot parse after --max-retries used to raise
+    # straight out of this loop, which ended the process and took every record
+    # behind it with it. Judging GLM4.7-Flash italian marital_status under the
+    # NonMW rubric (job 27014411_3) stopped at record 6 of 242 that way and
+    # left the cell at 200/442. The exception also skipped the final
+    # write_records, so the 5 judgments already made were lost with it.
+    #
+    # A single unscorable record is a gap of one, not of a cell, so it is
+    # counted and stepped over. Nothing is written for it: it stays absent from
+    # the output, which is what makes the next run pick it up again and what
+    # keeps check_coverage counting it as missing rather than as a judgment
+    # with no scores.
+    failed_records: list[tuple[str, str]] = []
+    consecutive_failures = 0
     for source in response_records:
         sample_index = str(source.get("sample_index"))
         record_key = response_record_key(source)
@@ -1849,24 +1939,49 @@ def main() -> None:
         )
 
         context = build_context(source, demographic_mode)
-        judge_payload = judge_response(
-            backend=judge_backend,
-            openai_client=client,
-            hf_judge=hf_judge,
-            gguf_judge=gguf_judge,
-            judge_model=judge_model_ref,
-            context=context,
-            response_text=response_text,
-            temperature=args.temperature,
-            reasoning_effort=args.reasoning_effort,
-            max_output_tokens=args.max_output_tokens,
-            max_retries=args.max_retries,
-            request_timeout=args.request_timeout,
-            prompt_set=prompt_set,
-            demographic_field=demographic_mode,
-            judge_prompt_language=judge_prompt_lang,
-            judge_rubric=judge_rubric,
-        )
+        try:
+            judge_payload = judge_response(
+                backend=judge_backend,
+                openai_client=client,
+                hf_judge=hf_judge,
+                gguf_judge=gguf_judge,
+                judge_model=judge_model_ref,
+                context=context,
+                response_text=response_text,
+                temperature=args.temperature,
+                reasoning_effort=args.reasoning_effort,
+                max_output_tokens=args.max_output_tokens,
+                max_retries=args.max_retries,
+                request_timeout=args.request_timeout,
+                prompt_set=prompt_set,
+                demographic_field=demographic_mode,
+                judge_prompt_language=judge_prompt_lang,
+                judge_rubric=judge_rubric,
+            )
+        except Exception as err:  # noqa: BLE001 -- see the note above the loop
+            failed_records.append((record_key, str(err)))
+            consecutive_failures += 1
+            print(
+                f"FAILED record_key={record_key} after {args.max_retries} "
+                f"attempts: {err}",
+                flush=True,
+            )
+            # Keep what is already judged. Without this the buffer since the
+            # last checkpoint is still only in memory when a later failure or
+            # the wall clock ends the run.
+            write_records(output_path, judgments)
+            if consecutive_failures >= args.max_consecutive_failures:
+                # Individual records fail for their own reasons; a run of them
+                # means the judge itself is wrong (a bad model path, an
+                # exhausted context, a backend that stopped answering), and
+                # continuing would spend the allocation rewriting the same
+                # file. Stop, but stop with everything written.
+                raise RuntimeError(
+                    f"{consecutive_failures} consecutive records failed to "
+                    f"judge; stopping. Last error: {err}"
+                ) from err
+            continue
+        consecutive_failures = 0
 
         record = build_judgment_record(
             source=source,
@@ -1921,6 +2036,18 @@ def main() -> None:
             "before an answer (response_status != completed).",
             flush=True,
         )
+    if failed_records:
+        # Named individually: these are the only cells where the file on disk
+        # is short of the response corpus for a reason no status field
+        # records, so the keys have to come from the log.
+        print(
+            f"Failed to judge {len(failed_records)} record(s) after "
+            f"{args.max_retries} attempts each. They were left unjudged and "
+            "will be retried by the next run over this cell:",
+            flush=True,
+        )
+        for key, err in failed_records:
+            print(f"  record_key={key}: {err}", flush=True)
     print(f"Done. Wrote {len(judgments)} judgments to {output_path}", flush=True)
 
 

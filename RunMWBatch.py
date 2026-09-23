@@ -54,7 +54,9 @@ from MWModelAliases import (
     DEFAULT_RESPONSE_MODELS,
     REASONING_EFFORT_CHOICES,
     canonical_model_name,
+    DEFAULT_JUDGED_RESPONSE_MODELS,
     default_batch_judge_models,
+    default_batch_judged_response_models,
     default_batch_response_models,
     is_api_response_model,
     known_model_aliases,
@@ -88,9 +90,14 @@ def split_csv(value: str | None) -> tuple[str, ...]:
     return tuple(part.strip() for part in value.split(",") if part.strip())
 
 
-def normalize_models(value: str | None) -> tuple[str, ...]:
+def normalize_models(value: str | None, task: str = "generate") -> tuple[str, ...]:
+    """Response models for one task. The default differs by task: a judge run
+    covers the hosted models too, since it needs only their response files,
+    while a generate run is the local set it can load."""
     requested = split_csv(value)
     if not requested or requested == ("default",):
+        if task == "judge":
+            return default_batch_judged_response_models()
         return default_batch_response_models()
     if requested == ("all",):
         return known_model_aliases()
@@ -207,9 +214,16 @@ def build_specs(
 
 def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
     judges = normalize_judges(args.judge_model)
-    models = normalize_models(args.models)
-    hosted_models = tuple(model for model in models if is_api_response_model(model))
-    if args.task in ("generate", "both") and hosted_models:
+    tasks = ("generate", "judge") if args.task == "both" else (args.task,)
+    # Resolved per task: under --task both the default gives generation the
+    # local models and judging those plus the hosted ones.
+    models_by_task = {task: normalize_models(args.models, task) for task in tasks}
+    hosted_models = tuple(
+        model
+        for model in models_by_task.get("generate", ())
+        if is_api_response_model(model)
+    )
+    if hosted_models:
         raise ValueError(
             f"{', '.join(hosted_models)} must be generated with "
             "GenerateMWPromptResponsesBatch.py; RunMWBatch.py can use hosted "
@@ -218,20 +232,21 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
     if reasoning_is_active(args.reasoning_effort):
         # A reasoning batch is only defined for models that can think; the
         # others would emit ordinary text under a reasoning-* path.
-        capable = reasoning_capable_models(models)
-        dropped = [model for model in models if model not in capable]
+        dropped: dict[str, None] = {}
+        for task, models in models_by_task.items():
+            capable = reasoning_capable_models(models)
+            dropped.update(dict.fromkeys(m for m in models if m not in capable))
+            models_by_task[task] = capable
         if dropped:
             print(
                 f"Skipping {', '.join(dropped)}: no reasoning mode, so "
                 f"--reasoning-effort {args.reasoning_effort} does not apply.",
                 flush=True,
             )
-        models = capable
     languages = normalize_languages(args.languages)
     demographic_modes = normalize_demographic_modes(args.demographics)
     prompt_sides = normalize_prompt_sides(args.prompt_sides)
     prompt_sets = normalize_prompt_sets(args.prompt_set)
-    tasks = ("generate", "judge") if args.task == "both" else (args.task,)
     extra_by_task = {
         "generate": tuple(shlex.split(args.extra_generate_args)),
         "judge": tuple(shlex.split(args.extra_judge_args)),
@@ -242,7 +257,7 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
         specs.extend(
             build_specs(
                 task=task,
-                models=models,
+                models=models_by_task[task],
                 judges=judges,
                 languages=languages,
                 demographic_modes=demographic_modes,
@@ -741,10 +756,13 @@ def parse_args() -> argparse.Namespace:
         "--models",
         default="default",
         help="Comma-separated response model aliases. Pass 'all' for every known "
-        "alias. Under an active --reasoning-effort, models with no thinking "
-        "mode are dropped. Default: "
+        "local alias. Under an active --reasoning-effort, models with no "
+        "thinking mode are dropped. Default for generate runs: "
         + ", ".join(DEFAULT_RESPONSE_MODELS)
-        + ".",
+        + ". Default for judge runs: "
+        + ", ".join(DEFAULT_JUDGED_RESPONSE_MODELS)
+        + " (hosted models included; a cell with no response file yet is "
+        "reported blocked, not failed).",
     )
     parser.add_argument(
         "--judge-model",

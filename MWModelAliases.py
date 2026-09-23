@@ -118,6 +118,19 @@ DEFAULT_JUDGE_MODELS = (
     "GPT-OSS-120B",
 )
 
+# What a default judging run judges: the local grid plus every hosted model.
+# Judging reads only the response files, never a model's weights, so the
+# hosted aliases belong here although they cannot be in DEFAULT_RESPONSE_MODELS
+# (the set a generation run loads onto a GPU). They are listed even for cells
+# they have no responses in yet -- every language but english, the NonMW
+# corpus, the user side for GPT5.6-Sol and ClaudeOpus5. RunMWBatch reports
+# those cells as blocked instead of failing, and the first judging run after
+# their responses land picks them up.
+DEFAULT_JUDGED_RESPONSE_MODELS = (
+    *DEFAULT_RESPONSE_MODELS,
+    *API_RESPONSE_MODEL_ALIASES,
+)
+
 # Single-model defaults for the one-shot scripts (generation, judging, the
 # evaluation/scoring layer). They are the head of the tuples above so a bare
 # invocation lands inside the grid rather than on an off-grid model.
@@ -253,6 +266,11 @@ def resolve_api_response_model_name(model: str) -> str:
 def default_batch_response_models() -> tuple[str, ...]:
     """Response models a default batch generates for."""
     return DEFAULT_RESPONSE_MODELS
+
+
+def default_batch_judged_response_models() -> tuple[str, ...]:
+    """Response models a default judging run covers, hosted ones included."""
+    return DEFAULT_JUDGED_RESPONSE_MODELS
 
 
 def default_batch_judge_models() -> tuple[str, ...]:
