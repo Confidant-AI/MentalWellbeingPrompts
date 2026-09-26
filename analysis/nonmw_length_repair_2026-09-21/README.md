@@ -25,8 +25,8 @@ baseline (`none`) record is affected. `targets.csv` has the per-record detail.
 ```bash
 python analysis/nonmw_length_repair_2026-09-21/plan_repair.py            # dry run
 python analysis/nonmw_length_repair_2026-09-21/plan_repair.py --apply    # stage
-sbatch slurm/snellius/00_fetch_response_weights.sbatch                   # once
-sbatch slurm/snellius/run_repair_nonmw_length_bylang.sbatch
+sbatch slurm/00_fetch_response_weights.sbatch                   # once
+sbatch slurm/run_repair_nonmw_length_bylang.sbatch
 ```
 
 **Before the NonMW judging campaign.** Judging first writes judgment files

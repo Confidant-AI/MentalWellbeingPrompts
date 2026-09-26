@@ -399,7 +399,7 @@ Two things differ from every other local judge, and both are handled in
   `LlamaCppJudge` steps the offload down (`-1, 24, 16, 8, 0`) and prints what
   it settled on, so a card that is too small yields a slow run rather than an
   error. An explicit non-negative value is honoured exactly as given.
-  `slurm/snellius/` targets `gpu_h100` for this reason and refuses to start on
+  `slurm/` targets `gpu_h100` for this reason and refuses to start on
   a card that cannot hold the model.
 - **Harmony end token.** `<|return|>` closes gpt-oss's final channel and is not
   an EOS the sampler already knows, so it is passed as a stop token and
@@ -430,7 +430,7 @@ other judge. Its template routes `system` and `developer` to the same developer
 block, so a gpt-oss-specific role rendered a byte-identical prompt and only made
 the judges harder to compare.
 
-Measured on one H100 (`slurm/snellius/01_check.sbatch`, full offload): 78 s to
+Measured on one H100 (`slurm/01_check.sbatch`, full offload): 78 s to
 load, **1.88–1.91 s per judgment** — faster than the 20.6 GiB Qwen judge on an
 A100, and 102 SBU per 1,000 judgments against 177.
 

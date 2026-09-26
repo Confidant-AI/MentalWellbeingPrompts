@@ -297,7 +297,7 @@ def main() -> None:
     write_manifest(manifest)
     dropped = drop_records(targets)
     print(f"  dropped {dropped} truncated record(s) from {len(targets)} file(s)")
-    print("\nStaged. Next: sbatch slurm/snellius/run_repair_nonmw_length_bylang.sbatch")
+    print("\nStaged. Next: sbatch slurm/run_repair_nonmw_length_bylang.sbatch")
 
 
 if __name__ == "__main__":
