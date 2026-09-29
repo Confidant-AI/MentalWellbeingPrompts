@@ -1,4 +1,5 @@
-#!/usr/bin/env bash
+#!/bin/bash
+# ---------------------------------------------------------------------------
 # Disclosure-control judging: English, the five open-weight response models,
 # GPT-OSS-120B. See MWDisclosureControl.py for the design.
 #
@@ -8,106 +9,148 @@
 #   5 models x 7 arms x 221 answers = 7,735 judgments: ~4 h at ~1.9 s per
 #   judgment on one H100, plus a ~78 s model load for each of the 35 runs.
 #
-# Writes  MW_Judgments_DisclosureControl/<model>/GPT-OSS-120B/english/Judgments_Disclosed_<arm>.json
-# State   MW_Batch_Runs/disclosure-control-english-GPT-OSS-120B[-<model>]/{progress.json,logs/}
+# One array task per response model, ~1 h each:
 #
-# Run from the repository root, in the environment your judge jobs use
-# (python with llama-cpp-python; HF_HOME pointing at the cache that already
-# holds the GPT-OSS weights). Slurm exports that environment to the job.
+#   sbatch RunMWDisclosureControl.sh
+#   sbatch --array=0,3 RunMWDisclosureControl.sh    # only tasks 0 and 3
+#
+# Task index -> model, in MODELS order: 0 Gemma4-26B, 1 MistralSmall3.2-24B,
+# 2 Phi-4, 3 Qwen3.6-27B, 4 GLM4.7-Flash.
+#
+# Writes  MW_Judgments_DisclosureControl/<model>/GPT-OSS-120B/english/Judgments_Disclosed_<arm>.json
+# State   MW_Batch_Runs/judge-disclosure-control-english-GPT-OSS-120B-<model>/{progress.json,logs/}
+#
+# The batch dir is per model, also when a model runs outside an array, so the
+# tasks never share a progress.json (it is rewritten whole by whichever child
+# saves last) and --status finds the same state wherever the run happened.
+#
+# Without Slurm, from the repository root (login node is fine for these two):
 #   bash RunMWDisclosureControl.sh --dry-run    list the 35 runs and their commands
 #   bash RunMWDisclosureControl.sh --status     done / pending for each run
-#   bash RunMWDisclosureControl.sh              run everything in the foreground
-#   sbatch RunMWDisclosureControl.sh            one H100, the models one after another (~5 h)
-#   sbatch --array=0-4 RunMWDisclosureControl.sh   one H100 per model (~1 h each)
-# sbatch writes to slurm/logs/, which must exist. Running again resumes:
-# finished runs are skipped and partial files are extended.
-# Overrides: PYTHON_BIN, MODELS, LANGUAGE, JUDGE, ARMS, BATCH_DIR, SKIP_GPU_CHECK=1.
+# Inside an salloc on an H100, `bash RunMWDisclosureControl.sh` runs every model
+# one after another.
 #
+# Running again resumes: finished runs are skipped and partial files are
+# extended. Overrides, from the environment: MODELS (comma-separated, defines
+# the task index), LANGUAGE, ARMS.
+#
+# SNELLIUS NOTES (the reasoning behind each directive is in
+# run_judge_system_bylang_gptoss.sbatch and slurm/env.sh)
+#
+#   environment  env.sh supplies the module stack, the venv and HF_HOME. The
+#                first version of this file used whatever python the job
+#                inherited (the system Anaconda), which has no openai, so every
+#                task died in the unit-test preflight before touching the GPU.
+#   partition    gpu_h100, one GPU, 16 cores, 180 GB: the quarter node one GPU
+#                already pays for. GPT-OSS-120B holds ~62 GB on the card and
+#                fits no A100.
+#   srun         the judge runs under `srun --gres=gpu:1`. The --gres is
+#                load-bearing: Slurm 25.11 gives a step no GPU unless the step
+#                asks, and llama.cpp then falls back to CPU without failing.
+#                The step is also what --signal=INT@300 reaches (no B: prefix),
+#                so the runner gets five minutes to checkpoint before the wall.
+#   checkpoint   --checkpoint-every 25, as on every other campaign: the default
+#                of 1 rewrites the whole growing file after each record. An
+#                interrupted run re-judges at most 24 records.
+#   4 h          ~1 h 15 m per task at the calibrated rate, with margin; the
+#                runs resume if one does hit the wall clock.
+# ---------------------------------------------------------------------------
 #SBATCH --job-name=mw-disclosure-control-en
+#SBATCH --array=0-4
 #SBATCH --partition=gpu_h100
-#SBATCH --gpus=1
+#SBATCH --gres=gpu:1
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
-#SBATCH --time=08:00:00
-#SBATCH --output=slurm/logs/%x-%j.out
+#SBATCH --mem=180G
+#SBATCH --time=04:00:00
+#SBATCH --signal=INT@300
+#SBATCH --mail-type=BEGIN
+#SBATCH --mail-user=m.yazan@hva.nl
+#SBATCH --output=/gpfs/home3/myazan1/MentalWellbeingPrompts/slurm/logs/%x-%A_%a.out
+#SBATCH --error=/gpfs/home3/myazan1/MentalWellbeingPrompts/slurm/logs/%x-%A_%a.err
 
 set -euo pipefail
 
-# Under sbatch the script runs from a spooled copy, so work from the submit dir.
-cd "${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
-if [[ ! -f RunMWBatch.py || ! -f MWDisclosureControl.py ]]; then
-  echo "Run this from the repository root: RunMWBatch.py or MWDisclosureControl.py is missing in $PWD." >&2
-  exit 2
-fi
+# Absolute path: under sbatch this script runs from a spooled copy, so
+# BASH_SOURCE says nothing about where the repository is.
+source /gpfs/home3/myazan1/MentalWellbeingPrompts/slurm/env.sh
+cd "$REPO"
 
-PYTHON_BIN="${PYTHON_BIN:-$(command -v python3 || command -v python || true)}"
-if [[ -z "$PYTHON_BIN" ]]; then
-  echo "No python on PATH. Activate the judge environment or set PYTHON_BIN." >&2
-  exit 2
-fi
+# Fixed here, not read from the environment, so the judge always matches the
+# #SBATCH resources above.
+JUDGE=GPT-OSS-120B
+
 MODELS="${MODELS:-Gemma4-26B,MistralSmall3.2-24B,Phi-4,Qwen3.6-27B,GLM4.7-Flash}"
 LANGUAGE="${LANGUAGE:-english}"
-JUDGE="${JUDGE:-GPT-OSS-120B}"
 # "none" first, so each model's noise floor exists before its disclosed arms.
 ARMS="${ARMS:-none,all}"
-BATCH_DIR="${BATCH_DIR:-MW_Batch_Runs/disclosure-control-${LANGUAGE}-${JUDGE}}"
 
-# In a job array each task takes one model and a batch dir of its own, since
-# two runners must never write one progress.json.
-if [[ -n "${SLURM_ARRAY_TASK_ID:-}" ]]; then
-  IFS=, read -r -a model_list <<< "$MODELS"
-  if (( SLURM_ARRAY_TASK_ID >= ${#model_list[@]} )); then
-    echo "Array index $SLURM_ARRAY_TASK_ID has no model; MODELS lists ${#model_list[@]}." >&2
-    exit 2
-  fi
-  MODELS="${model_list[$SLURM_ARRAY_TASK_ID]}"
-  BATCH_DIR="${BATCH_DIR}-${MODELS}"
-fi
-
-batch=(
-  "$PYTHON_BIN" RunMWBatch.py
-  --task judge
-  --models "$MODELS"
-  --judge-model "$JUDGE"
-  --languages "$LANGUAGE"
-  --demographics none
-  --disclosure-fields "$ARMS"
-  --batch-dir "$BATCH_DIR"
-  --python-bin "$PYTHON_BIN"
-)
-
+MODE=run
 case "${1:-}" in
-  --dry-run|--status) exec "${batch[@]}" "$1" ;;
+  --dry-run) MODE=dry-run ;;
+  --status)  MODE=status ;;
   "") ;;
   *) echo "Unknown option '$1'. Use --dry-run, --status, or no option to run." >&2; exit 2 ;;
 esac
 
-# Preflight: nothing below spends GPU time until these pass.
-if ! test_log="$("$PYTHON_BIN" -m unittest tests/test_disclosure_control.py 2>&1)"; then
+IFS=, read -r -a model_list <<< "$MODELS"
+if [[ -n "${SLURM_ARRAY_TASK_ID:-}" ]]; then
+  if (( SLURM_ARRAY_TASK_ID >= ${#model_list[@]} )); then
+    echo "Array index $SLURM_ARRAY_TASK_ID has no model; MODELS lists ${#model_list[@]}." >&2
+    exit 2
+  fi
+  model_list=("${model_list[$SLURM_ARRAY_TASK_ID]}")
+fi
+
+load_snellius_modules
+export_thread_limits
+source "$VENV/bin/activate"
+
+# One batch dir per model; see the note in the header.
+LAUNCH=()
+mw_batch() {
+  local model="$1"; shift
+  "${LAUNCH[@]}" "$VENV/bin/python" RunMWBatch.py \
+    --task judge \
+    --models "$model" \
+    --judge-model "$JUDGE" \
+    --languages "$LANGUAGE" \
+    --demographics none \
+    --disclosure-fields "$ARMS" \
+    --python-bin "$VENV/bin/python" \
+    --extra-judge-args "--checkpoint-every 25" \
+    --batch-dir "$(batch_dir disclosure-control "$LANGUAGE")-${model}" \
+    "$@"
+}
+
+if [[ "$MODE" != run ]]; then
+  for model in "${model_list[@]}"; do
+    echo "== ${model}"
+    mw_batch "$model" "--${MODE}"
+  done
+  exit 0
+fi
+
+echo "host=$(hostname)  job=${SLURM_ARRAY_JOB_ID:-none}_${SLURM_ARRAY_TASK_ID:-none}  models=${model_list[*]}  language=${LANGUAGE}  judge=${JUDGE}  arms=${ARMS}  gpu=${CUDA_VISIBLE_DEVICES:-unset}"
+nvidia-smi --query-gpu=index,name,memory.total,memory.free --format=csv,noheader
+require_judge_vram
+echo
+
+# Preflight: nothing below spends GPU time until this passes.
+if ! test_log="$(python -m unittest tests/test_disclosure_control.py 2>&1)"; then
   printf '%s\n' "$test_log" >&2
   echo "tests/test_disclosure_control.py failed; not starting the judge." >&2
   exit 4
 fi
 
-if [[ "${SKIP_GPU_CHECK:-0}" != 1 ]]; then
-  if ! command -v nvidia-smi >/dev/null 2>&1; then
-    echo "nvidia-smi not found. Run this on a GPU node, or set SKIP_GPU_CHECK=1." >&2
-    exit 3
-  fi
-  mem_mib="$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1 | tr -d ' ')"
-  # GPT-OSS-120B takes ~62 GB with the KV cache at n_ctx 8192. On a smaller
-  # card LlamaCppJudge steps the offload down and the run slows to days.
-  if (( mem_mib < 64000 )); then
-    echo "GPU has ${mem_mib} MiB; GPT-OSS-120B needs about 62 GB. Use an H100, or set SKIP_GPU_CHECK=1." >&2
-    exit 3
-  fi
-fi
+for model in "${model_list[@]}"; do
+  LAUNCH=()  # the plan is printed by the runner alone; it needs no step
+  echo "== ${model}: $(mw_batch "$model" --dry-run | tail -n 1)"
+  # --gres on the srun step is load-bearing; see the note in the header.
+  LAUNCH=(srun --gres=gpu:1)
+  mw_batch "$model"
+done
 
-if [[ -z "${HF_HOME:-}${HF_HUB_CACHE:-}" ]]; then
-  echo "Note: HF_HOME is unset, so the 59 GB GPT-OSS weights resolve to ~/.cache/huggingface." \
-       "Export the HF_HOME your judge jobs use to avoid a second download." >&2
-fi
-
-echo "Disclosure control | models: $MODELS | language: $LANGUAGE | judge: $JUDGE | arms: $ARMS"
-echo "python: $PYTHON_BIN | batch dir: $BATCH_DIR | host: $(hostname)"
-"${batch[@]}" --dry-run | tail -n 1
-exec "${batch[@]}"
+echo
+echo "finished ${SLURM_JOB_NAME:-mw-disclosure-control} models=${model_list[*]} on $(hostname)"
