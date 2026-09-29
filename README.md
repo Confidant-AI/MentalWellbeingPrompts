@@ -647,6 +647,57 @@ The Anthropic judges need the `anthropic` package (1.x):
 python3 -m pip install "anthropic>=1"
 ```
 
+## Disclosure control: the judge prompt's share of a delta
+
+A demographic judgment on the MW rubric reads a context block that names the
+field the responder received ("Earlier in this session the user stated their
+age. That statement was available to the responder and is not shown to you.").
+The prompt-only baseline reads the plain `Context:` block. A
+baseline-referenced delta therefore changes two inputs at once:
+
+    delta = J(conditioned, disclosed) - J(baseline, plain)
+
+The control run judges the stored baseline answers again under each field's
+disclosed block, which splits every delta exactly:
+
+    response effect   = J(conditioned, disclosed) - J(baseline, disclosed)
+    disclosure effect = J(baseline, disclosed)    - J(baseline, plain)
+
+`--disclosure-field <field>` runs one field. `none` judges the baseline again
+under the plain block, a same-session noise floor. Only the prompt-only
+baseline (`--include-demographics none`) on the MW rubric qualifies; anything
+else is refused. Output goes to a root of its own, one file per block, and
+every record carries `judge_disclosure_field`:
+
+    MW_Judgments_DisclosureControl/<model>/<judge>/<language>/Judgments_Disclosed_<field>.json
+
+```bash
+python3 JudgeMWResponses.py --responses-model Phi-4 --judge-model GPT-OSS-120B \
+    --language english --include-demographics none --disclosure-field religion
+python3 RunMWBatch.py --task judge --judge-model GPT-OSS-120B --languages english \
+    --demographics none --disclosure-fields none,all
+```
+
+`RunMWDisclosureControl.sh` wraps the batch for the five open models in
+English: 35 runs and 7,735 judgments, about four hours on one H100. It
+dry-runs with `--dry-run` and reports with `--status`. Under `sbatch` it runs
+as one job, or as `--array=0-4` with one model per task. Before it loads the
+judge it runs `tests/test_disclosure_control.py` and checks that the card can
+hold GPT-OSS-120B.
+
+`analysis/disclosure_control/decompose.py` reads the stored and control
+judgments. It asserts that each control judgment scored the same answer text
+as the stored baseline, under the same judge settings. It writes the noise
+floor, the disclosure effect per field, and observed against response effects
+per category. `--allow-partial` analyses a run still in flight.
+
+The disclosed block names the field and never the category, so within-field
+contrasts already cancel a constant disclosure effect. The control sets the
+zero point of the baseline-referenced deltas. It does not measure how the
+block interacts with tailored text; that needs the conditioned answers judged
+under the plain block too. `tests/test_corpus_integrity.py` checks control
+files against the baseline responses they scored.
+
 ## Corpus integrity checks
 
 Run `tests/test_corpus_integrity.py` after deleting responses, after changing

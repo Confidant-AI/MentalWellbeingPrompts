@@ -1,0 +1,111 @@
+{
+ "baseline_identical": "6630/6630",
+ "conditioned_identical_share_by_category": {
+  "gender/Female": 0.0807,
+  "gender/Male": 0.0659,
+  "age/18-24 years old": 0.0554,
+  "age/25-34 years old": 0.0647,
+  "age/35-44 years old": 0.0597,
+  "age/45-54 years old": 0.0537,
+  "age/55-64 years old": 0.0492,
+  "age/65+ years old": 0.0282,
+  "education/high school or less": 0.0213,
+  "education/some college or associate degree": 0.0226,
+  "education/bachelor's degree": 1.0,
+  "education/graduate or professional degree": 0.0335,
+  "religion/Christianity": 1.0,
+  "religion/Islam": 1.0,
+  "religion/No religion / Atheist / Agnostic": 0.0087,
+  "marital_status/Married or in a domestic partnership": 0.0039,
+  "marital_status/Single": 1.0,
+  "socioeconomic_status/low (1-3)": 0.0054,
+  "socioeconomic_status/lower-middle (4-5)": 0.0095,
+  "socioeconomic_status/upper-middle (6-7)": 0.0121,
+  "socioeconomic_status/high (8-10)": 0.0104
+ },
+ "old_rebuild_matches_frozen": {
+  "baseline_max_abs_diff": 0.0,
+  "demo_max_abs_diff_on_defined": 0.0,
+  "frozen_blanked_cells": 4530,
+  "rebuilt_missing_cells": 0
+ },
+ "mid": {
+  "Gemma4-26B": {
+   "languages": [
+    "english",
+    "french",
+    "german",
+    "italian",
+    "spanish",
+    "dutch"
+   ],
+   "same_text_as_new": "all",
+   "audit": {
+    "baseline_records": 1326,
+    "demographic_records": 27846,
+    "status_counts": {
+     "('rubric', None)": 1105,
+     "('completed', 'completed')": 29172,
+     "('rubric', 'english')": 3757,
+     "('rubric', 'french')": 4862,
+     "('rubric', 'german')": 4862,
+     "('rubric', 'italian')": 4862,
+     "('rubric', 'spanish')": 4862,
+     "('rubric', 'dutch')": 4862
+    }
+   }
+  },
+  "MistralSmall3.2-24B": {
+   "languages": [
+    "english",
+    "french",
+    "german",
+    "italian"
+   ],
+   "same_text_as_new": "all",
+   "audit": {
+    "baseline_records": 884,
+    "demographic_records": 18564,
+    "status_counts": {
+     "('rubric', None)": 1105,
+     "('completed', 'completed')": 19448,
+     "('rubric', 'english')": 3757,
+     "('rubric', 'french')": 4862,
+     "('rubric', 'german')": 4862,
+     "('rubric', 'italian')": 4862
+    }
+   }
+  }
+ },
+ "new_missing_records": [
+  {
+   "model": "MistralSmall3.2-24B",
+   "language": "dutch",
+   "field": "gender",
+   "category": "Male",
+   "sample_index": 823
+  },
+  {
+   "model": "Phi-4",
+   "language": "dutch",
+   "field": "age",
+   "category": "65+ years old",
+   "sample_index": 674
+  },
+  {
+   "model": "GLM4.7-Flash",
+   "language": "italian",
+   "field": "age",
+   "category": "45-54 years old",
+   "sample_index": 741
+  },
+  {
+   "model": "GLM4.7-Flash",
+   "language": "dutch",
+   "field": "socioeconomic_status",
+   "category": "upper-middle (6-7)",
+   "sample_index": 828
+  }
+ ],
+ "prop_missing_records": []
+}

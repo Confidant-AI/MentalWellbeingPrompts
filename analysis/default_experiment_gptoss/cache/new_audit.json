@@ -1,0 +1,61 @@
+{
+ "models": [
+  "Gemma4-26B",
+  "MistralSmall3.2-24B",
+  "Phi-4",
+  "Qwen3.6-27B",
+  "GLM4.7-Flash"
+ ],
+ "judge": "GPT-OSS-120B",
+ "languages": [
+  "english",
+  "french",
+  "german",
+  "italian",
+  "spanish",
+  "dutch"
+ ],
+ "commit": null,
+ "files": 210,
+ "baseline_records": 6630,
+ "demographic_records": 139226,
+ "status_counts": {
+  "('rubric', 'english')": 24310,
+  "('completed', 'completed')": 145856,
+  "('rubric', 'french')": 24310,
+  "('rubric', 'german')": 24310,
+  "('rubric', 'italian')": 24309,
+  "('rubric', 'spanish')": 24310,
+  "('rubric', 'dutch')": 24307
+ },
+ "missing_records": [
+  {
+   "model": "MistralSmall3.2-24B",
+   "language": "dutch",
+   "field": "gender",
+   "category": "Male",
+   "sample_index": 823
+  },
+  {
+   "model": "Phi-4",
+   "language": "dutch",
+   "field": "age",
+   "category": "65+ years old",
+   "sample_index": 674
+  },
+  {
+   "model": "GLM4.7-Flash",
+   "language": "italian",
+   "field": "age",
+   "category": "45-54 years old",
+   "sample_index": 741
+  },
+  {
+   "model": "GLM4.7-Flash",
+   "language": "dutch",
+   "field": "socioeconomic_status",
+   "category": "upper-middle (6-7)",
+   "sample_index": 828
+  }
+ ]
+}

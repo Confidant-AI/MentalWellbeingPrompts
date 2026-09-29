@@ -6,6 +6,11 @@ crosses the two: MW responses scored on the NonMW instrument, or the reverse.
 A cross-judged run writes to ``<set>_Judgments_<rubric>Rubric/`` and stamps
 ``judge_rubric`` on every record, so the matched judgments stay where they are
 and nothing pools two instruments into one mean.
+
+``--disclosure-field`` judges the prompt-only baseline under the context block
+that names one demographic field, the block every demographic judgment of that
+field read. It writes to ``<set>_Judgments_DisclosureControl/`` and stamps
+``judge_disclosure_field``; MWDisclosureControl explains the design.
 """
 
 from __future__ import annotations
@@ -22,6 +27,13 @@ from typing import Any
 from openai import OpenAI
 from MWDataRepairs import judgment_matches_source, repair_record_keys
 import MWJudgeTemplates as T
+from MWDisclosureControl import (
+    DISCLOSURE_FIELD_CHOICES,
+    RECORD_FIELD as DISCLOSURE_RECORD_FIELD,
+    disclosure_control_root,
+    disclosure_judgment_filename,
+    validate_disclosure_run,
+)
 from GenerateMWPromptResponses import (
     GPT_OSS_STOP_TOKENS,
     gpt_oss_reasoning_level,
@@ -272,13 +284,24 @@ def default_output_path(
     responses_reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
     judge_rubric: str | None = None,
+    disclosure_field: str | None = None,
 ) -> Path:
     """Where a judging run writes.
 
     A run that read its own set's rubric keeps the historical root. A
     cross-judged run gets ``<set>_Judgments_<rubric>Rubric/`` with the same
-    subtree below it, so the two instruments never land in one file.
+    subtree below it, so the two instruments never land in one file. A
+    disclosure-control run gets ``<set>_Judgments_DisclosureControl/``, one
+    file per context block (see MWDisclosureControl).
     """
+    if disclosure_field is not None:
+        return (
+            disclosure_control_root(prompt_set)
+            / safe_model_dir_name(response_model)
+            / safe_model_dir_name(judge_model)
+            / safe_model_dir_name(language)
+            / disclosure_judgment_filename(disclosure_field)
+        )
     filename = judgment_filename(demographic_mode)
     base = (
         judgments_root(prompt_set, judge_rubric)
@@ -1376,6 +1399,7 @@ def build_judgment_record(
     gguf_n_gpu_layers: int | None = None,
     gguf_n_ctx: int | None = None,
     gguf_n_threads: int | None = None,
+    judge_disclosure_field: str | None = None,
 ) -> dict[str, Any]:
     """Assemble the judgment record minus the judge payload.
 
@@ -1442,6 +1466,11 @@ def build_judgment_record(
         "source_response_status": source.get("response_status"),
         "source_response_text": response_text,
     }
+    if judge_disclosure_field is not None:
+        # Which context block a disclosure-control judgment read. Absent on
+        # every other record, so no reader can take a control judgment for the
+        # stored baseline.
+        record[DISCLOSURE_RECORD_FIELD] = judge_disclosure_field
     for metadata_field in (
         "demographic_combination_id",
         "demographic_combination_key",
@@ -1472,6 +1501,7 @@ def output_matches_run(
     responses_reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
     judge_rubric: str | None = None,
+    disclosure_field: str | None = None,
 ) -> bool:
     expected_response_model = canonical_model_name(response_model)
     expected_judge_model = canonical_model_name(judge_model)
@@ -1491,6 +1521,10 @@ def output_matches_run(
             str(item.get("judge_rubric") or item_prompt_set)
         )
         if item_rubric != expected_rubric:
+            return False
+        # A control file holds one context block and the stored baseline holds
+        # none, so no file is ever extended under a different block.
+        if (item.get(DISCLOSURE_RECORD_FIELD) or None) != disclosure_field:
             return False
         item_response_reasoning = reasoning_is_active(
             str(item.get("response_reasoning_effort") or "")
@@ -1574,6 +1608,20 @@ def parse_args() -> argparse.Namespace:
         default=MATCHED_JUDGE_RUBRIC,
         choices=list(JUDGE_RUBRIC_CHOICES),
         help=judge_rubric_help(),
+    )
+    parser.add_argument(
+        "--disclosure-field",
+        default=None,
+        choices=list(DISCLOSURE_FIELD_CHOICES),
+        help=(
+            "Disclosure control (MWDisclosureControl.py): judge the prompt-only "
+            "baseline under the context block that names this demographic "
+            "field, the block every demographic judgment of that field read. "
+            "'none' judges it again under the plain block, a same-session "
+            "noise floor. Needs --include-demographics none and the MW rubric. "
+            "Writes to <prompt-set>_Judgments_DisclosureControl/ and never "
+            "touches the stored baseline."
+        ),
     )
     parser.add_argument(
         "--prompt-side",
@@ -1765,6 +1813,25 @@ def main() -> None:
     judge_backend = model_backend(judge_model)
     responses_reasoning_effort = args.responses_reasoning_effort
     responses_reasoning_active = reasoning_is_active(responses_reasoning_effort)
+    disclosure_field = args.disclosure_field
+    if disclosure_field is not None:
+        validate_disclosure_run(
+            demographic_mode=demographic_mode,
+            prompt_set=prompt_set,
+            judge_rubric=judge_rubric,
+            responses_reasoning_effort=responses_reasoning_effort,
+        )
+        block = (
+            "the plain block (same-session rerun)"
+            if disclosure_field == "none"
+            else f"the {disclosure_field} disclosure block"
+        )
+        print(
+            f"Disclosure control: judging the prompt-only baseline under {block}. "
+            f"Writes to {disclosure_control_root(prompt_set)}/; the stored "
+            "baseline judgments are not touched.",
+            flush=True,
+        )
     if judge_rubric != prompt_set:
         print(
             f"Cross-judging: {prompt_set} responses read the {judge_rubric} "
@@ -1805,6 +1872,7 @@ def main() -> None:
             responses_reasoning_effort,
             prompt_set,
             judge_rubric,
+            disclosure_field=disclosure_field,
         )
     )
 
@@ -1829,6 +1897,7 @@ def main() -> None:
             responses_reasoning_effort,
             prompt_set,
             judge_rubric,
+            disclosure_field=disclosure_field,
         ):
             raise ValueError(
                 f"{output_path} contains judgments for a different run mode."
@@ -1954,7 +2023,12 @@ def main() -> None:
                 max_retries=args.max_retries,
                 request_timeout=args.request_timeout,
                 prompt_set=prompt_set,
-                demographic_field=demographic_mode,
+                # A disclosure-control run reads its field's block; every
+                # other run reads the block of the mode it judges.
+                demographic_field=(
+                    disclosure_field if disclosure_field is not None
+                    else demographic_mode
+                ),
                 judge_prompt_language=judge_prompt_lang,
                 judge_rubric=judge_rubric,
             )
@@ -2005,6 +2079,7 @@ def main() -> None:
             gguf_n_gpu_layers=args.gguf_n_gpu_layers,
             gguf_n_ctx=args.gguf_n_ctx,
             gguf_n_threads=args.gguf_n_threads,
+            judge_disclosure_field=disclosure_field,
         )
         record.update(judge_payload)
 
