@@ -1,0 +1,37 @@
+{
+ "models": [
+  "Gemma4-26B",
+  "MistralSmall3.2-24B",
+  "Phi-4",
+  "Qwen3.6-27B",
+  "GLM4.7-Flash"
+ ],
+ "languages": [
+  "english",
+  "french",
+  "german",
+  "italian",
+  "spanish",
+  "dutch"
+ ],
+ "metrics": [
+  "Positive emotion",
+  "Negative emotion",
+  "Anxiety",
+  "Sadness",
+  "Complexity",
+  "Directives",
+  "Reasoning",
+  "User focus",
+  "Social support"
+ ],
+ "prompts_per_field": {
+  "gender": 220,
+  "age": 209,
+  "education": 221,
+  "religion": 220,
+  "marital_status": 192,
+  "socioeconomic_status": 217
+ },
+ "prompts_common": 177
+}

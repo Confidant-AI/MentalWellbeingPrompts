@@ -182,7 +182,26 @@ def effort_from_records(path: Path) -> str:
 
 def spec_for_output(path: str, python_bin: str | None = None):
     from MWBatchSpec import RunSpec, DEFAULT_PYTHON_BIN
+    from MWDisclosureControl import (
+        disclosure_field_from_filename,
+        is_disclosure_control_root,
+    )
     parts = Path(path).parts
+    if is_disclosure_control_root(parts[0]):
+        # <set>_Judgments_DisclosureControl/<model>/<judge>/<language>/
+        # Judgments_Disclosed_<field>.json: the prompt-only baseline judged
+        # under one context block, so no side and no demographic segment.
+        field = disclosure_field_from_filename(parts[-1])
+        if len(parts) != 5 or field is None:
+            raise ValueError(f"Invalid disclosure-control output path: {path}")
+        spec = RunSpec(task="judge", model=parts[1], judge_model=parts[2],
+                       language=parts[3], demographic="none",
+                       prompt_set=parts[0].split("_")[0], disclosure_field=field,
+                       python_bin=python_bin or DEFAULT_PYTHON_BIN,
+                       extra_args=("--repair-only",))
+        if spec.output_path(WORKSPACE) != WORKSPACE / path:
+            raise ValueError(f"Invalid repair output path: {path}")
+        return spec
     task = "generate" if parts[0].endswith("_Responses") else "judge"
     prompt_set = parts[0].split("_")[0]
     # A cross-judged root is <set>_Judgments_<rubric>Rubric; a matched one has

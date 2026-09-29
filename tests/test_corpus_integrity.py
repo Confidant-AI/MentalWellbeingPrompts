@@ -63,6 +63,10 @@ from MWDataRepairs import (  # noqa: E402
     judgment_matches_source,
     spec_for_output,
 )
+from MWDisclosureControl import (  # noqa: E402
+    disclosure_field_from_filename,
+    is_disclosure_control_root,
+)
 from RunMWBatch import is_complete  # noqa: E402
 
 RUBRIC_SCORES = (
@@ -109,6 +113,9 @@ def response_path_for(judgment_path: Path) -> Path:
     parts = list(judgment_path.relative_to(ROOT).parts)
     prompt_set = parts[0].split("_")[0]
     tail = parts[3:]  # parts[1] is the response model, parts[2] the judge
+    if is_disclosure_control_root(parts[0]):
+        # A disclosure-control file scores the prompt-only baseline.
+        return ROOT.joinpath(f"{prompt_set}_Responses", parts[1], *tail[:-1], "Responses.json")
     filename = tail[-1].replace("Judgments", "Responses")
     return ROOT.joinpath(f"{prompt_set}_Responses", parts[1], *tail[:-1], filename)
 
@@ -262,6 +269,7 @@ def check_judgment_file(path: Path, records: list[dict], sources: dict, found: F
         spec.reasoning,
         spec.prompt_set,
         spec.judge_rubric,
+        disclosure_field=spec.disclosure_field,
     ):
         found.wrong_run_mode.append((rel, f"{len(records)} records"))
 
@@ -497,9 +505,12 @@ def print_coverage() -> None:
         if not response_path.exists():
             continue
         name = path.name
+        disclosed = disclosure_field_from_filename(name)
         mode = (
             name.split("_Demographic_", 1)[1].removesuffix(".json")
             if "_Demographic_" in name
+            else f"control: {disclosed}"
+            if disclosed is not None
             else "none (baseline)"
         )
         judgments = json.loads(path.read_text(encoding="utf-8"))

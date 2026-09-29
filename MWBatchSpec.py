@@ -13,6 +13,12 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from MWDisclosureControl import (
+    disclosure_control_root,
+    disclosure_judgment_filename,
+    normalize_disclosure_field,
+    validate_disclosure_run,
+)
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     reasoning_dir_name,
@@ -80,6 +86,25 @@ class RunSpec:
     reasoning: str = "none"
     extra_args: tuple[str, ...] = ()
     overwrite: bool = False
+    # Disclosure control (MWDisclosureControl): judge the prompt-only baseline
+    # under this field's context block, or under the plain block for "none".
+    # None for every other run.
+    disclosure_field: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.disclosure_field is None:
+            return
+        if self.task != "judge":
+            raise ValueError("A disclosure-control run is a judge run.")
+        object.__setattr__(
+            self, "disclosure_field", normalize_disclosure_field(self.disclosure_field)
+        )
+        validate_disclosure_run(
+            demographic_mode=self.demographic,
+            prompt_set=self.prompt_set,
+            judge_rubric=self.judge_rubric,
+            responses_reasoning_effort=self.reasoning,
+        )
 
     @property
     def effective_judge(self) -> str:
@@ -139,6 +164,10 @@ class RunSpec:
         parts.append(safe_model_dir_name(self.demographic))
         if self.includes_demographics:
             parts.append(safe_model_dir_name(self.prompt_side))
+        if self.disclosure_field is not None:
+            # The baseline run keeps its historical id; each control arm gets
+            # its own, so progress.json and logs never collide with it.
+            parts.append("disclosed-" + safe_model_dir_name(self.disclosure_field))
         return "_".join(parts)
 
     def build_command(self) -> list[str]:
@@ -178,6 +207,8 @@ class RunSpec:
             command.extend(["--judge-rubric", self.effective_judge_rubric])
         if self.includes_demographics:
             command.extend(["--prompt-side", self.prompt_side])
+        if self.task == "judge" and self.disclosure_field is not None:
+            command.extend(["--disclosure-field", self.disclosure_field])
         if self.includes_reasoning:
             # Generation reasons itself; judging selects which responses
             # condition to judge (the judge model stays non-reasoning).
@@ -220,6 +251,15 @@ class RunSpec:
             if self.includes_demographics:
                 base = base / self.prompt_side
             return base / response_filename(self.demographic)
+        if self.disclosure_field is not None:
+            return (
+                workspace
+                / disclosure_control_root(self.effective_prompt_set)
+                / safe_model_dir_name(self.model)
+                / safe_model_dir_name(self.effective_judge)
+                / safe_model_dir_name(self.language)
+                / disclosure_judgment_filename(self.disclosure_field)
+            )
         base = (
             workspace
             / judgments_root(self.effective_prompt_set, self.effective_judge_rubric)

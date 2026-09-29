@@ -18,6 +18,7 @@ Examples:
     python RunMWBatch.py --task generate --languages english --demographics none
     python RunMWBatch.py --status
     nohup python RunMWBatch.py --task both > MW_Batch_Runs/batch.log 2>&1 &
+    python RunMWBatch.py --task judge --demographics none --disclosure-fields all,none
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from MWDisclosureControl import expand_disclosure_fields
 from MWBatchSpec import (
     DEFAULT_PYTHON_BIN,
     DEMOGRAPHIC_MODES,
@@ -179,6 +181,7 @@ def build_specs(
     python_bin: str,
     overwrite: bool,
     extra_args: tuple[str, ...],
+    disclosure_fields: tuple[str, ...] = (),
 ) -> list[RunSpec]:
     specs: list[RunSpec] = []
     for prompt_set in prompt_sets:
@@ -193,22 +196,26 @@ def build_specs(
                             prompt_sides if demographic != "none" else ("system",)
                         )
                         for prompt_side in sides:
-                            specs.append(
-                                RunSpec(
-                                    task=task,
-                                    model=model,
-                                    judge_model=judge,
-                                    language=language,
-                                    demographic=demographic,
-                                    prompt_side=prompt_side,
-                                    prompt_set=prompt_set,
-                                    judge_rubric=judge_rubric,
-                                    reasoning=reasoning,
-                                    python_bin=python_bin,
-                                    extra_args=extra_args,
-                                    overwrite=overwrite,
+                            # A disclosure-control batch emits one run per
+                            # context block in place of the stored baseline.
+                            for disclosure_field in disclosure_fields or (None,):
+                                specs.append(
+                                    RunSpec(
+                                        task=task,
+                                        model=model,
+                                        judge_model=judge,
+                                        language=language,
+                                        demographic=demographic,
+                                        prompt_side=prompt_side,
+                                        prompt_set=prompt_set,
+                                        judge_rubric=judge_rubric,
+                                        reasoning=reasoning,
+                                        python_bin=python_bin,
+                                        extra_args=extra_args,
+                                        overwrite=overwrite,
+                                        disclosure_field=disclosure_field,
+                                    )
                                 )
-                            )
     return specs
 
 
@@ -251,6 +258,17 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
         "generate": tuple(shlex.split(args.extra_generate_args)),
         "judge": tuple(shlex.split(args.extra_judge_args)),
     }
+    disclosure_fields = expand_disclosure_fields(args.disclosure_fields)
+    if disclosure_fields:
+        # Refused here rather than silently narrowed: a control batch that also
+        # queued the demographic grid would spend hours nobody asked for.
+        if tasks != ("judge",):
+            raise ValueError("--disclosure-fields needs --task judge.")
+        if demographic_modes != ("none",):
+            raise ValueError(
+                "--disclosure-fields judges the prompt-only baseline; pass "
+                "--demographics none."
+            )
 
     specs: list[RunSpec] = []
     for task in tasks:  # generate before judge so inputs exist for "both"
@@ -268,6 +286,7 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
                 python_bin=args.python_bin,
                 overwrite=args.overwrite,
                 extra_args=extra_by_task[task],
+                disclosure_fields=disclosure_fields,
             )
         )
 
@@ -793,6 +812,16 @@ def parse_args() -> argparse.Namespace:
         default=MATCHED_JUDGE_RUBRIC,
         choices=list(JUDGE_RUBRIC_CHOICES),
         help=judge_rubric_help() + " Judge runs only; generation ignores it.",
+    )
+    parser.add_argument(
+        "--disclosure-fields",
+        default="",
+        help="Disclosure control (MWDisclosureControl.py): comma-separated "
+        "fields whose context block the prompt-only baseline is judged under. "
+        "'all' is the six fields; add 'none' for a plain-block rerun, the "
+        "noise floor (e.g. all,none). Needs --task judge and --demographics "
+        "none. Each field is its own run under "
+        "<prompt-set>_Judgments_DisclosureControl/.",
     )
     parser.add_argument(
         "--prompt-sides",

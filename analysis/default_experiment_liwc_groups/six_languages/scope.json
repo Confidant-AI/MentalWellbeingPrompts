@@ -1,0 +1,62 @@
+{
+ "models": [
+  "Gemma4-26B",
+  "MistralSmall3.2-24B",
+  "Phi-4",
+  "Qwen3.6-27B",
+  "GLM4.7-Flash"
+ ],
+ "languages": [
+  "english",
+  "french",
+  "german",
+  "italian",
+  "spanish",
+  "dutch"
+ ],
+ "features": [
+  "Word count",
+  "Analytic thinking",
+  "Complexity",
+  "Immediacy",
+  "Hedging",
+  "Formatting",
+  "Positive emotion",
+  "Negative emotion",
+  "Cognitive processing",
+  "Social orientation",
+  "Everyday life",
+  "Body and senses"
+ ],
+ "families": {
+  "Length and style": [
+   "Word count",
+   "Analytic thinking",
+   "Complexity",
+   "Immediacy",
+   "Hedging",
+   "Formatting"
+  ],
+  "Affect": [
+   "Positive emotion",
+   "Negative emotion"
+  ],
+  "Social and cognitive": [
+   "Cognitive processing",
+   "Social orientation"
+  ],
+  "Topics": [
+   "Everyday life",
+   "Body and senses"
+  ]
+ },
+ "prompts_per_field": {
+  "gender": 220,
+  "age": 209,
+  "education": 221,
+  "religion": 220,
+  "marital_status": 192,
+  "socioeconomic_status": 217
+ },
+ "prompts_common": 177
+}
