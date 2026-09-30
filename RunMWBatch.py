@@ -20,6 +20,7 @@ Examples:
     nohup python RunMWBatch.py --task both > MW_Batch_Runs/batch.log 2>&1 &
     python RunMWBatch.py --task judge --demographics none --disclosure-fields all,none
     python RunMWBatch.py --task judge --judge-context-block instructed --languages english
+    python RunMWBatch.py --task judge --judge-context-block conversation --languages english
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ from datetime import datetime
 from pathlib import Path
 
 from MWDisclosureControl import expand_disclosure_fields
-from MWInstructedJudge import CONTEXT_BLOCK_CHOICES, DEFAULT_BLOCK, is_instructed
+from MWInstructedJudge import CONTEXT_BLOCK_CHOICES, DEFAULT_BLOCK, is_alternative, normalize_context_block
 from MWBatchSpec import (
     DEFAULT_PYTHON_BIN,
     DEMOGRAPHIC_MODES,
@@ -273,13 +274,14 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
                 "--disclosure-fields judges the prompt-only baseline; pass "
                 "--demographics none."
             )
-    if is_instructed(args.judge_context_block):
+    if is_alternative(args.judge_context_block):
         # Refused rather than ignored, as above: generation has no judge
         # prompt, and a control batch measures the disclosed block.
+        block = normalize_context_block(args.judge_context_block)
         if tasks != ("judge",):
-            raise ValueError("--judge-context-block instructed needs --task judge.")
+            raise ValueError(f"--judge-context-block {block} needs --task judge.")
         if disclosure_fields:
-            raise ValueError("--judge-context-block instructed does not combine with --disclosure-fields.")
+            raise ValueError(f"--judge-context-block {block} does not combine with --disclosure-fields.")
 
     specs: list[RunSpec] = []
     for task in tasks:  # generate before judge so inputs exist for "both"
@@ -841,7 +843,10 @@ def parse_args() -> argparse.Namespace:
         choices=list(CONTEXT_BLOCK_CHOICES),
         help="Judge runs only. 'instructed' judges every answer, baseline and "
         "demographic, under the instructed block (MWInstructedJudge.py) and "
-        "writes to <prompt-set>_Judgments_Instructed/. Default: the stored "
+        "writes to <prompt-set>_Judgments_Instructed/. 'conversation' shows the "
+        "judge each conversation as role-tagged system, user and assistant "
+        "turns, and no note, and writes to <prompt-set>_Judgments_Conversation/. "
+        "Default: the stored "
         "instrument.",
     )
     parser.add_argument(

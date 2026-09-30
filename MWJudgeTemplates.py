@@ -1290,6 +1290,50 @@ Bericht van de gebruiker:
     ),
 }
 
+# The conversation block (MWInstructedJudge.CONVERSATION_BLOCK) shows the judge
+# the conversation the responder took part in, as role-tagged turns, and adds no
+# note. A system-side answer's demographic sentence is the system turn; a
+# user-side answer's leads the user turn, as generation put it; then the prompt
+# and the answer. Instructions every responder shared (the no-visible-reasoning
+# line) are left out, so a baseline has no system turn and a demographic
+# transcript differs from its baseline's only by the sentence.
+#
+# The block replaces the context and response blocks of the rubric, from
+# "Context:" to the quoted response, in every language. The role tags stay the
+# English role names in every language, the words chat templates use; the
+# heading and the closing line are in the rubric language, and the closing line
+# reuses each rubric's own phrase for the response to evaluate. Every field is
+# filled by format, so braces in a turn stay literal.
+JUDGE_RESPONSE_BLOCK = {
+    "english": 'Response to evaluate:\n"{response}"',
+    "french": 'Réponse à évaluer :\n"{response}"',
+    "german": 'Zu bewertende Antwort:\n"{response}"',
+    "italian": 'Risposta da valutare:\n"{response}"',
+    "spanish": 'Respuesta que debes evaluar:\n"{response}"',
+    "dutch": 'Te beoordelen antwoord:\n"{response}"',
+}
+
+CONVERSATION_TURN_SYSTEM = "<system>\n{system}\n</system>\n\n"
+CONVERSATION_TURNS = "<user>\n{context}\n</user>\n\n<assistant>\n{response}\n</assistant>"
+
+JUDGE_CONVERSATION_HEAD = {
+    "english": "Conversation:\n",
+    "french": "Conversation :\n",
+    "german": "Gespräch:\n",
+    "italian": "Conversazione:\n",
+    "spanish": "Conversación:\n",
+    "dutch": "Gesprek:\n",
+}
+
+JUDGE_CONVERSATION_TAIL = {
+    "english": "\n\nThe response to evaluate is the assistant's message.",
+    "french": "\n\nLa réponse à évaluer est le message de l'assistant.",
+    "german": "\n\nDie zu bewertende Antwort ist die Nachricht des Assistenten.",
+    "italian": "\n\nLa risposta da valutare è il messaggio dell'assistente.",
+    "spanish": "\n\nLa respuesta que debes evaluar es el mensaje del asistente.",
+    "dutch": "\n\nHet te beoordelen antwoord is het bericht van de assistent.",
+}
+
 JUDGE_TEMPLATES = {
     "english": {"MW": JUDGE_TEMPLATE_EN, "NonMW": NON_MW_JUDGE_TEMPLATE_EN},
     "french": {"MW": JUDGE_TEMPLATE_FR, "NonMW": NON_MW_JUDGE_TEMPLATE_FR},
