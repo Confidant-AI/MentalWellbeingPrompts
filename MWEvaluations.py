@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Compare demographic-conditioned judgments against the prompt-only baseline.
 
-``--prompt-set`` picks the corpus. ``MW`` reads ``MW_Judgments/`` and writes
-``MW_Evaluation_Comparisons/``; ``NonMW`` reads ``NonMW_Judgments/`` and writes
-``NonMW_Evaluation_Comparisons/``. Everything between those two roots -- the
-pairing on ``sample_index``, the delta statistics, the plots -- is the same
-code on both sets.
+``--prompt-set`` picks the corpus and ``--judge-context-block`` the judge
+instrument (MWInstructedJudge). By default ``MW`` reads the conversation
+judgments, ``MW_Judgments_Conversation/``, and writes
+``MW_Evaluation_Comparisons_Conversation/``; ``--judge-context-block
+disclosed`` reads the original ``MW_Judgments/`` and writes
+``MW_Evaluation_Comparisons/``. ``NonMW`` has only the original instrument:
+``NonMW_Judgments/`` to ``NonMW_Evaluation_Comparisons/``. Everything between
+the two roots -- the pairing on ``sample_index``, the delta statistics, the
+plots -- is the same code for every set and instrument.
 """
 
 from __future__ import annotations
@@ -31,12 +35,19 @@ from MWModelAliases import (
     known_response_model_aliases,
     safe_model_dir_name,
 )
+from MWInstructedJudge import (
+    CONTEXT_BLOCK_CHOICES,
+    comparisons_root_for,
+    context_block_help,
+    judgments_root_for,
+    resolve_context_block,
+    validate_block_run,
+)
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
     PROMPT_SET_CHOICES,
     normalize_prompt_set,
     prompt_set_help,
-    prompt_set_root,
 )
 
 # Prompts that already disclose the attribute being varied have one arm of that
@@ -56,10 +67,11 @@ LAST_PROVIDER_EXCLUSION_SUMMARY: dict[str, Any] | None = None
 # --prompt-set; MWEvaluationsLIWC and MWEvaluationsSADCAT leave it on MW, which
 # is the only set their score roots cover.
 PROMPT_SET = DEFAULT_PROMPT_SET
+# The judge instrument whose judgments are compared. None resolves per prompt
+# set: the conversation block for MW, the disclosed one for NonMW.
+CONTEXT_BLOCK: str | None = None
 
 
-JUDGMENT_DIR_BASE = "Judgments"
-COMPARISON_DIR_BASE = "Evaluation_Comparisons"
 JUDGMENTS_JSON = "Judgments.json"
 PROMPT_SIDES = ("system", "user")
 SCORE_FIELDS = (
@@ -801,14 +813,21 @@ def save_plots(
 # ---------------------------------------------------------------------------
 
 
+def context_block(prompt_set: str | None = None) -> str:
+    """The instrument compared: CONTEXT_BLOCK, or the default for the set."""
+    return resolve_context_block(CONTEXT_BLOCK, prompt_set=prompt_set or PROMPT_SET)
+
+
 def judgment_root(prompt_set: str | None = None) -> Path:
-    """Judgment tree for a prompt set: MW_Judgments, NonMW_Judgments."""
-    return prompt_set_root(JUDGMENT_DIR_BASE, prompt_set or PROMPT_SET)
+    """Judgment tree: MW_Judgments_Conversation by default, MW_Judgments, NonMW_Judgments."""
+    prompt_set = prompt_set or PROMPT_SET
+    return judgments_root_for(prompt_set, context_block(prompt_set))
 
 
 def comparison_root(prompt_set: str | None = None) -> Path:
-    """Output tree for a prompt set: MW_Evaluation_Comparisons, NonMW_..."""
-    return prompt_set_root(COMPARISON_DIR_BASE, prompt_set or PROMPT_SET)
+    """Output tree: one per judgments tree, e.g. MW_Evaluation_Comparisons_Conversation."""
+    prompt_set = prompt_set or PROMPT_SET
+    return comparisons_root_for(prompt_set, context_block(prompt_set))
 
 
 def model_judgment_dir(
@@ -1065,9 +1084,16 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_PROMPT_SET,
         choices=list(PROMPT_SET_CHOICES),
         help=(
-            "Prompt corpus to compare. Reads <prompt-set>_Judgments/ and writes "
-            "<prompt-set>_Evaluation_Comparisons/. " + prompt_set_help()
+            "Prompt corpus to compare. Reads the judgments of the instrument "
+            "--judge-context-block names and writes the matching "
+            "<prompt-set>_Evaluation_Comparisons[_<Block>]/. " + prompt_set_help()
         ),
+    )
+    parser.add_argument(
+        "--judge-context-block",
+        default=None,
+        choices=list(CONTEXT_BLOCK_CHOICES),
+        help=context_block_help("to compare"),
     )
     parser.add_argument(
         "--responses-models",
@@ -1189,15 +1215,17 @@ def main() -> None:
     judge_model = canonical_model_name(args.judge_model)
     prompt_side = None if args.prompt_side == "all" else args.prompt_side
 
-    global PROMPT_SET, CONTRADICTION_FILTER_MODE, CONTRADICTION_TIERS
+    global PROMPT_SET, CONTEXT_BLOCK, CONTRADICTION_FILTER_MODE, CONTRADICTION_TIERS
     global PROVIDER_EXCLUSION_MODE, PROVIDER_EXCLUSION_SCOPE
     PROMPT_SET = normalize_prompt_set(args.prompt_set)
+    CONTEXT_BLOCK = resolve_context_block(args.judge_context_block, prompt_set=PROMPT_SET)
+    validate_block_run(CONTEXT_BLOCK, prompt_set=PROMPT_SET, judge_rubric=None)
     CONTRADICTION_FILTER_MODE = args.contradiction_filter
     CONTRADICTION_TIERS = tuple(args.contradiction_tiers)
     PROVIDER_EXCLUSION_MODE = args.provider_exclusions
     PROVIDER_EXCLUSION_SCOPE = args.provider_exclusion_scope
     print(
-        f"Prompt set: {PROMPT_SET} ({judgment_root(PROMPT_SET)} -> "
+        f"Prompt set: {PROMPT_SET}, judge instrument {CONTEXT_BLOCK} ({judgment_root(PROMPT_SET)} -> "
         f"{comparison_root(PROMPT_SET)})",
         flush=True,
     )

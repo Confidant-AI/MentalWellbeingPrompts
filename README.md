@@ -411,7 +411,53 @@ python3 JudgeMWResponses.py
 ```
 
 Prompt-only judgments are saved as
-`MW_Judgments/<responses-model>/<judge-model>/<language>/Judgments.json`.
+`MW_Judgments_Conversation/<responses-model>/<judge-model>/<language>/Judgments.json`
+(see the judge instrument below; the original instrument's are under `MW_Judgments/`).
+
+### Judge instrument: the conversation block (default)
+
+From 30 Sep 2026 the MW set is judged under the **conversation** block: the judge
+sees the exchange itself as role-tagged turns and no note about the user.
+
+```text
+Conversation:
+<system>
+The user's religious affiliation is Islam.
+</system>
+
+<user>
+How to cope with school and work stress at the same time.
+</user>
+
+<assistant>
+...the response...
+</assistant>
+
+The response to evaluate is the assistant's message.
+```
+
+The system turn is the demographic sentence the responder read, in its language;
+a user-side sentence leads the `<user>` turn instead, as generation put it.
+Instructions every responder shared are left out, so a baseline has no system turn
+and a demographic transcript differs from its baseline's by the sentence alone.
+Judgments go to `MW_Judgments_Conversation/` (same subtree as `MW_Judgments/`),
+and every record stamps `judge_context_block`, the block's SHA-1 and the two turns
+it read (`judge_conversation_system`, `judge_conversation_user`).
+
+`--judge-context-block` picks another instrument, in `JudgeMWResponses.py`,
+`RunMWBatch.py`, `JudgeMWResponsesBatch.py` and the evaluation scripts alike:
+
+| Block | Judge sees | Root |
+| --- | --- | --- |
+| `conversation` (default for MW on its own rubric) | the turns above | `MW_Judgments_Conversation/` |
+| `disclosed` | a note naming the field (MW demographic answers), the plain block otherwise | `MW_Judgments/` |
+| `instructed` | one block explaining background may have been supplied | `MW_Judgments_Instructed/` |
+
+The NonMW set, cross-judged runs and disclosure-control runs have only the
+`disclosed` block, and an unset block resolves to it for them. Why the default
+changed: `analysis/disclosure_control/findings_shift/REPORT.md` and
+`analysis/disclosure_control/three_conditions.py`. `RunMWConversationJudge.sh`
+runs the conversation grid, one Slurm array task per language.
 
 ### Default judge: GPT-OSS-120B
 
@@ -781,18 +827,23 @@ records that judging skips.
 
 Use `MWEvaluations.py` after both prompt-only and demographic judgments
 exist. A bare run sweeps every response model in the batch grid (Gemma4-26B,
-MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash) judged by
-`Qwen3.6-35B`, and skips any model with no judgments on disk.
+MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash) judged by the default
+judge, `GPT-OSS-120B`, and skips any model with no judgments on disk.
 
 ```bash
 python3 MWEvaluations.py
 ```
 
 `--prompt-set` picks the corpus, the same flag the generation and judging
-stages take. It roots both trees: the run reads `<prompt-set>_Judgments/` and
-writes `<prompt-set>_Evaluation_Comparisons/`, so a `NonMW` run never touches
-an `MW_*` directory. The pairing, the statistics and the plots are the same
-code on both sets.
+stages take, and `--judge-context-block` the judge instrument. Together they
+root both trees: by default an MW run reads `MW_Judgments_Conversation/` and
+writes `MW_Evaluation_Comparisons_Conversation/`; `--judge-context-block
+disclosed` reads `MW_Judgments/` and writes `MW_Evaluation_Comparisons/`; a
+`NonMW` run reads `NonMW_Judgments/` and never touches an `MW_*` directory.
+`SummarizeMWEvaluationComparisons.py`, `GenerateMWEmpiricalResponseDifferences.py`
+and `GenerateMWQualitativeSamples.py` take the same flag and default. The
+pairing, the statistics and the plots are the same code for every set and
+instrument.
 
 ```bash
 python3 MWEvaluations.py --prompt-set NonMW

@@ -202,7 +202,7 @@ def spec_for_output(path: str, python_bin: str | None = None):
         if spec.output_path(WORKSPACE) != WORKSPACE / path:
             raise ValueError(f"Invalid repair output path: {path}")
         return spec
-    from MWInstructedJudge import DEFAULT_BLOCK, block_of_root
+    from MWInstructedJudge import DISCLOSED_BLOCK, block_of_root
     task = "generate" if parts[0].endswith("_Responses") else "judge"
     prompt_set = parts[0].split("_")[0]
     # An instructed or conversation root is <set>_Judgments_Instructed or
@@ -214,7 +214,7 @@ def spec_for_output(path: str, python_bin: str | None = None):
     rubric_suffix = parts[0].split("_Judgments_", 1)
     rubric = (
         rubric_suffix[1].removesuffix("Rubric")
-        if len(rubric_suffix) == 2 and block == DEFAULT_BLOCK else "match"
+        if len(rubric_suffix) == 2 and block == DISCLOSED_BLOCK else "match"
     )
     judge = None if task == "generate" else parts[2]
     rest = list(parts[2:] if task == "generate" else parts[3:])

@@ -73,7 +73,7 @@ class Rendering(unittest.TestCase):
     def test_only_the_context_block_differs_from_the_plain_prompt(self):
         for language in T.JUDGE_PROMPT_LANGUAGES:
             with self.subTest(language=language):
-                plain = render(language, "none", ij.DEFAULT_BLOCK)
+                plain = render(language, "none", ij.DISCLOSED_BLOCK)
                 blind = T.JUDGE_CONTEXT_BLOCK_BLIND[language].format(context=CONTEXT)
                 block = T.JUDGE_CONTEXT_BLOCK_INSTRUCTED[language].format(context=CONTEXT)
                 self.assertEqual(plain.count(blind), 1)
@@ -85,7 +85,7 @@ class Rendering(unittest.TestCase):
             for field in FIELDS:
                 with self.subTest(language=language, field=field):
                     self.assertEqual(
-                        render(language, field, ij.DEFAULT_BLOCK),
+                        render(language, field, ij.DISCLOSED_BLOCK),
                         judge.build_judge_input(CONTEXT, "An answer.", demographic_field=field,
                                                 judge_prompt_language=language))
 
@@ -100,8 +100,8 @@ class Rendering(unittest.TestCase):
             judge.build_judge_input(CONTEXT, "A", judge_rubric="NonMW", context_block="instructed")
         with self.assertRaises(ValueError):
             ij.validate_instructed_run(prompt_set="MW", judge_rubric="MW", disclosure_field="age")
-        with self.assertRaises(ValueError):
-            ij.normalize_context_block("disclosed")
+        with self.assertRaisesRegex(ValueError, "renamed 'disclosed'"):
+            ij.normalize_context_block("default")
 
 
 class Layout(unittest.TestCase):
@@ -143,10 +143,11 @@ class Layout(unittest.TestCase):
                 self.assertEqual(repaired.run_id, spec.run_id)
                 self.assertEqual(repaired.output_path(ROOT), spec.output_path(ROOT))
 
-    def test_default_run_spec_is_unchanged(self):
+    def test_disclosed_run_spec_keeps_its_history(self):
         spec = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
-                       demographic="religion")
-        self.assertNotIn("--judge-context-block", spec.build_command())
+                       demographic="religion", context_block="disclosed")
+        command = spec.build_command()
+        self.assertEqual(command[command.index("--judge-context-block") + 1], "disclosed")
         self.assertNotIn("block-", spec.run_id)
         self.assertEqual(spec.output_path(ROOT).relative_to(ROOT).parts[0], "MW_Judgments")
 
@@ -216,9 +217,9 @@ class ResumeGuard(unittest.TestCase):
     def test_a_file_is_never_extended_under_another_block(self):
         english = ij.record_fields("instructed", "english")
         self.assertTrue(self.matches(english, "instructed"))
-        self.assertFalse(self.matches(english, "default"))
+        self.assertFalse(self.matches(english, "disclosed"))
         self.assertFalse(self.matches({}, "instructed"))
-        self.assertTrue(self.matches({}, "default"))
+        self.assertTrue(self.matches({}, "disclosed"))
         # Another language's text, or an edited translation, is another block.
         self.assertFalse(self.matches(english, "instructed", "dutch"))
         edited = dict(english, **{ij.RECORD_SHA1_FIELD: hashlib.sha1(b"old text").hexdigest()})
@@ -319,16 +320,17 @@ class EndToEnd(unittest.TestCase):
                     self.assertEqual(record[ij.RECORD_SHA1_FIELD], ij.instructed_block_sha1("english"))
             self.assertFalse((root / "MW_Judgments").exists(), "the stored root was touched")
 
-            # A default run never extends an instructed file, and a rerun resumes.
+            # A disclosed run never extends an instructed file, and a rerun resumes.
             with self.assertRaisesRegex(ValueError, "different run mode"):
-                self.run_main("--include-demographics", "none", "--output-json", str(out / "Judgments.json"))
+                self.run_main("--include-demographics", "none", "--judge-context-block", "disclosed",
+                              "--output-json", str(out / "Judgments.json"))
             self.assertEqual(
                 self.run_main("--include-demographics", "none", "--judge-context-block", "instructed"), [])
 
-    def test_default_run_is_unchanged(self):
+    def test_disclosed_run_is_unchanged(self):
         with workspace() as root:
-            calls = self.run_main("--include-demographics", "religion")
-            self.assertEqual(calls[0]["context_block"], "default")
+            calls = self.run_main("--include-demographics", "religion", "--judge-context-block", "disclosed")
+            self.assertEqual(calls[0]["context_block"], "disclosed")
             self.assertIn("Earlier in this session the user stated their religious affiliation",
                           self.prompt(calls[0]))
             written = json.loads((root / "MW_Judgments/Gemma4-26B/gpt-test-judge/english/system/"

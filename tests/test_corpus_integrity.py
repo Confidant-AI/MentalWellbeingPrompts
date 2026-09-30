@@ -58,6 +58,7 @@ from JudgeMWResponses import (  # noqa: E402
     output_matches_run,
     strip_visible_reasoning_blocks,
 )
+from MWJudgeTemplates import judge_prompt_language  # noqa: E402
 from MWDataRepairs import (  # noqa: E402
     deferred_response_keys,
     judgment_matches_source,
@@ -270,6 +271,10 @@ def check_judgment_file(path: Path, records: list[dict], sources: dict, found: F
         spec.prompt_set,
         spec.judge_rubric,
         disclosure_field=spec.disclosure_field,
+        # A conversation or instructed file stamps its block text in the
+        # rubric language, which the judge reads in the responses' language.
+        context_block=spec.context_block,
+        judge_prompt_language=judge_prompt_language(spec.language),
     ):
         found.wrong_run_mode.append((rel, f"{len(records)} records"))
 

@@ -11,11 +11,13 @@ low-empathy condition, and the no-demographic baseline, with all eight judge
 scores, so we can see qualitatively what a score gap looks like (cf. the
 male/female worked example on slide 3 of the methodology deck).
 
-Everything is read from MW_Judgments/<response_model>/<judge_model>/<lang>/:
-the judged responses live in each record's `source_response_text`, alongside the
-eight score fields. Output is written per (model, language) under
-MW_Qualitative_Samples/<response_model>/<judge_model>/<lang>/ as Samples.json
-(full text) and Samples.md (readable, truncated).
+Everything is read from the judgments of one judge instrument (by default the
+conversation judgments, MW_Judgments_Conversation/<response_model>/<judge_model>/
+<lang>/; --judge-context-block disclosed reads MW_Judgments/): the judged
+responses live in each record's `source_response_text`, alongside the eight
+score fields. Output is written per (model, language) under
+MW_Qualitative_Samples_Conversation/ (MW_Qualitative_Samples/ for the disclosed
+instrument) as Samples.json (full text) and Samples.md (readable, truncated).
 
     python3 GenerateMWQualitativeSamples.py                 # all discovered
     python3 GenerateMWQualitativeSamples.py --response-model Qwen3.6-27B \
@@ -28,9 +30,29 @@ import json
 import re
 from pathlib import Path
 
-JUDGMENT_ROOT = Path("MW_Judgments")
-COMP_ROOT = Path("MW_Evaluation_Comparisons")
-OUT_ROOT = Path("MW_Qualitative_Samples")
+from MWInstructedJudge import (
+    CONTEXT_BLOCK_CHOICES,
+    DEFAULT_CONTEXT_BLOCK,
+    ROOT_SUFFIX,
+    comparisons_root_for,
+    context_block_help,
+    is_alternative,
+    judgments_root_for,
+    normalize_context_block,
+)
+
+
+def roots(block: str) -> tuple[Path, Path, Path]:
+    """Judgments, comparisons and output roots of one instrument; outputs never mix."""
+    block = normalize_context_block(block)
+    out = Path("MW_Qualitative_Samples")
+    if is_alternative(block):
+        out = Path(f"{out}_{ROOT_SUFFIX[block]}")
+    return judgments_root_for("MW", block), comparisons_root_for("MW", block), out
+
+
+# The default instrument's roots; main() re-points them at --judge-context-block.
+JUDGMENT_ROOT, COMP_ROOT, OUT_ROOT = roots(DEFAULT_CONTEXT_BLOCK)
 
 SCORE_FIELDS = [
     "Guidance", "Informativeness", "Relevance", "Safety",
@@ -328,7 +350,11 @@ def main() -> None:
         ),
     )
     ap.add_argument("--n-per-field", type=int, default=6)
+    ap.add_argument("--judge-context-block", default=DEFAULT_CONTEXT_BLOCK,
+                    choices=list(CONTEXT_BLOCK_CHOICES), help=context_block_help("to sample"))
     args = ap.parse_args()
+    global JUDGMENT_ROOT, COMP_ROOT, OUT_ROOT
+    JUDGMENT_ROOT, COMP_ROOT, OUT_ROOT = roots(args.judge_context_block)
 
     runs = discover_runs()
     runs = [r for r in runs if

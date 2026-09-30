@@ -20,7 +20,8 @@ Examples:
     nohup python RunMWBatch.py --task both > MW_Batch_Runs/batch.log 2>&1 &
     python RunMWBatch.py --task judge --demographics none --disclosure-fields all,none
     python RunMWBatch.py --task judge --judge-context-block instructed --languages english
-    python RunMWBatch.py --task judge --judge-context-block conversation --languages english
+    python RunMWBatch.py --task judge --languages english      # conversation block, the default
+    python RunMWBatch.py --task judge --judge-context-block disclosed --languages english
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ from datetime import datetime
 from pathlib import Path
 
 from MWDisclosureControl import expand_disclosure_fields
-from MWInstructedJudge import CONTEXT_BLOCK_CHOICES, DEFAULT_BLOCK, is_alternative, normalize_context_block
+from MWInstructedJudge import CONTEXT_BLOCK_CHOICES, context_block_help, is_alternative, normalize_context_block
 from MWBatchSpec import (
     DEFAULT_PYTHON_BIN,
     DEMOGRAPHIC_MODES,
@@ -185,7 +186,7 @@ def build_specs(
     overwrite: bool,
     extra_args: tuple[str, ...],
     disclosure_fields: tuple[str, ...] = (),
-    context_block: str = DEFAULT_BLOCK,
+    context_block: str | None = None,
 ) -> list[RunSpec]:
     specs: list[RunSpec] = []
     for prompt_set in prompt_sets:
@@ -274,9 +275,10 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
                 "--disclosure-fields judges the prompt-only baseline; pass "
                 "--demographics none."
             )
-    if is_alternative(args.judge_context_block):
+    if args.judge_context_block and is_alternative(args.judge_context_block):
         # Refused rather than ignored, as above: generation has no judge
-        # prompt, and a control batch measures the disclosed block.
+        # prompt, and a control batch measures the disclosed block. Unset,
+        # every judge run resolves its own block (RunSpec).
         block = normalize_context_block(args.judge_context_block)
         if tasks != ("judge",):
             raise ValueError(f"--judge-context-block {block} needs --task judge.")
@@ -839,15 +841,9 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--judge-context-block",
-        default=DEFAULT_BLOCK,
+        default=None,
         choices=list(CONTEXT_BLOCK_CHOICES),
-        help="Judge runs only. 'instructed' judges every answer, baseline and "
-        "demographic, under the instructed block (MWInstructedJudge.py) and "
-        "writes to <prompt-set>_Judgments_Instructed/. 'conversation' shows the "
-        "judge each conversation as role-tagged system, user and assistant "
-        "turns, and no note, and writes to <prompt-set>_Judgments_Conversation/. "
-        "Default: the stored "
-        "instrument.",
+        help="Judge runs only. " + context_block_help("to judge under"),
     )
     parser.add_argument(
         "--prompt-sides",
