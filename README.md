@@ -247,16 +247,20 @@ the vignette is recorded as `demographic_context`, with
 script does not cross these occupational stories with explicit education.
 The SES-band pilot used the first-person wording; the third-person wording
 retains its cues but has not been checked separately.
+With no `--model`, it runs all five default open-source response models, one
+after another. Pass `--model` to run just one model, including a hosted model.
 
 ```bash
 python3 GenerateMWImplicitSESResponses.py --preview
+python3 GenerateMWImplicitSESResponses.py --language english
 python3 GenerateMWImplicitSESResponses.py --model gpt-5.5 --language english
 python3 GenerateMWImplicitSESResponses.py --prompt-side user --preview
 ```
 
 Generation options such as `--max-items`, `--max-records`,
 `--translations-json`, and `--reasoning-effort` are forwarded to the existing
-generator. Results go to
+generator. A custom `--output-json` path requires `--model` because each model
+needs its own response file. Results go to
 `MW_ImplicitSES_Responses/<model>/<language>/<prompt-side>/Responses_Demographic_socioeconomic_status.json`,
 separate from the explicit SES runs. To judge them with `JudgeMWResponses.py`,
 pass this file as `--input-json` and choose a separate `--output-json` under

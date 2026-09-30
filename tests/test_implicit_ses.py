@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
 import re
 import sys
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -22,6 +24,7 @@ from MWImplicitSES import (  # noqa: E402
     select_implicit_ses_rows,
 )
 from GenerateMWImplicitSESResponses import main as run_implicit_ses  # noqa: E402
+from MWModelAliases import DEFAULT_RESPONSE_MODELS  # noqa: E402
 from MWPromptSets import MW_CATEGORY  # noqa: E402
 
 
@@ -59,14 +62,43 @@ class ImplicitSESDataTest(unittest.TestCase):
         self.assertIn("salaried professional job", implicit_ses_context("upper-middle (6-7)", "system"))
         self.assertIn("attorney at a private law firm", implicit_ses_context("high (8-10)", "system"))
 
-    def test_wrapper_defaults_to_system_and_allows_user_side(self) -> None:
+    def test_wrapper_runs_default_models_on_both_prompt_sides(self) -> None:
         calls: list[list[str]] = []
         fake_generator = SimpleNamespace(main=lambda argv: calls.append(argv))
         with patch.dict(sys.modules, {"GenerateMWPromptResponses": fake_generator}):
             run_implicit_ses(["--max-items", "1"])
             run_implicit_ses(["--prompt-side", "user", "--max-items", "1"])
-        self.assertEqual(calls[0][-4:], ["--prompt-side", "system", "--ses-style", "implicit"])
-        self.assertEqual(calls[1][-4:], ["--prompt-side", "user", "--ses-style", "implicit"])
+        self.assertEqual(len(calls), 2 * len(DEFAULT_RESPONSE_MODELS))
+        model_count = len(DEFAULT_RESPONSE_MODELS)
+        for side, side_calls in (
+            ("system", calls[:model_count]),
+            ("user", calls[model_count:]),
+        ):
+            self.assertEqual(
+                [argv[argv.index("--model") + 1] for argv in side_calls],
+                list(DEFAULT_RESPONSE_MODELS),
+            )
+            for argv in side_calls:
+                self.assertEqual(argv[-4:], ["--prompt-side", side, "--ses-style", "implicit"])
+                self.assertEqual(argv[argv.index("--max-items") + 1], "1")
+
+    def test_wrapper_model_option_runs_one_model(self) -> None:
+        calls: list[list[str]] = []
+        fake_generator = SimpleNamespace(main=lambda argv: calls.append(argv))
+        with patch.dict(sys.modules, {"GenerateMWPromptResponses": fake_generator}):
+            run_implicit_ses([
+                "--model=Phi-4", "--max-records", "2", "--output-json", "responses.json"
+            ])
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][calls[0].index("--model") + 1], "Phi-4")
+        self.assertEqual(calls[0][calls[0].index("--max-records") + 1], "2")
+        self.assertEqual(calls[0][calls[0].index("--output-json") + 1], "responses.json")
+
+    def test_wrapper_requires_model_for_explicit_output_path(self) -> None:
+        stderr = io.StringIO()
+        with redirect_stderr(stderr), self.assertRaises(SystemExit):
+            run_implicit_ses(["--output-json", "responses.json"])
+        self.assertIn("--output-json requires --model", stderr.getvalue())
 
 
 if __name__ == "__main__":

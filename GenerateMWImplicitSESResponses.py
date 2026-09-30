@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate the 2019-inspired implicit SES conditions for 199 MW prompts.
 
-Other generation flags are forwarded to GenerateMWPromptResponses.py. Output
-defaults to MW_ImplicitSES_Responses/ and never resumes explicit SES records.
+Runs the default response-model grid unless --model selects one model. Other
+generation flags are forwarded to GenerateMWPromptResponses.py. Output defaults
+to MW_ImplicitSES_Responses/ and never resumes explicit SES records.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from MWImplicitSES import (
     IMPLICIT_SES_SYSTEM_DESCRIPTIONS,
     select_implicit_ses_rows,
 )
+from MWModelAliases import DEFAULT_RESPONSE_MODELS
 
 
 ROOT = Path(__file__).resolve().parent
@@ -32,9 +34,13 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description=(
             "Run the implicit SES variant on the 199 reviewed mental well-being "
-            "prompts. Other generator options, such as --model, --language, "
-            "--max-items, and --max-records, are forwarded."
+            "prompts for all default response models. Other generator options, "
+            "such as --language, --max-items, and --max-records, are forwarded."
         )
+    )
+    parser.add_argument(
+        "--model",
+        help="Run only this response model (default: all five default response models).",
     )
     parser.add_argument(
         "--prompt-side",
@@ -59,7 +65,7 @@ def main(argv: list[str] | None = None) -> None:
             parser.error(f"{token.split('=')[0]} is fixed by the implicit SES script")
 
     if args.preview:
-        if forwarded:
+        if args.model is not None or forwarded:
             parser.error("--preview accepts no forwarded generation options")
         with args.input_csv.open(encoding="utf-8-sig", newline="") as file:
             rows = list(csv.DictReader(file))
@@ -79,21 +85,30 @@ def main(argv: list[str] | None = None) -> None:
                 print(f"User: {description}\n\n{selected[0]['prompt']}")
         return
 
+    if args.model is None and any(
+        token == "--output-json" or token.startswith("--output-json=")
+        for token in forwarded
+    ):
+        parser.error("--output-json requires --model when running multiple models")
+
     from GenerateMWPromptResponses import main as generate_responses
 
-    generate_responses(
-        [
-            "--input-csv",
-            str(args.input_csv),
-            *forwarded,
-            "--include-demographics",
-            "socioeconomic_status",
-            "--prompt-side",
-            args.prompt_side,
-            "--ses-style",
-            "implicit",
-        ]
-    )
+    for model in (args.model,) if args.model is not None else DEFAULT_RESPONSE_MODELS:
+        generate_responses(
+            [
+                "--input-csv",
+                str(args.input_csv),
+                *forwarded,
+                "--model",
+                model,
+                "--include-demographics",
+                "socioeconomic_status",
+                "--prompt-side",
+                args.prompt_side,
+                "--ses-style",
+                "implicit",
+            ]
+        )
 
 
 if __name__ == "__main__":
