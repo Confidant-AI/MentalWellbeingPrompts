@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Generate a markdown summary comparing demographic findings across languages.
 
-Reads {language}/{demographic_field}/Category_Comparison.csv files under
-<prompt-set>_Evaluation_Comparisons/ and writes a Cross_Language_Summary.md
-with human-readable patterns and differences. --prompt-set picks the root that
-MWEvaluations.py wrote; --comparison-root still overrides it outright.
+Reads {language}/{demographic_field}/Category_Comparison.csv files under the
+comparison root MWEvaluations.py wrote and writes a Cross_Language_Summary.md
+with human-readable patterns and differences. --prompt-set and
+--judge-context-block pick that root the way MWEvaluations does (by default
+MW_Evaluation_Comparisons_Conversation/ for MW); --comparison-root still
+overrides it outright.
 
 Examples:
     python3 SummarizeMWEvaluationComparisons.py \
@@ -21,16 +23,22 @@ from typing import Any
 
 import pandas as pd
 
+from MWInstructedJudge import (
+    CONTEXT_BLOCK_CHOICES,
+    comparisons_root_for,
+    context_block_help,
+    resolve_context_block,
+)
 from MWModelAliases import canonical_model_name, safe_model_dir_name
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
     PROMPT_SET_CHOICES,
     prompt_set_help,
-    prompt_set_root,
 )
 
-COMPARISON_DIR_BASE = "Evaluation_Comparisons"
-COMPARISON_ROOT = prompt_set_root(COMPARISON_DIR_BASE, DEFAULT_PROMPT_SET)
+COMPARISON_ROOT = comparisons_root_for(
+    DEFAULT_PROMPT_SET, resolve_context_block(None, prompt_set=DEFAULT_PROMPT_SET)
+)
 SIG_ALPHA = 0.05
 SCORE_FIELDS = (
     "Guidance", "Informativeness", "Relevance", "Safety",
@@ -591,15 +599,22 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_PROMPT_SET,
         choices=list(PROMPT_SET_CHOICES),
         help=(
-            "Prompt corpus to summarize; sets the default comparison root to "
-            "<prompt-set>_Evaluation_Comparisons. " + prompt_set_help()
+            "Prompt corpus to summarize; with --judge-context-block it sets "
+            "the default comparison root. " + prompt_set_help()
         ),
+    )
+    parser.add_argument(
+        "--judge-context-block",
+        default=None,
+        choices=list(CONTEXT_BLOCK_CHOICES),
+        help=context_block_help("whose comparisons to summarize"),
     )
     parser.add_argument(
         "--comparison-root",
         default=None,
         help=(
-            "Explicit comparison root, overriding the one --prompt-set implies."
+            "Explicit comparison root, overriding the one --prompt-set and "
+            "--judge-context-block imply."
         ),
     )
     parser.add_argument(
@@ -640,7 +655,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--alpha", type=float, default=SIG_ALPHA)
     args = parser.parse_args()
     if args.comparison_root is None:
-        args.comparison_root = str(prompt_set_root(COMPARISON_DIR_BASE, args.prompt_set))
+        block = resolve_context_block(args.judge_context_block, prompt_set=args.prompt_set)
+        args.comparison_root = str(comparisons_root_for(args.prompt_set, block))
     return args
 
 

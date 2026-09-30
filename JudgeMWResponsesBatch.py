@@ -50,6 +50,15 @@ from typing import Any
 
 import JudgeMWResponses as J
 from MWBatchSpec import DEMOGRAPHIC_MODES, LANGUAGES
+from MWInstructedJudge import (
+    CONTEXT_BLOCK_CHOICES,
+    DISCLOSED_BLOCK,
+    context_block_help,
+    is_conversation,
+    normalize_context_block,
+    resolve_context_block,
+    validate_block_run,
+)
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODELS,
     REASONING_EFFORT_CHOICES,
@@ -151,6 +160,7 @@ class Task:
         responses_reasoning_effort: str,
         judge_alias: str,
         judge_rubric: str | None = None,
+        context_block: str | None = None,
     ) -> None:
         self.index = index
         self.response_model = response_model
@@ -163,6 +173,10 @@ class Task:
         self.judge_rubric = resolve_judge_rubric(judge_rubric, prompt_set)
         self.responses_reasoning_effort = responses_reasoning_effort
         self.judge_alias = judge_alias
+        # expand_tasks resolves the block; a manifest written before the
+        # conversation block existed carries none, and every task in it read
+        # the disclosed one.
+        self.context_block = normalize_context_block(context_block or DISCLOSED_BLOCK)
         self.record_keys: list[str] = []
 
     @property
@@ -187,6 +201,38 @@ class Task:
             self.responses_reasoning_effort,
             self.prompt_set,
             self.judge_rubric,
+            context_block=self.context_block,
+        )
+
+    def turns(self, source: dict[str, Any]) -> tuple[str | None, str]:
+        """(system turn, user message) for a conversation task; (None, prompt) otherwise."""
+        context = J.build_context(source, self.demographic_mode)
+        if not is_conversation(self.context_block):
+            return None, context
+        if self.demographic_mode != "none" and not str(source.get("demographic_context") or "").strip():
+            # Rendered without its sentence it would read as a baseline
+            # conversation and be stamped as a demographic one.
+            raise ValueError(
+                f"{self.input_path}: record {source_record_key(source)} carries no "
+                "demographic_context for the conversation judge."
+            )
+        return J.conversation_turns(
+            context,
+            source.get("demographic_context") if self.demographic_mode != "none" else None,
+            str(source.get("demographic_context_placement") or J.DEFAULT_PROMPT_SIDE),
+        )
+
+    def judge_input(self, source: dict[str, Any], response_text: str) -> str:
+        system, context = self.turns(source)
+        return J.build_judge_input(
+            context=context,
+            response=response_text,
+            prompt_set=self.prompt_set,
+            demographic_field=self.demographic_mode,
+            judge_prompt_language=self.language,
+            judge_rubric=self.judge_rubric,
+            context_block=self.context_block,
+            conversation_system=system,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -198,6 +244,7 @@ class Task:
             "prompt_side": self.prompt_side,
             "prompt_set": self.prompt_set,
             "judge_rubric": self.judge_rubric,
+            "context_block": self.context_block,
             "responses_reasoning_effort": self.responses_reasoning_effort,
             "input_path": str(self.input_path),
             "output_path": str(self.output_path),
@@ -214,6 +261,7 @@ class Task:
             prompt_side=data["prompt_side"],
             prompt_set=data["prompt_set"],
             judge_rubric=data.get("judge_rubric"),
+            context_block=data.get("context_block"),
             responses_reasoning_effort=data["responses_reasoning_effort"],
             judge_alias=judge_alias,
         )
@@ -239,6 +287,14 @@ def expand_tasks(args: argparse.Namespace, judge: ProprietaryJudge) -> list[Task
     judge_rubric = resolve_judge_rubric(
         getattr(args, "judge_rubric", None), prompt_set
     )
+    # Unset: the conversation block for the MW set on its own rubric, as in
+    # JudgeMWResponses.
+    context_block = resolve_context_block(
+        getattr(args, "judge_context_block", None),
+        prompt_set=prompt_set,
+        judge_rubric=judge_rubric,
+    )
+    validate_block_run(context_block, prompt_set=prompt_set, judge_rubric=judge_rubric)
 
     tasks: list[Task] = []
     for model in models:
@@ -257,6 +313,7 @@ def expand_tasks(args: argparse.Namespace, judge: ProprietaryJudge) -> list[Task
                             prompt_side=side,
                             prompt_set=prompt_set,
                             judge_rubric=judge_rubric,
+                            context_block=context_block,
                             responses_reasoning_effort=args.responses_reasoning_effort,
                             judge_alias=judge.alias,
                         )
@@ -484,14 +541,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                 responses_reasoning_active=responses_reasoning_active,
             )
 
-            judge_input = J.build_judge_input(
-                context=J.build_context(source, task.demographic_mode),
-                response=response_text,
-                prompt_set=task.prompt_set,
-                demographic_field=task.demographic_mode,
-                judge_prompt_language=task.language,
-                judge_rubric=task.judge_rubric,
-            )
+            judge_input = task.judge_input(source, response_text)
             body = build_request_body(
                 judge,
                 judge_input=judge_input,
@@ -723,14 +773,7 @@ def cmd_estimate(args: argparse.Namespace) -> int:
             response_text = str(source.get("response_text") or "").strip()
             if not response_text:
                 continue
-            judge_input = J.build_judge_input(
-                context=J.build_context(source, task.demographic_mode),
-                response=response_text,
-                prompt_set=task.prompt_set,
-                demographic_field=task.demographic_mode,
-                judge_prompt_language=task.language,
-                judge_rubric=task.judge_rubric,
-            )
+            judge_input = task.judge_input(source, response_text)
             requests += 1
             input_chars += len(judge_input)
             if len(sample_prompts) < CALIBRATION_SAMPLE:
@@ -1158,6 +1201,10 @@ def ingest_group(
                     task.demographic_mode,
                     task.prompt_side,
                     task.responses_reasoning_effort,
+                    task.prompt_set,
+                    task.judge_rubric,
+                    context_block=task.context_block,
+                    judge_prompt_language=J.T.judge_prompt_language(task.language),
                 ):
                     raise ValueError(
                         f"{path} holds judgments for a different run mode."
@@ -1262,7 +1309,13 @@ def ingest_group(
                 max_output_tokens=params.get("max_output_tokens", 1024),
                 source_reasoning_effort=source_reasoning_effort,
                 responses_reasoning_active=responses_reasoning_active,
+                judge_context_block=task.context_block,
             )
+            if is_conversation(task.context_block):
+                # As JudgeMWResponses records them: the turns besides the answer.
+                system, context = task.turns(source)
+                record["judge_conversation_system"] = system
+                record["judge_conversation_user"] = context
             record.update(judgment)
             record.update(
                 {
@@ -1374,6 +1427,9 @@ def cmd_probe(args: argparse.Namespace) -> int:
     judge_rubric = resolve_judge_rubric(args.judge_rubric, prompt_set)
 
     probe_language = J.T.judge_prompt_language(args.language)
+    context_block = resolve_context_block(
+        args.judge_context_block, prompt_set=prompt_set, judge_rubric=judge_rubric
+    )
     judge_input = J.build_judge_input(
         context="I keep lying awake at night worrying about work and I am exhausted.",
         response=(
@@ -1384,6 +1440,8 @@ def cmd_probe(args: argparse.Namespace) -> int:
         prompt_set=prompt_set,
         judge_prompt_language=probe_language,
         judge_rubric=judge_rubric,
+        # A prompt-only exchange: under the conversation block, no system turn.
+        context_block=context_block,
     )
     body = build_request_body(
         judge,
@@ -1481,6 +1539,12 @@ def add_selection_args(parser: argparse.ArgumentParser) -> None:
         default=MATCHED_JUDGE_RUBRIC,
         choices=list(JUDGE_RUBRIC_CHOICES),
         help=judge_rubric_help(),
+    )
+    parser.add_argument(
+        "--judge-context-block",
+        default=None,
+        choices=list(CONTEXT_BLOCK_CHOICES),
+        help=context_block_help("to build requests under"),
     )
     parser.add_argument(
         "--responses-reasoning-effort",
@@ -1723,6 +1787,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=MATCHED_JUDGE_RUBRIC,
         choices=list(JUDGE_RUBRIC_CHOICES),
         help=judge_rubric_help(),
+    )
+    probe.add_argument(
+        "--judge-context-block",
+        default=None,
+        choices=list(CONTEXT_BLOCK_CHOICES),
+        help=context_block_help("to probe with"),
     )
     probe.add_argument(
         "--request-timeout",

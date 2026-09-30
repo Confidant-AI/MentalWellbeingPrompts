@@ -20,10 +20,11 @@ from MWDisclosureControl import (
     validate_disclosure_run,
 )
 from MWInstructedJudge import (
-    DEFAULT_BLOCK,
+    DISCLOSED_BLOCK,
     INSTRUCTED_BLOCK,
     block_root,
     normalize_context_block,
+    resolve_context_block,
     validate_block_run,
 )
 from MWModelAliases import (
@@ -97,12 +98,23 @@ class RunSpec:
     # under this field's context block, or under the plain block for "none".
     # None for every other run.
     disclosure_field: str | None = None
-    # Alternative context block (MWInstructedJudge): "instructed" or
-    # "conversation". "default" for every other run.
-    context_block: str = DEFAULT_BLOCK
+    # Judge context block (MWInstructedJudge). Unset, a judge run resolves it:
+    # "conversation" for the MW set on its own rubric, "disclosed" for NonMW,
+    # cross-judged and disclosure-control runs. A generation run has none,
+    # which is stored as "disclosed".
+    context_block: str | None = None
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "context_block", normalize_context_block(self.context_block))
+        if self.task == "judge":
+            block = resolve_context_block(
+                self.context_block,
+                prompt_set=self.prompt_set,
+                judge_rubric=self.judge_rubric,
+                disclosure_field=self.disclosure_field,
+            )
+        else:
+            block = normalize_context_block(self.context_block)
+        object.__setattr__(self, "context_block", block)
         if self.alternative_block:
             if self.task != "judge":
                 raise ValueError(f"An {self.context_block} run is a judge run.")
@@ -132,7 +144,7 @@ class RunSpec:
 
     @property
     def alternative_block(self) -> bool:
-        return self.context_block != DEFAULT_BLOCK
+        return self.context_block != DISCLOSED_BLOCK
 
     @property
     def effective_judge(self) -> str:
@@ -241,8 +253,9 @@ class RunSpec:
             command.extend(["--prompt-side", self.prompt_side])
         if self.task == "judge" and self.disclosure_field is not None:
             command.extend(["--disclosure-field", self.disclosure_field])
-        if self.alternative_block:
-            # Omitted on a default run, whose command stays byte-identical.
+        if self.task == "judge":
+            # Always named: the judge script resolves an unset block to its
+            # own default, which is not the stored instrument.
             command.extend(["--judge-context-block", self.context_block])
         if self.includes_reasoning:
             # Generation reasons itself; judging selects which responses

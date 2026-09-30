@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Generate empirical response-difference examples from MW judgments.
 
+--judge-context-block picks the instrument as MWEvaluations does: by default
+the conversation judgments (MW_Judgments_Conversation/) and their comparisons
+(MW_Evaluation_Comparisons_Conversation/); 'disclosed' reads MW_Judgments/ and
+MW_Evaluation_Comparisons/.
+
 The report is built from demographic pairwise comparison results and the
 matching demographic-conditioned judgment records. For each demographic, it
 finds significant category pairs, ranks same-prompt examples by observed score
@@ -20,6 +25,14 @@ from typing import Any
 
 import MWContradictions as mwc
 import MWProviderExclusions as mwp
+from MWInstructedJudge import (
+    CONTEXT_BLOCK_CHOICES,
+    DEFAULT_CONTEXT_BLOCK,
+    comparisons_root_for,
+    context_block_help,
+    judgments_root_for,
+    normalize_context_block,
+)
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     DEFAULT_RESPONSE_MODEL,
@@ -28,8 +41,9 @@ from MWModelAliases import (
 )
 
 
-JUDGMENT_ROOT = Path("MW_Judgments")
-COMPARISON_ROOT = Path("MW_Evaluation_Comparisons")
+# The default instrument's roots; main() re-points both at --judge-context-block.
+JUDGMENT_ROOT = judgments_root_for("MW", DEFAULT_CONTEXT_BLOCK)
+COMPARISON_ROOT = comparisons_root_for("MW", DEFAULT_CONTEXT_BLOCK)
 COMPARISON_REPORT_JSON = "Comparison_Report.json"
 PAIRWISE_CSV = "Result_2_Demographic_Category_Pairwise_MeanDelta.csv"
 SCORE_FIELDS = (
@@ -870,9 +884,15 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Markdown output path. Defaults to "
-            "MW_Evaluation_Comparisons/<response>/<judge>/<language>/"
+            "<comparison root>/<response>/<judge>/<language>/<side>/"
             "Empirical_Response_Differences.md."
         ),
+    )
+    parser.add_argument(
+        "--judge-context-block",
+        default=DEFAULT_CONTEXT_BLOCK,
+        choices=list(CONTEXT_BLOCK_CHOICES),
+        help=context_block_help("to read"),
     )
     parser.add_argument(
         "--include-nonsignificant",
@@ -922,6 +942,10 @@ def main() -> None:
     args = parse_args()
     if args.examples_per_demographic < 1:
         raise ValueError("--examples-per-demographic must be at least 1.")
+    global JUDGMENT_ROOT, COMPARISON_ROOT
+    block = normalize_context_block(args.judge_context_block)
+    JUDGMENT_ROOT = judgments_root_for("MW", block)
+    COMPARISON_ROOT = comparisons_root_for("MW", block)
 
     responses_model = canonical_model_name(args.responses_model)
     judge_model = canonical_model_name(args.judge_model)

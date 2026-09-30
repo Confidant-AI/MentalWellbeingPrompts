@@ -12,19 +12,18 @@ that names one demographic field, the block every demographic judgment of that
 field read. It writes to ``<set>_Judgments_DisclosureControl/`` and stamps
 ``judge_disclosure_field``; MWDisclosureControl explains the design.
 
-``--judge-context-block instructed`` judges every answer, baseline and
-demographic alike, under one block that tells the judge background may have
-been supplied and how to rate its use. It writes to
-``<set>_Judgments_Instructed/`` and stamps ``judge_context_block`` and the
-block's SHA-1; MWInstructedJudge explains the design.
-
-``--judge-context-block conversation`` shows the judge the conversation as
-role-tagged turns, system, user, assistant, and no note: the demographic
-sentence as the system turn (a system-side answer) or at the head of the user
-turn (a user-side one), where the responder read it, then the prompt and the
-answer. Generic instructions every responder shared are left out. The baseline
-is judged under the same block, with no system turn. It writes to
-``<set>_Judgments_Conversation/`` with the same stamps.
+``--judge-context-block`` picks the instrument (MWInstructedJudge). Unset, the
+MW set on its own rubric reads ``conversation``, the default from 30 Sep 2026:
+the judge sees the conversation as role-tagged turns, system, user, assistant,
+and no note -- the demographic sentence as the system turn (a system-side
+answer) or at the head of the user turn (a user-side one), where the responder
+read it, then the prompt and the answer, with instructions every responder
+shared left out; the baseline has no system turn. It writes to
+``<set>_Judgments_Conversation/``. ``disclosed`` is the original instrument in
+``<set>_Judgments/`` and stays the only one for NonMW, cross-judged and
+disclosure-control runs. ``instructed`` writes to ``<set>_Judgments_Instructed/``.
+Conversation and instructed records stamp ``judge_context_block`` and the
+block's SHA-1.
 """
 
 from __future__ import annotations
@@ -50,7 +49,7 @@ from MWDisclosureControl import (
 )
 from MWInstructedJudge import (
     CONTEXT_BLOCK_CHOICES,
-    DEFAULT_BLOCK,
+    DISCLOSED_BLOCK,
     RECORD_FIELD as CONTEXT_BLOCK_RECORD_FIELD,
     RECORD_SHA1_FIELD as CONTEXT_BLOCK_SHA1_FIELD,
     block_root,
@@ -58,7 +57,9 @@ from MWInstructedJudge import (
     is_alternative,
     is_conversation,
     is_instructed,
+    context_block_help,
     record_fields as context_block_record_fields,
+    resolve_context_block,
     validate_block_run,
 )
 from GenerateMWPromptResponses import (
@@ -312,7 +313,7 @@ def default_output_path(
     prompt_set: str = DEFAULT_PROMPT_SET,
     judge_rubric: str | None = None,
     disclosure_field: str | None = None,
-    context_block: str = DEFAULT_BLOCK,
+    context_block: str = DISCLOSED_BLOCK,
 ) -> Path:
     """Where a judging run writes.
 
@@ -538,7 +539,7 @@ def build_judge_input(
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
     judge_rubric: str | None = None,
-    context_block: str = DEFAULT_BLOCK,
+    context_block: str = DISCLOSED_BLOCK,
     conversation_system: str | None = None,
 ) -> str:
     """Render the judge prompt, disclosing which demographic field was supplied.
@@ -1176,7 +1177,7 @@ def judge_openai_response(
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
     judge_rubric: str | None = None,
-    context_block: str = DEFAULT_BLOCK,
+    context_block: str = DISCLOSED_BLOCK,
     conversation_system: str | None = None,
 ) -> dict[str, Any]:
     rubric = resolve_judge_rubric(judge_rubric, prompt_set)
@@ -1257,7 +1258,7 @@ def judge_local_response(
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
     judge_rubric: str | None = None,
-    context_block: str = DEFAULT_BLOCK,
+    context_block: str = DISCLOSED_BLOCK,
     conversation_system: str | None = None,
 ) -> dict[str, Any]:
     judge_input = build_judge_input(
@@ -1341,7 +1342,7 @@ def judge_response(
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
     judge_rubric: str | None = None,
-    context_block: str = DEFAULT_BLOCK,
+    context_block: str = DISCLOSED_BLOCK,
     conversation_system: str | None = None,
 ) -> dict[str, Any]:
     if backend == HUGGINGFACE_BACKEND:
@@ -1500,7 +1501,7 @@ def build_judgment_record(
     gguf_n_ctx: int | None = None,
     gguf_n_threads: int | None = None,
     judge_disclosure_field: str | None = None,
-    judge_context_block: str = DEFAULT_BLOCK,
+    judge_context_block: str = DISCLOSED_BLOCK,
 ) -> dict[str, Any]:
     """Assemble the judgment record minus the judge payload.
 
@@ -1608,7 +1609,7 @@ def output_matches_run(
     prompt_set: str = DEFAULT_PROMPT_SET,
     judge_rubric: str | None = None,
     disclosure_field: str | None = None,
-    context_block: str = DEFAULT_BLOCK,
+    context_block: str = DISCLOSED_BLOCK,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
 ) -> bool:
     expected_response_model = canonical_model_name(response_model)
@@ -1703,9 +1704,11 @@ def parse_args() -> argparse.Namespace:
         ),
         help=(
             "Judge a demographic response file. Demographic metadata is "
-            "preserved in output records but is not included in the judge "
-            "context. Use the flag alone for all demographics, pass one field "
-            "such as gender, or pass comma-separated fields."
+            "preserved in output records. What the judge sees of it depends on "
+            "--judge-context-block: the sentence the responder read under "
+            "'conversation', only the field's name under 'disclosed'. Use the "
+            "flag alone for all demographics, pass one field such as gender, "
+            "or pass comma-separated fields."
         ),
     )
     parser.add_argument(
@@ -1741,21 +1744,10 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--judge-context-block",
-        default=DEFAULT_BLOCK,
+        default=None,
         choices=list(CONTEXT_BLOCK_CHOICES),
-        help=(
-            "'default' keeps the stored instrument: the plain block for the "
-            "baseline, the block naming the field for demographic answers. "
-            "'instructed' judges every answer under one block that says "
-            "background may have been supplied and how to rate its use "
-            "(MWInstructedJudge.py). 'conversation' shows the judge the "
-            "conversation as role-tagged system, user and assistant turns, the "
-            "demographic sentence where the responder read it, and no note; "
-            "the baseline is judged the same way. MW rubric only. "
-            "Writes to <prompt-set>_Judgments_Instructed/ or "
-            "<prompt-set>_Judgments_Conversation/ and never touches the stored "
-            "judgments."
-        ),
+        help=context_block_help("to judge under") + " Each writes to its own root "
+        "and never touches the others.",
     )
     parser.add_argument(
         "--prompt-side",
@@ -1948,7 +1940,14 @@ def main() -> None:
     responses_reasoning_effort = args.responses_reasoning_effort
     responses_reasoning_active = reasoning_is_active(responses_reasoning_effort)
     disclosure_field = args.disclosure_field
-    context_block = args.judge_context_block
+    # Unset: the conversation block for the MW set on its own rubric, the
+    # disclosed block wherever that is the only one (MWInstructedJudge).
+    context_block = resolve_context_block(
+        args.judge_context_block,
+        prompt_set=prompt_set,
+        judge_rubric=judge_rubric,
+        disclosure_field=disclosure_field,
+    )
     validate_block_run(
         context_block,
         prompt_set=prompt_set,

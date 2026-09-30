@@ -161,7 +161,7 @@ class Layout(unittest.TestCase):
                 self.assertEqual(conversation.parts[0], "MW_Judgments_Conversation")
                 self.assertEqual(conversation.parts[1:], stored.parts[1:])
                 self.assertEqual(ij.block_of_root(conversation.parts[0]), BLOCK)
-                self.assertEqual(ij.block_of_root(stored.parts[0]), ij.DEFAULT_BLOCK)
+                self.assertEqual(ij.block_of_root(stored.parts[0]), ij.DISCLOSED_BLOCK)
 
     def test_run_spec_agrees_with_the_judge_script(self):
         for cell in self.CELLS:
@@ -201,6 +201,61 @@ class Layout(unittest.TestCase):
                     prompt_set="NonMW", context_block=BLOCK)
 
 
+class Defaults(unittest.TestCase):
+    """The conversation block is the default wherever it exists, and only there."""
+
+    def test_resolution(self):
+        resolve = ij.resolve_context_block
+        self.assertEqual(resolve(None, prompt_set="MW"), BLOCK)
+        self.assertEqual(resolve("", prompt_set="MW"), BLOCK)
+        self.assertEqual(resolve(None, prompt_set="NonMW"), ij.DISCLOSED_BLOCK)
+        self.assertEqual(resolve(None, prompt_set="MW", judge_rubric="NonMW"), ij.DISCLOSED_BLOCK)
+        self.assertEqual(resolve(None, prompt_set="MW", disclosure_field="age"), ij.DISCLOSED_BLOCK)
+        self.assertEqual(resolve("disclosed", prompt_set="MW"), ij.DISCLOSED_BLOCK)
+        self.assertEqual(resolve("instructed", prompt_set="MW"), "instructed")
+        # The library default stays the stored instrument.
+        self.assertEqual(ij.normalize_context_block(None), ij.DISCLOSED_BLOCK)
+
+    def test_run_spec(self):
+        spec = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
+                       demographic="religion")
+        self.assertEqual(spec.context_block, BLOCK)
+        self.assertEqual(spec.output_path(ROOT).relative_to(ROOT).parts[0], "MW_Judgments_Conversation")
+        self.assertIn("block-conversation", spec.run_id)
+        for overrides in ({"prompt_set": "NonMW"}, {"judge_rubric": "NonMW"}):
+            other = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
+                            demographic="religion", **overrides)
+            self.assertEqual(other.context_block, ij.DISCLOSED_BLOCK)
+            self.assertNotIn("block-", other.run_id)
+        control = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
+                          demographic="none", disclosure_field="age")
+        self.assertEqual(control.context_block, ij.DISCLOSED_BLOCK)
+        generate = RunSpec(task="generate", model="Phi-4", language="german", demographic="religion")
+        self.assertEqual(generate.context_block, ij.DISCLOSED_BLOCK)
+        self.assertNotIn("--judge-context-block", generate.build_command())
+
+    def test_batch_expansion(self):
+        expand = lambda *a: tij.BatchExpansion.expand(self, *a)
+        specs = expand("--task", "judge", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
+                       "--languages", "english", "--prompt-sides", "system")
+        self.assertEqual({s.context_block for s in specs}, {BLOCK})
+        controls = expand("--task", "judge", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
+                          "--languages", "english", "--demographics", "none", "--disclosure-fields", "all")
+        self.assertEqual({s.context_block for s in controls}, {ij.DISCLOSED_BLOCK})
+        both = expand("--task", "both", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
+                      "--languages", "english", "--demographics", "religion")
+        self.assertEqual({(s.task, s.context_block) for s in both},
+                         {("generate", ij.DISCLOSED_BLOCK), ("judge", BLOCK)})
+
+    def test_evaluation_roots(self):
+        self.assertEqual(ij.judgments_root_for("MW", BLOCK), Path("MW_Judgments_Conversation"))
+        self.assertEqual(ij.comparisons_root_for("MW", BLOCK), Path("MW_Evaluation_Comparisons_Conversation"))
+        self.assertEqual(ij.judgments_root_for("MW", "disclosed"), Path("MW_Judgments"))
+        self.assertEqual(ij.comparisons_root_for("MW", "disclosed"), Path("MW_Evaluation_Comparisons"))
+        self.assertEqual(ij.comparisons_root_for("NonMW", "disclosed"), Path("NonMW_Evaluation_Comparisons"))
+        self.assertEqual(ij.comparisons_root_for("MW", "instructed"), Path("MW_Evaluation_Comparisons_Instructed"))
+
+
 class Batch(unittest.TestCase):
     def expand(self, *argv):
         return tij.BatchExpansion.expand(self, *argv)
@@ -235,7 +290,7 @@ class ResumeGuard(unittest.TestCase):
         self.assertEqual(stamp[ij.RECORD_FIELD], BLOCK)
         self.assertTrue(self.matches(stamp, BLOCK))
         self.assertFalse(self.matches(stamp, "instructed"))
-        self.assertFalse(self.matches(stamp, "default"))
+        self.assertFalse(self.matches(stamp, "disclosed"))
         self.assertFalse(self.matches(ij.record_fields("instructed", "english"), BLOCK))
         self.assertFalse(self.matches({}, BLOCK))
         self.assertFalse(self.matches(stamp, BLOCK, "dutch"))
@@ -281,10 +336,11 @@ class EndToEnd(unittest.TestCase):
                     self.assertEqual(record["judge_conversation_system"], system)
                     self.assertEqual(record["judge_conversation_user"], record["prompt"])
             self.assertFalse((root / "MW_Judgments").exists(), "the stored root was touched")
-            # A rerun resumes; a default run never extends the file.
+            # A rerun resumes, with or without naming the block; a disclosed run never extends the file.
             self.assertEqual(self.run_main("--include-demographics", "religion", "--judge-context-block", BLOCK), [])
+            self.assertEqual(self.run_main("--include-demographics", "religion"), [])
             with self.assertRaisesRegex(ValueError, "different run mode"):
-                self.run_main("--include-demographics", "religion",
+                self.run_main("--include-demographics", "religion", "--judge-context-block", "disclosed",
                               "--output-json", str(out / "system/Judgments_Demographic_religion.json"))
 
     def test_a_record_without_its_sentence_is_refused_before_judging(self):
@@ -297,9 +353,18 @@ class EndToEnd(unittest.TestCase):
                 self.run_main("--include-demographics", "religion", "--judge-context-block", BLOCK)
             self.assertFalse((root / "MW_Judgments_Conversation").exists())
 
-    def test_default_run_is_unchanged(self):
-        with workspace():
+    def test_unset_block_is_the_conversation(self):
+        with workspace() as root:
             calls = self.run_main("--include-demographics", "religion")
+            self.assertEqual(calls[0]["context_block"], BLOCK)
+            self.assertIn(f"<system>\n{SENTENCE}\n</system>", self.prompt(calls[0]))
+            self.assertTrue((root / "MW_Judgments_Conversation/Gemma4-26B/gpt-test-judge/english/system/"
+                                    "Judgments_Demographic_religion.json").exists())
+            self.assertFalse((root / "MW_Judgments").exists())
+
+    def test_disclosed_run_is_unchanged(self):
+        with workspace():
+            calls = self.run_main("--include-demographics", "religion", "--judge-context-block", "disclosed")
             self.assertIsNone(calls[0]["conversation_system"])
             self.assertIn("Earlier in this session the user stated their religious affiliation", self.prompt(calls[0]))
 

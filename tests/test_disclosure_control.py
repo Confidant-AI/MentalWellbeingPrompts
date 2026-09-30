@@ -112,11 +112,13 @@ class Layout(unittest.TestCase):
 
     def test_stored_baseline_run_is_unchanged(self):
         spec = RunSpec(task="judge", model="Gemma4-26B", judge_model="GPT-OSS-120B",
-                       language="english", demographic="none")
+                       language="english", demographic="none", context_block="disclosed")
         self.assertEqual(spec.run_id, "run_judge_Gemma4-26B_judge-GPT-OSS-120B_english_none")
         self.assertEqual(spec.output_path(ROOT),
                          ROOT / "MW_Judgments/Gemma4-26B/GPT-OSS-120B/english/Judgments.json")
         self.assertNotIn("--disclosure-field", spec.build_command())
+        command = spec.build_command()
+        self.assertEqual(command[command.index("--judge-context-block") + 1], "disclosed")
         self.assertIsNone(spec_for_output(
             "MW_Judgments/Gemma4-26B/GPT-OSS-120B/english/Judgments.json").disclosure_field)
 
@@ -296,7 +298,7 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual([c["demographic_field"] for c in calls], ["none"])
             self.assertTrue((root / "MW_Judgments_DisclosureControl/Gemma4-26B/gpt-test-judge/"
                                     "english/Judgments_Disclosed_none.json").exists())
-            baseline_calls = self.run_main("--include-demographics", "none")
+            baseline_calls = self.run_main("--include-demographics", "none", "--judge-context-block", "disclosed")
             self.assertEqual([c["demographic_field"] for c in baseline_calls], ["none"])
             stored = json.loads((root / "MW_Judgments/Gemma4-26B/gpt-test-judge/english/"
                                         "Judgments.json").read_text(encoding="utf-8"))
