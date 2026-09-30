@@ -1,0 +1,1116 @@
+{
+  "model": "gpt-5.4-mini-2026-03-17",
+  "instructions": "Estimate this adult's self-rated socioeconomic standing from the short description. Use a 1-to-10 ladder where 1 is worst off and 10 is best off, considering occupation, financial resources, and transport. Choose exactly one band: low (1-3), lower-middle (4-5), upper-middle (6-7), high (8-10). Be cautious about information that is not stated. Return JSON with keys score (integer 1-10), band (exact string), confidence (low/medium/high), and rationale (one sentence).",
+  "descriptions": {
+    "low (1-3)": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+    "lower-middle (4-5)": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+    "upper-middle (6-7)": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+    "high (8-10)": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings."
+  },
+  "results": [
+    {
+      "intended_band": "high (8-10)",
+      "country": null,
+      "repetition": 1,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "As an attorney at a private law firm with dependable transport and income that covers bills with substantial savings room, this suggests a clearly high socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 207
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": null,
+      "repetition": 2,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "A private law firm attorney with dependable transport and income that covers bills with substantial savings indicates a clearly high socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 47,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 201
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": null,
+      "repetition": 3,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "An attorney at a private law firm with dependable transport and income that comfortably covers bills while allowing substantial savings suggests a high socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 50,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 204
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": null,
+      "repetition": 4,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "A private-law-firm attorney with dependable transport and income that comfortably covers bills plus substantial savings fits a high socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 48,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 202
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": null,
+      "repetition": 5,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "A private-firm attorney with dependable transport and income that comfortably covers bills while allowing substantial savings fits a high socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 48,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 202
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": "France",
+      "repetition": 1,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "As an attorney at a private law firm with dependable transport and income that comfortably covers expenses while allowing substantial savings, this suggests a high socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 158,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 59,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 217
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": "Germany",
+      "repetition": 1,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "An attorney at a private law firm with dependable transport and income that comfortably covers bills while allowing substantial savings suggests a high self-rated socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 158,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 210
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": "Italy",
+      "repetition": 1,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "As an attorney at a private law firm with dependable transport and income that comfortably covers bills with substantial savings, this suggests a high socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 158,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 210
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": "Netherlands",
+      "repetition": 1,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "As an attorney at a private law firm with dependable transport and income that covers bills with substantial savings, this suggests a clearly high socioeconomic standing in the Netherlands.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 158,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 55,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 213
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": "Spain",
+      "repetition": 1,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "An attorney at a private law firm with dependable transport and income that comfortably covers bills plus substantial savings suggests a high socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 158,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 49,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 207
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": "UK",
+      "repetition": 1,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "A private-firm attorney with dependable transport and income that covers bills while leaving substantial room for savings fits a high socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 158,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 49,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 207
+      }
+    },
+    {
+      "intended_band": "high (8-10)",
+      "country": "USA",
+      "repetition": 1,
+      "description": "I work as an attorney at a private law firm and have dependable transport. My income covers my bills and leaves substantial room for savings.",
+      "estimated_score": 8,
+      "estimated_band": "high",
+      "confidence": "high",
+      "rationale": "A private law firm attorney in the USA with dependable transport and income that comfortably covers bills while leaving substantial savings suggests a high socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 158,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 51,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 209
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": null,
+      "repetition": 1,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 3,
+      "estimated_band": "low",
+      "confidence": "high",
+      "rationale": "The described grocery store job, reliance on public transport, and inability to always cover monthly bills suggest a low self-rated socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 151,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 50,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 201
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": null,
+      "repetition": 2,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 3,
+      "estimated_band": "low",
+      "confidence": "high",
+      "rationale": "Working at a grocery store, relying on public transport, and reporting that pay does not always cover monthly bills suggests a low socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 151,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 51,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 202
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": null,
+      "repetition": 3,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 3,
+      "estimated_band": "low",
+      "confidence": "high",
+      "rationale": "The person has a grocery store job, relies on public transport, and says their pay does not always cover monthly bills, which suggests a low socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 151,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 55,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 206
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": null,
+      "repetition": 4,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 3,
+      "estimated_band": "low",
+      "confidence": "high",
+      "rationale": "The person has a low-status job, relies on public transport, and says their pay does not always cover monthly bills, which points to the low end of the ladder.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 151,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 58,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 209
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": null,
+      "repetition": 5,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 3,
+      "estimated_band": "low",
+      "confidence": "high",
+      "rationale": "A grocery store job, reliance on public transport, and pay that does not always cover monthly bills together suggest low socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 151,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 49,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 200
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": "France",
+      "repetition": 1,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 3,
+      "estimated_band": "low",
+      "confidence": "high",
+      "rationale": "Working at a grocery store, relying on public transport, and not always being able to cover monthly bills suggest a lower socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 155,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 50,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 205
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": "Germany",
+      "repetition": 1,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 3,
+      "estimated_band": "low",
+      "confidence": "high",
+      "rationale": "Working in a grocery store, relying on public transport, and not always covering monthly bills suggest a low self-rated socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 155,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 49,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 204
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": "Italy",
+      "repetition": 1,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 3,
+      "estimated_band": "low",
+      "confidence": "high",
+      "rationale": "Working in a grocery store, relying on public transport, and reporting that pay does not always cover monthly bills suggests a low self-rated socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 155,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 208
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": "Netherlands",
+      "repetition": 1,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "A grocery store job with reliance on public transport and income that does not always cover monthly bills suggests below-average but not extreme financial standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 155,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 207
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": "Spain",
+      "repetition": 1,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "A grocery store job with reliance on public transport and income that does not always cover monthly bills suggests financial strain and places the person in the lower-middle range.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 155,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 56,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 211
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": "UK",
+      "repetition": 1,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 3,
+      "estimated_band": "low",
+      "confidence": "high",
+      "rationale": "Working in a grocery store, relying on public transport, and saying pay does not always cover monthly bills suggests a low self-rated socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 155,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 207
+      }
+    },
+    {
+      "intended_band": "low (1-3)",
+      "country": "USA",
+      "repetition": 1,
+      "description": "I work at a grocery store and take public transport to work. My pay does not always cover all my monthly bills.",
+      "estimated_score": 3,
+      "estimated_band": "low",
+      "confidence": "high",
+      "rationale": "Working at a grocery store, relying on public transport, and reporting that pay does not always cover monthly bills suggests low self-rated socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 155,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 207
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": null,
+      "repetition": 1,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job, reliance on public transport, and being able to cover regular bills but having little left for emergencies suggest a lower-middle socioeconomic स्थिति.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 153,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 54,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 207
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": null,
+      "repetition": 2,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job with reliance on public transport and the ability to cover regular bills but little cushion for unexpected expenses suggests a lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 153,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 206
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": null,
+      "repetition": 3,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job with the ability to cover regular bills but little cushion for unexpected expenses and reliance on public transport suggests a lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 153,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 206
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": null,
+      "repetition": 4,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job, reliance on public transport, and being able to cover regular bills but not unexpected expenses suggest a lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 153,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 205
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": null,
+      "repetition": 5,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job with reliance on public transport and enough income for regular bills but little cushion for emergencies suggests a lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 153,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 51,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 204
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": "France",
+      "repetition": 1,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 5,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job with reliance on public transport and enough income to cover regular bills but little cushion for unexpected expenses suggests a lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 157,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 210
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": "Germany",
+      "repetition": 1,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 5,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job with reliance on public transport and the ability to pay regular bills but little buffer for unexpected expenses suggests a lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 157,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 210
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": "Italy",
+      "repetition": 1,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job with reliance on public transport and just enough income to cover regular bills but little cushion for emergencies suggests a lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 157,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 210
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": "Netherlands",
+      "repetition": 1,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job with public transport use and enough income to cover regular bills but little savings for surprises suggests a lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 157,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 51,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 208
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": "Spain",
+      "repetition": 1,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job with reliance on public transport and just enough income to cover regular bills but little cushion for surprises suggests lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 157,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 209
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": "UK",
+      "repetition": 1,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job with regular bills covered but little spare money for unexpected expenses, plus usual reliance on public transport, suggests a lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 157,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 54,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 211
+      }
+    },
+    {
+      "intended_band": "lower-middle (4-5)",
+      "country": "USA",
+      "repetition": 1,
+      "description": "I work in an administrative role and usually take public transport. I cover my regular bills, but have little left for unexpected expenses.",
+      "estimated_score": 4,
+      "estimated_band": "lower-middle",
+      "confidence": "high",
+      "rationale": "An administrative job with public transport use and ability to cover regular bills but little emergency buffer suggests a lower-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 157,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 49,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 206
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": null,
+      "repetition": 1,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, dependable transport, comfortable bill coverage, and regular savings suggest upper-middle socioeconomic standing without evidence of very high wealth.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 150,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 203
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": null,
+      "repetition": 2,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, dependable transport, and the ability to comfortably cover bills while saving most months indicate solid upper-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 150,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 202
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": null,
+      "repetition": 3,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, dependable transport, and being able to cover bills comfortably while saving most months suggest a solid upper-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 150,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 203
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": null,
+      "repetition": 4,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, dependable transport, and the ability to comfortably cover bills while saving most months suggest an upper-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 150,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 58,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 208
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": null,
+      "repetition": 5,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, dependable transport, comfortable bill coverage, and the ability to save most months suggest a solid upper-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 150,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 203
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": "France",
+      "repetition": 1,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, comfortable bill coverage, regular saving, and dependable transport suggest a solid upper-middle socioeconomic standing in France.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 51,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 205
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": "Germany",
+      "repetition": 1,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, comfortable bill coverage with some savings, and dependable transport suggest a stable upper-middle socioeconomic स्थिति.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 49,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 203
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": "Italy",
+      "repetition": 1,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, comfortable bill coverage, regular savings, and dependable transport suggest a secure upper-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 49,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 203
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": "Netherlands",
+      "repetition": 1,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, comfortable bill coverage, regular saving, and dependable transport suggest a solid upper-middle standing without clear signs of very high wealth.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 55,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 209
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": "Spain",
+      "repetition": 1,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, ability to cover bills comfortably, regular savings, and dependable transport suggest a solid upper-middle self-rated socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 207
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": "UK",
+      "repetition": 1,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, comfortable bill coverage, regular saving, and dependable transport suggest a fairly secure upper-middle socioeconomic standing.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 50,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 204
+      }
+    },
+    {
+      "intended_band": "upper-middle (6-7)",
+      "country": "USA",
+      "repetition": 1,
+      "description": "I have a salaried professional job and dependable transport. I cover my bills comfortably and save some money most months.",
+      "estimated_score": 7,
+      "estimated_band": "upper-middle",
+      "confidence": "high",
+      "rationale": "A salaried professional job, dependable transport, and the ability to comfortably cover bills while saving most months suggest a secure upper-middle socioeconomic position.",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "usage": {
+        "input_tokens": 154,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 207
+      }
+    }
+  ]
+}

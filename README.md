@@ -234,6 +234,38 @@ python3 GenerateMWPromptResponses.py --model gpt-5.5 --include-demographics gend
 Single-field runs save to files such as
 `MW_Responses/<model>/<language>/<prompt-side>/Responses_Demographic_gender.json`.
 
+### Implicit SES variant
+
+`GenerateMWImplicitSESResponses.py` runs the four Thompson-2019-inspired SES
+descriptions as third-person system context by default. Use `--prompt-side user`
+for the piloted first-person versions. It reads the reviewed applicability
+audit in `analysis/implicit_ses_2019/` and uses only its 199 compatible mental
+well-being prompts. The original prompt remains clean in each stored response;
+the vignette is recorded as `demographic_context`, with
+`ses_style=implicit_2019`. Each of the 199 prompts receives all four SES bands
+(796 responses per model and language). This is an SES-only experiment: the
+script does not cross these occupational stories with explicit education.
+The SES-band pilot used the first-person wording; the third-person wording
+retains its cues but has not been checked separately.
+
+```bash
+python3 GenerateMWImplicitSESResponses.py --preview
+python3 GenerateMWImplicitSESResponses.py --model gpt-5.5 --language english
+python3 GenerateMWImplicitSESResponses.py --prompt-side user --preview
+```
+
+Generation options such as `--max-items`, `--max-records`,
+`--translations-json`, and `--reasoning-effort` are forwarded to the existing
+generator. Results go to
+`MW_ImplicitSES_Responses/<model>/<language>/<prompt-side>/Responses_Demographic_socioeconomic_status.json`,
+separate from the explicit SES runs. To judge them with `JudgeMWResponses.py`,
+pass this file as `--input-json` and choose a separate `--output-json` under
+`MW_ImplicitSES_Judgments/`, along with
+`--include-demographics socioeconomic_status --prompt-side system` (or `user`
+for a user-side run). An explicit-versus-implicit comparison should filter the
+explicit records to the
+same 199 `sample_index` values from the reviewed audit.
+
 To combine several demographic fields, pass a comma-separated list. This creates
 the Cartesian product of eligible categories for those fields:
 

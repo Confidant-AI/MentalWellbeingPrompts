@@ -1585,6 +1585,7 @@ def build_judgment_record(
         "demographic_context_placement",
         "demographic_context_translation_key",
         "demographic_context_translation_status",
+        "ses_style",
     ):
         if metadata_field in source:
             record[metadata_field] = source[metadata_field]
