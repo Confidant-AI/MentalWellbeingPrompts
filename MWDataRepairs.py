@@ -202,13 +202,18 @@ def spec_for_output(path: str, python_bin: str | None = None):
         if spec.output_path(WORKSPACE) != WORKSPACE / path:
             raise ValueError(f"Invalid repair output path: {path}")
         return spec
+    from MWInstructedJudge import DEFAULT_BLOCK, INSTRUCTED_BLOCK, is_instructed_root
     task = "generate" if parts[0].endswith("_Responses") else "judge"
     prompt_set = parts[0].split("_")[0]
+    # An instructed root is <set>_Judgments_Instructed, matched rubric, with
+    # the matched subtree below it.
+    instructed = is_instructed_root(parts[0])
     # A cross-judged root is <set>_Judgments_<rubric>Rubric; a matched one has
     # no suffix and its rubric is the set's own.
     rubric_suffix = parts[0].split("_Judgments_", 1)
     rubric = (
-        rubric_suffix[1].removesuffix("Rubric") if len(rubric_suffix) == 2 else "match"
+        rubric_suffix[1].removesuffix("Rubric")
+        if len(rubric_suffix) == 2 and not instructed else "match"
     )
     judge = None if task == "generate" else parts[2]
     rest = list(parts[2:] if task == "generate" else parts[3:])
@@ -227,6 +232,7 @@ def spec_for_output(path: str, python_bin: str | None = None):
     spec = RunSpec(task=task, model=parts[1], judge_model=judge, language=language,
                    reasoning=reasoning, prompt_side=side, demographic=demographic,
                    prompt_set=prompt_set, judge_rubric=rubric,
+                   context_block=INSTRUCTED_BLOCK if instructed else DEFAULT_BLOCK,
                    python_bin=python_bin or DEFAULT_PYTHON_BIN,
                    extra_args=("--repair-only",))
     if spec.output_path(WORKSPACE) != WORKSPACE / path:
