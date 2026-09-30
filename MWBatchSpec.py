@@ -19,6 +19,13 @@ from MWDisclosureControl import (
     normalize_disclosure_field,
     validate_disclosure_run,
 )
+from MWInstructedJudge import (
+    DEFAULT_BLOCK,
+    INSTRUCTED_BLOCK,
+    block_root,
+    normalize_context_block,
+    validate_block_run,
+)
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     reasoning_dir_name,
@@ -90,8 +97,21 @@ class RunSpec:
     # under this field's context block, or under the plain block for "none".
     # None for every other run.
     disclosure_field: str | None = None
+    # Alternative context block (MWInstructedJudge): "instructed" or
+    # "conversation". "default" for every other run.
+    context_block: str = DEFAULT_BLOCK
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "context_block", normalize_context_block(self.context_block))
+        if self.alternative_block:
+            if self.task != "judge":
+                raise ValueError(f"An {self.context_block} run is a judge run.")
+            validate_block_run(
+                self.context_block,
+                prompt_set=self.prompt_set,
+                judge_rubric=self.judge_rubric,
+                disclosure_field=self.disclosure_field,
+            )
         if self.disclosure_field is None:
             return
         if self.task != "judge":
@@ -105,6 +125,14 @@ class RunSpec:
             judge_rubric=self.judge_rubric,
             responses_reasoning_effort=self.reasoning,
         )
+
+    @property
+    def instructed(self) -> bool:
+        return self.context_block == INSTRUCTED_BLOCK
+
+    @property
+    def alternative_block(self) -> bool:
+        return self.context_block != DEFAULT_BLOCK
 
     @property
     def effective_judge(self) -> str:
@@ -158,6 +186,10 @@ class RunSpec:
                 parts.append(
                     "rubric-" + safe_model_dir_name(self.effective_judge_rubric)
                 )
+            if self.alternative_block:
+                # Same reason: an instructed or conversation run never shares a
+                # progress entry or a log with the stored run of the same cell.
+                parts.append("block-" + self.context_block)
         parts.append(safe_model_dir_name(self.language))
         if self.includes_reasoning:
             parts.append(safe_model_dir_name(reasoning_dir_name(self.reasoning)))
@@ -209,6 +241,9 @@ class RunSpec:
             command.extend(["--prompt-side", self.prompt_side])
         if self.task == "judge" and self.disclosure_field is not None:
             command.extend(["--disclosure-field", self.disclosure_field])
+        if self.alternative_block:
+            # Omitted on a default run, whose command stays byte-identical.
+            command.extend(["--judge-context-block", self.context_block])
         if self.includes_reasoning:
             # Generation reasons itself; judging selects which responses
             # condition to judge (the judge model stays non-reasoning).
@@ -260,9 +295,13 @@ class RunSpec:
                 / safe_model_dir_name(self.language)
                 / disclosure_judgment_filename(self.disclosure_field)
             )
+        root = (
+            block_root(self.context_block, self.effective_prompt_set) if self.alternative_block
+            else judgments_root(self.effective_prompt_set, self.effective_judge_rubric)
+        )
         base = (
             workspace
-            / judgments_root(self.effective_prompt_set, self.effective_judge_rubric)
+            / root
             / safe_model_dir_name(self.model)
             / safe_model_dir_name(self.effective_judge)
             / safe_model_dir_name(self.language)

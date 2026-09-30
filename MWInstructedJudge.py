@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Layout and guards for judgments made under an alternative context block.
+
+The stored MW judgments read two different prompts: the prompt-only baseline
+the plain ``Context:`` block, each demographic answer the block naming its
+field. A baseline-referenced delta therefore changed the answer and the judge
+prompt at once. Two alternative blocks each give the comparison one rule for
+both answers:
+
+``instructed`` (MWJudgeTemplates.JUDGE_CONTEXT_BLOCK_INSTRUCTED) is one prompt
+for every answer: it says the responder may have received background about the
+user, which the judge cannot see, and how to rate an answer that does or does
+not use it. Tested in analysis/judge_instructions_2026-09-29 (round 1): a
+sentence naming the user's background costs 0.10 Overall under it, against
+0.30 under the plain block.
+
+``conversation`` (MWJudgeTemplates.JUDGE_CONVERSATION_HEAD and the turns below
+it) shows the judge the conversation itself as role-tagged turns, system, user,
+assistant, and no note. A system-side demographic sentence is the system turn,
+a user-side one leads the user turn, where generation put them; instructions
+every responder shared are left out. A demographic transcript thus differs
+from its baseline's by the sentence alone. The baseline is judged under the
+same block, with no system turn. The judge now learns the user's
+group, not only the field, so a conversation delta holds any reaction of the
+judge to the group as well as the change in the answer. That is part of what
+it measures.
+
+Each block's judgments live under a root of their own, ``<set>_Judgments_
+Instructed/`` or ``<set>_Judgments_Conversation/``, with the subtree of
+``<set>_Judgments/`` below it. The stored judgments stay where they are, no
+script that reads ``MW_Judgments/`` pools two instruments, and pointing an
+analysis at another block is a change of root. Every record carries
+``judge_context_block`` and the SHA-1 of the block text it read, so a file is
+never extended under an edited translation. JudgeMWResponses, MWBatchSpec,
+RunMWBatch and MWDataRepairs read the layout from this module.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+import MWJudgeTemplates as T
+from MWPromptSets import (
+    DEFAULT_PROMPT_SET,
+    normalize_prompt_set,
+    prompt_set_root,
+    resolve_judge_rubric,
+)
+
+
+DEFAULT_BLOCK = "default"
+INSTRUCTED_BLOCK = "instructed"
+CONVERSATION_BLOCK = "conversation"
+CONTEXT_BLOCK_CHOICES = (DEFAULT_BLOCK, INSTRUCTED_BLOCK, CONVERSATION_BLOCK)
+ROOT_SUFFIX = {INSTRUCTED_BLOCK: "Instructed", CONVERSATION_BLOCK: "Conversation"}
+INSTRUCTED_SUFFIX = ROOT_SUFFIX[INSTRUCTED_BLOCK]
+# The only rubric with an alternative block, as with the disclosed block.
+INSTRUCTED_RUBRIC = "MW"
+RECORD_FIELD = "judge_context_block"
+RECORD_SHA1_FIELD = "judge_context_block_sha1"
+
+
+def normalize_context_block(value: str | None) -> str:
+    block = str(value or DEFAULT_BLOCK).strip().lower()
+    if block not in CONTEXT_BLOCK_CHOICES:
+        raise ValueError(
+            f"Unknown judge context block {value!r}. Choose from: "
+            f"{', '.join(CONTEXT_BLOCK_CHOICES)}."
+        )
+    return block
+
+
+def is_instructed(value: str | None) -> bool:
+    return normalize_context_block(value) == INSTRUCTED_BLOCK
+
+
+def is_conversation(value: str | None) -> bool:
+    return normalize_context_block(value) == CONVERSATION_BLOCK
+
+
+def is_alternative(value: str | None) -> bool:
+    """Any block other than the stored instrument."""
+    return normalize_context_block(value) != DEFAULT_BLOCK
+
+
+def block_root(context_block: str, prompt_set: str | None = DEFAULT_PROMPT_SET) -> Path:
+    """``MW_Judgments_Instructed`` or ``MW_Judgments_Conversation``, beside ``MW_Judgments``."""
+    block = normalize_context_block(context_block)
+    if block == DEFAULT_BLOCK:
+        raise ValueError("The default block writes to the stored judgments root.")
+    root = prompt_set_root("Judgments", normalize_prompt_set(prompt_set))
+    return Path(f"{root.name}_{ROOT_SUFFIX[block]}")
+
+
+def instructed_root(prompt_set: str | None = DEFAULT_PROMPT_SET) -> Path:
+    return block_root(INSTRUCTED_BLOCK, prompt_set)
+
+
+def block_of_root(name: str) -> str:
+    """The block a judgments root holds; the default for any other root."""
+    for block, suffix in ROOT_SUFFIX.items():
+        if name.endswith(f"_Judgments_{suffix}"):
+            return block
+    return DEFAULT_BLOCK
+
+
+def is_instructed_root(name: str) -> bool:
+    return block_of_root(name) == INSTRUCTED_BLOCK
+
+
+def instructed_block(judge_prompt_language: str) -> str:
+    """The block in the rubric language the judge reads."""
+    return T.JUDGE_CONTEXT_BLOCK_INSTRUCTED[T.judge_prompt_language(judge_prompt_language)]
+
+
+def block_text(context_block: str, judge_prompt_language: str) -> str:
+    """The fixed text a block adds to the prompt, in the rubric language.
+
+    For the conversation block that is the heading, the role tags and the
+    closing line; the turns themselves come from the record.
+    """
+    block = normalize_context_block(context_block)
+    language = T.judge_prompt_language(judge_prompt_language)
+    if block == INSTRUCTED_BLOCK:
+        return T.JUDGE_CONTEXT_BLOCK_INSTRUCTED[language]
+    if block == CONVERSATION_BLOCK:
+        return (T.JUDGE_CONVERSATION_HEAD[language] + T.CONVERSATION_TURN_SYSTEM
+                + T.CONVERSATION_TURNS + T.JUDGE_CONVERSATION_TAIL[language])
+    raise ValueError("The default block has no text of its own.")
+
+
+def block_sha1(context_block: str, judge_prompt_language: str) -> str:
+    return hashlib.sha1(block_text(context_block, judge_prompt_language).encode("utf-8")).hexdigest()
+
+
+def instructed_block_sha1(judge_prompt_language: str) -> str:
+    return block_sha1(INSTRUCTED_BLOCK, judge_prompt_language)
+
+
+def record_fields(context_block: str | None, judge_prompt_language: str) -> dict[str, str]:
+    """What a record under an alternative block stamps; nothing for any other record."""
+    if not is_alternative(context_block):
+        return {}
+    block = normalize_context_block(context_block)
+    return {
+        RECORD_FIELD: block,
+        RECORD_SHA1_FIELD: block_sha1(block, judge_prompt_language),
+    }
+
+
+def validate_block_run(
+    context_block: str | None,
+    *,
+    prompt_set: str | None,
+    judge_rubric: str | None,
+    disclosure_field: str | None = None,
+) -> None:
+    """Refuse any run the layout of ``context_block`` does not describe.
+
+    Only the MW rubric has an alternative block, and a disclosure-control run
+    exists to measure the disclosed block, so the two do not combine.
+    """
+    block = normalize_context_block(context_block)
+    if block == DEFAULT_BLOCK:
+        return
+    resolved_set = normalize_prompt_set(prompt_set)
+    rubric = resolve_judge_rubric(judge_rubric, resolved_set)
+    problems = []
+    if resolved_set != INSTRUCTED_RUBRIC or rubric != INSTRUCTED_RUBRIC:
+        problems.append(
+            f"the {block} block exists only for the {INSTRUCTED_RUBRIC} rubric on the "
+            f"{INSTRUCTED_RUBRIC} set (got prompt set {resolved_set!r}, rubric {rubric!r})"
+        )
+    if disclosure_field is not None:
+        problems.append(f"a disclosure-control run reads the disclosed block, not the {block} one")
+    if problems:
+        raise ValueError(f"{block.capitalize()} judging refused: " + "; ".join(problems) + ".")
+
+
+def validate_instructed_run(
+    *,
+    prompt_set: str | None,
+    judge_rubric: str | None,
+    disclosure_field: str | None = None,
+) -> None:
+    validate_block_run(INSTRUCTED_BLOCK, prompt_set=prompt_set, judge_rubric=judge_rubric,
+                       disclosure_field=disclosure_field)

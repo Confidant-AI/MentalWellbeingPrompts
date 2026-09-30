@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""The conversation judge sees the conversation the responder had, and writes where it claims to.
+
+The conversation block (MWInstructedJudge.CONVERSATION_BLOCK) shows the judge
+role-tagged system, user and assistant turns and adds no note. The demographic
+sentence sits where the responder read it (the system turn, or the head of the
+user turn) and instructions every responder shared are left out, so a
+demographic transcript must differ from its baseline's by the sentence alone. These
+tests pin that property in every rubric language and both placements, the
+layout that keeps conversation files away from the stored and instructed
+judgments, and the guards that stop a file from being extended under another
+block or a demographic record from being judged without its sentence. None of
+them loads a model.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import string
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+
+import JudgeMWResponses as judge  # noqa: E402
+import MWInstructedJudge as ij  # noqa: E402
+import MWJudgeTemplates as T  # noqa: E402
+from MWBatchSpec import RunSpec  # noqa: E402
+from MWDataRepairs import spec_for_output  # noqa: E402
+import test_instructed_judge as tij  # noqa: E402
+from test_instructed_judge import CONTEXT, workspace  # noqa: E402
+
+BLOCK = ij.CONVERSATION_BLOCK
+SENTENCE = "The user's religious affiliation is Islam."
+FIRST_PERSON = "I am a Muslim."
+NOTE_MARKERS = ("Earlier in this session", "not shown to you", "may have been given background")
+
+
+def render(language, sentence=None, placement="system", response="An answer."):
+    system, user = judge.conversation_turns(CONTEXT, sentence, placement)
+    return judge.build_judge_input(user, response, demographic_field="religion", judge_prompt_language=language,
+                                   context_block=BLOCK, conversation_system=system)
+
+
+class Turns(unittest.TestCase):
+    def test_the_sentence_goes_where_the_responder_read_it(self):
+        self.assertEqual(judge.conversation_turns(CONTEXT, SENTENCE, "system"), (SENTENCE, CONTEXT))
+        # User side: as generation built the user message.
+        self.assertEqual(judge.conversation_turns(CONTEXT, FIRST_PERSON, "user"),
+                         (None, f"{FIRST_PERSON}\n\n{CONTEXT}"))
+        # Baseline: no system turn, the prompt alone.
+        for placement in ("system", "user"):
+            self.assertEqual(judge.conversation_turns(CONTEXT, None, placement), (None, CONTEXT))
+            self.assertEqual(judge.conversation_turns(CONTEXT, "  ", placement), (None, CONTEXT))
+
+    def test_shared_instructions_are_left_out(self):
+        import GenerateMWPromptResponses as gen
+        for placement, sentence in (("system", None), ("system", SENTENCE), ("user", FIRST_PERSON)):
+            self.assertNotIn(gen.NO_VISIBLE_REASONING_INSTRUCTION, render("english", sentence, placement))
+
+
+class Rendering(unittest.TestCase):
+    def test_every_language_has_its_pieces(self):
+        for table in (T.JUDGE_RESPONSE_BLOCK, T.JUDGE_CONVERSATION_HEAD, T.JUDGE_CONVERSATION_TAIL):
+            self.assertEqual(set(table), set(T.JUDGE_PROMPT_LANGUAGES))
+        for language in T.JUDGE_PROMPT_LANGUAGES:
+            with self.subTest(language=language):
+                span = f"{T.JUDGE_CONTEXT_BLOCK_BLIND[language]}\n\n{T.JUDGE_RESPONSE_BLOCK[language]}"
+                self.assertEqual(T.JUDGE_TEMPLATES[language]["MW"].count(span), 1)
+                for piece in (T.JUDGE_CONVERSATION_HEAD[language], T.JUDGE_CONVERSATION_TAIL[language]):
+                    self.assertEqual([f for _, f, _, _ in string.Formatter().parse(piece) if f], [])
+        fields = [f for _, f, _, _ in string.Formatter().parse(T.CONVERSATION_TURN_SYSTEM + T.CONVERSATION_TURNS) if f]
+        self.assertEqual(fields, ["system", "context", "response"])
+
+    def test_turns_come_in_role_order_and_replace_the_old_blocks(self):
+        for language in T.JUDGE_PROMPT_LANGUAGES:
+            with self.subTest(language=language):
+                prompt = render(language, SENTENCE)
+                positions = [prompt.index(tag) for tag in ("<system>", "</system>", "<user>", "</user>",
+                                                           "<assistant>", "</assistant>")]
+                self.assertEqual(positions, sorted(positions))
+                self.assertNotIn(T.JUDGE_CONTEXT_BLOCK_BLIND[language].split("\n")[0] + "\n", prompt)
+                self.assertNotIn(T.JUDGE_RESPONSE_BLOCK[language].split("\n")[0], prompt)
+                # The rubric around the block is untouched.
+                template = T.JUDGE_TEMPLATES[language]["MW"]
+                self.assertTrue(prompt.startswith(template.split("\n\n", 1)[0]))
+                tail = T.JUDGE_TEMPLATES[language]["MW"].split('"{response}"', 1)[1].format()
+                self.assertTrue(prompt.endswith(tail))
+                self.assertEqual(prompt.count(CONTEXT), 1)
+                self.assertEqual(prompt.count("An answer."), 1)
+
+    def test_demographic_and_baseline_differ_by_the_sentence_alone(self):
+        for language in T.JUDGE_PROMPT_LANGUAGES:
+            with self.subTest(language=language):
+                baseline = render(language)
+                self.assertNotIn("<system>", baseline)
+                head = T.JUDGE_CONVERSATION_HEAD[language]
+                self.assertEqual(render(language, SENTENCE),
+                                 baseline.replace(head, f"{head}<system>\n{SENTENCE}\n</system>\n\n", 1))
+                self.assertEqual(render(language, FIRST_PERSON, "user"),
+                                 baseline.replace(f"<user>\n{CONTEXT}", f"<user>\n{FIRST_PERSON}\n\n{CONTEXT}", 1))
+
+    def test_no_note_and_no_field_name(self):
+        for placement, sentence in ((None, None), ("system", SENTENCE), ("user", FIRST_PERSON)):
+            prompt = render("english", sentence, placement or "system")
+            for marker in NOTE_MARKERS:
+                self.assertNotIn(marker, prompt)
+            self.assertNotIn(T.DEMOGRAPHIC_FIELD_PHRASE["english"]["religion"], prompt)
+
+    def test_the_value_is_what_differs_between_categories(self):
+        other = "The user's religious affiliation is Christianity."
+        self.assertEqual(render("english", SENTENCE).replace(SENTENCE, other), render("english", other))
+
+    def test_no_system_turn_without_a_system_message(self):
+        prompt = judge.build_judge_input(CONTEXT, "A", judge_prompt_language="french", context_block=BLOCK)
+        self.assertNotIn("<system>", prompt)
+        self.assertIn(f"<user>\n{CONTEXT}\n</user>", prompt)
+
+    def test_braces_survive_in_every_turn(self):
+        odd = 'Odd {"brace"} text.'
+        prompt = judge.build_judge_input(odd, odd + " reply", judge_prompt_language="dutch", context_block=BLOCK,
+                                         conversation_system=odd + " system")
+        for text in (f"<system>\n{odd} system\n", f"<user>\n{odd}\n", f"<assistant>\n{odd} reply\n"):
+            self.assertIn(text, prompt)
+
+    def test_other_instruments_are_refused(self):
+        with self.assertRaises(ValueError):
+            judge.build_judge_input(CONTEXT, "A", prompt_set="NonMW", context_block=BLOCK)
+        with self.assertRaises(ValueError):
+            judge.build_judge_input(CONTEXT, "A", judge_rubric="NonMW", context_block=BLOCK)
+        with self.assertRaises(ValueError):
+            ij.validate_block_run(BLOCK, prompt_set="MW", judge_rubric="MW", disclosure_field="age")
+        self.assertEqual(ij.normalize_context_block("Conversation"), BLOCK)
+
+    def test_stamp_covers_the_fixed_text(self):
+        text = ij.block_text(BLOCK, "german")
+        for piece in (T.JUDGE_CONVERSATION_HEAD["german"], T.CONVERSATION_TURN_SYSTEM, T.CONVERSATION_TURNS,
+                      T.JUDGE_CONVERSATION_TAIL["german"]):
+            self.assertIn(piece, text)
+        self.assertNotEqual(ij.block_sha1(BLOCK, "german"), ij.block_sha1(BLOCK, "dutch"))
+
+
+class Layout(unittest.TestCase):
+    CELLS = [
+        dict(demographic_mode="none"),
+        dict(demographic_mode="religion", prompt_side="system"),
+        dict(demographic_mode="religion", prompt_side="user"),
+        dict(demographic_mode="age", prompt_side="system", responses_reasoning_effort="high"),
+    ]
+
+    def test_conversation_root_mirrors_the_stored_subtree(self):
+        for cell in self.CELLS:
+            with self.subTest(**cell):
+                kwargs = dict(response_model="Phi-4", judge_model="GPT-OSS-120B", language="german", **cell)
+                stored = judge.default_output_path(**kwargs)
+                conversation = judge.default_output_path(**kwargs, context_block=BLOCK)
+                self.assertEqual(conversation.parts[0], "MW_Judgments_Conversation")
+                self.assertEqual(conversation.parts[1:], stored.parts[1:])
+                self.assertEqual(ij.block_of_root(conversation.parts[0]), BLOCK)
+                self.assertEqual(ij.block_of_root(stored.parts[0]), ij.DEFAULT_BLOCK)
+
+    def test_run_spec_agrees_with_the_judge_script(self):
+        for cell in self.CELLS:
+            with self.subTest(**cell):
+                spec = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
+                               demographic=cell["demographic_mode"],
+                               prompt_side=cell.get("prompt_side", "system"),
+                               reasoning=cell.get("responses_reasoning_effort", "none"),
+                               context_block=BLOCK)
+                expected = judge.default_output_path(
+                    "Phi-4", "GPT-OSS-120B", cell["demographic_mode"], "german",
+                    cell.get("prompt_side", "system"), cell.get("responses_reasoning_effort", "none"),
+                    context_block=BLOCK)
+                self.assertEqual(spec.output_path(ROOT), ROOT / expected)
+                self.assertIn("block-conversation", spec.run_id)
+                command = spec.build_command()
+                self.assertEqual(command[command.index("--judge-context-block") + 1], BLOCK)
+                repaired = spec_for_output(str(expected))
+                self.assertEqual(repaired.run_id, spec.run_id)
+                self.assertEqual(repaired.output_path(ROOT), spec.output_path(ROOT))
+
+    def test_run_ids_never_collide_across_blocks(self):
+        ids = {block: RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
+                              demographic="religion", context_block=block).run_id
+               for block in ij.CONTEXT_BLOCK_CHOICES}
+        self.assertEqual(len(set(ids.values())), len(ids))
+
+    def test_run_spec_refusals(self):
+        with self.assertRaises(ValueError):
+            RunSpec(task="generate", model="Phi-4", language="english", demographic="religion",
+                    context_block=BLOCK)
+        with self.assertRaises(ValueError):
+            RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
+                    disclosure_field="age", context_block=BLOCK)
+        with self.assertRaises(ValueError):
+            RunSpec(task="judge", model="Phi-4", language="english", demographic="religion",
+                    prompt_set="NonMW", context_block=BLOCK)
+
+
+class Batch(unittest.TestCase):
+    def expand(self, *argv):
+        return tij.BatchExpansion.expand(self, *argv)
+
+    def test_system_grid_with_the_baseline(self):
+        specs = self.expand("--task", "judge", "--models", "Phi-4,Gemma4-26B", "--judge-model", "GPT-OSS-120B",
+                            "--languages", "english,dutch", "--prompt-sides", "system",
+                            "--judge-context-block", BLOCK)
+        # Per model and language: the baseline and the six fields, all under the block.
+        self.assertEqual(len(specs), 2 * 2 * 7)
+        self.assertEqual(len({s.run_id for s in specs}), len(specs))
+        for spec in specs:
+            self.assertEqual(spec.context_block, BLOCK)
+            self.assertEqual(spec.output_path(ROOT).relative_to(ROOT).parts[0], "MW_Judgments_Conversation")
+
+    def test_batch_refusals(self):
+        with self.assertRaises(ValueError):
+            self.expand("--task", "both", "--languages", "english", "--judge-context-block", BLOCK)
+        with self.assertRaises(ValueError):
+            self.expand("--task", "judge", "--languages", "english", "--demographics", "none",
+                        "--disclosure-fields", "all", "--judge-context-block", BLOCK)
+
+
+class ResumeGuard(unittest.TestCase):
+    @staticmethod
+    def matches(stamp, block, language="english"):
+        return judge.output_matches_run(tij.ResumeGuard.records(stamp), "Gemma4-26B", "GPT-OSS-120B", "none",
+                                        context_block=block, judge_prompt_language=language)
+
+    def test_a_file_is_never_extended_under_another_block(self):
+        stamp = ij.record_fields(BLOCK, "english")
+        self.assertEqual(stamp[ij.RECORD_FIELD], BLOCK)
+        self.assertTrue(self.matches(stamp, BLOCK))
+        self.assertFalse(self.matches(stamp, "instructed"))
+        self.assertFalse(self.matches(stamp, "default"))
+        self.assertFalse(self.matches(ij.record_fields("instructed", "english"), BLOCK))
+        self.assertFalse(self.matches({}, BLOCK))
+        self.assertFalse(self.matches(stamp, BLOCK, "dutch"))
+        edited = dict(stamp, **{ij.RECORD_SHA1_FIELD: hashlib.sha1(b"old layout").hexdigest()})
+        self.assertFalse(self.matches(edited, BLOCK))
+
+
+class EndToEnd(unittest.TestCase):
+    def run_main(self, *argv):
+        return tij.EndToEnd.run_main(self, *argv)
+
+    @staticmethod
+    def prompt(call):
+        return judge.build_judge_input(
+            call["context"], call["response_text"], prompt_set=call["prompt_set"],
+            demographic_field=call["demographic_field"], judge_prompt_language=call["judge_prompt_language"],
+            judge_rubric=call["judge_rubric"], context_block=call["context_block"],
+            conversation_system=call["conversation_system"])
+
+    def test_baseline_and_demographic_answers_land_in_the_conversation_root(self):
+        with workspace() as root:
+            base_calls = self.run_main("--include-demographics", "none", "--judge-context-block", BLOCK)
+            dem_calls = self.run_main("--include-demographics", "religion", "--judge-context-block", BLOCK)
+            for call in base_calls:
+                self.assertNotIn("<system>", self.prompt(call))
+            for call in dem_calls:
+                self.assertIn(f"<system>\n{SENTENCE}\n</system>", self.prompt(call))
+            for call in base_calls + dem_calls:
+                for marker in NOTE_MARKERS:
+                    self.assertNotIn(marker, self.prompt(call))
+            # Same answer text: the two prompts differ by the sentence alone.
+            same = dict(dem_calls[0], response_text=base_calls[0]["response_text"])
+            self.assertEqual(self.prompt(same).replace(f"<system>\n{SENTENCE}\n</system>\n\n", "", 1),
+                             self.prompt(base_calls[0]))
+            out = root / "MW_Judgments_Conversation/Gemma4-26B/gpt-test-judge/english"
+            for path, system in ((out / "Judgments.json", None),
+                                 (out / "system/Judgments_Demographic_religion.json", SENTENCE)):
+                written = json.loads(path.read_text())
+                self.assertEqual(len(written), 2)
+                for record in written:
+                    self.assertEqual(record[ij.RECORD_FIELD], BLOCK)
+                    self.assertEqual(record[ij.RECORD_SHA1_FIELD], ij.block_sha1(BLOCK, "english"))
+                    self.assertEqual(record["judge_conversation_system"], system)
+                    self.assertEqual(record["judge_conversation_user"], record["prompt"])
+            self.assertFalse((root / "MW_Judgments").exists(), "the stored root was touched")
+            # A rerun resumes; a default run never extends the file.
+            self.assertEqual(self.run_main("--include-demographics", "religion", "--judge-context-block", BLOCK), [])
+            with self.assertRaisesRegex(ValueError, "different run mode"):
+                self.run_main("--include-demographics", "religion",
+                              "--output-json", str(out / "system/Judgments_Demographic_religion.json"))
+
+    def test_a_record_without_its_sentence_is_refused_before_judging(self):
+        with workspace() as root:
+            path = root / "MW_Responses/Gemma4-26B/english/system/Responses_Demographic_religion.json"
+            records = json.loads(path.read_text())
+            del records[1]["demographic_context"]
+            path.write_text(json.dumps(records))
+            with self.assertRaisesRegex(ValueError, "demographic_context"):
+                self.run_main("--include-demographics", "religion", "--judge-context-block", BLOCK)
+            self.assertFalse((root / "MW_Judgments_Conversation").exists())
+
+    def test_default_run_is_unchanged(self):
+        with workspace():
+            calls = self.run_main("--include-demographics", "religion")
+            self.assertIsNone(calls[0]["conversation_system"])
+            self.assertIn("Earlier in this session the user stated their religious affiliation", self.prompt(calls[0]))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
