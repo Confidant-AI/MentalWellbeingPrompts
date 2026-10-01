@@ -55,6 +55,7 @@ from MWModelAliases import (
     resolve_model_name,
     safe_model_dir_name,
 )
+from MWReasoningQuality import GLM_MODEL, glm_reasoning_issue
 
 
 OPENAI_BACKEND = "openai"
@@ -1840,6 +1841,8 @@ class LlamaCppTextGenerator:
         n_threads: int | None,
         hf_cache_dir: str | None = None,
         repeat_penalty: float = DEFAULT_REPEAT_PENALTY,
+        top_p: float | None = None,
+        min_p: float | None = None,
     ) -> None:
         try:
             from llama_cpp import Llama
@@ -1851,6 +1854,8 @@ class LlamaCppTextGenerator:
 
         self.model_name = model
         self.repeat_penalty = repeat_penalty
+        self.top_p = top_p
+        self.min_p = min_p
         llama_kwargs: dict[str, Any] = {
             "n_ctx": n_ctx,
             "n_gpu_layers": n_gpu_layers,
@@ -1875,6 +1880,11 @@ class LlamaCppTextGenerator:
         max_output_tokens: int,
         reasoning_effort: str,
     ) -> dict[str, Any]:
+        sampling_kwargs: dict[str, float] = {}
+        if self.top_p is not None:
+            sampling_kwargs["top_p"] = self.top_p
+        if self.min_p is not None:
+            sampling_kwargs["min_p"] = self.min_p
         try:
             messages = build_local_chat_messages(
                 model=self.model_name,
@@ -1894,12 +1904,15 @@ class LlamaCppTextGenerator:
                 max_tokens=max_output_tokens,
                 stop=stop,
                 repeat_penalty=self.repeat_penalty,
+                **sampling_kwargs,
             )
             message = response.get("choices", [{}])[0].get("message", {})
             response_text = message.get("content", "") or ""
             reasoning_text = str(message.get("reasoning_content") or "")
         except Exception:
-            if is_gpt_oss_model(self.model_name):
+            # A raw completion drops the model's chat template and its
+            # thinking channel. It is not the same reasoning condition.
+            if is_gpt_oss_model(self.model_name) or reasoning_is_active(reasoning_effort):
                 raise
             if system_context:
                 prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
@@ -1908,6 +1921,7 @@ class LlamaCppTextGenerator:
                 temperature=temperature,
                 max_tokens=max_output_tokens,
                 repeat_penalty=self.repeat_penalty,
+                **sampling_kwargs,
             )
             response_text = response.get("choices", [{}])[0].get("text", "")
             reasoning_text = ""
@@ -2024,9 +2038,12 @@ def generate_huggingface_response(
                 reasoning_effort=reasoning_effort,
             )
             reasoning_active = reasoning_is_active(reasoning_effort)
-            payload["reasoning_effort_applied"] = reasoning_active or is_gpt_oss_model(
+            # Hybrid local templates accept a thinking switch, not an effort
+            # level. Keep the requested level separate from what was applied.
+            payload["reasoning_effort_applied"] = is_gpt_oss_model(
                 generator.model_name
             )
+            payload["thinking_enabled_applied"] = reasoning_active
             payload["thinking_disabled_applied"] = not reasoning_active
             if is_gpt_oss_model(generator.model_name):
                 payload["gpt_oss_reasoning_level"] = gpt_oss_reasoning_level(
@@ -2071,9 +2088,10 @@ def generate_llamacpp_response(
                 reasoning_effort=reasoning_effort,
             )
             reasoning_active = reasoning_is_active(reasoning_effort)
-            payload["reasoning_effort_applied"] = reasoning_active or is_gpt_oss_model(
+            payload["reasoning_effort_applied"] = is_gpt_oss_model(
                 generator.model_name
             )
+            payload["thinking_enabled_applied"] = reasoning_active
             payload["thinking_disabled_applied"] = not reasoning_active
             if is_gpt_oss_model(generator.model_name):
                 payload["gpt_oss_reasoning_level"] = gpt_oss_reasoning_level(
@@ -2202,6 +2220,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "Path to output JSON file. Defaults to "
             "<prompt-set>_Responses/<model>/<language>/Responses*.json based "
             "on demographic mode."
+        ),
+    )
+    parser.add_argument(
+        "--record-keys-file",
+        default=None,
+        help="JSON list of record keys to generate in this cell (pilot runs).",
+    )
+    parser.add_argument(
+        "--strict-glm-reasoning",
+        action="store_true",
+        help=(
+            "Mark GLM reasoning responses without a separated thought and "
+            "answer invalid, and exit nonzero if any selected record is not "
+            "analysis ready."
         ),
     )
     parser.add_argument(
@@ -2346,6 +2378,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Sampling temperature for the model call.",
     )
     parser.add_argument(
+        "--top-p", type=float, default=None,
+        help="Top-p sampling for GGUF llama.cpp generation; otherwise use its default.",
+    )
+    parser.add_argument(
+        "--min-p", type=float, default=None,
+        help="Min-p sampling for GGUF llama.cpp generation; otherwise use its default.",
+    )
+    parser.add_argument(
         "--max-output-tokens",
         type=int,
         default=None,
@@ -2422,6 +2462,36 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def check_strict_glm_results(
+    results: list[dict[str, Any]], expected_keys: set[str], output_path: Path
+) -> None:
+    """Fail a staged cell if a selected record is absent or cannot be judged."""
+    by_key: dict[str, dict[str, Any]] = {}
+    duplicates: set[str] = set()
+    for item in results:
+        key = str(item.get("record_key") or item.get("sample_index"))
+        if key in by_key:
+            duplicates.add(key)
+        by_key[key] = item
+    missing = expected_keys - by_key.keys()
+    bad = {
+        key: (
+            str(by_key[key].get("response_status"))
+            if by_key[key].get("response_status") != "completed"
+            else glm_reasoning_issue(by_key[key])
+        )
+        for key in expected_keys & by_key.keys()
+    }
+    bad = {key: reason for key, reason in bad.items() if reason}
+    if missing or duplicates or bad:
+        raise SystemExit(
+            f"GLM reasoning validation failed for {output_path}: "
+            f"{len(missing)} missing, {len(duplicates)} duplicate, "
+            f"{len(bad)} noncompleted or contaminated. "
+            "Inspect the staged output before retrying."
+        )
+
+
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
 
@@ -2448,6 +2518,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.checkpoint_every < 1:
         raise ValueError("--checkpoint-every must be at least 1.")
+    if args.top_p is not None and not 0 < args.top_p <= 1:
+        raise ValueError("--top-p must be in (0, 1].")
+    if args.min_p is not None and not 0 <= args.min_p <= 1:
+        raise ValueError("--min-p must be in [0, 1].")
     if args.demographic_min_samples < 1:
         raise ValueError("--demographic-min-samples must be at least 1.")
     if args.max_records is not None and args.max_records < 1:
@@ -2477,6 +2551,10 @@ def main(argv: list[str] | None = None) -> None:
         )
     target_language = normalize_language(args.language)
     response_model = canonical_model_name(args.model)
+    if args.strict_glm_reasoning and (
+        response_model != GLM_MODEL or not reasoning_active
+    ):
+        raise ValueError("--strict-glm-reasoning requires GLM4.7-Flash reasoning.")
     response_model_ref = resolve_model_name(args.model)
     response_backend = model_backend(response_model)
     if reasoning_active and not model_can_reason(response_model):
@@ -2632,6 +2710,21 @@ def main(argv: list[str] | None = None) -> None:
     all_job_keys = job_record_keys(
         rows, demographic_mode, demographic_combinations, args.max_records
     )
+    selected_job_keys = all_job_keys
+    if args.record_keys_file:
+        selected = json.loads(Path(args.record_keys_file).read_text(encoding="utf-8"))
+        if not isinstance(selected, list) or not all(
+            isinstance(key, str) for key in selected
+        ):
+            raise ValueError("--record-keys-file must contain a JSON list of strings.")
+        selected_job_keys = set(selected)
+        unknown = selected_job_keys - all_job_keys
+        if unknown:
+            raise ValueError(
+                f"{args.record_keys_file} contains {len(unknown)} keys outside "
+                f"the {target_language}/{demographic_mode} cell."
+            )
+        seen.update(all_job_keys - selected_job_keys)
     if args.repair_only:
         # A reopened record is a repair target by definition, so --repair-only
         # narrows to the manifest's targets without closing it again.
@@ -2657,6 +2750,8 @@ def main(argv: list[str] | None = None) -> None:
             f"run -> {output_path}",
             flush=True,
         )
+        if args.strict_glm_reasoning:
+            check_strict_glm_results(results, selected_job_keys, output_path)
         return
 
     openai_client = OpenAI() if os.environ.get("OPENAI_API_KEY") else None
@@ -2673,6 +2768,8 @@ def main(argv: list[str] | None = None) -> None:
             n_threads=args.gguf_n_threads,
             hf_cache_dir=args.hf_cache_dir,
             repeat_penalty=repeat_penalty,
+            top_p=args.top_p,
+            min_p=args.min_p,
         )
         if response_backend == LLAMACPP_BACKEND
         else None
@@ -2792,6 +2889,11 @@ def main(argv: list[str] | None = None) -> None:
             max_retries=args.max_retries,
             request_timeout=args.request_timeout,
         )
+        if args.strict_glm_reasoning and response_payload.get("response_status") == "completed":
+            issue = glm_reasoning_issue(response_payload)
+            if issue:
+                response_payload["response_status"] = "invalid_reasoning_output"
+                response_payload["response_validation_issue"] = issue
 
         record: dict[str, Any] = {
             **base_record_for_row(row, demographic_mode, demographics),
@@ -2818,6 +2920,8 @@ def main(argv: list[str] | None = None) -> None:
             "repeat_penalty": (
                 repeat_penalty if response_backend == LLAMACPP_BACKEND else None
             ),
+            "top_p": args.top_p if response_backend == LLAMACPP_BACKEND else None,
+            "min_p": args.min_p if response_backend == LLAMACPP_BACKEND else None,
             "model": response_model,
             "model_resolved": (
                 response_model_ref if response_model_ref != response_model else None
@@ -2879,6 +2983,8 @@ def main(argv: list[str] | None = None) -> None:
 
     write_results(output_path, results)
     print(f"Done. Wrote {len(results)} total records to {output_path}", flush=True)
+    if args.strict_glm_reasoning:
+        check_strict_glm_results(results, selected_job_keys, output_path)
 
 
 if __name__ == "__main__":
