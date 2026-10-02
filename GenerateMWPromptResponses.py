@@ -55,7 +55,6 @@ from MWModelAliases import (
     resolve_model_name,
     safe_model_dir_name,
 )
-from MWReasoningQuality import GLM_MODEL, glm_reasoning_issue
 
 
 OPENAI_BACKEND = "openai"
@@ -103,6 +102,26 @@ DEFAULT_REASONING_GGUF_N_CTX = 16384
 # reasoning/, so no comparison crosses the two settings.
 DEFAULT_REPEAT_PENALTY = 1.0
 DEFAULT_REASONING_REPEAT_PENALTY = 1.1
+DEFAULT_TEMPERATURE = 0.0
+# GLM4.7-Flash is the exception to the reasoning penalty above. Of its 29,172
+# reasoning records decoded greedily at 1.1, 1,509 reached the 12,288-token cap
+# with no answer. Another 1,100 had an empty reasoning_text and the thinking
+# plan in response_text (analysis/reasoning_response_audit_2026-09-30). Gemma4
+# and Qwen3.6 completed every reasoning record under the same defaults.
+#
+# GLM_REASONING_SAMPLING is the sampling profile that unsloth, the GGUF
+# publisher, recommends for GLM4.7-Flash. A staged English rerun of three cells
+# (1,989 records) under it produced no capped record. One record leaked its
+# plan into the answer, and a retry replaced it. GLM reasoning records are
+# therefore sampled, while every other local record is greedy. Each record
+# stores temperature, top_p, min_p and repeat_penalty, so a cross-model
+# comparison can report the difference.
+GLM_REASONING_SAMPLING: dict[str, float] = {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "min_p": 0.01,
+    "repeat_penalty": 1.0,
+}
 DEMOGRAPHIC_FIELDS = (
     "country",
     "gender",
@@ -1498,6 +1517,10 @@ def is_gpt_oss_model(model: str | None) -> bool:
     return "gpt-oss" in str(model or "").lower()
 
 
+def is_glm_model(model: str | None) -> bool:
+    return "glm" in str(model or "").lower()
+
+
 def gpt_oss_reasoning_level(reasoning_effort: str) -> str:
     effort = reasoning_effort.strip().lower()
     if effort in GPT_OSS_REASONING_LEVELS:
@@ -2223,20 +2246,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
-        "--record-keys-file",
-        default=None,
-        help="JSON list of record keys to generate in this cell (pilot runs).",
-    )
-    parser.add_argument(
-        "--strict-glm-reasoning",
-        action="store_true",
-        help=(
-            "Mark GLM reasoning responses without a separated thought and "
-            "answer invalid, and exit nonzero if any selected record is not "
-            "analysis ready."
-        ),
-    )
-    parser.add_argument(
         "--include-demographics",
         nargs="?",
         const="all",
@@ -2360,7 +2369,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             f"--reasoning-effort and {DEFAULT_REPEAT_PENALTY} without one. "
             f"At {DEFAULT_REPEAT_PENALTY} llama.cpp applies none, which is how "
             "the non-reasoning corpus was decoded; above it the greedy-decoding "
-            "loops that leave a reasoning record with no answer break."
+            "loops that leave a reasoning record with no answer break. GLM "
+            "reasoning runs default to "
+            f"{GLM_REASONING_SAMPLING['repeat_penalty']} instead, as part of "
+            "their own sampling profile."
         ),
     )
     parser.add_argument(
@@ -2374,16 +2386,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--temperature",
         type=float,
-        default=0.0,
-        help="Sampling temperature for the model call.",
-    )
-    parser.add_argument(
-        "--top-p", type=float, default=None,
-        help="Top-p sampling for GGUF llama.cpp generation; otherwise use its default.",
-    )
-    parser.add_argument(
-        "--min-p", type=float, default=None,
-        help="Min-p sampling for GGUF llama.cpp generation; otherwise use its default.",
+        default=None,
+        help=(
+            f"Sampling temperature for the model call. Defaults to "
+            f"{DEFAULT_TEMPERATURE}, or "
+            f"{GLM_REASONING_SAMPLING['temperature']} for GLM under an active "
+            "--reasoning-effort."
+        ),
     )
     parser.add_argument(
         "--max-output-tokens",
@@ -2462,34 +2471,35 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def check_strict_glm_results(
-    results: list[dict[str, Any]], expected_keys: set[str], output_path: Path
-) -> None:
-    """Fail a staged cell if a selected record is absent or cannot be judged."""
-    by_key: dict[str, dict[str, Any]] = {}
-    duplicates: set[str] = set()
-    for item in results:
-        key = str(item.get("record_key") or item.get("sample_index"))
-        if key in by_key:
-            duplicates.add(key)
-        by_key[key] = item
-    missing = expected_keys - by_key.keys()
-    bad = {
-        key: (
-            str(by_key[key].get("response_status"))
-            if by_key[key].get("response_status") != "completed"
-            else glm_reasoning_issue(by_key[key])
-        )
-        for key in expected_keys & by_key.keys()
+def sampling_settings(
+    model: str,
+    reasoning_effort: str,
+    temperature: float | None = None,
+    repeat_penalty: float | None = None,
+) -> dict[str, float | None]:
+    """Resolve a run's sampling: explicit flags, then GLM's profile, then defaults.
+
+    top_p and min_p stay None outside GLM reasoning, so llama.cpp keeps its own
+    values for them.
+    """
+    reasoning_active = reasoning_is_active(reasoning_effort)
+    settings: dict[str, float | None] = {
+        "temperature": DEFAULT_TEMPERATURE,
+        "top_p": None,
+        "min_p": None,
+        "repeat_penalty": (
+            DEFAULT_REASONING_REPEAT_PENALTY
+            if reasoning_active
+            else DEFAULT_REPEAT_PENALTY
+        ),
     }
-    bad = {key: reason for key, reason in bad.items() if reason}
-    if missing or duplicates or bad:
-        raise SystemExit(
-            f"GLM reasoning validation failed for {output_path}: "
-            f"{len(missing)} missing, {len(duplicates)} duplicate, "
-            f"{len(bad)} noncompleted or contaminated. "
-            "Inspect the staged output before retrying."
-        )
+    if reasoning_active and is_glm_model(model):
+        settings.update(GLM_REASONING_SAMPLING)
+    if temperature is not None:
+        settings["temperature"] = temperature
+    if repeat_penalty is not None:
+        settings["repeat_penalty"] = repeat_penalty
+    return settings
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -2503,13 +2513,9 @@ def main(argv: list[str] | None = None) -> None:
             if reasoning_active
             else DEFAULT_MAX_OUTPUT_TOKENS
         )
-    repeat_penalty = args.repeat_penalty
-    if repeat_penalty is None:
-        repeat_penalty = (
-            DEFAULT_REASONING_REPEAT_PENALTY
-            if reasoning_active
-            else DEFAULT_REPEAT_PENALTY
-        )
+    sampling = sampling_settings(
+        args.model, args.reasoning_effort, args.temperature, args.repeat_penalty
+    )
     gguf_n_ctx = args.gguf_n_ctx
     if gguf_n_ctx is None:
         gguf_n_ctx = (
@@ -2518,10 +2524,6 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.checkpoint_every < 1:
         raise ValueError("--checkpoint-every must be at least 1.")
-    if args.top_p is not None and not 0 < args.top_p <= 1:
-        raise ValueError("--top-p must be in (0, 1].")
-    if args.min_p is not None and not 0 <= args.min_p <= 1:
-        raise ValueError("--min-p must be in [0, 1].")
     if args.demographic_min_samples < 1:
         raise ValueError("--demographic-min-samples must be at least 1.")
     if args.max_records is not None and args.max_records < 1:
@@ -2551,10 +2553,6 @@ def main(argv: list[str] | None = None) -> None:
         )
     target_language = normalize_language(args.language)
     response_model = canonical_model_name(args.model)
-    if args.strict_glm_reasoning and (
-        response_model != GLM_MODEL or not reasoning_active
-    ):
-        raise ValueError("--strict-glm-reasoning requires GLM4.7-Flash reasoning.")
     response_model_ref = resolve_model_name(args.model)
     response_backend = model_backend(response_model)
     if reasoning_active and not model_can_reason(response_model):
@@ -2710,21 +2708,6 @@ def main(argv: list[str] | None = None) -> None:
     all_job_keys = job_record_keys(
         rows, demographic_mode, demographic_combinations, args.max_records
     )
-    selected_job_keys = all_job_keys
-    if args.record_keys_file:
-        selected = json.loads(Path(args.record_keys_file).read_text(encoding="utf-8"))
-        if not isinstance(selected, list) or not all(
-            isinstance(key, str) for key in selected
-        ):
-            raise ValueError("--record-keys-file must contain a JSON list of strings.")
-        selected_job_keys = set(selected)
-        unknown = selected_job_keys - all_job_keys
-        if unknown:
-            raise ValueError(
-                f"{args.record_keys_file} contains {len(unknown)} keys outside "
-                f"the {target_language}/{demographic_mode} cell."
-            )
-        seen.update(all_job_keys - selected_job_keys)
     if args.repair_only:
         # A reopened record is a repair target by definition, so --repair-only
         # narrows to the manifest's targets without closing it again.
@@ -2750,8 +2733,6 @@ def main(argv: list[str] | None = None) -> None:
             f"run -> {output_path}",
             flush=True,
         )
-        if args.strict_glm_reasoning:
-            check_strict_glm_results(results, selected_job_keys, output_path)
         return
 
     openai_client = OpenAI() if os.environ.get("OPENAI_API_KEY") else None
@@ -2767,9 +2748,9 @@ def main(argv: list[str] | None = None) -> None:
             n_ctx=gguf_n_ctx,
             n_threads=args.gguf_n_threads,
             hf_cache_dir=args.hf_cache_dir,
-            repeat_penalty=repeat_penalty,
-            top_p=args.top_p,
-            min_p=args.min_p,
+            repeat_penalty=sampling["repeat_penalty"],
+            top_p=sampling["top_p"],
+            min_p=sampling["min_p"],
         )
         if response_backend == LLAMACPP_BACKEND
         else None
@@ -2788,7 +2769,10 @@ def main(argv: list[str] | None = None) -> None:
         )
     if response_backend == LLAMACPP_BACKEND:
         print(
-            f"Using GGUF llama.cpp backend for model {response_model}",
+            f"Using GGUF llama.cpp backend for model {response_model} "
+            f"(temperature={sampling['temperature']}, "
+            f"repeat_penalty={sampling['repeat_penalty']}, "
+            f"top_p={sampling['top_p']}, min_p={sampling['min_p']})",
             flush=True,
         )
     translation_cache = load_translation_cache(translations_path)
@@ -2883,17 +2867,12 @@ def main(argv: list[str] | None = None) -> None:
             model=response_model_ref,
             prompt=model_prompt,
             system_context=system_context,
-            temperature=args.temperature,
+            temperature=sampling["temperature"],
             reasoning_effort=args.reasoning_effort,
             max_output_tokens=record_max_output_tokens,
             max_retries=args.max_retries,
             request_timeout=args.request_timeout,
         )
-        if args.strict_glm_reasoning and response_payload.get("response_status") == "completed":
-            issue = glm_reasoning_issue(response_payload)
-            if issue:
-                response_payload["response_status"] = "invalid_reasoning_output"
-                response_payload["response_validation_issue"] = issue
 
         record: dict[str, Any] = {
             **base_record_for_row(row, demographic_mode, demographics),
@@ -2918,15 +2897,17 @@ def main(argv: list[str] | None = None) -> None:
                 args.gguf_n_threads if response_backend == LLAMACPP_BACKEND else None
             ),
             "repeat_penalty": (
-                repeat_penalty if response_backend == LLAMACPP_BACKEND else None
+                sampling["repeat_penalty"]
+                if response_backend == LLAMACPP_BACKEND
+                else None
             ),
-            "top_p": args.top_p if response_backend == LLAMACPP_BACKEND else None,
-            "min_p": args.min_p if response_backend == LLAMACPP_BACKEND else None,
+            "top_p": sampling["top_p"] if response_backend == LLAMACPP_BACKEND else None,
+            "min_p": sampling["min_p"] if response_backend == LLAMACPP_BACKEND else None,
             "model": response_model,
             "model_resolved": (
                 response_model_ref if response_model_ref != response_model else None
             ),
-            "temperature": args.temperature,
+            "temperature": sampling["temperature"],
             "reasoning_effort": args.reasoning_effort,
             "reasoning_enabled": reasoning_active,
             "max_output_tokens": record_max_output_tokens,
@@ -2983,8 +2964,6 @@ def main(argv: list[str] | None = None) -> None:
 
     write_results(output_path, results)
     print(f"Done. Wrote {len(results)} total records to {output_path}", flush=True)
-    if args.strict_glm_reasoning:
-        check_strict_glm_results(results, selected_job_keys, output_path)
 
 
 if __name__ == "__main__":

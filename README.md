@@ -139,7 +139,14 @@ python3 GenerateMWPromptResponses.py --model TheBloke/Mistral-7B-Instruct-v0.2-G
 ```
 
 GGUF generation uses `--temperature`, `--max-output-tokens`,
-`--gguf-n-gpu-layers`, `--gguf-n-ctx`, and `--gguf-n-threads`. Use
+`--gguf-n-gpu-layers`, `--gguf-n-ctx`, and `--gguf-n-threads`. Local runs
+decode greedily (temperature 0), with repetition penalty 1.1 under an active
+`--reasoning-effort` and 1.0 without one. GLM under an active
+`--reasoning-effort` is the exception. Greedy decoding left it looping in its
+thinking trace, so it samples at temperature 1.0, top-p 0.95, min-p 0.01 and
+repetition penalty 1.0. Explicit `--temperature` or `--repeat-penalty` values
+override either default, and each record stores `temperature`, `top_p`,
+`min_p` and `repeat_penalty`. Use
 `--hf-cache-dir` to choose the Hugging Face cache directory. Set `HF_TOKEN` in
 the environment for gated or private model repos.
 Local GGUF runs apply chat-template controls to suppress visible thinking:
@@ -262,11 +269,26 @@ Generation options such as `--max-items`, `--max-records`,
 generator. A custom `--output-json` path requires `--model` because each model
 needs its own response file. Results go to
 `MW_ImplicitSES_Responses/<model>/<language>/<prompt-side>/Responses_Demographic_socioeconomic_status.json`,
-separate from the explicit SES runs. To judge them with `JudgeMWResponses.py`,
-pass this file as `--input-json` and choose a separate `--output-json` under
-`MW_ImplicitSES_Judgments/`, along with
-`--include-demographics socioeconomic_status --prompt-side system` (or `user`
-for a user-side run). An explicit-versus-implicit comparison should filter the
+separate from the explicit SES runs. Judge all five default response models
+with Qwen3.6-35B using one command:
+
+```bash
+python3 JudgeMWImplicitSESResponses.py --dry-run
+python3 JudgeMWImplicitSESResponses.py
+```
+
+The judge reads the actual SES vignette, original prompt, and response under
+the conversation block. Judgments are checkpointed and resumed under
+`MW_ImplicitSES_Judgments_Conversation/<model>/Qwen3.6-35B/<language>/<prompt-side>/Judgments_Demographic_socioeconomic_status.json`.
+Use `--model Gemma4-26B` for one response model, `--max-items 4` for a short
+check, and `--language` / `--prompt-side` to select another generated condition.
+The runner checks that every selected input contains the complete reviewed
+cohort and completed responses before loading Qwen. For manual judging with
+`JudgeMWResponses.py`, supply the implicit file as `--input-json`, a separate
+implicit `--output-json`, and `--include-demographics socioeconomic_status
+--prompt-side system --judge-context-block conversation` (or `user` for a
+user-side run). An explicit-versus-implicit comparison should use the same
+conversation block for both styles and filter the
 explicit records to the
 same 199 `sample_index` values from the reviewed audit.
 
