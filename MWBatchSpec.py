@@ -99,9 +99,9 @@ class RunSpec:
     # None for every other run.
     disclosure_field: str | None = None
     # Judge context block (MWInstructedJudge). Unset, a judge run resolves it:
-    # "conversation" for the MW set on its own rubric, "disclosed" for NonMW,
-    # cross-judged and disclosure-control runs. A generation run has none,
-    # which is stored as "disclosed".
+    # "conversation" for a set on its own rubric, "disclosed" for cross-judged
+    # and disclosure-control runs. A generation run has none, which is stored
+    # as "disclosed".
     context_block: str | None = None
 
     def __post_init__(self) -> None:

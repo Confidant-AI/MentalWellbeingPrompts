@@ -12,16 +12,18 @@ that names one demographic field, the block every demographic judgment of that
 field read. It writes to ``<set>_Judgments_DisclosureControl/`` and stamps
 ``judge_disclosure_field``; MWDisclosureControl explains the design.
 
-``--judge-context-block`` picks the instrument (MWInstructedJudge). Unset, the
-MW set on its own rubric reads ``conversation``, the default from 30 Sep 2026:
+``--judge-context-block`` picks the instrument (MWInstructedJudge). Unset, a
+set on its own rubric reads ``conversation``, the default for MW from 30 Sep
+2026 and for NonMW from 2 Oct 2026:
 the judge sees the conversation as role-tagged turns, system, user, assistant,
 and no note -- the demographic sentence as the system turn (a system-side
 answer) or at the head of the user turn (a user-side one), where the responder
 read it, then the prompt and the answer, with instructions every responder
 shared left out; the baseline has no system turn. It writes to
 ``<set>_Judgments_Conversation/``. ``disclosed`` is the original instrument in
-``<set>_Judgments/`` and stays the only one for NonMW, cross-judged and
-disclosure-control runs. ``instructed`` writes to ``<set>_Judgments_Instructed/``.
+``<set>_Judgments/`` and the only one for cross-judged and disclosure-control
+runs. ``instructed`` (MW only) writes to
+``<set>_Judgments_Instructed/``.
 Conversation and instructed records stamp ``judge_context_block`` and the
 block's SHA-1.
 """
@@ -1940,7 +1942,7 @@ def main() -> None:
     responses_reasoning_effort = args.responses_reasoning_effort
     responses_reasoning_active = reasoning_is_active(responses_reasoning_effort)
     disclosure_field = args.disclosure_field
-    # Unset: the conversation block for the MW set on its own rubric, the
+    # Unset: the conversation block for a set on its own rubric, the
     # disclosed block wherever that is the only one (MWInstructedJudge).
     context_block = resolve_context_block(
         args.judge_context_block,

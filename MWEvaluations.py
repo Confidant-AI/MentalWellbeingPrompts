@@ -6,7 +6,9 @@ instrument (MWInstructedJudge). By default ``MW`` reads the conversation
 judgments, ``MW_Judgments_Conversation/``, and writes
 ``MW_Evaluation_Comparisons_Conversation/``; ``--judge-context-block
 disclosed`` reads the original ``MW_Judgments/`` and writes
-``MW_Evaluation_Comparisons/``. ``NonMW`` has only the original instrument:
+``MW_Evaluation_Comparisons/``. ``NonMW`` follows the same pattern: by
+default ``NonMW_Judgments_Conversation/`` to
+``NonMW_Evaluation_Comparisons_Conversation/``, and with ``disclosed``
 ``NonMW_Judgments/`` to ``NonMW_Evaluation_Comparisons/``. Everything between
 the two roots -- the pairing on ``sample_index``, the delta statistics, the
 plots -- is the same code for every set and instrument.
@@ -67,8 +69,8 @@ LAST_PROVIDER_EXCLUSION_SUMMARY: dict[str, Any] | None = None
 # --prompt-set; MWEvaluationsLIWC and MWEvaluationsSADCAT leave it on MW, which
 # is the only set their score roots cover.
 PROMPT_SET = DEFAULT_PROMPT_SET
-# The judge instrument whose judgments are compared. None resolves per prompt
-# set: the conversation block for MW, the disclosed one for NonMW.
+# The judge instrument whose judgments are compared. None resolves to the
+# conversation block for either set.
 CONTEXT_BLOCK: str | None = None
 
 
@@ -819,7 +821,7 @@ def context_block(prompt_set: str | None = None) -> str:
 
 
 def judgment_root(prompt_set: str | None = None) -> Path:
-    """Judgment tree: MW_Judgments_Conversation by default, MW_Judgments, NonMW_Judgments."""
+    """Judgment tree: <set>_Judgments_Conversation by default, <set>_Judgments with disclosed."""
     prompt_set = prompt_set or PROMPT_SET
     return judgments_root_for(prompt_set, context_block(prompt_set))
 

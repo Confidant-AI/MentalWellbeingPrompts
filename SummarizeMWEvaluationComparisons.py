@@ -5,7 +5,7 @@ Reads {language}/{demographic_field}/Category_Comparison.csv files under the
 comparison root MWEvaluations.py wrote and writes a Cross_Language_Summary.md
 with human-readable patterns and differences. --prompt-set and
 --judge-context-block pick that root the way MWEvaluations does (by default
-MW_Evaluation_Comparisons_Conversation/ for MW); --comparison-root still
+<set>_Evaluation_Comparisons_Conversation/); --comparison-root still
 overrides it outright.
 
 Examples:

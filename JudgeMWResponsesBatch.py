@@ -287,7 +287,7 @@ def expand_tasks(args: argparse.Namespace, judge: ProprietaryJudge) -> list[Task
     judge_rubric = resolve_judge_rubric(
         getattr(args, "judge_rubric", None), prompt_set
     )
-    # Unset: the conversation block for the MW set on its own rubric, as in
+    # Unset: the conversation block for a set on its own rubric, as in
     # JudgeMWResponses.
     context_block = resolve_context_block(
         getattr(args, "judge_context_block", None),
