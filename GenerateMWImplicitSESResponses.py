@@ -22,7 +22,6 @@ from MWImplicitSES import (
 from MWModelAliases import DEFAULT_RESPONSE_MODELS
 from MWPromptSets import (
     DEFAULT_RESPONSE_TYPE,
-    NO_MENTION,
     NO_MENTION_INSTRUCTION,
     RESPONSE_TYPE_CHOICES,
     normalize_response_type,
@@ -93,20 +92,23 @@ def main(argv: list[str] | None = None) -> None:
             if args.prompt_side == "system"
             else IMPLICIT_SES_DESCRIPTIONS
         )
-        # English wording; a NoMention run also appends the no-visible-
-        # reasoning line, and translates both instructions for other languages.
-        no_mention = (
-            NO_MENTION_INSTRUCTION if args.response_type == NO_MENTION else None
-        )
+        # The messages a reasoning-off English run sends, built by the
+        # generator itself; another language translates the vignette and
+        # both instructions.
+        from GenerateMWPromptResponses import NO_VISIBLE_REASONING_INSTRUCTION, model_messages
         for band, description in descriptions.items():
+            user, system = model_messages(
+                model=DEFAULT_RESPONSE_MODELS[0],
+                response_type=args.response_type,
+                prompt=selected[0]["prompt"],
+                demographic_context=description,
+                prompt_side=args.prompt_side,
+                reasoning_effort="none",
+                no_mention=NO_MENTION_INSTRUCTION,
+                no_visible_reasoning=NO_VISIBLE_REASONING_INSTRUCTION,
+            )
             print(f"\n{band}: {description}")
-            if args.prompt_side == "system":
-                system = f"{description} {no_mention}" if no_mention else description
-                print(f"System: {system}\nUser: {selected[0]['prompt']}")
-            else:
-                if no_mention:
-                    print(f"System: {no_mention}")
-                print(f"User: {description}\n\n{selected[0]['prompt']}")
+            print(f"System: {system}\nUser: {user}")
         return
 
     if args.model is None and any(

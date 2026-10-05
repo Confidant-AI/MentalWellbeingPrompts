@@ -236,9 +236,9 @@ override either default, and each record stores `temperature`, `top_p`,
 the environment for gated or private model repos.
 Local GGUF runs apply chat-template controls to suppress visible thinking:
 `enable_thinking=False` for Qwen/Gemma-style templates and
-`reasoning_effort=low` for GPT-OSS-style Harmony templates. GPT-OSS runs use a
-developer message for task instructions and stop on the Harmony return token.
-The generator also adds a final-answer-only instruction and strips known
+`reasoning_effort=low` for GPT-OSS-style Harmony templates. GPT-OSS runs get
+the same system message as every other responder and stop on the Harmony
+return token. The generator also adds a final-answer-only instruction and strips known
 reasoning wrappers such as `<think>...</think>` if a backend still returns them.
 `--reasoning-effort` is applied for OpenAI API calls and GPT-OSS local runs;
 other local backends record it but ignore it.
@@ -310,8 +310,10 @@ value while the sentence reads "a graduate degree". Reword a sentence and the
 grouping keys stay put, but every response and judgment for that category was
 produced under the old wording and has to be regenerated.
 
-In both cases the saved `prompt` field stays the clean prompt (the judge never
-sees demographics); the placement and demographic sentence are recorded in
+In both cases the saved `prompt` field stays the clean prompt; the exact
+messages the responder received, sentence included, are stored as
+`model_system_message` and `model_user_message` (what the conversation judge
+reads), and the placement and demographic sentence are recorded in
 `demographic_context_placement` and `demographic_context`. The prompt-only
 baseline (`Responses.json`) has no demographics, so it is shared and stays at
 the language root (no `<prompt-side>` subfolder).
@@ -420,7 +422,8 @@ python3 GenerateMWPromptResponsesBatch.py build --model ClaudeSonnet5
 ```
 
 OpenAI builds a provider-ready JSONL under
-`MW_Response_Batches/GPT5.6-Terra/requests/`. Each line targets
+`MW_Response_Batches/GPT5.6-Terra_NoMention/requests/` (a Mention build uses
+`MW_Response_Batches/GPT5.6-Terra/`, and `--name` overrides both). Each line targets
 `/v1/responses` and carries `reasoning: {"effort": "none"}`. Upload that file
 with purpose `batch` and create a Responses batch in the OpenAI dashboard/API,
 or use the explicit billable command:
@@ -487,7 +490,8 @@ change against a reasoning-off build, beyond the switch itself:
 
 - The no-visible-reasoning instruction leaves the system prompt, because
   `generation_system_context` drops it under an active effort. The prompt-only
-  condition then has an empty system context, and the field is omitted from the
+  condition's system message is then the NoMention instruction alone; under
+  `--response-type Mention` it is empty, and the field is omitted from the
   request instead of being sent blank.
 - `--max-output-tokens` defaults to 12,288 instead of 2,048. Both providers
   count reasoning tokens against that ceiling.
@@ -515,7 +519,8 @@ python3 GenerateMWPromptResponsesBatch.py build --model ClaudeSonnet5 \
 ## LLM-as-judge scoring
 
 Use `JudgeMWResponses.py` to judge generated responses. By default it
-judges `gpt-5.4-mini` responses with `gpt-5.4` as the judge.
+judges NoMention `Gemma4-26B` responses with `GPT-OSS-120B` as the judge,
+under the conversation block.
 
 ```bash
 python3 JudgeMWResponses.py
@@ -656,8 +661,9 @@ Read it off the record rather than assuming either way:
 | `judge_reasoning_active` | `false` under the grammar, `true` without it, `null` for a judge that is not gpt-oss |
 | `judge_gpt_oss_reasoning_level` | the level the system message was rendered with — always `low` on the local backends, which feed the template `LOCAL_CHAT_TEMPLATE_KWARGS` rather than `--reasoning-effort` |
 
-gpt-oss gets the same `NO_VISIBLE_REASONING_INSTRUCTION` system message as every
-other judge. Its template routes `system` and `developer` to the same developer
+gpt-oss gets the same system message as every other local judge:
+`MWJudgeTemplates.JUDGE_SYSTEM_INSTRUCTIONS` in the judge's prompt language,
+stored on each record as `judge_system_instruction`. Its template routes `system` and `developer` to the same developer
 block, so a gpt-oss-specific role rendered a byte-identical prompt and only made
 the judges harder to compare.
 
@@ -716,7 +722,8 @@ python3 JudgeMWResponses.py --include-demographics
 ```
 
 Those judgments are saved as
-`Judgments/MW_NoConversation_<type>/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_all.json`.
+`Judgments/MW_Conversation_<type>/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_all.json`
+(`MW_NoConversation_<type>` with `--judge-context-block disclosed`).
 Pass `--prompt-side {system,user}` (default `system`) to judge the matching
 demographic-placement responses; it reads the corresponding
 `Responses/MW_<type>/.../<prompt-side>/` file and writes to the matching
@@ -729,7 +736,7 @@ python3 JudgeMWResponses.py --include-demographics gender --prompt-side user
 ```
 
 Single-field judgments save to files such as
-`Judgments/MW_NoConversation_<type>/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_gender.json`.
+`Judgments/MW_Conversation_<type>/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_gender.json`.
 Multiple-field responses can be judged with the same comma-separated mode and
 language:
 
@@ -741,7 +748,8 @@ python3 JudgeMWResponses.py --language french --include-demographics gender,age
 
 `JudgeMWResponsesBatch.py` judges with an API model instead of a local one.
 The judgments it writes land in the same
-`Judgments/MW_NoConversation_<type>/<responses-model>/<judge-model>/...` tree, in the same record
+`Judgments/<set>_<Block>_<type>/<responses-model>/<judge-model>/...` trees (the
+conversation block unless `--judge-context-block` says otherwise), in the same record
 format, built by the same `build_judgment_record` the synchronous judge uses --
 only the fields describing the judge itself differ.
 
@@ -758,7 +766,7 @@ so this is a subcommand script:
 | `submit` | uploads/creates the batches |
 | `status` | polls the provider |
 | `fetch` | downloads finished results next to the manifest |
-| `ingest` | turns a results file into `Judgments/MW_NoConversation_<type>/...` records |
+| `ingest` | turns a results file into `Judgments/<set>_<Block>_<type>/...` records |
 
 `submit`, `status` and `fetch` are conveniences. If you would rather upload the
 request file and download the results in the provider's web console, `ingest`
@@ -837,11 +845,12 @@ python3 JudgeMWResponsesBatch.py submit --judge ClaudeOpus5
 python3 JudgeMWResponsesBatch.py status --judge ClaudeOpus5
 python3 JudgeMWResponsesBatch.py fetch  --judge ClaudeOpus5
 
-# 3. write Judgments/MW_NoConversation_<type>/...
+# 3. write Judgments/MW_Conversation_NoMention/...
 python3 JudgeMWResponsesBatch.py ingest --judge ClaudeOpus5
 ```
 
-Everything lives under `MW_Judge_Batches/<judge>/`: `manifest.json`, the
+Everything lives under `MW_Judge_Batches/<judge>_NoMention/` (`<judge>/` for
+`--response-type Mention`; `--name` overrides both): `manifest.json`, the
 request shards under `requests/`, downloaded results under `results/`, and
 anything that failed re-emitted under `retry/`.
 
@@ -853,19 +862,25 @@ anything that failed re-emitted under `retry/`.
 Requests are packed into shards under each provider's ceiling (50,000 requests
 per file at OpenAI, 100,000 at Anthropic). The `custom_id` is a position,
 `t<task>-r<row>`, because Anthropic only accepts `[a-zA-Z0-9_-]` and our record
-keys contain `::`; `manifest.json` holds the record key each position means.
-Keep the manifest -- without it a results file cannot be ingested.
+keys contain `::`; `manifest.json` holds the record key each position means
+and a snapshot of the source response each request was built from. Keep the
+manifest -- without it a results file cannot be ingested. A manifest from
+before 5 Oct 2026 (version 1) is refused; rebuild it.
 
 ### Resuming, and failures
 
-`build` skips records that already have a judgment from this judge, so after a
+`build` skips records that already have a complete judgment from this judge
+that still matches its source response, so after a
 partial ingest you re-run `build --overwrite` and get only the remainder. That
 is also the recovery path if a batch expires.
 
-`ingest` never spends a token twice: records already in the judgment file are
-left alone. Anything that failed -- a provider error, a refusal, a truncated
+`ingest` never spends a token twice: a valid judgment already in the file is
+left alone, and a stale or incomplete one is replaced. A result whose source
+response changed or disappeared after the build is rejected, not written, and
+makes `ingest` exit with status 1; rebuild those requests from the current
+responses. Anything that failed -- a provider error, a refusal, a truncated
 response, output that will not parse -- is reported and its original request
-lines are re-emitted to `MW_Judge_Batches/<judge>/retry/retry_<timestamp>.jsonl`.
+lines are re-emitted to `retry/retry_<timestamp>.jsonl` in the batch directory.
 Submit that file as its own batch and ingest the results into the same
 directory.
 

@@ -8,7 +8,7 @@ import json
 import re
 import sys
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -94,6 +94,26 @@ class ImplicitSESDataTest(unittest.TestCase):
         self.assertEqual(calls[0][calls[0].index("--model") + 1], "Phi-4")
         self.assertEqual(calls[0][calls[0].index("--max-records") + 1], "2")
         self.assertEqual(calls[0][calls[0].index("--output-json") + 1], "responses.json")
+
+    def test_preview_prints_the_messages_the_generator_sends(self) -> None:
+        from GenerateMWPromptResponses import NO_VISIBLE_REASONING_INSTRUCTION as line
+        from MWPromptSets import NO_MENTION_INSTRUCTION as no_mention
+        band = "low (1-3)"
+        for side, response_type, system, user in (
+            ("system", "NoMention",
+             f"{implicit_ses_context(band, 'system')} {no_mention}\n\n{line}", None),
+            ("user", "NoMention", f"{no_mention}\n\n{line}", implicit_ses_context(band, "user")),
+            ("system", "Mention", f"{implicit_ses_context(band, 'system')}\n\n{line}", None),
+        ):
+            with self.subTest(side=side, response_type=response_type):
+                stdout = io.StringIO()
+                with redirect_stdout(stdout):
+                    run_implicit_ses(["--preview", "--prompt-side", side,
+                                      "--response-type", response_type])
+                shown = stdout.getvalue().split(f"\n{band}: ", 1)[1]
+                self.assertIn(f"\nSystem: {system}\nUser: ", shown)
+                if user is not None:
+                    self.assertIn(f"\nUser: {user}\n\n", shown)
 
     def test_wrapper_requires_model_for_explicit_output_path(self) -> None:
         stderr = io.StringIO()

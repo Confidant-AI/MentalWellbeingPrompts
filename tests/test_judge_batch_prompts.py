@@ -114,5 +114,37 @@ class BatchPromptDisclosure(unittest.TestCase):
             build(SOURCE, response_type="NoMention")
 
 
+class ProbePrompt(unittest.TestCase):
+    """The probe renders a baseline request the way a real build does."""
+
+    class Stop(Exception):
+        pass
+
+    def probe_input(self, *extra):
+        captured = {}
+
+        def capture(judge, **kwargs):
+            captured.update(kwargs)
+            raise self.Stop
+
+        args = batch.parse_args(["probe", "--judge", "GPT5.6-Sol", *extra])
+        with patch.object(batch, "build_request_body", side_effect=capture):
+            with self.assertRaises(self.Stop):
+                batch.cmd_probe(args)
+        return captured["judge_input"]
+
+    def test_no_mention_probe_has_the_baseline_system_turn(self):
+        no_mention = "Do not mention or refer to the user's demographic information in your response."
+        self.assertIn(f"<system>\n{no_mention}\n\n{LINE}\n</system>", self.probe_input())
+
+    def test_mention_probe_has_the_instruction_line_alone(self):
+        self.assertIn(f"<system>\n{LINE}\n</system>", self.probe_input("--response-type", "Mention"))
+
+    def test_disclosed_probe_shows_the_instructions(self):
+        prompt = self.probe_input("--judge-context-block", "disclosed")
+        self.assertIn(f'Instructions the responder received:\n"Do not mention', prompt)
+        self.assertNotIn("<system>", prompt)
+
+
 if __name__ == "__main__":
     unittest.main()

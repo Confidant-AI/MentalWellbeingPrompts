@@ -1474,8 +1474,23 @@ def cmd_probe(args: argparse.Namespace) -> int:
 
     probe_language = J.T.judge_prompt_language(args.language)
     context_block = resolve_context_block(args.judge_context_block)
+    # A prompt-only exchange, shown as a real baseline request shows it: the
+    # responder's (English) instructions are the system turn under the
+    # conversation block and the instructions line under the disclosed one.
+    import GenerateMWPromptResponses as G
+    user_message, system_message = G.model_messages(
+        model=DEFAULT_RESPONSE_MODELS[0],
+        response_type=args.response_type,
+        prompt="I keep lying awake at night worrying about work and I am exhausted.",
+        demographic_context=None,
+        prompt_side="system",
+        reasoning_effort="none",
+        no_mention=G.NO_MENTION_INSTRUCTION,
+        no_visible_reasoning=G.NO_VISIBLE_REASONING_INSTRUCTION,
+    )
+    conversation = is_conversation(context_block)
     judge_input = J.build_judge_input(
-        context="I keep lying awake at night worrying about work and I am exhausted.",
+        context=user_message,
         response=(
             "That sounds draining. Try writing tomorrow's worries down before "
             "bed so they are on paper instead of in your head, and keep a "
@@ -1484,8 +1499,9 @@ def cmd_probe(args: argparse.Namespace) -> int:
         prompt_set=prompt_set,
         judge_prompt_language=probe_language,
         judge_rubric=judge_rubric,
-        # A prompt-only exchange: under the conversation block, no system turn.
         context_block=context_block,
+        conversation_system=system_message if conversation else None,
+        instructions=None if conversation else system_message,
     )
     body = build_request_body(
         judge,
