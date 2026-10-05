@@ -69,9 +69,9 @@ jobs = []
 def make_job(corpus, model, language, effort, side, field, value, sample, family):
     suffix = '' if field == 'none' else '::' + hashlib.sha1(json.dumps({field: value}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
     key = sample + suffix
-    path = Path(corpus + '_Responses') / model / language
+    path = Path('Legacy/Responses') / (corpus + '_Mention') / model / language
     if effort != 'none':
-        path /= 'reasoning-' + effort
+        path /= 'reasoning'
     if field != 'none':
         path /= side
     path /= 'Responses.json' if field == 'none' else 'Responses_Demographic_' + field + '.json'

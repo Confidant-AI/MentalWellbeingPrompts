@@ -79,7 +79,8 @@ class ImplicitSESDataTest(unittest.TestCase):
                 list(DEFAULT_RESPONSE_MODELS),
             )
             for argv in side_calls:
-                self.assertEqual(argv[-4:], ["--prompt-side", side, "--ses-style", "implicit"])
+                self.assertEqual(argv[-6:], ["--prompt-side", side, "--ses-style", "implicit",
+                                             "--response-type", "NoMention"])
                 self.assertEqual(argv[argv.index("--max-items") + 1], "1")
 
     def test_wrapper_model_option_runs_one_model(self) -> None:

@@ -18,10 +18,10 @@ class CoverageTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.deferred = set()
-        overrides = dict(ROOT=self.root, DEFAULT_RESPONSE_MODELS=('Qwen3.6-27B',),
+        overrides = dict(ROOT=self.root, DEFAULT_RESPONSE_MODELS=('Qwen3.6-27B',), DEFAULT_JUDGE_MODELS=('Qwen3.6-35B',),
                          LANGUAGES=('english',), DEMOGRAPHIC_MODES=('none', 'gender'),
                          repair_manifest=lambda: {'response_targets': {}, 'judgment_targets': {}},
-                         deferred_response_keys=lambda p: self.deferred if 'reasoning-high' in str(p) else set())
+                         deferred_response_keys=lambda p: self.deferred if '/reasoning/' in str(p) else set())
         for name, value in overrides.items():
             p = patch.object(check, name, value)
             p.start()
@@ -47,13 +47,24 @@ class CoverageTests(unittest.TestCase):
                                                {'gender': 'Female'} if field != 'none' else {})
                 response = dict(record_key=key, response_text='Answer', response_status='completed',
                                 reasoning_effort=effort, reasoning_enabled=effort != 'none',
-                                response_id='example', prompt='Example', prompt_translation_key='translation')
-                judgment = dict(record_key=key, source_response_text='Answer', source_response_status='completed',
-                                source_response_id='example', prompt='Example', prompt_translation_key='translation',
-                                judge_response_status='completed', Explanation='Explanation',
-                                **{name: 3 for name in check.SCORES})
+                                response_id='example', prompt='Example', prompt_translation_key='translation',
+                                sample_index=1 if corpus == 'MW' else 2, model='Qwen3.6-27B', prompt_set=corpus,
+                                language='english', demographic_mode=field, input_included_demographics=field != 'none',
+                                demographic_fields_included=['gender'] if field != 'none' else [],
+                                response_type='NoMention', model_system_message='Instructions',
+                                model_system_instructions='Instructions', model_user_message='Example')
+                if field != 'none':
+                    response.update(gender='Female', demographic_context_placement=side, demographic_context='Demographic')
+                judgment = check.judge.build_judgment_record(
+                    source=response, record_key=key, sample_index=str(response['sample_index']), response_text='Answer',
+                    response_model='Qwen3.6-27B', judge_model='Qwen3.6-35B', judge_model_ref='Qwen3.6-35B',
+                    judge_backend='openai', demographic_mode=field, language='english', judge_prompt_language='english',
+                    prompt_set=corpus, temperature=0, reasoning_effort='none', max_output_tokens=1024,
+                    source_reasoning_effort=effort, responses_reasoning_active=effort != 'none',
+                    judge_context_block='conversation', judge_system_text='Instructions')
+                judgment.update(judge_response_status='completed', Explanation='Explanation', **{name:3 for name in check.SCORES})
                 rp = s.output_path(self.root)
-                jp = check.replace(s, task='judge', judge_model='Qwen3.6-35B').output_path(self.root)
+                jp = check.replace(s, task='judge', judge_model='Qwen3.6-35B', context_block='conversation').output_path(self.root)
                 for path, record in [(rp, response), (jp, judgment)]:
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_text(json.dumps([record]))
@@ -70,14 +81,14 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(result['conditions']['Default']['invalid_judgments'], 1)
 
     def test_wrong_thinking_condition_fails(self):
-        path = next(r for r, _ in self.paths if 'reasoning-high' in str(r))
+        path = next(r for r, _ in self.paths if '/reasoning/' in str(r))
         data = json.loads(path.read_text())
         data[0]['reasoning_enabled'] = False
         path.write_text(json.dumps(data))
         self.assertEqual(check.audit()['conditions']['Reasoning']['invalid_responses'], 1)
 
     def test_declared_missing_loop_is_separate(self):
-        path, jpath = next(pair for pair in self.paths if 'reasoning-high' in str(pair[0]))
+        path, jpath = next(pair for pair in self.paths if '/reasoning/' in str(pair[0]))
         self.deferred.add(json.loads(path.read_text())[0]['record_key'])
         path.write_text('[]')
         jpath.write_text('[]')

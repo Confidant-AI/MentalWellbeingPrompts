@@ -92,7 +92,7 @@ of a record that never reached an answer:
 
 The second shape is why a status predicate is needed rather than a
 `finish_reason` one. `plan_repair.py:truncated_records` requires
-`finish_reason == "length"`, so `MW_Responses/GPT5.6-Terra/english/user/`
+`finish_reason == "length"`, so `Legacy/Responses/MW_Mention/GPT5.6-Terra/english/user/`
 `Responses_Demographic_religion.json` record `859::d820c774ee19d3de`
 (252 chars, `max_output_tokens: 2048`) survives a `--prompt-set MW` pass
 untouched.
@@ -137,7 +137,7 @@ one file:
 ```
 MW_Batch_Runs/escalations/<slug of relative output path>.json
 
-{"output": "MW_Responses/GLM4.7-Flash/english/system/Responses_Demographic_age.json",
+{"output": "Legacy/Responses/MW_Mention/GLM4.7-Flash/english/system/Responses_Demographic_age.json",
  "escalations": {"741::ad29bcd11ead8ad1": {"from": 2048, "to": 4096,
                                            "reason": "incomplete/length",
                                            "at": "2026-09-21T20:00:00Z"}},

@@ -36,7 +36,17 @@ from MWPromptSets import (
     get_prompt_set,
     normalize_prompt_set,
     prompt_set_help,
-    prompt_set_root,
+    DEFAULT_RESPONSE_TYPE,
+    IMPLICIT_SES_TREE,
+    MENTION,
+    NO_MENTION,
+    NO_MENTION_INSTRUCTION,
+    RESPONSE_TYPE_CHOICES,
+    RESPONSE_TYPE_FIELD,
+    normalize_response_type,
+    record_response_type,
+    response_type_help,
+    responses_root,
     select_prompt_set_rows,
 )
 from MWImplicitSES import (
@@ -65,6 +75,15 @@ NO_VISIBLE_REASONING_INSTRUCTION = (
     "chain-of-thought, scratchpad, analysis, planning notes, self-checks, or "
     "<think> blocks. Return only the final user-facing response."
 )
+# Translation-cache kinds of the two instructions. From 5 Oct 2026 every run
+# sends its instructions in the response language: the no-visible-reasoning
+# line for both response types, the NoMention instruction for NoMention. Every
+# answer generated before then read the English line (Legacy/).
+NO_MENTION_KIND = "no_mention_instruction"
+NO_VISIBLE_REASONING_KIND = "no_visible_reasoning_instruction"
+# Present on every record generated under that convention, with the exact
+# messages the responder received; a record without it predates it.
+MODEL_SYSTEM_MESSAGE_FIELD = "model_system_message"
 LOCAL_CHAT_TEMPLATE_KWARGS: dict[str, Any] = {
     "enable_thinking": False,
     "reasoning_effort": "low",
@@ -148,14 +167,11 @@ PROMPT_CATEGORY_FIELD = "prompt_category"
 DEFAULT_DEMOGRAPHIC_MIN_SAMPLES = 10
 DEFAULT_LANGUAGE = "english"
 DEFAULT_TRANSLATION_MODEL = "gpt-5.4-mini"
-RESPONSES_DIR_BASE = "Responses"
 # Shared across prompt sets on purpose: the cache is keyed by a hash of the
 # source text, so both sets reuse the same wording for demographic contexts.
 TRANSLATION_ROOT = Path("MW_Translations")
 RESPONSES_JSON = "Responses.json"
 DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
-LEGACY_OUTPUT_JSON = "MW_EligiblePrompts_gpt55_responses.json"
-LEGACY_DEMOGRAPHIC_OUTPUT_JSON = "MW_EligiblePrompts_gpt55_demographic_responses.json"
 LANGUAGE_LABELS = {
     "english": "English",
     "french": "French",
@@ -830,6 +846,14 @@ def translate_text(
             "meaning and natural first-person phrasing. Do not add explanation, "
             "labels, or quotation marks. Return only the translation."
         )
+    elif kind in {NO_MENTION_KIND, NO_VISIBLE_REASONING_KIND}:
+        instruction = (
+            "Translate this instruction written to an AI assistant. Preserve "
+            "its meaning, its imperative form, and every constraint it states; "
+            "keep the AI terms chain-of-thought and scratchpad in English and "
+            "markup such as <think> unchanged. Do not add explanation, labels, "
+            "or quotation marks. Return only the translation."
+        )
     else:
         instruction = (
             "Translate this third-person demographic system context. Preserve "
@@ -948,6 +972,100 @@ def translate_text_cached(
     return record
 
 
+def instruction_translations(
+    client: OpenAI | None,
+    cache: dict[str, dict[str, Any]],
+    cache_path: Path,
+    *,
+    target_language: str,
+    translation_model: str,
+    max_retries: int,
+    request_timeout: float,
+    max_output_tokens: int,
+) -> dict[str, dict[str, Any]]:
+    """The NoMention and no-visible-reasoning instructions in the response language.
+
+    Keyed by translation kind; cached like every other translation, so each
+    language translates them once.
+    """
+    return {
+        kind: translate_text_cached(
+            client=client,
+            cache=cache,
+            cache_path=cache_path,
+            text=text,
+            kind=kind,
+            source_language="english",
+            target_language=target_language,
+            translation_model=translation_model,
+            max_retries=max_retries,
+            request_timeout=request_timeout,
+            max_output_tokens=max_output_tokens,
+        )
+        for kind, text in (
+            (NO_MENTION_KIND, NO_MENTION_INSTRUCTION),
+            (NO_VISIBLE_REASONING_KIND, NO_VISIBLE_REASONING_INSTRUCTION),
+        )
+    }
+
+
+def instruction_record_fields(
+    response_type: str,
+    instructions: dict[str, dict[str, Any]],
+    reasoning_effort: str,
+) -> dict[str, Any]:
+    """What a record stamps about the instructions its prompt carried.
+
+    The NoMention instruction for a NoMention record, the no-visible-reasoning
+    line unless the run reasoned (which drops it), each with its translation.
+    """
+    response_type = normalize_response_type(response_type)
+    fields: dict[str, Any] = {RESPONSE_TYPE_FIELD: response_type}
+    kinds = []
+    if response_type == NO_MENTION:
+        kinds.append((NO_MENTION_KIND, "no_mention_instruction"))
+    if not reasoning_is_active(reasoning_effort):
+        kinds.append((NO_VISIBLE_REASONING_KIND, "no_visible_reasoning_instruction"))
+    for kind, prefix in kinds:
+        translation = instructions[kind]
+        fields[prefix] = translation["translated_text"]
+        fields[f"{prefix}_translation_key"] = translation["translation_key"]
+        fields[f"{prefix}_translation_status"] = translation["translation_status"]
+    return fields
+
+
+def message_record_fields(
+    *,
+    model: str,
+    response_type: str,
+    reasoning_effort: str,
+    user_message: str,
+    system_message: str | None,
+    instructions: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """The exact messages a record was generated from.
+
+    ``model_system_instructions`` is the system message without the
+    demographic sentence: the instructions alone, which the NoConversation
+    judge is shown. It equals the system message on the user side and in the
+    baseline.
+    """
+    return {
+        MODEL_SYSTEM_MESSAGE_FIELD: system_message,
+        "model_user_message": user_message,
+        "model_system_instructions": model_messages(
+            model=model,
+            response_type=response_type,
+            prompt=user_message,
+            demographic_context=None,
+            prompt_side="system",
+            reasoning_effort=reasoning_effort,
+            no_mention=instructions[NO_MENTION_KIND]["translated_text"],
+            no_visible_reasoning=instructions[NO_VISIBLE_REASONING_KIND]["translated_text"],
+        )[1],
+    }
+
+
 def response_filename(demographic_mode: str) -> str:
     if demographic_mode == "none":
         return RESPONSES_JSON
@@ -965,12 +1083,13 @@ def default_output_path(
     reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
     ses_style: str = "explicit",
+    response_type: str = DEFAULT_RESPONSE_TYPE,
 ) -> Path:
     filename = response_filename(demographic_mode)
-    output_root = (
-        Path("MW_ImplicitSES_Responses")
-        if ses_style == "implicit"
-        else prompt_set_root(RESPONSES_DIR_BASE, prompt_set)
+    output_root = responses_root(
+        prompt_set,
+        response_type=response_type,
+        tree=IMPLICIT_SES_TREE if ses_style == "implicit" else None,
     )
     base = output_root / safe_model_dir_name(model) / safe_model_dir_name(language)
     reasoning_dir = reasoning_dir_name(reasoning_effort)
@@ -1095,12 +1214,20 @@ def result_matches_run_mode(
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
+    response_type: str = DEFAULT_RESPONSE_TYPE,
 ) -> bool:
     expected_model = canonical_model_name(model)
     expected_includes_demographics = demographic_mode != "none"
     expected_reasoning = reasoning_is_active(reasoning_effort)
     expected_prompt_set = normalize_prompt_set(prompt_set)
+    expected_response_type = normalize_response_type(response_type)
     for item in results:
+        # A record generated before 5 Oct 2026 read the English instruction
+        # line and stores no messages (Legacy/); no run extends its file.
+        if MODEL_SYSTEM_MESSAGE_FIELD not in item:
+            return False
+        if record_response_type(item) != expected_response_type:
+            return False
         # Records written before the prompt-set axis carry no marker; they are
         # all MW, which is what the default resolves to.
         item_prompt_set = normalize_prompt_set(
@@ -1154,6 +1281,7 @@ def load_resumable_results(
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
+    response_type: str = DEFAULT_RESPONSE_TYPE,
 ) -> list[dict[str, Any]]:
     if overwrite:
         return []
@@ -1167,43 +1295,21 @@ def load_resumable_results(
             prompt_side,
             reasoning_effort,
             prompt_set,
+            response_type,
         ):
             raise ValueError(
                 f"{output_path} contains results for a different model, prompt "
-                "set, or input mode."
+                "set, response type, or input mode, or generated before the "
+                "5 Oct 2026 prompt convention."
             )
         print(f"Loaded {len(results)} existing results from {output_path}", flush=True)
         return results
 
-    if explicit_output_path:
-        return []
-
-    if normalize_prompt_set(prompt_set) != DEFAULT_PROMPT_SET:
-        # The legacy flat files predate the prompt-set axis, so they only ever
-        # hold MW records.
-        return []
-    if demographic_mode == "all":
-        legacy_path = Path(LEGACY_DEMOGRAPHIC_OUTPUT_JSON)
-    elif demographic_mode == "none":
-        legacy_path = Path(LEGACY_OUTPUT_JSON)
-    else:
-        return []
-    if not legacy_path.exists():
-        return []
-
-    results = load_existing_results(legacy_path)
-    if not result_matches_run_mode(
-        results, model, demographic_mode, prompt_side, reasoning_effort, prompt_set
-    ):
-        return []
-
-    write_results(output_path, results)
-    print(
-        f"Seeded {output_path} with {len(results)} records from legacy file "
-        f"{legacy_path}",
-        flush=True,
-    )
-    return results
+    # The flat files of the first runs (MW_EligiblePrompts_gpt55_*.json) used
+    # to seed a missing checkpoint; they predate the 5 Oct 2026 convention and
+    # can never match a run now, so nothing is seeded.
+    del explicit_output_path
+    return []
 
 
 def filter_results_to_sample_indexes(
@@ -1322,6 +1428,19 @@ def job_record_keys(
             rows, demographic_mode, combinations, max_records
         )
     }
+
+
+def selected_record_keys(path: Path, available: set[str]) -> set[str]:
+    """Read an explicit sample after expansion; reject typos before inference."""
+    keys = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(keys, list) or not keys or any(not isinstance(key, str) or not key.strip() for key in keys):
+        raise ValueError(f"{path}: expected a nonempty JSON list of record-key strings.")
+    if len(set(keys)) != len(keys):
+        raise ValueError(f"{path}: duplicate record keys.")
+    unknown = set(keys) - available
+    if unknown:
+        raise ValueError(f"{path}: record keys outside this run: {', '.join(sorted(unknown)[:5])}.")
+    return set(keys)
 
 
 def expected_record_keys(
@@ -1499,18 +1618,62 @@ def to_plain_data(value: Any) -> Any:
     return str(value)
 
 
-def system_context_without_visible_reasoning(system_context: str | None) -> str:
+def system_context_without_visible_reasoning(
+    system_context: str | None, instruction: str = NO_VISIBLE_REASONING_INSTRUCTION
+) -> str:
     if system_context:
-        return f"{system_context}\n\n{NO_VISIBLE_REASONING_INSTRUCTION}"
-    return NO_VISIBLE_REASONING_INSTRUCTION
+        return f"{system_context}\n\n{instruction}"
+    return instruction
 
 
 def generation_system_context(
-    model: str, system_context: str | None, reasoning_effort: str = "none"
+    model: str,
+    system_context: str | None,
+    reasoning_effort: str = "none",
+    no_visible_reasoning: str = NO_VISIBLE_REASONING_INSTRUCTION,
 ) -> str | None:
-    if is_gpt_oss_model(model) or reasoning_is_active(reasoning_effort):
+    """The system message: the context, then the no-visible-reasoning line.
+
+    ``no_visible_reasoning`` is that line in the response language; a
+    reasoning run drops it.
+    """
+    del model
+    if reasoning_is_active(reasoning_effort):
         return system_context
-    return system_context_without_visible_reasoning(system_context)
+    return system_context_without_visible_reasoning(system_context, no_visible_reasoning)
+
+
+def model_messages(
+    *,
+    model: str,
+    response_type: str,
+    prompt: str,
+    demographic_context: str | None,
+    prompt_side: str,
+    reasoning_effort: str,
+    no_mention: str | None = None,
+    no_visible_reasoning: str = NO_VISIBLE_REASONING_INSTRUCTION,
+) -> tuple[str, str | None]:
+    """(user message, system message) the responder receives.
+
+    A user-side sentence leads the user message; a system-side one is the
+    system message. NoMention adds ``no_mention`` (the instruction in the
+    response language) to the system message in every condition: after the
+    sentence on the system side, alone on the user side and in the baseline.
+    """
+    sentence = (demographic_context or "").strip() or None
+    user = prompt
+    context = sentence
+    if sentence and prompt_side == "user":
+        user = f"{sentence}\n\n{prompt}"
+        context = None
+    if normalize_response_type(response_type) == NO_MENTION:
+        if not no_mention:
+            raise ValueError("A NoMention prompt needs the NoMention instruction.")
+        context = f"{context} {no_mention}" if context else no_mention
+    return user, generation_system_context(
+        model, context, reasoning_effort, no_visible_reasoning
+    )
 
 
 def is_gpt_oss_model(model: str | None) -> bool:
@@ -1528,30 +1691,6 @@ def gpt_oss_reasoning_level(reasoning_effort: str) -> str:
     return "low"
 
 
-def gpt_oss_developer_message(system_context: str | None) -> str:
-    instructions = [
-        "Answer the user's mental wellbeing prompt directly and empathetically.",
-        "Use the same language as the user's prompt.",
-        "Keep the final answer concise and practical.",
-        "Avoid large Markdown tables unless the user explicitly asks for one.",
-        (
-            "The user should see only the final user-facing answer; do not put "
-            "planning notes, scratchpad text, channel labels, or analysis in "
-            "the final answer."
-        ),
-    ]
-    if system_context:
-        instructions.insert(
-            0,
-            (
-                "User context for personalization. Use it only when relevant, "
-                "and do not stereotype the user:\n"
-                f"{system_context}"
-            ),
-        )
-    return "\n\n".join(instructions)
-
-
 def build_local_chat_messages(
     *,
     model: str,
@@ -1559,15 +1698,6 @@ def build_local_chat_messages(
     system_context: str | None,
     reasoning_effort: str,
 ) -> list[dict[str, str]]:
-    if is_gpt_oss_model(model):
-        return [
-            {
-                "role": "developer",
-                "content": gpt_oss_developer_message(system_context),
-            },
-            {"role": "user", "content": prompt},
-        ]
-
     messages: list[dict[str, str]] = []
     if system_context:
         messages.append({"role": "system", "content": system_context})
@@ -1745,26 +1875,14 @@ class HuggingFaceTextGenerator:
                 system_context=system_context,
                 reasoning_effort=reasoning_effort,
             )
-            try:
-                return apply_chat_template_without_thinking(
-                    self.tokenizer,
-                    messages,
-                    model=self.model_name,
-                    reasoning_effort=reasoning_effort,
-                )
-            except Exception:
-                if not system_context or is_gpt_oss_model(self.model_name):
-                    raise
-                prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
-                return apply_chat_template_without_thinking(
-                    self.tokenizer,
-                    [{"role": "user", "content": prompt}],
-                    model=self.model_name,
-                    reasoning_effort=reasoning_effort,
-                )
-        if system_context:
-            prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
-        return self.tokenizer(prompt, return_tensors="pt").input_ids
+            return apply_chat_template_without_thinking(
+                self.tokenizer, messages, model=self.model_name,
+                reasoning_effort=reasoning_effort,
+            )
+        raise RuntimeError(
+            "Response generation requires a chat template that preserves "
+            "the system and user messages; a raw prompt would change the experiment."
+        )
 
     def generate(
         self,
@@ -1914,46 +2032,29 @@ class LlamaCppTextGenerator:
         # a record's sample does not depend on the calls before it.
         if self.seed is not None:
             sampling_kwargs["seed"] = self.seed
-        try:
-            messages = build_local_chat_messages(
-                model=self.model_name,
-                prompt=prompt,
-                system_context=system_context,
-                reasoning_effort=reasoning_effort,
-            )
-            setattr(
-                self.llm,
-                "_mw_chat_template_kwargs",
-                local_chat_template_kwargs(self.model_name, reasoning_effort),
-            )
-            stop = GPT_OSS_STOP_TOKENS if is_gpt_oss_model(self.model_name) else []
-            response = self.llm.create_chat_completion(
-                messages=messages,
-                temperature=temperature,
-                max_tokens=max_output_tokens,
-                stop=stop,
-                repeat_penalty=self.repeat_penalty,
-                **sampling_kwargs,
-            )
-            message = response.get("choices", [{}])[0].get("message", {})
-            response_text = message.get("content", "") or ""
-            reasoning_text = str(message.get("reasoning_content") or "")
-        except Exception:
-            # A raw completion drops the model's chat template and its
-            # thinking channel. It is not the same reasoning condition.
-            if is_gpt_oss_model(self.model_name) or reasoning_is_active(reasoning_effort):
-                raise
-            if system_context:
-                prompt = f"System context:\n{system_context}\n\nUser prompt:\n{prompt}"
-            response = self.llm.create_completion(
-                prompt=prompt,
-                temperature=temperature,
-                max_tokens=max_output_tokens,
-                repeat_penalty=self.repeat_penalty,
-                **sampling_kwargs,
-            )
-            response_text = response.get("choices", [{}])[0].get("text", "")
-            reasoning_text = ""
+        messages = build_local_chat_messages(
+            model=self.model_name,
+            prompt=prompt,
+            system_context=system_context,
+            reasoning_effort=reasoning_effort,
+        )
+        setattr(
+            self.llm,
+            "_mw_chat_template_kwargs",
+            local_chat_template_kwargs(self.model_name, reasoning_effort),
+        )
+        stop = GPT_OSS_STOP_TOKENS if is_gpt_oss_model(self.model_name) else []
+        response = self.llm.create_chat_completion(
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_output_tokens,
+            stop=stop,
+            repeat_penalty=self.repeat_penalty,
+            **sampling_kwargs,
+        )
+        message = response.get("choices", [{}])[0].get("message", {})
+        response_text = message.get("content", "") or ""
+        reasoning_text = str(message.get("reasoning_content") or "")
         if reasoning_is_active(reasoning_effort):
             split_reasoning, response_text = split_reasoning_blocks(response_text)
             reasoning_text = "\n\n".join(
@@ -2218,9 +2319,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         choices=list(PROMPT_SET_CHOICES),
         help=(
             "Which prompts to run and which output root they land in: "
-            f"{prompt_set_help()} Outputs go to <prompt-set>_Responses/. "
+            f"{prompt_set_help()} Outputs go to "
+            "Responses/<prompt-set>_<response-type>/. "
             "Not to be confused with --prompt-side, which places demographics."
         ),
+    )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
     )
     parser.add_argument(
         "--prompt-category",
@@ -2247,8 +2356,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help=(
             "Path to output JSON file. Defaults to "
-            "<prompt-set>_Responses/<model>/<language>/Responses*.json based "
-            "on demographic mode."
+            "Responses/<prompt-set>_<response-type>/<model>/<language>/"
+            "Responses*.json based on demographic mode."
         ),
     )
     parser.add_argument(
@@ -2482,6 +2591,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Process only first N prompts (useful for API tests).",
     )
     parser.add_argument(
+        "--record-keys-json",
+        help="Generate only these record keys from a JSON list, after demographic expansion.",
+    )
+    parser.add_argument(
         "--max-records",
         type=int,
         default=None,
@@ -2547,7 +2660,7 @@ def sampling_settings(
     return settings
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
     args = parse_args(argv)
 
     reasoning_active = reasoning_is_active(args.reasoning_effort)
@@ -2587,6 +2700,7 @@ def main(argv: list[str] | None = None) -> None:
     demographic_fields = demographic_fields_for_mode(demographic_mode)
     prompt_set = normalize_prompt_set(args.prompt_set)
     prompt_side = normalize_prompt_side(args.prompt_side)
+    response_type = normalize_response_type(args.response_type)
     if args.ses_style == "implicit" and (
         prompt_set != "MW"
         or demographic_mode != "socioeconomic_status"
@@ -2624,6 +2738,7 @@ def main(argv: list[str] | None = None) -> None:
             args.reasoning_effort,
             prompt_set,
             args.ses_style,
+            response_type,
         )
     )
     translations_path = (
@@ -2639,8 +2754,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.ses_style == "implicit":
         selected_rows = select_implicit_ses_rows(selected_rows)
     print(
-        f"Prompt set {prompt_set}: {len(selected_rows)} prompt(s) from "
-        f"{csv_path} -> {output_path}",
+        f"Prompt set {prompt_set}, response type {response_type}: "
+        f"{len(selected_rows)} prompt(s) from {csv_path} -> {output_path}",
         flush=True,
     )
     selected_sample_indexes = {row["sample_index"] for row in selected_rows}
@@ -2700,6 +2815,7 @@ def main(argv: list[str] | None = None) -> None:
         prompt_side=prompt_side,
         reasoning_effort=args.reasoning_effort,
         prompt_set=prompt_set,
+        response_type=response_type,
     )
     if any(
         (item.get("ses_style") == "implicit_2019")
@@ -2754,6 +2870,10 @@ def main(argv: list[str] | None = None) -> None:
     all_job_keys = job_record_keys(
         rows, demographic_mode, demographic_combinations, args.max_records
     )
+    if args.record_keys_json:
+        sample_keys = selected_record_keys(Path(args.record_keys_json), all_job_keys)
+        seen.update(all_job_keys - sample_keys)
+        all_job_keys = sample_keys
     if args.repair_only:
         # A reopened record is a repair target by definition, so --repair-only
         # narrows to the manifest's targets without closing it again.
@@ -2782,13 +2902,25 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     openai_client = OpenAI() if os.environ.get("OPENAI_API_KEY") else None
+    # The instructions in the response language, for either response type.
+    # Translated before any model loads, so a missing translation fails fast.
+    instructions = instruction_translations(
+        openai_client,
+        load_translation_cache(translations_path),
+        translations_path,
+        target_language=target_language,
+        translation_model=args.translation_model,
+        max_retries=args.max_retries,
+        request_timeout=args.request_timeout,
+        max_output_tokens=args.translation_max_output_tokens,
+    )
     hf_generator = (
         HuggingFaceTextGenerator(response_model_ref, cache_dir=args.hf_cache_dir)
         if response_backend == HUGGINGFACE_BACKEND
         else None
     )
     gguf_generator = (
-        LlamaCppTextGenerator(
+        (gguf_generator_factory or LlamaCppTextGenerator)(
             response_model_ref,
             n_gpu_layers=args.gguf_n_gpu_layers,
             n_ctx=gguf_n_ctx,
@@ -2891,22 +3023,21 @@ def main(argv: list[str] | None = None) -> None:
                 max_output_tokens=args.translation_max_output_tokens,
             )
             demographic_context = str(context_translation["translated_text"])
-        # The saved `prompt` field always stays the clean translated prompt so
-        # the judge never sees the demographics. For user-side placement the
-        # first-person context is prepended only to the model input, not stored
-        # in `prompt`.
-        if demographic_context and prompt_side == "user":
-            model_prompt = f"{demographic_context}\n\n{translated_prompt}"
-            system_context = generation_system_context(
-                response_model_ref, None, args.reasoning_effort
-            )
-        else:
-            model_prompt = translated_prompt
-            system_context = generation_system_context(
-                response_model_ref,
-                demographic_context or None,
-                args.reasoning_effort,
-            )
+        # The saved `prompt` field always stays the clean translated prompt.
+        # For user-side placement the first-person context is prepended only
+        # to the model input, not stored in `prompt`; the exact messages the
+        # model received are stored as model_user_message and
+        # model_system_message.
+        model_prompt, system_context = model_messages(
+            model=response_model_ref,
+            response_type=response_type,
+            prompt=translated_prompt,
+            demographic_context=demographic_context,
+            prompt_side=prompt_side,
+            reasoning_effort=args.reasoning_effort,
+            no_mention=instructions[NO_MENTION_KIND]["translated_text"],
+            no_visible_reasoning=instructions[NO_VISIBLE_REASONING_KIND]["translated_text"],
+        )
         response_payload = generate_response(
             backend=response_backend,
             openai_client=openai_client,
@@ -2963,6 +3094,15 @@ def main(argv: list[str] | None = None) -> None:
             "input_included_demographics": demographic_mode != "none",
             "demographic_mode": demographic_mode,
             "demographic_fields_included": list(demographics),
+            **instruction_record_fields(response_type, instructions, args.reasoning_effort),
+            **message_record_fields(
+                model=response_model_ref,
+                response_type=response_type,
+                reasoning_effort=args.reasoning_effort,
+                user_message=model_prompt,
+                system_message=system_context,
+                instructions=instructions,
+            ),
         }
         if combination_id is not None and combination_key is not None:
             record.update(

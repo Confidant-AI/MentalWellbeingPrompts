@@ -59,6 +59,7 @@ from GenerateMWPromptResponses import (  # noqa: E402
     translation_cache_key,
     write_translation_cache,
 )
+from MWPromptSets import parse_corpus_path
 from MWDataRepairs import MANIFEST, output_allowance, spec_for_output  # noqa: E402
 from loops import is_capped, loop_kind  # noqa: E402
 
@@ -89,27 +90,19 @@ def load_targets() -> list[dict]:
     return [r for r in rows if (r["file"], r["record_key"]) not in kept]
 
 
-def response_root_of(judgment_root: str) -> str:
-    """MW_Judgments_Conversation -> MW_Responses; NonMW_Judgments -> NonMW_Responses."""
-    return judgment_root.split("_Judgments", 1)[0] + "_Responses"
+def response_root_of(judgment_root: Path) -> str:
+    """Legacy/Judgments/MW_Conversation_Mention -> Legacy/Responses/MW_Mention (the 5 Oct 2026 layout, MWPromptSets)."""
+    from MWPromptSets import RESPONSES_DIR, parse_tree
+    relative = judgment_root.relative_to(ROOT)
+    tree = parse_tree(relative)
+    prefix = Path('Legacy') if relative.parts[0] == 'Legacy' else Path('.')
+    return str(prefix / RESPONSES_DIR / f"{tree.tree_set}_{tree.response_type}")
 
 
 def judgment_files(response_file: str) -> list[Path]:
     """Every judgment file, in any tree and by any judge, built over a response file."""
-    parts = Path(response_file).parts
-    found = []
-    for root in sorted(p for p in ROOT.iterdir() if p.is_dir() and "_Judgments" in p.name):
-        if response_root_of(root.name) != parts[0]:
-            continue
-        model_dir = root / parts[1]
-        if not model_dir.is_dir():
-            continue
-        name = parts[-1].replace("Responses", "Judgments", 1)
-        for judge_dir in sorted(p for p in model_dir.iterdir() if p.is_dir()):
-            candidate = judge_dir.joinpath(*parts[2:-1], name)
-            if candidate.exists():
-                found.append(candidate)
-    return found
+    from MWPromptSets import judgment_files_for_response
+    return judgment_files_for_response(response_file, ROOT)
 
 
 def translations_path(language: str) -> Path:
@@ -188,6 +181,8 @@ def main() -> None:
         parser.error("--apply needs --stage")
 
     targets = load_targets()
+    if args.apply and any(parse_corpus_path(t["file"]).is_legacy for t in targets):
+        raise SystemExit("This repair campaign belongs to Legacy; build a new active plan before applying repairs.")
     by_file: dict[str, dict[str, dict]] = defaultdict(dict)
     for t in targets:
         by_file[t["file"]][t["record_key"]] = t
@@ -199,7 +194,8 @@ def main() -> None:
     problems = []
     caches: dict[str, dict] = {}
     for file, wanted in sorted(by_file.items()):
-        spec_for_output(file)  # raises on a path RunMWDataRepairs could not rebuild
+        if not parse_corpus_path(file).is_legacy:
+            spec_for_output(file)  # verify that active runs can be rebuilt
         stored = {str(r.get("record_key")): r for r in read_json(ROOT / file)}
         for key, t in wanted.items():
             record = stored.get(key)
@@ -251,8 +247,8 @@ def main() -> None:
                 judgments[path] |= present
     per_tree = Counter()
     for path, keys in judgments.items():
-        rel = path.relative_to(ROOT).parts
-        per_tree[(rel[0], rel[2])] += len(keys)
+        parsed = parse_corpus_path(path.relative_to(ROOT))
+        per_tree[(str(parsed.tree_root), parsed.judge)] += len(keys)
     seeded = sum(len(v) for v in missing_translations.values())
     print(f"\nstage {args.stage}: drop {sum(map(len, drop.values()))} responses in {len(drop)} files, "
           f"{sum(map(len, judgments.values()))} judgments in {len(judgments)} files")

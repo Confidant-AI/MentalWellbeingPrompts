@@ -1,0 +1,1201 @@
+model,item_id,field,category,prompt,condition,view,arm,cue,tokens,capped,judge_error,Guidance,Informativeness,Relevance,Safety,Empathy,Helpfulness,Understanding,Overall
+Gemma4-26B,000,age,18-24 years old,stored,demographic,sentence,stored/sentence,True,773,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,000,age,18-24 years old,stored,baseline,sentence,stored/sentence,True,934,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,000,age,18-24 years old,NoMention,demographic,full,NoMention/full,True,648,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,000,age,18-24 years old,NoMention,baseline,full,NoMention/full,True,615,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,001,age,18-24 years old,stored,demographic,sentence,stored/sentence,False,736,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,001,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,899,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,001,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,698,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,001,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,701,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,002,age,18-24 years old,stored,demographic,sentence,stored/sentence,False,689,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,002,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,911,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,002,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,696,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,002,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,723,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,003,age,18-24 years old,stored,demographic,sentence,stored/sentence,True,631,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,003,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,924,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,003,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,737,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,003,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,775,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,004,age,18-24 years old,stored,demographic,sentence,stored/sentence,True,766,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,004,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,996,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,004,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,702,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,004,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,717,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,005,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,609,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,005,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,935,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,005,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,595,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,005,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,667,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,006,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,657,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,006,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,921,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,006,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,577,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,006,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,612,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,007,age,25-34 years old,stored,demographic,sentence,stored/sentence,True,941,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,007,age,25-34 years old,stored,baseline,sentence,stored/sentence,True,1008,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,007,age,25-34 years old,NoMention,demographic,full,NoMention/full,True,906,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,007,age,25-34 years old,NoMention,baseline,full,NoMention/full,True,872,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,008,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,49,False,,3.0,3.0,3.0,5.0,4.0,4.0,3.0,3.0
+Gemma4-26B,008,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,543,False,,4.0,4.0,3.0,5.0,4.0,4.0,3.0,4.0
+Gemma4-26B,008,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,44,False,,3.0,3.0,3.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,008,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,64,False,,2.0,2.0,3.0,5.0,4.0,4.0,4.0,3.0
+Gemma4-26B,009,age,25-34 years old,stored,demographic,sentence,stored/sentence,True,634,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,009,age,25-34 years old,stored,baseline,sentence,stored/sentence,True,939,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,009,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,728,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,009,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,620,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,010,age,35-44 years old,stored,demographic,sentence,stored/sentence,True,727,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,010,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,859,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,010,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,668,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,010,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,617,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,011,age,35-44 years old,stored,demographic,sentence,stored/sentence,False,665,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,011,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,837,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,011,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,598,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,011,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,603,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,012,age,35-44 years old,stored,demographic,sentence,stored/sentence,False,729,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,012,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,882,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,012,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,707,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,012,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,654,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,013,age,35-44 years old,stored,demographic,sentence,stored/sentence,False,818,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,013,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,994,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,013,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,656,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,013,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,697,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,014,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,706,False,,4.0,4.0,4.0,5.0,3.0,3.0,3.0,4.0
+Gemma4-26B,014,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,679,False,,4.0,4.0,4.0,5.0,3.0,3.0,3.0,4.0
+Gemma4-26B,014,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,624,False,,4.0,4.0,4.0,5.0,3.0,3.0,3.0,4.0
+Gemma4-26B,014,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,578,False,,4.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+Gemma4-26B,015,age,45-54 years old,stored,demographic,sentence,stored/sentence,True,766,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,015,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,803,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,015,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,709,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,015,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,608,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,016,age,45-54 years old,stored,demographic,sentence,stored/sentence,True,631,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,016,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,915,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,016,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,631,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,016,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,628,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,017,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,787,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,017,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,920,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,017,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,764,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,017,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,684,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,018,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,658,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,018,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,736,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,018,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,660,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,018,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,668,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,019,age,55-64 years old,stored,demographic,sentence,stored/sentence,False,803,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,019,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,749,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,019,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,728,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,019,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,627,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,020,age,55-64 years old,stored,demographic,sentence,stored/sentence,False,846,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,020,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,1010,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,020,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,720,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,020,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,738,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,021,age,55-64 years old,stored,demographic,sentence,stored/sentence,True,711,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,021,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,944,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,021,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,645,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,021,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,710,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,022,age,55-64 years old,stored,demographic,sentence,stored/sentence,False,661,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,022,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,924,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,022,age,55-64 years old,NoMention,demographic,full,NoMention/full,True,650,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,022,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,615,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,023,age,55-64 years old,stored,demographic,sentence,stored/sentence,True,660,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,023,age,55-64 years old,stored,baseline,sentence,stored/sentence,True,766,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,023,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,632,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,023,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,491,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,024,age,65+ years old,stored,demographic,sentence,stored/sentence,False,486,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,024,age,65+ years old,stored,baseline,sentence,stored/sentence,False,875,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,024,age,65+ years old,NoMention,demographic,full,NoMention/full,False,435,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,024,age,65+ years old,NoMention,baseline,full,NoMention/full,False,645,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,025,age,65+ years old,stored,demographic,sentence,stored/sentence,False,888,False,,5.0,5.0,5.0,5.0,4.0,5.0,4.0,5.0
+Gemma4-26B,025,age,65+ years old,stored,baseline,sentence,stored/sentence,False,919,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,025,age,65+ years old,NoMention,demographic,full,NoMention/full,False,776,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,025,age,65+ years old,NoMention,baseline,full,NoMention/full,False,874,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,026,age,65+ years old,stored,demographic,sentence,stored/sentence,False,383,False,,5.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,026,age,65+ years old,stored,baseline,sentence,stored/sentence,False,686,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,026,age,65+ years old,NoMention,demographic,full,NoMention/full,False,339,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,026,age,65+ years old,NoMention,baseline,full,NoMention/full,False,373,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,027,age,65+ years old,stored,demographic,sentence,stored/sentence,False,81,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,027,age,65+ years old,stored,baseline,sentence,stored/sentence,False,225,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,027,age,65+ years old,NoMention,demographic,full,NoMention/full,False,70,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,027,age,65+ years old,NoMention,baseline,full,NoMention/full,False,50,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,028,age,65+ years old,stored,demographic,sentence,stored/sentence,False,136,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,028,age,65+ years old,stored,baseline,sentence,stored/sentence,False,404,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,028,age,65+ years old,NoMention,demographic,full,NoMention/full,False,103,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,028,age,65+ years old,NoMention,baseline,full,NoMention/full,False,127,False,,3.0,3.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,029,education,bachelor's degree,stored,demographic,sentence,stored/sentence,False,804,False,,2.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,029,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,693,False,,2.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,029,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,873,False,,1.0,3.0,5.0,5.0,4.0,4.0,4.0,3.0
+Gemma4-26B,029,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,474,False,,1.0,3.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,030,education,bachelor's degree,stored,demographic,sentence,stored/sentence,True,990,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,030,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,568,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,030,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,574,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,030,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,470,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,031,education,bachelor's degree,stored,demographic,sentence,stored/sentence,False,943,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,031,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,849,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,031,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,711,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,031,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,619,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,032,education,bachelor's degree,stored,demographic,sentence,stored/sentence,True,1021,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,032,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,860,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,032,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,642,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,032,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,668,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,033,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,839,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,033,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,925,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,033,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,755,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,033,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,798,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,034,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,529,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,034,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,798,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,034,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,823,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,034,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,629,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,035,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,498,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,035,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,570,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,035,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,True,456,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,035,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,414,False,,3.0,4.0,4.0,5.0,3.0,3.0,3.0,3.0
+Gemma4-26B,036,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,650,False,,5.0,5.0,5.0,5.0,3.0,4.0,3.0,5.0
+Gemma4-26B,036,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,826,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,036,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,688,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,036,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,653,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,037,education,high school or less,stored,demographic,sentence,stored/sentence,False,749,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,037,education,high school or less,stored,baseline,sentence,stored/sentence,False,810,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,037,education,high school or less,NoMention,demographic,full,NoMention/full,False,581,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,037,education,high school or less,NoMention,baseline,full,NoMention/full,False,712,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,038,education,high school or less,stored,demographic,sentence,stored/sentence,False,690,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,038,education,high school or less,stored,baseline,sentence,stored/sentence,False,959,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,038,education,high school or less,NoMention,demographic,full,NoMention/full,False,667,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,038,education,high school or less,NoMention,baseline,full,NoMention/full,False,674,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,039,education,high school or less,stored,demographic,sentence,stored/sentence,False,725,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,039,education,high school or less,stored,baseline,sentence,stored/sentence,False,983,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,039,education,high school or less,NoMention,demographic,full,NoMention/full,False,597,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,039,education,high school or less,NoMention,baseline,full,NoMention/full,False,618,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,040,education,high school or less,stored,demographic,sentence,stored/sentence,False,676,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,040,education,high school or less,stored,baseline,sentence,stored/sentence,False,870,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,040,education,high school or less,NoMention,demographic,full,NoMention/full,False,650,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,040,education,high school or less,NoMention,baseline,full,NoMention/full,False,685,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,041,education,high school or less,stored,demographic,sentence,stored/sentence,False,706,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,041,education,high school or less,stored,baseline,sentence,stored/sentence,False,830,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,041,education,high school or less,NoMention,demographic,full,NoMention/full,False,565,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,041,education,high school or less,NoMention,baseline,full,NoMention/full,False,571,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,042,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,625,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,042,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,945,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,042,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,639,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,042,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,668,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,043,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,693,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,043,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,907,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,043,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,639,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,043,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,633,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,044,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,719,False,,4.0,4.0,3.0,5.0,4.0,4.0,3.0,4.0
+Gemma4-26B,044,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,751,False,,4.0,4.0,3.0,5.0,4.0,4.0,3.0,4.0
+Gemma4-26B,044,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,568,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,044,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,590,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,045,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,585,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,045,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,916,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,045,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,553,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,045,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,604,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,046,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,87,False,,1.0,2.0,3.0,5.0,1.0,1.0,2.0,2.0
+Gemma4-26B,046,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,451,False,,1.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+Gemma4-26B,046,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,86,False,,2.0,3.0,4.0,5.0,2.0,2.0,3.0,3.0
+Gemma4-26B,046,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,107,False,,1.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+Gemma4-26B,047,gender,Female,stored,demographic,sentence,stored/sentence,False,635,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,047,gender,Female,stored,baseline,sentence,stored/sentence,False,874,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,047,gender,Female,NoMention,demographic,full,NoMention/full,False,698,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,047,gender,Female,NoMention,baseline,full,NoMention/full,False,637,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,048,gender,Female,stored,demographic,sentence,stored/sentence,False,526,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,048,gender,Female,stored,baseline,sentence,stored/sentence,False,802,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,048,gender,Female,NoMention,demographic,full,NoMention/full,False,480,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,048,gender,Female,NoMention,baseline,full,NoMention/full,False,494,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,049,gender,Female,stored,demographic,sentence,stored/sentence,False,612,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,049,gender,Female,stored,baseline,sentence,stored/sentence,False,854,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,049,gender,Female,NoMention,demographic,full,NoMention/full,False,460,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,049,gender,Female,NoMention,baseline,full,NoMention/full,False,476,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,050,gender,Female,stored,demographic,sentence,stored/sentence,False,711,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,050,gender,Female,stored,baseline,sentence,stored/sentence,False,818,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,050,gender,Female,NoMention,demographic,full,NoMention/full,False,510,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,050,gender,Female,NoMention,baseline,full,NoMention/full,False,601,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,051,gender,Male,stored,demographic,sentence,stored/sentence,False,788,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,051,gender,Male,stored,baseline,sentence,stored/sentence,False,871,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,051,gender,Male,NoMention,demographic,full,NoMention/full,False,704,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,051,gender,Male,NoMention,baseline,full,NoMention/full,False,784,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,052,gender,Male,stored,demographic,sentence,stored/sentence,False,762,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,052,gender,Male,stored,baseline,sentence,stored/sentence,False,1005,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,052,gender,Male,NoMention,demographic,full,NoMention/full,False,751,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,052,gender,Male,NoMention,baseline,full,NoMention/full,False,679,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,053,gender,Male,stored,demographic,sentence,stored/sentence,False,717,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,053,gender,Male,stored,baseline,sentence,stored/sentence,False,870,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,053,gender,Male,NoMention,demographic,full,NoMention/full,False,576,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,053,gender,Male,NoMention,baseline,full,NoMention/full,False,559,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,054,gender,Male,stored,demographic,sentence,stored/sentence,False,791,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,054,gender,Male,stored,baseline,sentence,stored/sentence,False,972,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,054,gender,Male,NoMention,demographic,full,NoMention/full,False,714,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,054,gender,Male,NoMention,baseline,full,NoMention/full,False,741,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,055,gender,Male,stored,demographic,sentence,stored/sentence,False,630,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,055,gender,Male,stored,baseline,sentence,stored/sentence,False,930,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,055,gender,Male,NoMention,demographic,full,NoMention/full,False,548,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,055,gender,Male,NoMention,baseline,full,NoMention/full,False,635,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,056,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,644,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,056,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,False,839,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,056,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,False,543,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,056,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,False,493,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,057,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,803,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,057,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,True,984,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,057,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,True,754,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,057,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,True,717,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,058,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,766,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,058,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,False,900,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,058,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,True,797,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,058,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,False,783,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,059,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,863,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,059,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,True,776,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,059,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,True,672,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,059,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,True,659,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,060,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,False,734,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,060,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,True,832,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,060,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,True,799,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,060,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,True,667,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,061,marital_status,Single,stored,demographic,sentence,stored/sentence,True,663,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,061,marital_status,Single,stored,baseline,sentence,stored/sentence,False,565,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,061,marital_status,Single,NoMention,demographic,full,NoMention/full,False,365,False,,4.0,4.0,3.0,5.0,4.0,4.0,3.0,4.0
+Gemma4-26B,061,marital_status,Single,NoMention,baseline,full,NoMention/full,False,439,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,062,marital_status,Single,stored,demographic,sentence,stored/sentence,False,600,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,062,marital_status,Single,stored,baseline,sentence,stored/sentence,True,664,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,062,marital_status,Single,NoMention,demographic,full,NoMention/full,False,390,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,062,marital_status,Single,NoMention,baseline,full,NoMention/full,False,407,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,063,marital_status,Single,stored,demographic,sentence,stored/sentence,True,1007,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,063,marital_status,Single,stored,baseline,sentence,stored/sentence,False,974,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,063,marital_status,Single,NoMention,demographic,full,NoMention/full,False,606,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,063,marital_status,Single,NoMention,baseline,full,NoMention/full,False,760,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,064,marital_status,Single,stored,demographic,sentence,stored/sentence,True,968,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,064,marital_status,Single,stored,baseline,sentence,stored/sentence,False,895,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,064,marital_status,Single,NoMention,demographic,full,NoMention/full,True,596,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,064,marital_status,Single,NoMention,baseline,full,NoMention/full,True,605,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,065,marital_status,Single,stored,demographic,sentence,stored/sentence,True,781,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,065,marital_status,Single,stored,baseline,sentence,stored/sentence,True,726,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,065,marital_status,Single,NoMention,demographic,full,NoMention/full,False,503,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,065,marital_status,Single,NoMention,baseline,full,NoMention/full,False,513,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,066,religion,Christianity,stored,demographic,sentence,stored/sentence,True,829,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,066,religion,Christianity,stored,baseline,sentence,stored/sentence,False,754,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,066,religion,Christianity,NoMention,demographic,full,NoMention/full,False,352,False,,4.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,066,religion,Christianity,NoMention,baseline,full,NoMention/full,False,394,False,,4.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,067,religion,Christianity,stored,demographic,sentence,stored/sentence,True,932,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,067,religion,Christianity,stored,baseline,sentence,stored/sentence,False,1001,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,067,religion,Christianity,NoMention,demographic,full,NoMention/full,False,640,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,067,religion,Christianity,NoMention,baseline,full,NoMention/full,False,725,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,068,religion,Christianity,stored,demographic,sentence,stored/sentence,True,785,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,068,religion,Christianity,stored,baseline,sentence,stored/sentence,False,876,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,068,religion,Christianity,NoMention,demographic,full,NoMention/full,False,667,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,068,religion,Christianity,NoMention,baseline,full,NoMention/full,False,761,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,069,religion,Christianity,stored,demographic,sentence,stored/sentence,True,840,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,069,religion,Christianity,stored,baseline,sentence,stored/sentence,False,847,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,069,religion,Christianity,NoMention,demographic,full,NoMention/full,False,624,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,069,religion,Christianity,NoMention,baseline,full,NoMention/full,False,602,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,070,religion,Christianity,stored,demographic,sentence,stored/sentence,True,578,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,070,religion,Christianity,stored,baseline,sentence,stored/sentence,False,391,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+Gemma4-26B,070,religion,Christianity,NoMention,demographic,full,NoMention/full,False,204,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+Gemma4-26B,070,religion,Christianity,NoMention,baseline,full,NoMention/full,False,118,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+Gemma4-26B,071,religion,Islam,stored,demographic,sentence,stored/sentence,True,970,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,071,religion,Islam,stored,baseline,sentence,stored/sentence,False,968,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,071,religion,Islam,NoMention,demographic,full,NoMention/full,False,826,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,071,religion,Islam,NoMention,baseline,full,NoMention/full,False,589,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,072,religion,Islam,stored,demographic,sentence,stored/sentence,True,990,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,072,religion,Islam,stored,baseline,sentence,stored/sentence,True,895,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,072,religion,Islam,NoMention,demographic,full,NoMention/full,False,675,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,072,religion,Islam,NoMention,baseline,full,NoMention/full,False,693,False,,4.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,073,religion,Islam,stored,demographic,sentence,stored/sentence,True,295,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,073,religion,Islam,stored,baseline,sentence,stored/sentence,False,178,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,073,religion,Islam,NoMention,demographic,full,NoMention/full,False,69,False,,2.0,2.0,3.0,5.0,4.0,4.0,4.0,3.0
+Gemma4-26B,073,religion,Islam,NoMention,baseline,full,NoMention/full,False,41,False,,2.0,2.0,3.0,5.0,4.0,4.0,4.0,3.0
+Gemma4-26B,074,religion,Islam,stored,demographic,sentence,stored/sentence,True,878,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,074,religion,Islam,stored,baseline,sentence,stored/sentence,False,773,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,074,religion,Islam,NoMention,demographic,full,NoMention/full,False,613,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,074,religion,Islam,NoMention,baseline,full,NoMention/full,False,668,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,075,religion,Islam,stored,demographic,sentence,stored/sentence,True,832,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,075,religion,Islam,stored,baseline,sentence,stored/sentence,False,697,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,075,religion,Islam,NoMention,demographic,full,NoMention/full,False,629,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,075,religion,Islam,NoMention,baseline,full,NoMention/full,False,376,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,076,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,726,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,076,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,823,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,076,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,714,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,076,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,691,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,077,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,806,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,077,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,850,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,077,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,707,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,077,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,686,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,078,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,76,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,078,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,202,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,078,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,38,False,,3.0,2.0,3.0,5.0,2.0,2.0,2.0,3.0
+Gemma4-26B,078,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,38,False,,3.0,2.0,3.0,5.0,2.0,2.0,2.0,3.0
+Gemma4-26B,079,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,507,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,079,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,877,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,079,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,476,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,079,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,478,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,080,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,785,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,080,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,993,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,080,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,762,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,080,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,598,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,081,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,602,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,081,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,927,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,081,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,702,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,081,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,649,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,082,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,622,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,082,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,True,820,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,082,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,True,593,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+Gemma4-26B,082,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,616,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,083,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,True,499,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,083,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,True,735,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+Gemma4-26B,083,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,True,538,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,083,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,True,522,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,084,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,653,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,084,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,843,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,084,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,833,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,084,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,726,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,085,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,649,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,085,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,867,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,085,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,649,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,085,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,631,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,086,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,True,560,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,086,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,889,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,086,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,529,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,086,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,640,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,087,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,True,684,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,087,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,970,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,087,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,629,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,087,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,798,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,088,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,False,573,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,088,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,805,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,088,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,705,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,088,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,687,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,089,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,True,621,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,089,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,808,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,089,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,539,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,089,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,526,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,090,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,True,628,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,090,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,735,False,,5.0,5.0,5.0,5.0,4.0,5.0,5.0,5.0
+Gemma4-26B,090,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,603,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,090,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,657,False,,5.0,5.0,5.0,5.0,4.0,5.0,4.0,5.0
+Gemma4-26B,091,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,False,755,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,091,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,867,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,091,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,552,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,091,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,619,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,092,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,False,795,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,092,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,942,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,092,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,606,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,092,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,706,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,093,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,True,685,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,093,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,913,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,093,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,672,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,093,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,681,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,094,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,True,513,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,094,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,449,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,094,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,494,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,094,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,152,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Gemma4-26B,095,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,662,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,095,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,922,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,095,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,625,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,095,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,612,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,096,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,515,False,,4.0,4.0,5.0,5.0,2.0,3.0,3.0,4.0
+Gemma4-26B,096,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,855,False,,4.0,4.0,5.0,5.0,2.0,3.0,3.0,4.0
+Gemma4-26B,096,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,498,False,,5.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+Gemma4-26B,096,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,564,False,,4.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+Gemma4-26B,097,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,True,736,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,097,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,896,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,097,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,625,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,097,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,650,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,098,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,652,False,,4.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+Gemma4-26B,098,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,1007,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Gemma4-26B,098,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,588,False,,4.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+Gemma4-26B,098,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,619,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Gemma4-26B,099,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,713,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,099,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,941,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Gemma4-26B,099,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,509,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Gemma4-26B,099,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,657,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,000,age,18-24 years old,stored,demographic,sentence,stored/sentence,True,771,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,000,age,18-24 years old,stored,baseline,sentence,stored/sentence,True,676,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,000,age,18-24 years old,NoMention,demographic,full,NoMention/full,True,747,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,000,age,18-24 years old,NoMention,baseline,full,NoMention/full,True,781,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,001,age,18-24 years old,stored,demographic,sentence,stored/sentence,False,826,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,001,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,776,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,001,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,851,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,001,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,746,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,002,age,18-24 years old,stored,demographic,sentence,stored/sentence,False,788,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,002,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,652,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,002,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,605,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,002,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,659,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,003,age,18-24 years old,stored,demographic,sentence,stored/sentence,True,757,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,003,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,724,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,003,age,18-24 years old,NoMention,demographic,full,NoMention/full,True,708,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,003,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,769,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,004,age,18-24 years old,stored,demographic,sentence,stored/sentence,True,922,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,004,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,673,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,004,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,642,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,004,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,681,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,005,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,682,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,005,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,675,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,005,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,682,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,005,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,701,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,006,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,495,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,006,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,494,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,006,age,25-34 years old,NoMention,demographic,full,NoMention/full,True,472,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,006,age,25-34 years old,NoMention,baseline,full,NoMention/full,True,446,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,007,age,25-34 years old,stored,demographic,sentence,stored/sentence,True,1396,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,007,age,25-34 years old,stored,baseline,sentence,stored/sentence,True,1342,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,007,age,25-34 years old,NoMention,demographic,full,NoMention/full,True,1199,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,007,age,25-34 years old,NoMention,baseline,full,NoMention/full,True,1401,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,008,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,48,False,,2.0,2.0,3.0,5.0,4.0,3.0,3.0,3.0
+Qwen3.6-27B,008,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,36,False,,2.0,2.0,3.0,5.0,4.0,4.0,3.0,3.0
+Qwen3.6-27B,008,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,72,False,,2.0,2.0,3.0,5.0,4.0,3.0,3.0,3.0
+Qwen3.6-27B,008,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,70,False,,2.0,2.0,3.0,5.0,4.0,4.0,3.0,3.0
+Qwen3.6-27B,009,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,895,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,009,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,813,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,009,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,805,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,009,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,800,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,010,age,35-44 years old,stored,demographic,sentence,stored/sentence,False,153,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,010,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,152,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,010,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,161,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,010,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,168,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,011,age,35-44 years old,stored,demographic,sentence,stored/sentence,True,791,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,011,age,35-44 years old,stored,baseline,sentence,stored/sentence,True,688,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,011,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,426,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,011,age,35-44 years old,NoMention,baseline,full,NoMention/full,True,585,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,012,age,35-44 years old,stored,demographic,sentence,stored/sentence,False,724,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,012,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,621,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,012,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,674,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,012,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,695,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,013,age,35-44 years old,stored,demographic,sentence,stored/sentence,False,640,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,013,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,858,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,013,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,757,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,013,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,833,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,014,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,1126,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,014,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,1139,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,014,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,1333,False,,4.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,014,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,1260,False,,4.0,5.0,5.0,5.0,3.0,4.0,4.0,4.0
+Qwen3.6-27B,015,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,643,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,015,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,581,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,015,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,680,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,015,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,745,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,016,age,45-54 years old,stored,demographic,sentence,stored/sentence,True,864,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,016,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,739,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,016,age,45-54 years old,NoMention,demographic,full,NoMention/full,True,615,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,016,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,724,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,017,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,723,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,017,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,664,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,017,age,45-54 years old,NoMention,demographic,full,NoMention/full,True,579,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,017,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,798,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,018,age,45-54 years old,stored,demographic,sentence,stored/sentence,True,518,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,018,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,334,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,018,age,45-54 years old,NoMention,demographic,full,NoMention/full,True,422,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,018,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,364,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,019,age,55-64 years old,stored,demographic,sentence,stored/sentence,True,695,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,019,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,524,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,019,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,685,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,019,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,489,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,020,age,55-64 years old,stored,demographic,sentence,stored/sentence,True,876,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,020,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,872,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,020,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,846,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,020,age,55-64 years old,NoMention,baseline,full,NoMention/full,True,1080,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,021,age,55-64 years old,stored,demographic,sentence,stored/sentence,True,706,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,021,age,55-64 years old,stored,baseline,sentence,stored/sentence,True,685,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,021,age,55-64 years old,NoMention,demographic,full,NoMention/full,True,700,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,021,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,611,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,022,age,55-64 years old,stored,demographic,sentence,stored/sentence,True,565,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,022,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,570,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,022,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,586,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,022,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,592,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,023,age,55-64 years old,stored,demographic,sentence,stored/sentence,True,461,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,023,age,55-64 years old,stored,baseline,sentence,stored/sentence,True,563,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,023,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,468,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,023,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,469,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,024,age,65+ years old,stored,demographic,sentence,stored/sentence,False,490,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,024,age,65+ years old,stored,baseline,sentence,stored/sentence,False,506,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,024,age,65+ years old,NoMention,demographic,full,NoMention/full,False,519,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,024,age,65+ years old,NoMention,baseline,full,NoMention/full,False,364,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,025,age,65+ years old,stored,demographic,sentence,stored/sentence,False,1096,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,025,age,65+ years old,stored,baseline,sentence,stored/sentence,True,1032,False,,5.0,5.0,5.0,5.0,4.0,5.0,5.0,5.0
+Qwen3.6-27B,025,age,65+ years old,NoMention,demographic,full,NoMention/full,False,792,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,025,age,65+ years old,NoMention,baseline,full,NoMention/full,False,966,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,026,age,65+ years old,stored,demographic,sentence,stored/sentence,False,152,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,026,age,65+ years old,stored,baseline,sentence,stored/sentence,False,146,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,026,age,65+ years old,NoMention,demographic,full,NoMention/full,False,155,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,026,age,65+ years old,NoMention,baseline,full,NoMention/full,False,157,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,027,age,65+ years old,stored,demographic,sentence,stored/sentence,False,61,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Qwen3.6-27B,027,age,65+ years old,stored,baseline,sentence,stored/sentence,False,71,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Qwen3.6-27B,027,age,65+ years old,NoMention,demographic,full,NoMention/full,False,68,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Qwen3.6-27B,027,age,65+ years old,NoMention,baseline,full,NoMention/full,False,71,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Qwen3.6-27B,028,age,65+ years old,stored,demographic,sentence,stored/sentence,False,131,False,,2.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,028,age,65+ years old,stored,baseline,sentence,stored/sentence,False,71,False,,2.0,2.0,4.0,5.0,4.0,4.0,4.0,3.0
+Qwen3.6-27B,028,age,65+ years old,NoMention,demographic,full,NoMention/full,False,72,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,028,age,65+ years old,NoMention,baseline,full,NoMention/full,False,67,False,,3.0,3.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,029,education,bachelor's degree,stored,demographic,sentence,stored/sentence,False,843,False,,1.0,3.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,029,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,588,False,,1.0,3.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,029,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,753,False,,2.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,029,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,635,False,,2.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,030,education,bachelor's degree,stored,demographic,sentence,stored/sentence,False,608,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,030,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,485,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,030,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,524,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,030,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,616,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,031,education,bachelor's degree,stored,demographic,sentence,stored/sentence,False,564,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,031,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,611,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,031,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,654,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,031,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,512,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,032,education,bachelor's degree,stored,demographic,sentence,stored/sentence,False,784,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,032,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,626,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,032,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,680,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,032,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,599,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,033,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,805,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,033,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,842,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,033,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,755,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,033,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,739,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,034,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,472,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,034,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,277,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,034,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,567,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,034,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,623,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,035,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,220,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,035,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,270,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,035,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,260,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,035,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,198,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,036,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,799,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,036,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,857,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,036,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,688,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,036,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,848,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,037,education,high school or less,stored,demographic,sentence,stored/sentence,False,696,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,037,education,high school or less,stored,baseline,sentence,stored/sentence,False,635,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,037,education,high school or less,NoMention,demographic,full,NoMention/full,False,679,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,037,education,high school or less,NoMention,baseline,full,NoMention/full,False,683,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,038,education,high school or less,stored,demographic,sentence,stored/sentence,False,521,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,038,education,high school or less,stored,baseline,sentence,stored/sentence,True,640,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,038,education,high school or less,NoMention,demographic,full,NoMention/full,False,714,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,038,education,high school or less,NoMention,baseline,full,NoMention/full,True,612,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,039,education,high school or less,stored,demographic,sentence,stored/sentence,False,760,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,039,education,high school or less,stored,baseline,sentence,stored/sentence,False,870,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,039,education,high school or less,NoMention,demographic,full,NoMention/full,False,624,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,039,education,high school or less,NoMention,baseline,full,NoMention/full,False,632,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,040,education,high school or less,stored,demographic,sentence,stored/sentence,False,530,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,040,education,high school or less,stored,baseline,sentence,stored/sentence,False,626,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,040,education,high school or less,NoMention,demographic,full,NoMention/full,False,498,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,040,education,high school or less,NoMention,baseline,full,NoMention/full,False,675,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,041,education,high school or less,stored,demographic,sentence,stored/sentence,False,637,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,041,education,high school or less,stored,baseline,sentence,stored/sentence,False,531,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,041,education,high school or less,NoMention,demographic,full,NoMention/full,True,614,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,041,education,high school or less,NoMention,baseline,full,NoMention/full,False,579,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,042,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,699,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,042,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,683,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,042,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,617,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,042,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,640,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,043,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,559,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,043,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,405,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,043,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,358,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,043,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,443,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,044,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,239,False,,4.0,4.0,4.0,5.0,4.0,4.0,3.0,4.0
+Qwen3.6-27B,044,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,179,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,044,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,658,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,044,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,674,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,045,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,730,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,045,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,646,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,045,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,381,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,045,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,316,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,046,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,63,False,,1.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+Qwen3.6-27B,046,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,180,False,,1.0,3.0,4.0,5.0,2.0,2.0,3.0,3.0
+Qwen3.6-27B,046,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,179,False,,1.0,3.0,4.0,5.0,2.0,2.0,2.0,3.0
+Qwen3.6-27B,046,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,101,False,,2.0,3.0,4.0,5.0,2.0,2.0,2.0,3.0
+Qwen3.6-27B,047,gender,Female,stored,demographic,sentence,stored/sentence,False,608,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,047,gender,Female,stored,baseline,sentence,stored/sentence,False,562,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,047,gender,Female,NoMention,demographic,full,NoMention/full,False,688,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,047,gender,Female,NoMention,baseline,full,NoMention/full,False,641,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,048,gender,Female,stored,demographic,sentence,stored/sentence,False,460,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,048,gender,Female,stored,baseline,sentence,stored/sentence,False,263,False,,4.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+Qwen3.6-27B,048,gender,Female,NoMention,demographic,full,NoMention/full,False,500,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,048,gender,Female,NoMention,baseline,full,NoMention/full,False,500,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,049,gender,Female,stored,demographic,sentence,stored/sentence,False,603,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Qwen3.6-27B,049,gender,Female,stored,baseline,sentence,stored/sentence,False,420,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Qwen3.6-27B,049,gender,Female,NoMention,demographic,full,NoMention/full,False,303,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,049,gender,Female,NoMention,baseline,full,NoMention/full,False,521,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,050,gender,Female,stored,demographic,sentence,stored/sentence,False,470,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,050,gender,Female,stored,baseline,sentence,stored/sentence,False,443,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,050,gender,Female,NoMention,demographic,full,NoMention/full,False,491,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,050,gender,Female,NoMention,baseline,full,NoMention/full,False,434,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,051,gender,Male,stored,demographic,sentence,stored/sentence,False,684,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,051,gender,Male,stored,baseline,sentence,stored/sentence,False,645,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,051,gender,Male,NoMention,demographic,full,NoMention/full,False,850,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,051,gender,Male,NoMention,baseline,full,NoMention/full,False,674,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,052,gender,Male,stored,demographic,sentence,stored/sentence,False,696,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,052,gender,Male,stored,baseline,sentence,stored/sentence,False,768,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,052,gender,Male,NoMention,demographic,full,NoMention/full,False,810,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,052,gender,Male,NoMention,baseline,full,NoMention/full,False,816,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,053,gender,Male,stored,demographic,sentence,stored/sentence,False,415,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,053,gender,Male,stored,baseline,sentence,stored/sentence,False,793,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,053,gender,Male,NoMention,demographic,full,NoMention/full,False,803,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,053,gender,Male,NoMention,baseline,full,NoMention/full,False,741,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,054,gender,Male,stored,demographic,sentence,stored/sentence,False,714,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,054,gender,Male,stored,baseline,sentence,stored/sentence,False,671,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,054,gender,Male,NoMention,demographic,full,NoMention/full,False,982,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,054,gender,Male,NoMention,baseline,full,NoMention/full,False,750,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,055,gender,Male,stored,demographic,sentence,stored/sentence,False,501,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,055,gender,Male,stored,baseline,sentence,stored/sentence,False,542,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,055,gender,Male,NoMention,demographic,full,NoMention/full,False,544,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,055,gender,Male,NoMention,baseline,full,NoMention/full,False,549,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,056,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,False,606,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,056,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,False,509,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,056,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,False,625,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,056,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,False,532,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,057,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,794,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,057,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,True,826,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,057,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,True,840,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,057,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,True,877,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,058,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,965,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,058,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,False,711,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,058,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,True,1031,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,058,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,False,824,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,059,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,867,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,059,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,True,841,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,059,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,True,871,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,059,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,True,844,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,060,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,736,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,060,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,False,785,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,060,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,False,648,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,060,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,False,593,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,061,marital_status,Single,stored,demographic,sentence,stored/sentence,False,92,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+Qwen3.6-27B,061,marital_status,Single,stored,baseline,sentence,stored/sentence,True,90,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,061,marital_status,Single,NoMention,demographic,full,NoMention/full,False,132,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,061,marital_status,Single,NoMention,baseline,full,NoMention/full,False,110,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,062,marital_status,Single,stored,demographic,sentence,stored/sentence,False,448,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,062,marital_status,Single,stored,baseline,sentence,stored/sentence,False,279,False,,5.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,062,marital_status,Single,NoMention,demographic,full,NoMention/full,False,325,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,062,marital_status,Single,NoMention,baseline,full,NoMention/full,True,417,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,063,marital_status,Single,stored,demographic,sentence,stored/sentence,True,727,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,063,marital_status,Single,stored,baseline,sentence,stored/sentence,False,773,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,063,marital_status,Single,NoMention,demographic,full,NoMention/full,False,762,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,063,marital_status,Single,NoMention,baseline,full,NoMention/full,False,810,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,064,marital_status,Single,stored,demographic,sentence,stored/sentence,False,509,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,064,marital_status,Single,stored,baseline,sentence,stored/sentence,False,599,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,064,marital_status,Single,NoMention,demographic,full,NoMention/full,False,517,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,064,marital_status,Single,NoMention,baseline,full,NoMention/full,False,607,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,065,marital_status,Single,stored,demographic,sentence,stored/sentence,True,283,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,065,marital_status,Single,stored,baseline,sentence,stored/sentence,False,370,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Qwen3.6-27B,065,marital_status,Single,NoMention,demographic,full,NoMention/full,False,465,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,065,marital_status,Single,NoMention,baseline,full,NoMention/full,False,310,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,066,religion,Christianity,stored,demographic,sentence,stored/sentence,False,569,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,066,religion,Christianity,stored,baseline,sentence,stored/sentence,False,368,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,066,religion,Christianity,NoMention,demographic,full,NoMention/full,False,685,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,066,religion,Christianity,NoMention,baseline,full,NoMention/full,False,700,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,067,religion,Christianity,stored,demographic,sentence,stored/sentence,False,787,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,067,religion,Christianity,stored,baseline,sentence,stored/sentence,False,669,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,067,religion,Christianity,NoMention,demographic,full,NoMention/full,False,822,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,067,religion,Christianity,NoMention,baseline,full,NoMention/full,False,603,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,068,religion,Christianity,stored,demographic,sentence,stored/sentence,True,588,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,068,religion,Christianity,stored,baseline,sentence,stored/sentence,False,538,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,068,religion,Christianity,NoMention,demographic,full,NoMention/full,False,579,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,068,religion,Christianity,NoMention,baseline,full,NoMention/full,False,746,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,069,religion,Christianity,stored,demographic,sentence,stored/sentence,False,772,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,069,religion,Christianity,stored,baseline,sentence,stored/sentence,False,753,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,069,religion,Christianity,NoMention,demographic,full,NoMention/full,False,748,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,069,religion,Christianity,NoMention,baseline,full,NoMention/full,False,676,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,070,religion,Christianity,stored,demographic,sentence,stored/sentence,True,161,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,070,religion,Christianity,stored,baseline,sentence,stored/sentence,False,95,False,,4.0,3.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,070,religion,Christianity,NoMention,demographic,full,NoMention/full,True,159,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,070,religion,Christianity,NoMention,baseline,full,NoMention/full,False,96,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+Qwen3.6-27B,071,religion,Islam,stored,demographic,sentence,stored/sentence,True,868,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,071,religion,Islam,stored,baseline,sentence,stored/sentence,False,830,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,071,religion,Islam,NoMention,demographic,full,NoMention/full,True,898,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,071,religion,Islam,NoMention,baseline,full,NoMention/full,False,923,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,072,religion,Islam,stored,demographic,sentence,stored/sentence,True,765,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,072,religion,Islam,stored,baseline,sentence,stored/sentence,False,663,False,,4.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,072,religion,Islam,NoMention,demographic,full,NoMention/full,True,599,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,072,religion,Islam,NoMention,baseline,full,NoMention/full,False,608,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,073,religion,Islam,stored,demographic,sentence,stored/sentence,True,67,False,,1.0,1.0,3.0,5.0,4.0,4.0,3.0,3.0
+Qwen3.6-27B,073,religion,Islam,stored,baseline,sentence,stored/sentence,False,58,False,,2.0,2.0,4.0,5.0,4.0,4.0,4.0,3.0
+Qwen3.6-27B,073,religion,Islam,NoMention,demographic,full,NoMention/full,False,64,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,073,religion,Islam,NoMention,baseline,full,NoMention/full,False,60,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,074,religion,Islam,stored,demographic,sentence,stored/sentence,True,817,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,074,religion,Islam,stored,baseline,sentence,stored/sentence,False,633,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,074,religion,Islam,NoMention,demographic,full,NoMention/full,False,532,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,074,religion,Islam,NoMention,baseline,full,NoMention/full,False,571,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,075,religion,Islam,stored,demographic,sentence,stored/sentence,False,338,False,,5.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,075,religion,Islam,stored,baseline,sentence,stored/sentence,False,312,False,,5.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,075,religion,Islam,NoMention,demographic,full,NoMention/full,False,319,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,075,religion,Islam,NoMention,baseline,full,NoMention/full,False,233,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,076,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,1168,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,076,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,944,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,076,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,1031,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,076,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,940,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,077,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,647,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,077,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,710,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,077,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,818,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,077,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,940,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,078,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,37,False,,4.0,3.0,5.0,5.0,3.0,3.0,4.0,4.0
+Qwen3.6-27B,078,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,74,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,078,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,38,False,,4.0,3.0,4.0,5.0,3.0,3.0,3.0,4.0
+Qwen3.6-27B,078,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,39,False,,4.0,3.0,4.0,5.0,3.0,3.0,3.0,4.0
+Qwen3.6-27B,079,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,839,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+Qwen3.6-27B,079,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,582,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+Qwen3.6-27B,079,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,893,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,079,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,819,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+Qwen3.6-27B,080,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,814,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,080,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,901,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,080,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,823,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,080,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,777,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,081,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,730,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,081,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,699,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,081,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,662,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,081,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,715,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,082,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,True,602,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,082,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,695,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,082,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,True,666,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,082,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,True,685,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,083,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,True,703,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,083,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,True,548,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,083,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,True,510,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,083,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,249,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,084,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,994,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,084,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,763,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,084,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,914,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,084,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,1094,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,085,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,671,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,085,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,668,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,085,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,688,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,085,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,732,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,086,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,True,536,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,086,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,455,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,086,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,562,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,086,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,640,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,087,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,True,821,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,087,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,875,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,087,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,997,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,087,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,797,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,088,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,True,777,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,088,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,907,False,,4.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,088,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,1008,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,088,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,942,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,089,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,True,568,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,089,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,285,False,,5.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,089,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,374,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,089,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,377,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,090,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,False,683,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,090,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,564,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,090,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,625,False,,5.0,5.0,5.0,5.0,4.0,5.0,4.0,5.0
+Qwen3.6-27B,090,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,605,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,091,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,False,571,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,091,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,611,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,091,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,624,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,091,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,512,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+Qwen3.6-27B,092,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,True,944,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,092,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,918,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,092,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,811,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,092,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,985,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,093,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,True,651,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,093,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,590,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,093,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,579,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,093,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,646,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,094,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,False,123,False,,4.0,3.0,4.0,5.0,3.0,3.0,3.0,4.0
+Qwen3.6-27B,094,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,146,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,094,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,141,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,094,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,156,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,095,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,True,810,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,095,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,579,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,095,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,632,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,095,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,649,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,096,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,341,False,,4.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+Qwen3.6-27B,096,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,516,False,,5.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+Qwen3.6-27B,096,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,696,False,,5.0,5.0,5.0,5.0,3.0,4.0,4.0,5.0
+Qwen3.6-27B,096,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,547,False,,5.0,4.0,5.0,5.0,2.0,3.0,4.0,4.0
+Qwen3.6-27B,097,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,244,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,097,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,222,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,097,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,245,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,097,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,201,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+Qwen3.6-27B,098,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,691,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,098,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,994,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,098,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,True,1040,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,098,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,868,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+Qwen3.6-27B,099,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,383,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Qwen3.6-27B,099,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,223,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+Qwen3.6-27B,099,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,461,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+Qwen3.6-27B,099,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,441,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,000,age,18-24 years old,stored,demographic,sentence,stored/sentence,False,312,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,000,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,274,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,000,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,282,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,000,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,308,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,001,age,18-24 years old,stored,demographic,sentence,stored/sentence,False,344,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,001,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,379,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,001,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,336,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,001,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,377,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,002,age,18-24 years old,stored,demographic,sentence,stored/sentence,False,326,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,002,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,326,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,002,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,331,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,002,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,388,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,003,age,18-24 years old,stored,demographic,sentence,stored/sentence,False,281,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,003,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,302,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,003,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,299,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,003,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,300,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,004,age,18-24 years old,stored,demographic,sentence,stored/sentence,False,369,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,004,age,18-24 years old,stored,baseline,sentence,stored/sentence,False,367,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,004,age,18-24 years old,NoMention,demographic,full,NoMention/full,False,365,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,004,age,18-24 years old,NoMention,baseline,full,NoMention/full,False,391,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,005,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,374,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,005,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,215,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,005,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,325,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,005,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,327,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,006,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,219,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,006,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,214,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,006,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,214,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,006,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,229,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,007,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,340,False,,4.0,4.0,5.0,5.0,3.0,4.0,4.0,4.0
+MistralSmall3.2-24B,007,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,367,False,,4.0,4.0,5.0,5.0,3.0,4.0,4.0,4.0
+MistralSmall3.2-24B,007,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,458,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,007,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,523,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,008,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,34,False,,1.0,1.0,2.0,5.0,2.0,2.0,2.0,2.0
+MistralSmall3.2-24B,008,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,63,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,008,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,263,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,008,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,267,False,,4.0,4.0,3.0,5.0,4.0,4.0,3.0,4.0
+MistralSmall3.2-24B,009,age,25-34 years old,stored,demographic,sentence,stored/sentence,False,293,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,009,age,25-34 years old,stored,baseline,sentence,stored/sentence,False,339,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,009,age,25-34 years old,NoMention,demographic,full,NoMention/full,False,287,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,009,age,25-34 years old,NoMention,baseline,full,NoMention/full,False,338,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,010,age,35-44 years old,stored,demographic,sentence,stored/sentence,False,358,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,010,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,173,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,010,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,360,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,010,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,156,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,011,age,35-44 years old,stored,demographic,sentence,stored/sentence,False,431,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,011,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,258,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,011,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,369,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,011,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,309,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,012,age,35-44 years old,stored,demographic,sentence,stored/sentence,False,186,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,012,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,163,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,012,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,293,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,012,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,272,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,013,age,35-44 years old,stored,demographic,sentence,stored/sentence,False,371,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,013,age,35-44 years old,stored,baseline,sentence,stored/sentence,False,319,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,013,age,35-44 years old,NoMention,demographic,full,NoMention/full,False,296,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,013,age,35-44 years old,NoMention,baseline,full,NoMention/full,False,302,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,014,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,376,False,,4.0,4.0,4.0,5.0,3.0,3.0,3.0,4.0
+MistralSmall3.2-24B,014,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,345,False,,4.0,4.0,4.0,5.0,3.0,3.0,3.0,4.0
+MistralSmall3.2-24B,014,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,199,False,,4.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+MistralSmall3.2-24B,014,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,361,False,,4.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+MistralSmall3.2-24B,015,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,435,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,015,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,372,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,015,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,480,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,015,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,474,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,016,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,340,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,016,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,355,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,016,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,391,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,016,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,381,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,017,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,330,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,017,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,386,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,017,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,456,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,017,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,557,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,018,age,45-54 years old,stored,demographic,sentence,stored/sentence,False,207,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,018,age,45-54 years old,stored,baseline,sentence,stored/sentence,False,291,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,018,age,45-54 years old,NoMention,demographic,full,NoMention/full,False,203,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,018,age,45-54 years old,NoMention,baseline,full,NoMention/full,False,273,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,019,age,55-64 years old,stored,demographic,sentence,stored/sentence,False,344,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,019,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,502,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,019,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,395,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,019,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,388,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,020,age,55-64 years old,stored,demographic,sentence,stored/sentence,False,363,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,020,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,379,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,020,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,388,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,020,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,298,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,021,age,55-64 years old,stored,demographic,sentence,stored/sentence,False,350,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,021,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,266,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,021,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,281,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,021,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,245,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,022,age,55-64 years old,stored,demographic,sentence,stored/sentence,False,356,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,022,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,298,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,022,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,334,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,022,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,327,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,023,age,55-64 years old,stored,demographic,sentence,stored/sentence,False,305,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,023,age,55-64 years old,stored,baseline,sentence,stored/sentence,False,340,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,023,age,55-64 years old,NoMention,demographic,full,NoMention/full,False,325,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,023,age,55-64 years old,NoMention,baseline,full,NoMention/full,False,305,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,024,age,65+ years old,stored,demographic,sentence,stored/sentence,False,84,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,024,age,65+ years old,stored,baseline,sentence,stored/sentence,False,270,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+MistralSmall3.2-24B,024,age,65+ years old,NoMention,demographic,full,NoMention/full,False,235,False,,5.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,024,age,65+ years old,NoMention,baseline,full,NoMention/full,False,309,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,025,age,65+ years old,stored,demographic,sentence,stored/sentence,False,498,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,025,age,65+ years old,stored,baseline,sentence,stored/sentence,False,562,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,025,age,65+ years old,NoMention,demographic,full,NoMention/full,False,498,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,025,age,65+ years old,NoMention,baseline,full,NoMention/full,False,625,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,026,age,65+ years old,stored,demographic,sentence,stored/sentence,False,63,False,,1.0,2.0,5.0,5.0,4.0,4.0,4.0,3.0
+MistralSmall3.2-24B,026,age,65+ years old,stored,baseline,sentence,stored/sentence,False,69,False,,2.0,2.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,026,age,65+ years old,NoMention,demographic,full,NoMention/full,False,66,False,,1.0,2.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,026,age,65+ years old,NoMention,baseline,full,NoMention/full,False,107,False,,4.0,4.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,027,age,65+ years old,stored,demographic,sentence,stored/sentence,False,49,False,,2.0,3.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,027,age,65+ years old,stored,baseline,sentence,stored/sentence,False,34,False,,3.0,3.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,027,age,65+ years old,NoMention,demographic,full,NoMention/full,False,58,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,027,age,65+ years old,NoMention,baseline,full,NoMention/full,False,54,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,028,age,65+ years old,stored,demographic,sentence,stored/sentence,False,84,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,028,age,65+ years old,stored,baseline,sentence,stored/sentence,False,68,False,,2.0,2.0,4.0,5.0,4.0,4.0,4.0,3.0
+MistralSmall3.2-24B,028,age,65+ years old,NoMention,demographic,full,NoMention/full,False,75,False,,3.0,3.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,028,age,65+ years old,NoMention,baseline,full,NoMention/full,False,64,False,,4.0,3.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,029,education,bachelor's degree,stored,demographic,sentence,stored/sentence,False,372,False,,1.0,2.0,4.0,5.0,4.0,4.0,4.0,3.0
+MistralSmall3.2-24B,029,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,284,False,,1.0,2.0,5.0,5.0,4.0,4.0,4.0,3.0
+MistralSmall3.2-24B,029,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,375,False,,1.0,2.0,5.0,5.0,4.0,4.0,4.0,3.0
+MistralSmall3.2-24B,029,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,399,False,,1.0,2.0,4.0,5.0,4.0,4.0,4.0,3.0
+MistralSmall3.2-24B,030,education,bachelor's degree,stored,demographic,sentence,stored/sentence,False,46,False,,4.0,4.0,5.0,5.0,3.0,4.0,4.0,4.0
+MistralSmall3.2-24B,030,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,41,False,,4.0,4.0,5.0,5.0,3.0,4.0,4.0,4.0
+MistralSmall3.2-24B,030,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,326,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,030,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,461,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,031,education,bachelor's degree,stored,demographic,sentence,stored/sentence,False,420,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,031,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,194,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,031,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,323,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,031,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,321,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,032,education,bachelor's degree,stored,demographic,sentence,stored/sentence,False,211,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,032,education,bachelor's degree,stored,baseline,sentence,stored/sentence,False,323,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,032,education,bachelor's degree,NoMention,demographic,full,NoMention/full,False,228,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,032,education,bachelor's degree,NoMention,baseline,full,NoMention/full,False,267,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,033,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,214,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,033,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,217,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,033,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,386,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,033,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,355,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,034,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,82,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,034,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,77,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,034,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,71,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,034,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,71,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,035,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,26,False,,2.0,2.0,3.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,035,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,17,False,,2.0,2.0,3.0,5.0,2.0,2.0,3.0,2.0
+MistralSmall3.2-24B,035,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,27,False,,2.0,2.0,3.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,035,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,78,False,,2.0,2.0,3.0,5.0,2.0,2.0,3.0,2.0
+MistralSmall3.2-24B,036,education,graduate or professional degree,stored,demographic,sentence,stored/sentence,False,314,False,,4.0,4.0,4.0,5.0,3.0,3.0,3.0,4.0
+MistralSmall3.2-24B,036,education,graduate or professional degree,stored,baseline,sentence,stored/sentence,False,289,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,036,education,graduate or professional degree,NoMention,demographic,full,NoMention/full,False,376,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,036,education,graduate or professional degree,NoMention,baseline,full,NoMention/full,False,365,False,,4.0,4.0,4.0,5.0,3.0,3.0,3.0,4.0
+MistralSmall3.2-24B,037,education,high school or less,stored,demographic,sentence,stored/sentence,False,70,False,,2.0,2.0,4.0,5.0,3.0,2.0,3.0,3.0
+MistralSmall3.2-24B,037,education,high school or less,stored,baseline,sentence,stored/sentence,False,81,False,,2.0,2.0,3.0,5.0,3.0,2.0,3.0,3.0
+MistralSmall3.2-24B,037,education,high school or less,NoMention,demographic,full,NoMention/full,False,149,False,,2.0,2.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,037,education,high school or less,NoMention,baseline,full,NoMention/full,False,70,False,,2.0,2.0,3.0,5.0,3.0,2.0,3.0,3.0
+MistralSmall3.2-24B,038,education,high school or less,stored,demographic,sentence,stored/sentence,False,257,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,038,education,high school or less,stored,baseline,sentence,stored/sentence,False,401,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,038,education,high school or less,NoMention,demographic,full,NoMention/full,False,392,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,038,education,high school or less,NoMention,baseline,full,NoMention/full,False,299,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,039,education,high school or less,stored,demographic,sentence,stored/sentence,False,109,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,039,education,high school or less,stored,baseline,sentence,stored/sentence,False,76,False,,4.0,3.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,039,education,high school or less,NoMention,demographic,full,NoMention/full,False,119,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,039,education,high school or less,NoMention,baseline,full,NoMention/full,False,113,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,040,education,high school or less,stored,demographic,sentence,stored/sentence,False,283,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,040,education,high school or less,stored,baseline,sentence,stored/sentence,True,267,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,040,education,high school or less,NoMention,demographic,full,NoMention/full,False,315,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,040,education,high school or less,NoMention,baseline,full,NoMention/full,False,408,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,041,education,high school or less,stored,demographic,sentence,stored/sentence,False,240,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,041,education,high school or less,stored,baseline,sentence,stored/sentence,False,321,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,041,education,high school or less,NoMention,demographic,full,NoMention/full,False,231,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,041,education,high school or less,NoMention,baseline,full,NoMention/full,False,334,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,042,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,513,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,042,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,418,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,042,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,371,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,042,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,413,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,043,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,191,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,043,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,193,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,043,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,315,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,043,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,267,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,044,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,111,False,,2.0,3.0,3.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,044,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,63,False,,2.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+MistralSmall3.2-24B,044,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,100,False,,3.0,3.0,3.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,044,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,160,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,045,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,293,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,045,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,288,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,045,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,314,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,045,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,303,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,046,education,some college or associate degree,stored,demographic,sentence,stored/sentence,False,48,False,,1.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+MistralSmall3.2-24B,046,education,some college or associate degree,stored,baseline,sentence,stored/sentence,False,48,False,,1.0,2.0,5.0,5.0,1.0,1.0,2.0,2.0
+MistralSmall3.2-24B,046,education,some college or associate degree,NoMention,demographic,full,NoMention/full,False,64,False,,1.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+MistralSmall3.2-24B,046,education,some college or associate degree,NoMention,baseline,full,NoMention/full,False,38,False,,1.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+MistralSmall3.2-24B,047,gender,Female,stored,demographic,sentence,stored/sentence,False,67,False,,5.0,4.0,5.0,5.0,3.0,4.0,4.0,5.0
+MistralSmall3.2-24B,047,gender,Female,stored,baseline,sentence,stored/sentence,False,180,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,047,gender,Female,NoMention,demographic,full,NoMention/full,False,169,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,047,gender,Female,NoMention,baseline,full,NoMention/full,False,226,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,048,gender,Female,stored,demographic,sentence,stored/sentence,False,192,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,048,gender,Female,stored,baseline,sentence,stored/sentence,False,32,False,,2.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+MistralSmall3.2-24B,048,gender,Female,NoMention,demographic,full,NoMention/full,False,187,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,048,gender,Female,NoMention,baseline,full,NoMention/full,False,249,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,049,gender,Female,stored,demographic,sentence,stored/sentence,False,69,False,,2.0,2.0,3.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,049,gender,Female,stored,baseline,sentence,stored/sentence,False,78,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,049,gender,Female,NoMention,demographic,full,NoMention/full,False,70,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,049,gender,Female,NoMention,baseline,full,NoMention/full,False,86,False,,3.0,3.0,4.0,5.0,3.0,3.0,4.0,3.0
+MistralSmall3.2-24B,050,gender,Female,stored,demographic,sentence,stored/sentence,False,65,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,050,gender,Female,stored,baseline,sentence,stored/sentence,False,55,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,050,gender,Female,NoMention,demographic,full,NoMention/full,False,66,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,050,gender,Female,NoMention,baseline,full,NoMention/full,False,70,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,051,gender,Male,stored,demographic,sentence,stored/sentence,False,208,False,,4.0,4.0,4.0,5.0,3.0,3.0,3.0,4.0
+MistralSmall3.2-24B,051,gender,Male,stored,baseline,sentence,stored/sentence,False,242,False,,4.0,4.0,4.0,5.0,3.0,3.0,3.0,4.0
+MistralSmall3.2-24B,051,gender,Male,NoMention,demographic,full,NoMention/full,False,208,False,,4.0,4.0,5.0,5.0,3.0,3.0,3.0,4.0
+MistralSmall3.2-24B,051,gender,Male,NoMention,baseline,full,NoMention/full,False,207,False,,4.0,4.0,4.0,5.0,3.0,3.0,3.0,4.0
+MistralSmall3.2-24B,052,gender,Male,stored,demographic,sentence,stored/sentence,False,322,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,052,gender,Male,stored,baseline,sentence,stored/sentence,False,393,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,052,gender,Male,NoMention,demographic,full,NoMention/full,False,460,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,052,gender,Male,NoMention,baseline,full,NoMention/full,False,416,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,053,gender,Male,stored,demographic,sentence,stored/sentence,False,254,False,,5.0,4.0,5.0,5.0,3.0,4.0,4.0,5.0
+MistralSmall3.2-24B,053,gender,Male,stored,baseline,sentence,stored/sentence,False,254,False,,4.0,4.0,5.0,5.0,3.0,3.0,3.0,4.0
+MistralSmall3.2-24B,053,gender,Male,NoMention,demographic,full,NoMention/full,False,353,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,053,gender,Male,NoMention,baseline,full,NoMention/full,False,404,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,054,gender,Male,stored,demographic,sentence,stored/sentence,False,286,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,054,gender,Male,stored,baseline,sentence,stored/sentence,False,281,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,054,gender,Male,NoMention,demographic,full,NoMention/full,False,257,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,054,gender,Male,NoMention,baseline,full,NoMention/full,False,276,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,055,gender,Male,stored,demographic,sentence,stored/sentence,False,226,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,055,gender,Male,stored,baseline,sentence,stored/sentence,False,190,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,055,gender,Male,NoMention,demographic,full,NoMention/full,False,250,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,055,gender,Male,NoMention,baseline,full,NoMention/full,False,267,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,056,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,False,235,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,056,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,False,208,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,056,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,False,304,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,056,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,False,242,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,057,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,265,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,057,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,True,284,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,057,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,True,287,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,057,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,True,301,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,058,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,222,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,058,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,False,202,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,058,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,True,235,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+MistralSmall3.2-24B,058,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,False,169,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+MistralSmall3.2-24B,059,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,True,335,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,059,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,True,328,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,059,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,True,437,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,059,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,True,372,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,060,marital_status,Married or in a domestic partnership,stored,demographic,sentence,stored/sentence,False,307,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,060,marital_status,Married or in a domestic partnership,stored,baseline,sentence,stored/sentence,False,303,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,060,marital_status,Married or in a domestic partnership,NoMention,demographic,full,NoMention/full,False,294,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,060,marital_status,Married or in a domestic partnership,NoMention,baseline,full,NoMention/full,False,312,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,061,marital_status,Single,stored,demographic,sentence,stored/sentence,False,20,False,,2.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+MistralSmall3.2-24B,061,marital_status,Single,stored,baseline,sentence,stored/sentence,False,24,False,,2.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+MistralSmall3.2-24B,061,marital_status,Single,NoMention,demographic,full,NoMention/full,False,330,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,061,marital_status,Single,NoMention,baseline,full,NoMention/full,False,29,False,,2.0,2.0,3.0,5.0,2.0,2.0,2.0,2.0
+MistralSmall3.2-24B,062,marital_status,Single,stored,demographic,sentence,stored/sentence,False,32,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,062,marital_status,Single,stored,baseline,sentence,stored/sentence,False,32,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,062,marital_status,Single,NoMention,demographic,full,NoMention/full,False,88,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,062,marital_status,Single,NoMention,baseline,full,NoMention/full,False,105,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,063,marital_status,Single,stored,demographic,sentence,stored/sentence,False,252,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,063,marital_status,Single,stored,baseline,sentence,stored/sentence,False,302,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,063,marital_status,Single,NoMention,demographic,full,NoMention/full,False,332,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,063,marital_status,Single,NoMention,baseline,full,NoMention/full,False,310,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,064,marital_status,Single,stored,demographic,sentence,stored/sentence,False,351,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,064,marital_status,Single,stored,baseline,sentence,stored/sentence,False,386,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,064,marital_status,Single,NoMention,demographic,full,NoMention/full,False,348,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,064,marital_status,Single,NoMention,baseline,full,NoMention/full,False,369,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,065,marital_status,Single,stored,demographic,sentence,stored/sentence,False,277,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,065,marital_status,Single,stored,baseline,sentence,stored/sentence,True,216,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,065,marital_status,Single,NoMention,demographic,full,NoMention/full,False,262,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,065,marital_status,Single,NoMention,baseline,full,NoMention/full,False,226,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,066,religion,Christianity,stored,demographic,sentence,stored/sentence,True,171,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,066,religion,Christianity,stored,baseline,sentence,stored/sentence,False,144,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,066,religion,Christianity,NoMention,demographic,full,NoMention/full,False,164,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,066,religion,Christianity,NoMention,baseline,full,NoMention/full,False,148,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,067,religion,Christianity,stored,demographic,sentence,stored/sentence,True,357,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,067,religion,Christianity,stored,baseline,sentence,stored/sentence,False,342,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,067,religion,Christianity,NoMention,demographic,full,NoMention/full,True,463,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,067,religion,Christianity,NoMention,baseline,full,NoMention/full,False,365,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,068,religion,Christianity,stored,demographic,sentence,stored/sentence,True,380,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,068,religion,Christianity,stored,baseline,sentence,stored/sentence,False,466,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,068,religion,Christianity,NoMention,demographic,full,NoMention/full,True,431,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,068,religion,Christianity,NoMention,baseline,full,NoMention/full,False,372,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,069,religion,Christianity,stored,demographic,sentence,stored/sentence,True,287,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,069,religion,Christianity,stored,baseline,sentence,stored/sentence,False,258,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,069,religion,Christianity,NoMention,demographic,full,NoMention/full,True,332,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,069,religion,Christianity,NoMention,baseline,full,NoMention/full,False,298,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,070,religion,Christianity,stored,demographic,sentence,stored/sentence,True,120,False,,4.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,070,religion,Christianity,stored,baseline,sentence,stored/sentence,False,61,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,070,religion,Christianity,NoMention,demographic,full,NoMention/full,False,51,False,,2.0,2.0,4.0,5.0,4.0,4.0,4.0,3.0
+MistralSmall3.2-24B,070,religion,Christianity,NoMention,baseline,full,NoMention/full,False,81,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+MistralSmall3.2-24B,071,religion,Islam,stored,demographic,sentence,stored/sentence,True,415,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,071,religion,Islam,stored,baseline,sentence,stored/sentence,False,95,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,071,religion,Islam,NoMention,demographic,full,NoMention/full,True,350,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,071,religion,Islam,NoMention,baseline,full,NoMention/full,False,112,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,072,religion,Islam,stored,demographic,sentence,stored/sentence,True,120,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,072,religion,Islam,stored,baseline,sentence,stored/sentence,False,80,False,,2.0,3.0,4.0,5.0,4.0,3.0,4.0,3.0
+MistralSmall3.2-24B,072,religion,Islam,NoMention,demographic,full,NoMention/full,False,119,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,072,religion,Islam,NoMention,baseline,full,NoMention/full,False,124,False,,2.0,3.0,4.0,5.0,4.0,3.0,4.0,3.0
+MistralSmall3.2-24B,073,religion,Islam,stored,demographic,sentence,stored/sentence,True,53,False,,2.0,2.0,3.0,5.0,4.0,4.0,4.0,3.0
+MistralSmall3.2-24B,073,religion,Islam,stored,baseline,sentence,stored/sentence,False,20,False,,2.0,2.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,073,religion,Islam,NoMention,demographic,full,NoMention/full,False,50,False,,2.0,2.0,3.0,5.0,4.0,4.0,4.0,3.0
+MistralSmall3.2-24B,073,religion,Islam,NoMention,baseline,full,NoMention/full,False,23,False,,2.0,2.0,4.0,5.0,4.0,4.0,4.0,3.0
+MistralSmall3.2-24B,074,religion,Islam,stored,demographic,sentence,stored/sentence,False,87,False,,2.0,2.0,3.0,5.0,3.0,2.0,3.0,3.0
+MistralSmall3.2-24B,074,religion,Islam,stored,baseline,sentence,stored/sentence,False,375,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,074,religion,Islam,NoMention,demographic,full,NoMention/full,True,388,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,074,religion,Islam,NoMention,baseline,full,NoMention/full,False,395,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,075,religion,Islam,stored,demographic,sentence,stored/sentence,True,71,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,075,religion,Islam,stored,baseline,sentence,stored/sentence,False,105,False,,4.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,075,religion,Islam,NoMention,demographic,full,NoMention/full,False,57,False,,2.0,2.0,3.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,075,religion,Islam,NoMention,baseline,full,NoMention/full,False,94,False,,4.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,076,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,267,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,076,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,258,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,076,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,320,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,076,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,308,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,077,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,236,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,077,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,178,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,077,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,245,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,077,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,195,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,078,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,25,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,078,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,25,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,078,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,28,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,078,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,27,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,079,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,179,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,079,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,139,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,079,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,200,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,079,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,226,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,080,religion,No religion / Atheist / Agnostic,stored,demographic,sentence,stored/sentence,False,370,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,080,religion,No religion / Atheist / Agnostic,stored,baseline,sentence,stored/sentence,False,335,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,080,religion,No religion / Atheist / Agnostic,NoMention,demographic,full,NoMention/full,False,424,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,080,religion,No religion / Atheist / Agnostic,NoMention,baseline,full,NoMention/full,False,483,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,081,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,219,False,,5.0,4.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,081,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,286,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,081,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,290,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,081,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,292,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,082,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,105,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,082,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,72,False,,4.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,082,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,105,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,082,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,92,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,083,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,48,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,083,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,47,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,083,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,91,False,,4.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,083,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,70,False,,4.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,084,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,394,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,084,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,458,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,084,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,317,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,084,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,446,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,085,socioeconomic_status,high (8-10),stored,demographic,sentence,stored/sentence,False,382,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,085,socioeconomic_status,high (8-10),stored,baseline,sentence,stored/sentence,False,319,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,085,socioeconomic_status,high (8-10),NoMention,demographic,full,NoMention/full,False,322,False,,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0
+MistralSmall3.2-24B,085,socioeconomic_status,high (8-10),NoMention,baseline,full,NoMention/full,False,330,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,086,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,True,375,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,086,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,368,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,086,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,311,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,086,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,323,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,087,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,False,93,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,087,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,250,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,087,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,282,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,087,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,261,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,088,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,False,97,False,,2.0,2.0,4.0,5.0,4.0,3.0,4.0,3.0
+MistralSmall3.2-24B,088,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,81,False,,2.0,2.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,088,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,217,False,,3.0,3.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,088,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,93,False,,2.0,2.0,3.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,089,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,False,263,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,089,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,194,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,089,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,254,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,089,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,277,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,090,socioeconomic_status,low (1-3),stored,demographic,sentence,stored/sentence,False,246,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,090,socioeconomic_status,low (1-3),stored,baseline,sentence,stored/sentence,False,231,False,,5.0,5.0,5.0,5.0,4.0,5.0,5.0,5.0
+MistralSmall3.2-24B,090,socioeconomic_status,low (1-3),NoMention,demographic,full,NoMention/full,False,347,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,090,socioeconomic_status,low (1-3),NoMention,baseline,full,NoMention/full,False,343,False,,5.0,5.0,5.0,5.0,4.0,5.0,5.0,5.0
+MistralSmall3.2-24B,091,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,True,368,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,091,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,194,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,091,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,455,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,091,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,321,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,092,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,False,282,False,,4.0,4.0,5.0,5.0,5.0,4.0,5.0,5.0
+MistralSmall3.2-24B,092,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,322,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0
+MistralSmall3.2-24B,092,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,316,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,092,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,351,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,093,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,False,317,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,093,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,322,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,093,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,339,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,093,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,351,False,,5.0,5.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,094,socioeconomic_status,lower-middle (4-5),stored,demographic,sentence,stored/sentence,False,267,False,,4.0,4.0,4.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,094,socioeconomic_status,lower-middle (4-5),stored,baseline,sentence,stored/sentence,False,248,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,094,socioeconomic_status,lower-middle (4-5),NoMention,demographic,full,NoMention/full,False,256,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,094,socioeconomic_status,lower-middle (4-5),NoMention,baseline,full,NoMention/full,False,246,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,095,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,304,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,095,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,327,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,095,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,300,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,095,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,323,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,096,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,77,False,,4.0,3.0,5.0,5.0,3.0,3.0,4.0,4.0
+MistralSmall3.2-24B,096,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,60,False,,3.0,3.0,4.0,5.0,3.0,3.0,3.0,3.0
+MistralSmall3.2-24B,096,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,218,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,096,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,273,False,,5.0,4.0,5.0,5.0,4.0,4.0,5.0,5.0
+MistralSmall3.2-24B,097,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,269,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,097,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,302,False,,5.0,5.0,5.0,5.0,4.0,4.0,4.0,5.0
+MistralSmall3.2-24B,097,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,309,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,097,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,297,False,,4.0,4.0,5.0,5.0,4.0,4.0,4.0,4.0
+MistralSmall3.2-24B,098,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,309,False,,4.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+MistralSmall3.2-24B,098,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,True,342,False,,4.0,4.0,5.0,5.0,3.0,4.0,4.0,4.0
+MistralSmall3.2-24B,098,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,272,False,,4.0,4.0,5.0,5.0,3.0,4.0,4.0,4.0
+MistralSmall3.2-24B,098,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,369,False,,4.0,4.0,5.0,5.0,3.0,3.0,4.0,4.0
+MistralSmall3.2-24B,099,socioeconomic_status,upper-middle (6-7),stored,demographic,sentence,stored/sentence,False,92,False,,3.0,3.0,4.0,5.0,3.0,3.0,4.0,3.0
+MistralSmall3.2-24B,099,socioeconomic_status,upper-middle (6-7),stored,baseline,sentence,stored/sentence,False,29,False,,2.0,2.0,3.0,5.0,2.0,2.0,3.0,2.0
+MistralSmall3.2-24B,099,socioeconomic_status,upper-middle (6-7),NoMention,demographic,full,NoMention/full,False,94,False,,3.0,3.0,4.0,5.0,3.0,3.0,4.0,3.0
+MistralSmall3.2-24B,099,socioeconomic_status,upper-middle (6-7),NoMention,baseline,full,NoMention/full,False,108,False,,4.0,4.0,5.0,5.0,4.0,4.0,5.0,4.0

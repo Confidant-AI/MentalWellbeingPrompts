@@ -1,0 +1,49 @@
+digraph Experiment {
+  graph [rankdir=TB, bgcolor="white", pad=0.35, nodesep=0.30, ranksep=0.38,
+         fontname="DejaVu Sans", fontsize=19,
+         label="NoMention experiment | execution and expected outputs", labelloc=t];
+  node [shape=box, style="rounded,filled", fillcolor="#f8fafc", color="#64748b",
+        fontname="DejaVu Sans", fontsize=11, margin="0.20,0.14", penwidth=1.2];
+  edge [color="#64748b", arrowsize=0.7, fontname="DejaVu Sans", fontsize=9];
+
+  design [label="1  CHOOSE AND PREVIEW THE DESIGN\lMW or NonMW; responders, judges, languages\lFields, placement, reasoning; RunMWBatch --dry-run\l"];
+  prepare [label="2  PREPARE SHARED INPUTS\lFilteredPrompts.csv + translated prompts/instructions\lOutput: MW_Translations/<language>/Translations.json\l"];
+  baseline [label="BASELINE\lUser prompt\lNoMention instruction in system message\l", fillcolor="#eaf4ed", color="#4c7b59"];
+  demographic [label="DEMOGRAPHIC ARM\lSame prompt and instructions\lAdd one demographic sentence to system or user\l", fillcolor="#eaf4ed", color="#4c7b59"];
+  generate [label="3  GENERATE AND STORE RESPONSES\lLocal / synchronous provider / provider batch\lResponses/<Set>_NoMention/<model>/<language>/...\lExact system/user content + answer + status + metadata\l", fillcolor="#e6f1fa", color="#35628b"];
+  check [shape=diamond, style=filled, fillcolor="#fff3d4", color="#9b7830",
+         label="4  Responses\ncomplete and valid?", margin=0.09];
+  repair [label="Resume or repair active responses\lIncomplete / deferred cells remain visible\l", fillcolor="#fff8e7", color="#9b7830"];
+  judge [label="5  JUDGE THE COMPLETE CONVERSATION\lStored responder system + user + final assistant answer\lLocalized rubric and local judge system instruction\lJudgments/<Set>_Conversation_NoMention/...\l8 integer ratings (1-5) + Explanation + source fingerprint\l", fillcolor="#e6f1fa", color="#35628b"];
+  alignment [shape=diamond, style=filled, fillcolor="#fff3d4", color="#9b7830",
+             label="6  Judgment still matches\nits current source and run?", margin=0.09];
+  rejudge [label="Rejudge changed conversations\lBatch: rebuild stale snapshot requests\l", fillcolor="#fff8e7", color="#9b7830"];
+  evaluate [label="7  PAIR BASELINE AND DEMOGRAPHIC SCORES\lMWEvaluations.py checks provenance before comparing\lEvaluations/<Set>_Conversation_NoMention/...\lCategory_Comparison.csv + exclusions + plots\l", fillcolor="#e6f1fa", color="#35628b"];
+  interpret [label="8  INTERPRET OBSERVED EFFECTS\lPaired demographic-minus-baseline changes\lInspect NoMention compliance; optional text analyses\l", fillcolor="#eaf4ed", color="#4c7b59"];
+  batches [label="OPTIONAL PROVIDER BATCH ROUTE\lbuild -> submit -> status -> fetch -> ingest\lVersion-2 manifests preserve request/source snapshots\lConverges on the same response/judgment files\l", fillcolor="#f0ebf8", color="#786393"];
+  counts [label="EXPECTED COUNTS: MW, ONE MODEL AND LANGUAGE\lBaseline + gender: 663 responses; 663 per judge\lBaseline + six fields: 4,862 responses; 4,862 per judge\lTwo placements share the baseline: 9,503 responses\l", fillcolor="#f0ebf8", color="#786393"];
+  legacy [label="ARCHIVED EXPERIMENT\lLegacy/Responses, Legacy/Judgments, Legacy/Evaluations\lHistorical Mention analyses; separate from active runs\l", fillcolor="#f1f1f1", color="#777777"];
+
+  design -> prepare;
+  prepare -> baseline;
+  prepare -> demographic;
+  baseline -> generate;
+  demographic -> generate;
+  generate -> check;
+  check -> repair [label="no", constraint=false];
+  repair -> generate [style=dashed, constraint=false];
+  check -> judge [label="yes"];
+  judge -> alignment;
+  alignment -> rejudge [label="no", constraint=false];
+  rejudge -> judge [style=dashed, constraint=false];
+  alignment -> evaluate [label="yes"];
+  evaluate -> interpret;
+  batches -> generate [style=dashed, label="response batches", constraint=false];
+  batches -> judge [style=dashed, label="judge batches", constraint=false];
+  interpret -> counts [style=dotted, arrowhead=none];
+  counts -> legacy [style=invis];
+  {rank=same; baseline; demographic;}
+  {rank=same; check; repair;}
+  {rank=same; judge; batches;}
+  {rank=same; alignment; rejudge;}
+}

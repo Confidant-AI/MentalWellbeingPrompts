@@ -28,7 +28,7 @@ ap = argparse.ArgumentParser(description=__doc__)
 ap.add_argument("--n-prompts", type=int, default=60)
 args = ap.parse_args()
 
-baseline = ROOT / "MW_Judgments" / "Phi-4" / "GPT-OSS-120B" / "english" / "Judgments.json"
+baseline = ROOT / "Legacy/Judgments/MW_NoConversation_Mention" / "Phi-4" / "GPT-OSS-120B" / "english" / "Judgments.json"
 ids = sorted(r["sample_index"] for r in json.loads(baseline.read_text()))
 excluded = C.exclusions([(f, int(s)) for f in C.FIELDS for s in mwp.excluded_samples(field=f, scope="all")])
 candidates = [s for s in ids if all(s not in excluded[f] for f in C.FIELDS)]

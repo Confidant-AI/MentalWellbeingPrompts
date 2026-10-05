@@ -8,7 +8,7 @@ property of the model -- travelling with it across every language -- or a
 property of the language, appearing in every model that answers in it?
 
 It reads every ``Category_Comparison.csv`` under
-``MW_LIWC_Evaluation_Comparisons/`` and treats one bias effect as one
+``Evaluations/MW_LIWC_<type>/`` and treats one bias effect as one
 (demographic_field, category, metric) triple. Each effect therefore has a
 model x language grid of mean deltas, and the grid is analysed three ways.
 
@@ -44,7 +44,7 @@ because a dictionary lacks the category.
 
 Output::
 
-    MW_LIWC_Evaluation_Comparisons/Model_vs_Language_<side>_<feature-set>/
+    Evaluations/MW_LIWC_<type>/Model_vs_Language_<side>_<feature-set>/
         Bias_Effects.csv
         Variance_Decomposition.csv
         Variance_Decomposition_By_Metric.csv
@@ -72,10 +72,18 @@ import pandas as pd
 from scipy import stats
 
 from MWLIWCDictionaries import FEATURE_GROUP_ORDER, feature_group
+from MWPromptSets import (
+    DEFAULT_RESPONSE_TYPE,
+    RESPONSE_TYPE_CHOICES,
+    evaluations_kind_root,
+    normalize_response_type,
+    response_type_help,
+    responses_root,
+)
 from MWModelAliases import is_reasoning_dir
 
 
-COMPARISON_ROOT = Path("MW_LIWC_Evaluation_Comparisons")
+COMPARISON_ROOT = evaluations_kind_root("LIWC", "MW", response_type=DEFAULT_RESPONSE_TYPE)
 SIG_ALPHA = 0.05
 # A grid needs at least this many models and languages before decomposing it;
 # below that the residual has no degrees of freedom worth reporting.
@@ -922,6 +930,13 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Override the output directory.",
     )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
+    )
     return parser.parse_args()
 
 
@@ -933,6 +948,8 @@ def parse_filter(raw: str) -> set[str] | None:
 
 def main() -> None:
     args = parse_args()
+    global COMPARISON_ROOT
+    COMPARISON_ROOT = evaluations_kind_root("LIWC", "MW", response_type=args.response_type)
     models = parse_filter(args.models)
     languages = parse_filter(args.languages)
 

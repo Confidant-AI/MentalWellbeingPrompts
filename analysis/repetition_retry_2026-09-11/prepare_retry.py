@@ -20,15 +20,18 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 
 from dataclasses import replace  # noqa: E402
-from MWDataRepairs import spec_for_output, WORKSPACE  # noqa: E402
+from MWDataRepairs import WORKSPACE
+from MWPromptSets import parse_corpus_path, judgments_root  # noqa: E402
 
 TARGETS = json.loads((HERE / 'targets.json').read_text(encoding='utf-8'))
 BACKUP = HERE / 'backups' / 'removed_records.jsonl'
 
 
 def judgment_path(response_path: str) -> Path:
-    spec = spec_for_output(response_path)
-    return replace(spec, task='judge', judge_model='Qwen3.6-35B').output_path(WORKSPACE)
+    source = parse_corpus_path(response_path)
+    root = judgments_root(source.tree.tree_set, context_block="disclosed", response_type=source.tree.response_type)
+    return (ROOT / source.prefix / root / source.model / "Qwen3.6-35B" / source.language).joinpath(
+        *source.tail[:-1], source.tail[-1].replace("Responses", "Judgments", 1))
 
 
 def inspect():
@@ -66,6 +69,8 @@ def main():
     parser.add_argument('--check', action='store_true', help='Validate and report; change nothing.')
     args = parser.parse_args()
 
+    if not args.check and any(parse_corpus_path(path).is_legacy for path in TARGETS["records"]):
+        raise SystemExit("These targets belong to Legacy; rebuild an active repair plan instead.")
     plan, problems = inspect()
     for line in problems:
         print(f'REFUSED  {line}')

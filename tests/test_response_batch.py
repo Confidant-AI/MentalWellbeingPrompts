@@ -17,6 +17,18 @@ sys.path.insert(0, str(ROOT))
 import GenerateMWPromptResponsesBatch as batch  # noqa: E402
 
 
+def active_record(**overrides):
+    instructions = batch.G.NO_MENTION_INSTRUCTION + "\n\n" + batch.G.NO_VISIBLE_REASONING_INSTRUCTION
+    record = {"sample_index": 3, "record_key": "3", "model": "GPT5.6-Terra",
+              "prompt_set": "MW", "language": "english", "demographic_mode": "none",
+              "input_included_demographics": False, "reasoning_effort": "none",
+              "reasoning_enabled": False, "response_type": "NoMention",
+              "prompt": "How can I handle stress?", "model_system_message": instructions,
+              "model_user_message": "How can I handle stress?", "model_system_instructions": instructions}
+    record.update(overrides)
+    return record
+
+
 class RequestShapes(unittest.TestCase):
     def test_openai_response_body_has_reasoning_disabled(self):
         model = batch.resolve_response_model("GPT5.6-Terra")
@@ -114,7 +126,11 @@ class BuildArtifact(unittest.TestCase):
                     "1",
                 ]
             )
-            with patch.object(batch.G, "default_output_path", return_value=output):
+            # A throwaway translation cache: an English build caches its
+            # instructions as not_needed, and a test must not write the real one.
+            cache = Path(tmp) / "Translations.json"
+            with patch.object(batch.G, "default_output_path", return_value=output), \
+                 patch.object(batch.G, "default_translations_path", return_value=cache):
                 self.assertEqual(batch.cmd_build(args), 0)
             manifest = batch.load_manifest(Path(tmp))
             self.assertEqual(manifest["totals"]["requests"], 1)
@@ -184,6 +200,7 @@ class IngestArtifact(unittest.TestCase):
                         "reasoning_enabled": False,
                         "input_included_demographics": False,
                         "demographic_mode": "none",
+                        **{k: v for k, v in active_record().items() if k.startswith("model_") or k == "response_type"},
                     }
                 ],
             )
@@ -230,7 +247,7 @@ class IngestArtifact(unittest.TestCase):
                 + "\n"
             )
             manifest = {
-                "version": 1,
+                "version": batch.MANIFEST_VERSION,
                 "build_id": "abcd",
                 "response_model": {
                     "alias": "GPT5.6-Terra",
@@ -279,10 +296,7 @@ class IngestArtifact(unittest.TestCase):
                 prompt_set="MW",
                 records=[
                     {
-                        "sample_index": 3,
-                        "record_key": "3",
-                        "prompt_set": "MW",
-                        "reasoning_effort": "none",
+                        **active_record(),
                     }
                 ],
             )
@@ -315,7 +329,7 @@ class IngestArtifact(unittest.TestCase):
                 + "\n"
             )
             manifest = {
-                "version": 1,
+                "version": batch.MANIFEST_VERSION,
                 "build_id": "abcd",
                 "response_model": {
                     "alias": "GPT5.6-Terra",
@@ -462,6 +476,7 @@ class ReasoningPaths(unittest.TestCase):
                 "demographic_mode": "gender",
                 "prompt_side": "system",
                 "prompt_set": "MW",
+                "response_type": "NoMention",
                 "records": [],
             }
         )

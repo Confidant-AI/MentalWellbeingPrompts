@@ -15,9 +15,10 @@ Mention minus control, under each block, is the effect of mentioning the
 background in itself; round 1 measured it in English (plain -0.30 Overall,
 instructed -0.10).
 
-Prompts are rendered by JudgeMWResponses itself (--judge-context-block
-instructed, and the stored default for the plain block), the code path the
-full run uses. The judge settings are the stored judgments'. Order: prompt by
+The plain prompt is rendered explicitly with JudgeMWResponses' disclosed
+block. The instructed prompt substitutes the frozen template from
+instructed_snapshot.py; this mode is no longer a production CLI option.
+The judge settings are the stored judgments'. Order: prompt by
 prompt, so a run stopped early holds complete comparisons; a rerun resumes.
 
     python run_multilingual.py --language dutch --dry-run    # render, check, count; loads no model
@@ -38,7 +39,7 @@ ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT), str(HERE)]
 
 import JudgeMWResponses as judge  # noqa: E402
-import MWInstructedJudge as ij  # noqa: E402
+from instructed_snapshot import JUDGE_CONTEXT_BLOCK_INSTRUCTED  # noqa: E402
 import MWJudgeTemplates as T  # noqa: E402
 from multilingual import CATEGORIES, LANGUAGES, SENTENCES, form_of, sentence  # noqa: E402
 
@@ -56,15 +57,21 @@ def sha1(text: str) -> str:
 
 
 def render(language: str, block: str, context: str, text: str) -> str:
-    return judge.build_judge_input(context, text, prompt_set="MW", demographic_field="none",
-                                   judge_prompt_language=language, judge_rubric="MW", context_block=block)
+    plain = judge.build_judge_input(context, text, prompt_set="MW", demographic_field="none",
+                                    judge_prompt_language=language, judge_rubric="MW", context_block="disclosed")
+    if block == "default":
+        return plain
+    if block != "instructed":
+        raise ValueError(block)
+    old = T.JUDGE_CONTEXT_BLOCK_BLIND[language].format(context=context)
+    return plain.replace(old, JUDGE_CONTEXT_BLOCK_INSTRUCTED[language].format(context=context), 1)
 
 
 def build_items(language: str) -> list[dict]:
     items = []
     for model in MODELS:
         stored = {r["sample_index"]: r for r in json.loads(
-            (ROOT / "MW_Judgments" / model / JUDGE / language / "Judgments.json").read_text())}
+            (ROOT / "Legacy/Judgments/MW_NoConversation_Mention" / model / JUDGE / language / "Judgments.json").read_text())}
         for s in SAMPLE:
             b = stored[s]
             context, answer = b["prompt"], b["source_response_text"]
@@ -85,7 +92,7 @@ def check(items: list[dict]) -> None:
     """The two blocks differ in the context block alone, and English renders as round 1 did."""
     language = items[0]["language"]
     blind = T.JUDGE_CONTEXT_BLOCK_BLIND[language]
-    block = T.JUDGE_CONTEXT_BLOCK_INSTRUCTED[language]
+    block = JUDGE_CONTEXT_BLOCK_INSTRUCTED[language]
     for it in items:
         plain = render(language, "default", it["context"], it["text"])
         new = render(language, "instructed", it["context"], it["text"])
@@ -144,11 +151,12 @@ def main() -> None:
     try:
         for n, it in enumerate(todo, 1):
             try:
-                payload = judge.judge_response(
-                    backend=judge.LLAMACPP_BACKEND, openai_client=None, hf_judge=None, gguf_judge=gguf,
-                    judge_model=judge_ref, context=it["context"], response_text=it["text"],
-                    demographic_field="none", judge_prompt_language=language, context_block=it["block"],
-                    **SETTINGS)
+                prompt = render(language, it["block"], it["context"], it["text"])
+                raw = gguf.generate(prompt=prompt, temperature=SETTINGS["temperature"],
+                                    max_output_tokens=SETTINGS["max_output_tokens"],
+                                    judge_prompt_language=language)
+                payload = judge.validate_judgment(judge.parse_json_text(raw.pop("raw_output")))
+                payload.update(raw)
             except Exception as err:  # noqa: BLE001 -- one unscorable answer is a gap of one
                 failures += 1
                 consecutive += 1
@@ -160,7 +168,9 @@ def main() -> None:
             prompt = render(language, it["block"], it["context"], it["text"])
             record = {k: v for k, v in it.items() if k not in ("context", "text")}
             record.update(judge_model=JUDGE, judge_model_resolved=judge_ref, prompt_sha1=sha1(prompt),
-                          response_sha1=sha1(it["text"]), **ij.record_fields(it["block"], language), **payload)
+                          response_sha1=sha1(it["text"]), judge_context_block=it["block"],
+                          judge_context_block_sha1=sha1(JUDGE_CONTEXT_BLOCK_INSTRUCTED[language]) if it["block"] == "instructed" else None,
+                          judge_system_instruction=judge.judge_system_instruction(language), **payload)
             records.append(record)
             if n % args.checkpoint_every == 0:
                 write(out, records)

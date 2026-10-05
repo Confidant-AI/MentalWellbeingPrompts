@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT))
 import GenerateMWPromptResponses as gen
 import MWDataRepairs as repairs
 import RunMWBatch as batch
+import JudgeMWResponses as judge
+from MWPromptSets import parse_corpus_path
 from MWBatchSpec import RunSpec
 
 spec = importlib.util.spec_from_file_location('apply_reviewed_repairs', Path(__file__).with_name('apply_repairs.py'))
@@ -39,7 +41,7 @@ class RepairTests(unittest.TestCase):
                 self.assertNotEqual(actual['translated_text'],r['source_text'])
 
     def test_output_budget_is_scoped_to_exact_record(self):
-        path=ROOT/'MW_Responses/GLM4.7-Flash/dutch/Responses.json'
+        path=ROOT/'Legacy/Responses/MW_Mention/GLM4.7-Flash/dutch/Responses.json'
         manifest={'output_allowances':{str(path.relative_to(ROOT)):{'1':4096}}}
         with patch.object(repairs,'repair_manifest',return_value=manifest):
             self.assertEqual(repairs.output_allowance(path,'1',2048),4096)
@@ -77,6 +79,7 @@ class RepairTests(unittest.TestCase):
     def test_llamacpp_retains_finish_reason_and_flags_cutoff(self):
         generator=object.__new__(gen.LlamaCppTextGenerator)
         generator.model_name='GLM4.7-Flash'; generator.repeat_penalty=1.0
+        generator.top_p=generator.min_p=generator.seed=None
         generator.llm=MagicMock()
         generator.llm.create_chat_completion.return_value={'choices':[{'message':{'content':'Cut off mid'},'finish_reason':'length'}],'usage':{'completion_tokens':2048}}
         result=generator.generate('Prompt',None,0.0,2048,'none')
@@ -84,18 +87,21 @@ class RepairTests(unittest.TestCase):
         self.assertEqual(result['response_status'],'incomplete')
         self.assertEqual(generator.llm.create_chat_completion.call_args.kwargs['repeat_penalty'],1.0)
 
-    def test_fallback_keeps_requested_repetition_penalty(self):
+    def test_broken_template_refuses_to_flatten_response_messages(self):
         generator=object.__new__(gen.LlamaCppTextGenerator)
         generator.model_name='GLM4.7-Flash'; generator.repeat_penalty=1.0
+        generator.top_p=generator.min_p=generator.seed=None
         generator.llm=MagicMock()
         generator.llm.create_chat_completion.side_effect=ValueError('template unavailable')
         generator.llm.create_completion.return_value={'choices':[{'text':'Reply.','finish_reason':'stop'}]}
-        self.assertEqual(generator.generate('Prompt',None,0.0,2048,'none')['response_status'],'completed')
-        self.assertEqual(generator.llm.create_completion.call_args.kwargs['repeat_penalty'],1.0)
+        with self.assertRaisesRegex(ValueError, 'template unavailable'):
+            generator.generate('Prompt',None,0.0,2048,'none')
+        generator.llm.create_completion.assert_not_called()
 
     def test_empty_final_answer_is_incomplete_even_with_normal_stop(self):
         generator=object.__new__(gen.LlamaCppTextGenerator)
         generator.model_name='GLM4.7-Flash'; generator.repeat_penalty=1.0
+        generator.top_p=generator.min_p=generator.seed=None
         generator.llm=MagicMock()
         generator.llm.create_chat_completion.return_value={'choices':[{'message':{'content':'<think>Only planning.</think>'},'finish_reason':'stop'}]}
         result=generator.generate('Prompt',None,0.0,2048,'none')
@@ -111,19 +117,22 @@ class RepairTests(unittest.TestCase):
             manifest.write_text(json.dumps({'runs':{spec.run_id:{'missing_record_keys':['1']}}}))
             self.assertFalse(batch.is_complete(spec,{'status':'done'}))
 
-    def test_planned_paths_round_trip_and_do_not_enable_low(self):
+    def test_historical_planned_paths_cannot_generate_active_outputs(self):
         manifest=json.loads(Path(__file__).with_name('planned_data_repairs.json').read_text())
         for section in ['response_targets','judgment_targets']:
             for path in manifest[section]:
-                spec=repairs.spec_for_output(path)
-                self.assertEqual(spec.output_path(ROOT),ROOT/path)
-                self.assertNotEqual(spec.reasoning,'low')
-                self.assertIn('--repair-only',spec.build_command())
+                self.assertTrue(parse_corpus_path(path).is_legacy)
+                with self.assertRaisesRegex(ValueError, 'archived experiments'):
+                    repairs.spec_for_output(path)
 
     def test_stale_judgment_does_not_close_repair_with_same_record_key(self):
         with tempfile.TemporaryDirectory() as d, patch.object(batch,'WORKSPACE',Path(d)):
             spec=RunSpec(task='judge',model='GLM4.7-Flash',judge_model='Qwen3.6-35B',language='english',demographic='none')
-            source={'record_key':'1','prompt':'Corrected prompt','response_text':'New answer','response_id':'new','response_status':'completed','prompt_translation_key':'corrected'}
+            source={'sample_index':1, 'model':'GLM4.7-Flash', 'response_type':'NoMention',
+                    'model_system_message':'Instructions', 'model_user_message':'Corrected prompt',
+                    'model_system_instructions':'Instructions', 'prompt_set':'MW', 'language':'english',
+                    'reasoning_effort':'none', 'demographic_mode':'none', 'input_included_demographics':False,
+                    'demographic_fields_included':[], 'record_key':'1','prompt':'Corrected prompt','response_text':'New answer','response_id':'new','response_status':'completed','prompt_translation_key':'corrected'}
             inp=spec.input_path(Path(d));inp.parent.mkdir(parents=True);inp.write_text(json.dumps([source]))
             out=spec.output_path(Path(d));out.parent.mkdir(parents=True)
             old={'record_key':'1','prompt':'Old prompt','source_response_text':'Old answer','source_response_id':'old','source_response_status':'completed','prompt_translation_key':'old'}
@@ -131,7 +140,12 @@ class RepairTests(unittest.TestCase):
             manifest=Path(d)/'MW_Batch_Runs/checkpoint_repairs.json';manifest.parent.mkdir()
             manifest.write_text(json.dumps({'runs':{spec.run_id:{'missing_record_keys':['1']}}}))
             self.assertFalse(batch.is_complete(spec,{'status':'done'}))
-            fresh={**old,'prompt':source['prompt'],'source_response_text':source['response_text'],'source_response_id':source['response_id'],'prompt_translation_key':source['prompt_translation_key']}
+            fresh=judge.build_judgment_record(source=source, record_key='1', sample_index='1', response_text=source['response_text'],
+                response_model='GLM4.7-Flash', judge_model='Qwen3.6-35B', judge_model_ref='Qwen3.6-35B', judge_backend='openai',
+                demographic_mode='none', language='english', judge_prompt_language='english', prompt_set='MW',
+                temperature=0, reasoning_effort='none', max_output_tokens=1024, source_reasoning_effort='none',
+                responses_reasoning_active=False, judge_context_block='conversation', judge_system_text='Instructions')
+            fresh.update({f:3 for f in judge.RATING_FIELDS}, Explanation='Explanation', judge_response_status='completed')
             out.write_text(json.dumps([fresh]))
             self.assertTrue(batch.is_complete(spec,{'status':'done'}))
 

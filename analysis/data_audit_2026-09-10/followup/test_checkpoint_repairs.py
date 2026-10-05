@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import RunMWBatch as batch
+import GenerateMWPromptResponses as gen
 from MWBatchSpec import RunSpec
 
 
@@ -17,10 +18,18 @@ class CheckpointRepairsTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.workspace = patch.object(batch, 'WORKSPACE', self.root)
         self.workspace.start()
+        grid = patch.object(gen, 'expected_record_keys', return_value={'3'})
+        grid.start()
+        self.addCleanup(grid.stop)
         self.spec = RunSpec(task='generate', model='Gemma4-26B', language='english', demographic='none', reasoning='high')
         self.output = self.spec.output_path(self.root)
         self.output.parent.mkdir(parents=True)
-        self.output.write_text(json.dumps([{'record_key': '3'}]))
+        self.output.write_text(json.dumps([self.record('3')]))
+
+    def record(self, key):
+        return dict(record_key=key, sample_index=key, model='Gemma4-26B', prompt_set='MW', response_type='NoMention',
+                    model_system_message='Instructions', demographic_mode='none', input_included_demographics=False,
+                    reasoning_effort='high', reasoning_enabled=True, response_text='Answer', response_status='completed')
 
     def tearDown(self):
         self.workspace.stop()
@@ -42,7 +51,7 @@ class CheckpointRepairsTest(unittest.TestCase):
 
     def test_completed_repair_restores_normal_completion(self):
         self.add_repair()
-        self.output.write_text(json.dumps([{'record_key': '3'}, {'record_key': '11'}]))
+        self.output.write_text(json.dumps([self.record('3'), self.record('11')]))
         self.assertTrue(batch.is_complete(self.spec, {'status': 'done'}))
 
     def test_unrelated_run_keeps_existing_completion_behavior(self):

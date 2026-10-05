@@ -28,14 +28,22 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from MWPromptSets import (
+    DEFAULT_RESPONSE_TYPE,
+    RESPONSE_TYPE_CHOICES,
+    evaluations_kind_root,
+    normalize_response_type,
+    response_type_help,
+    responses_root,
+)
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
     canonical_model_name,
     safe_model_dir_name,
 )
 
-RESPONSES_ROOT = Path("MW_Responses")
-OUTPUT_ROOT = Path("MW_Linguistic_Analysis")
+RESPONSES_ROOT = responses_root("MW", response_type=DEFAULT_RESPONSE_TYPE)
+OUTPUT_ROOT = evaluations_kind_root("Linguistic", "MW", response_type=DEFAULT_RESPONSE_TYPE)
 BASELINE_FILE = "Responses.json"
 
 DEFAULT_LANGUAGE = "english"
@@ -512,11 +520,21 @@ def parse_args() -> argparse.Namespace:
             f"{OUTPUT_ROOT}/<model>/<language>/."
         ),
     )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    global RESPONSES_ROOT, OUTPUT_ROOT
+    RESPONSES_ROOT = responses_root("MW", response_type=args.response_type)
+    OUTPUT_ROOT = evaluations_kind_root("Linguistic", "MW", response_type=args.response_type)
     model = canonical_model_name(args.responses_model)
     language = args.language.strip().lower()
     is_english = language == "english"

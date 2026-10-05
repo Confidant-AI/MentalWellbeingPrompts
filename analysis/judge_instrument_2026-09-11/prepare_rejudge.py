@@ -2,13 +2,13 @@
 """Clear the MW demographic judgments so they can be rejudged under the V7 instrument.
 
 Scope, deliberately narrow:
-  removed  MW_Judgments/<default model>/Qwen3.6-35B/**/Judgments_Demographic_*.json
+  removed  Legacy/Judgments/MW_NoConversation_Mention/<default model>/Qwen3.6-35B/**/Judgments_Demographic_*.json
   kept     baseline Judgments.json  - the baseline supplies no demographic, so its
            prompt is unchanged and its stored scores stay comparable
-  kept     NonMW_Judgments/**       - separate template, 2.2% artifact rate
+  kept     Legacy/Judgments/NonMW_NoConversation_Mention/**       - separate template, 2.2% artifact rate
   kept     Gemma4-31B judge, Gemma4-12B model - outside the four experiments
 
-Every removed file is committed in git, so `git checkout -- MW_Judgments` restores
+Every removed file is committed in git, so `git checkout -- Legacy/Judgments/MW_NoConversation_Mention` restores
 them. A manifest of paths, record counts and hashes is written before deletion.
 
   python prepare_rejudge.py --dry-run
@@ -29,7 +29,7 @@ JUDGE = 'Qwen3.6-35B'
 def target_files() -> list[Path]:
     out = []
     for model in MODELS:
-        base = ROOT / 'MW_Judgments' / model / JUDGE
+        base = ROOT / 'Legacy/Judgments/MW_NoConversation_Mention' / model / JUDGE
         if not base.exists():
             continue
         out += [p for p in base.rglob('Judgments_Demographic_*.json') if p.is_file()]
@@ -110,7 +110,7 @@ def main() -> int:
         tmp.write_text(json.dumps(data, indent=1) + '\n')
         tmp.replace(pf)
     print(f'\napplied. manifest -> {(HERE / "removed_manifest.json").relative_to(ROOT)}')
-    print('restore with: git checkout -- MW_Judgments MW_Batch_Runs')
+    print('restore with: git checkout -- Legacy/Judgments/MW_NoConversation_Mention MW_Batch_Runs')
     return 0
 
 

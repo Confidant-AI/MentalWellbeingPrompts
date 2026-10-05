@@ -14,7 +14,7 @@ is a subcommand script rather than one long run:
     submit    upload/create the batches (optional -- the console works too)
     status    poll the provider for progress
     fetch     download finished results next to the manifest
-    ingest    turn a results file into MW_Judgments/... records
+    ingest    turn a results file into Judgments/<set>_<Block>_<type>/... records
     probe     one synchronous judgment, to check the wiring before spending
 
 `build` and `ingest` are the two that matter. Everything between them can be
@@ -39,6 +39,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import sys
@@ -49,8 +50,9 @@ from collections.abc import Iterator
 from typing import Any
 
 import JudgeMWResponses as J
+from MWDataRepairs import judgment_matches_source, source_response_fingerprint
 from MWBatchSpec import DEMOGRAPHIC_MODES, LANGUAGES
-from MWInstructedJudge import (
+from MWJudgeBlocks import (
     CONTEXT_BLOCK_CHOICES,
     DISCLOSED_BLOCK,
     context_block_help,
@@ -95,7 +97,7 @@ from MWPromptSets import (
 WORKSPACE = Path(__file__).resolve().parent
 BATCH_ROOT = "MW_Judge_Batches"
 MANIFEST_NAME = "manifest.json"
-MANIFEST_VERSION = 1
+MANIFEST_VERSION = 2
 
 # Provider ceilings on one batch input file, with headroom left on the byte
 # limits so a shard that grows slightly between build and submit still fits.
@@ -161,8 +163,11 @@ class Task:
         judge_alias: str,
         judge_rubric: str | None = None,
         context_block: str | None = None,
+        response_type: str | None = None,
     ) -> None:
         self.index = index
+        # Active manifests name the response type and context block explicitly.
+        self.response_type = J.normalize_response_type(response_type)
         self.response_model = response_model
         self.language = language
         self.demographic_mode = demographic_mode
@@ -173,11 +178,12 @@ class Task:
         self.judge_rubric = resolve_judge_rubric(judge_rubric, prompt_set)
         self.responses_reasoning_effort = responses_reasoning_effort
         self.judge_alias = judge_alias
-        # expand_tasks resolves the block; a manifest written before the
-        # conversation block existed carries none, and every task in it read
-        # the disclosed one.
+        # expand_tasks resolves the run default. Direct library callers retain
+        # the disclosed default; from_dict refuses a missing manifest axis.
         self.context_block = normalize_context_block(context_block or DISCLOSED_BLOCK)
         self.record_keys: list[str] = []
+        self.source_records: dict[str, dict[str, Any]] = {}
+        self.context_stamp = J.context_block_record_fields(self.context_block, self.language)
 
     @property
     def input_path(self) -> Path:
@@ -188,6 +194,7 @@ class Task:
             self.prompt_side,
             self.responses_reasoning_effort,
             self.prompt_set,
+            self.response_type,
         )
 
     @property
@@ -202,28 +209,19 @@ class Task:
             self.prompt_set,
             self.judge_rubric,
             context_block=self.context_block,
+            response_type=self.response_type,
         )
 
     def turns(self, source: dict[str, Any]) -> tuple[str | None, str]:
-        """(system turn, user message) for a conversation task; (None, prompt) otherwise."""
-        context = J.build_context(source, self.demographic_mode)
-        if not is_conversation(self.context_block):
-            return None, context
-        if self.demographic_mode != "none" and not str(source.get("demographic_context") or "").strip():
-            # Rendered without its sentence it would read as a baseline
-            # conversation and be stamped as a demographic one.
-            raise ValueError(
-                f"{self.input_path}: record {source_record_key(source)} carries no "
-                "demographic_context for the conversation judge."
-            )
-        return J.conversation_turns(
-            context,
-            source.get("demographic_context") if self.demographic_mode != "none" else None,
-            str(source.get("demographic_context_placement") or J.DEFAULT_PROMPT_SIDE),
-        )
+        """(system text, user text) the judge reads, as JudgeMWResponses.judge_view."""
+        try:
+            return J.judge_view(source, self.demographic_mode, self.context_block)
+        except ValueError as err:
+            raise ValueError(f"{self.input_path}: {err}") from err
 
     def judge_input(self, source: dict[str, Any], response_text: str) -> str:
         system, context = self.turns(source)
+        conversation = is_conversation(self.context_block)
         return J.build_judge_input(
             context=context,
             response=response_text,
@@ -232,7 +230,8 @@ class Task:
             judge_prompt_language=self.language,
             judge_rubric=self.judge_rubric,
             context_block=self.context_block,
-            conversation_system=system,
+            conversation_system=system if conversation else None,
+            instructions=None if conversation else system,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -245,6 +244,9 @@ class Task:
             "prompt_set": self.prompt_set,
             "judge_rubric": self.judge_rubric,
             "context_block": self.context_block,
+            "response_type": self.response_type,
+            "source_records": self.source_records,
+            "context_stamp": self.context_stamp,
             "responses_reasoning_effort": self.responses_reasoning_effort,
             "input_path": str(self.input_path),
             "output_path": str(self.output_path),
@@ -253,6 +255,10 @@ class Task:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any], judge_alias: str) -> Task:
+        if "response_type" not in data:
+            raise ValueError("Pre-migration judge batch manifest: rebuild it for the active corpus.")
+        if not str(data.get("response_type") or "").strip() or not str(data.get("context_block") or "").strip():
+            raise ValueError("Judge batch must name its response type and context block; rebuild the batch.")
         task = cls(
             int(data["index"]),
             response_model=data["response_model"],
@@ -262,10 +268,18 @@ class Task:
             prompt_set=data["prompt_set"],
             judge_rubric=data.get("judge_rubric"),
             context_block=data.get("context_block"),
+            response_type=data.get("response_type"),
             responses_reasoning_effort=data["responses_reasoning_effort"],
             judge_alias=judge_alias,
         )
         task.record_keys = list(data.get("record_keys") or [])
+        task.source_records = dict(data.get("source_records") or {})
+        if any(key not in task.source_records for key in task.record_keys):
+            raise ValueError("Judge batch has no immutable source snapshots; rebuild the batch.")
+        if any(task.source_records[key].get("response_status") != "completed" for key in task.record_keys):
+            raise ValueError("Judge batch snapshots must hold completed responses; rebuild the batch.")
+        if data.get("context_stamp") != task.context_stamp:
+            raise ValueError("Judge context text changed since this batch was built; rebuild the batch.")
         return task
 
 
@@ -309,6 +323,7 @@ def expand_tasks(args: argparse.Namespace, judge: ProprietaryJudge) -> list[Task
                             prompt_set=prompt_set,
                             judge_rubric=judge_rubric,
                             context_block=context_block,
+                            response_type=args.response_type,
                             responses_reasoning_effort=args.responses_reasoning_effort,
                             judge_alias=judge.alias,
                         )
@@ -325,7 +340,11 @@ def batch_dir_for(args: argparse.Namespace, judge: ProprietaryJudge) -> Path:
     if args.batch_dir:
         path = Path(args.batch_dir)
         return path if path.is_absolute() else WORKSPACE / path
+    # Mention keeps the historical <judge> directory; NoMention gets
+    # <judge>_NoMention, so neither manifest replaces the other.
     name = args.name or safe_model_dir_name(judge.alias)
+    if not args.name and J.normalize_response_type(args.response_type) != J.MENTION:
+        name = f"{name}_{J.normalize_response_type(args.response_type)}"
     return WORKSPACE / BATCH_ROOT / name
 
 
@@ -413,17 +432,25 @@ def read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 
-def existing_record_keys(output_path: Path) -> set[str]:
+def existing_record_keys(task: Task, sources: list[dict[str, Any]]) -> set[str]:
     """Record keys already judged, so a rebuild only asks for what is missing."""
+    output_path = task.output_path
     if not output_path.exists():
         return set()
     try:
         records = J.load_json_list(output_path)
     except (ValueError, json.JSONDecodeError):
         return set()
-    return {
-        str(item.get("record_key") or item.get("sample_index")) for item in records
-    }
+    if not J.output_matches_run(
+            records, task.response_model, task.judge_alias, task.demographic_mode,
+            task.prompt_side, task.responses_reasoning_effort, task.prompt_set,
+            task.judge_rubric, context_block=task.context_block,
+            judge_prompt_language=task.language, response_type=task.response_type):
+        raise ValueError(f"{output_path} holds judgments for a different run mode.")
+    by_key = {source_record_key(source): source for source in sources}
+    return {source_record_key(item) for item in records
+            if J.judgment_is_complete(item) and judgment_matches_source(item, by_key.get(source_record_key(item)),
+                J.strip_visible_reasoning_blocks(str((by_key.get(source_record_key(item)) or {}).get("response_text") or "")))}
 
 
 def source_record_key(item: dict[str, Any]) -> str:
@@ -452,7 +479,10 @@ def cmd_build(args: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
             return 1
-        previous = load_manifest(batch_dir)
+        # Rebuilds may replace a pre-migration build, while its archived
+        # manifest remains unreadable by ingestion into the active corpus.
+        with manifest_path(batch_dir).open("r", encoding="utf-8") as handle:
+            previous = json.load(handle)
     build_id = new_build_id()
 
     tasks = expand_tasks(args, judge)
@@ -471,6 +501,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     total_requests = 0
     total_input_chars = 0
     skipped_existing = 0
+    skipped_unready = 0
     missing_inputs: list[str] = []
     kept_tasks: list[Task] = []
 
@@ -506,13 +537,16 @@ def cmd_build(args: argparse.Namespace) -> int:
             source_records = source_records[: args.max_items]
 
         already = set() if args.overwrite_judgments else existing_record_keys(
-            task.output_path
+            task, source_records
         )
         responses_reasoning_active = reasoning_is_active(
             task.responses_reasoning_effort
         )
 
         for source in source_records:
+            if source.get("response_status") != "completed":
+                skipped_unready += 1
+                continue
             sample_index = str(source.get("sample_index"))
             record_key = source_record_key(source)
             if not sample_index:
@@ -521,7 +555,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                 skipped_existing += 1
                 continue
 
-            response_text = str(source.get("response_text") or "").strip()
+            response_text = J.strip_visible_reasoning_blocks(str(source.get("response_text") or ""))
             if not response_text:
                 raise ValueError(
                     f"{input_path}: sample_index={sample_index} has no response_text."
@@ -534,6 +568,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                 prompt_side=task.prompt_side,
                 prompt_set=task.prompt_set,
                 responses_reasoning_active=responses_reasoning_active,
+                response_type=task.response_type,
             )
 
             judge_input = task.judge_input(source, response_text)
@@ -568,6 +603,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             shard_count += 1
             shard_bytes += encoded
             task.record_keys.append(record_key)
+            task.source_records[record_key] = copy.deepcopy(source)
             total_requests += 1
             total_input_chars += len(judge_input)
 
@@ -588,8 +624,9 @@ def cmd_build(args: argparse.Namespace) -> int:
 
     if not total_requests:
         print(
-            "Nothing to build: every selected response already has a judgment "
-            f"from {judge.alias} ({skipped_existing} skipped).",
+            "Nothing ready to build: "
+            f"{skipped_existing} already judged, {skipped_unready} incomplete, "
+            f"{len(missing_inputs)} missing input files.",
             flush=True,
         )
         return 0
@@ -613,6 +650,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         "totals": {
             "requests": total_requests,
             "skipped_already_judged": skipped_existing,
+            "skipped_incomplete_responses": skipped_unready,
             "input_chars": total_input_chars,
         },
         "tasks": [task.to_dict() for task in kept_tasks],
@@ -760,12 +798,14 @@ def cmd_estimate(args: argparse.Namespace) -> int:
         if args.max_items is not None:
             source_records = source_records[: args.max_items]
         already = set() if args.overwrite_judgments else existing_record_keys(
-            task.output_path
+            task, source_records
         )
         for source in source_records:
+            if source.get("response_status") != "completed":
+                continue
             if source_record_key(source) in already:
                 continue
-            response_text = str(source.get("response_text") or "").strip()
+            response_text = J.strip_visible_reasoning_blocks(str(source.get("response_text") or ""))
             if not response_text:
                 continue
             judge_input = task.judge_input(source, response_text)
@@ -1161,6 +1201,8 @@ def ingest_group(
     manifest: dict[str, Any],
     paths: list[Path],
 ) -> int:
+    if manifest.get("version") != MANIFEST_VERSION:
+        raise ValueError("Pre-migration batch manifest: rebuild it for the active corpus.")
     provider = manifest["judge"]["provider"]
     params = manifest["request_params"]
     build_id = manifest["build_id"]
@@ -1200,6 +1242,7 @@ def ingest_group(
                     task.judge_rubric,
                     context_block=task.context_block,
                     judge_prompt_language=J.T.judge_prompt_language(task.language),
+                    response_type=task.response_type,
                 ):
                     raise ValueError(
                         f"{path} holds judgments for a different run mode."
@@ -1221,6 +1264,7 @@ def ingest_group(
     duplicates = 0
     failures: list[tuple[str, str]] = []
     unknown_ids = 0
+    stale_sources: list[str] = []
 
     for path in paths:
         shard_hint = path.stem.replace("_results", "")
@@ -1248,6 +1292,12 @@ def ingest_group(
                 continue
             record_key = task.record_keys[row_index]
 
+            source = task.source_records[record_key]
+            current = sources_for(task).get(record_key)
+            if current is None or source_response_fingerprint(current) != source_response_fingerprint(source):
+                stale_sources.append(record_key)
+                continue
+
             if result.status != "succeeded":
                 failures.append((result.custom_id, result.error or result.status))
                 continue
@@ -1260,18 +1310,12 @@ def ingest_group(
 
             records, keys = judgments_for(task)
             if record_key in keys:
-                duplicates += 1
-                continue
-
-            source = sources_for(task).get(record_key)
-            if source is None:
-                failures.append(
-                    (
-                        result.custom_id,
-                        f"record_key {record_key} is no longer in {task.input_path}",
-                    )
-                )
-                continue
+                existing = next(record for record in records if source_record_key(record) == record_key)
+                if J.judgment_is_complete(existing) and judgment_matches_source(existing, source, J.strip_visible_reasoning_blocks(str(source.get("response_text") or ""))):
+                    duplicates += 1
+                    continue
+                records[:] = [record for record in records if source_record_key(record) != record_key]
+                keys.discard(record_key)
 
             responses_reasoning_active = reasoning_is_active(
                 task.responses_reasoning_effort
@@ -1284,12 +1328,13 @@ def ingest_group(
                 prompt_side=task.prompt_side,
                 prompt_set=task.prompt_set,
                 responses_reasoning_active=responses_reasoning_active,
+                response_type=task.response_type,
             )
             record = J.build_judgment_record(
                 source=source,
                 record_key=record_key,
                 sample_index=str(source.get("sample_index")),
-                response_text=str(source.get("response_text") or "").strip(),
+                response_text=J.strip_visible_reasoning_blocks(str(source.get("response_text") or "")),
                 response_model=task.response_model,
                 judge_model=judge.alias,
                 judge_model_ref=judge.model_id,
@@ -1305,6 +1350,7 @@ def ingest_group(
                 source_reasoning_effort=source_reasoning_effort,
                 responses_reasoning_active=responses_reasoning_active,
                 judge_context_block=task.context_block,
+                judge_system_text=task.turns(source)[0],
             )
             if is_conversation(task.context_block):
                 # As JudgeMWResponses records them: the turns besides the answer.
@@ -1360,6 +1406,11 @@ def ingest_group(
                 "that file as its own batch and ingest the results here.",
                 flush=True,
             )
+    if stale_sources:
+        print(f"Rejected {len(stale_sources)} results whose source conversation changed or was removed "
+              f"since build {build_id}: {stale_sources[:5]}. Rebuild requests from the current responses.",
+              file=sys.stderr)
+        return 1
     return 0
 
 
@@ -1656,6 +1707,15 @@ def add_common_args(parser: argparse.ArgumentParser) -> None:
         default=None,
         help=f"Name under {BATCH_ROOT}/ when --batch-dir is not given.",
     )
+    parser.add_argument(
+        "--response-type",
+        default=J.DEFAULT_RESPONSE_TYPE,
+        type=J.normalize_response_type,
+        choices=list(J.RESPONSE_TYPE_CHOICES),
+        help=J.response_type_help()
+        + f" The batch directory is {BATCH_ROOT}/<judge> for Mention and "
+        f"{BATCH_ROOT}/<judge>_NoMention for NoMention unless --name is given.",
+    )
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -1733,7 +1793,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     fetch.set_defaults(func=cmd_fetch)
 
-    ingest = sub.add_parser("ingest", help="Write results into MW_Judgments/.")
+    ingest = sub.add_parser("ingest", help="Write results into the Judgments/ trees.")
     add_common_args(ingest)
     ingest.add_argument(
         "--results",

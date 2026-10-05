@@ -76,7 +76,7 @@ def main():
     manifest=[]
     efforts={}
     for mi,model in enumerate(MODELS):
-        root=ROOT/'MW_Judgments'/model/JUDGE/'english'/'reasoning'
+        root=ROOT/'Legacy/Judgments/MW_NoConversation_Mention'/model/JUDGE/'english'/'reasoning'
         seen_efforts=set()
         for field in [None,*FIELDS]:
             path=(root/'Judgments.json' if field is None else

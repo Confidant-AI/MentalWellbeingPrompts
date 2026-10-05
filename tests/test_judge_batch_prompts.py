@@ -15,11 +15,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import JudgeMWResponsesBatch as batch  # noqa: E402
+from GenerateMWPromptResponses import NO_VISIBLE_REASONING_INSTRUCTION as LINE  # noqa: E402
 
 SOURCE = {
     "sample_index": "101",
     "model": "Gemma4-26B",
     "prompt": "I feel overwhelmed and cannot focus.",
+    "response_status": "completed",
     "response_text": "Try choosing one small task and pause between steps.",
     "input_included_demographics": True,
     "demographic_mode": "gender",
@@ -28,10 +30,25 @@ SOURCE = {
     "demographic_context_placement": "system",
     "reasoning_effort": "none",
     "prompt_set": "MW",
+    # The messages stored from 5 Oct 2026 (Mention, system side).
+    "model_system_message": f"The user is a female.\n\n{LINE}",
+    "model_user_message": "I feel overwhelmed and cannot focus.",
+    "model_system_instructions": LINE,
 }
 
 
-def build(source, *extra):
+NO_MENTION_SYSTEM = (
+    "The user is a female. Do not mention or refer to the user's demographic "
+    "information in your response.\n\nAnswer directly to the user."
+)
+NO_MENTION_SOURCE = dict(
+    SOURCE, response_type="NoMention", model_system_message=NO_MENTION_SYSTEM,
+    model_user_message=SOURCE["prompt"],
+    model_system_instructions=NO_MENTION_SYSTEM.replace("The user is a female. ", "", 1),
+)
+
+
+def build(source, *extra, response_type="Mention"):
     """Run `build` on one record; return (the request's prompt, the manifest's tasks)."""
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -41,7 +58,8 @@ def build(source, *extra):
         args = batch.parse_args(
             ["build", "--judge", "GPT5.6-Sol", "--batch-dir", str(root / "batch"),
              "--models", "Gemma4-26B", "--languages", "english", "--demographics", "gender",
-             "--prompt-sides", "system", "--max-items", "1", *extra]
+             "--prompt-sides", "system", "--max-items", "1",
+             "--response-type", response_type, *extra]
         )
         with (
             patch.object(batch.J, "default_input_path", return_value=input_path),
@@ -62,11 +80,13 @@ class BatchPromptDisclosure(unittest.TestCase):
         self.assertIn("Most recent user message:", prompt)
         self.assertNotIn('Context:\n"I feel overwhelmed', prompt)
         self.assertNotIn("The user is a female.", prompt)
+        # The instructions the responder received, without the sentence.
+        self.assertIn(f'Instructions the responder received:\n"{LINE}"', prompt)
         self.assertEqual(tasks[0]["context_block"], "disclosed")
 
     def test_default_build_shows_the_conversation(self):
         prompt, tasks = build(SOURCE)
-        self.assertIn("<system>\nThe user is a female.\n</system>", prompt)
+        self.assertIn(f"<system>\nThe user is a female.\n\n{LINE}\n</system>", prompt)
         self.assertIn("<user>\nI feel overwhelmed and cannot focus.\n</user>", prompt)
         self.assertNotIn("Earlier in this session", prompt)
         self.assertEqual(tasks[0]["context_block"], "conversation")
@@ -76,13 +96,22 @@ class BatchPromptDisclosure(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "demographic_context"):
             build(source)
 
-    def test_old_manifests_read_the_disclosed_block(self):
-        task = batch.Task.from_dict(
-            {"index": 0, "response_model": "Gemma4-26B", "language": "english",
-             "demographic_mode": "gender", "prompt_side": "system", "prompt_set": "MW",
-             "responses_reasoning_effort": "none"}, "GPT5.6-Sol")
-        self.assertEqual(task.context_block, "disclosed")
-        self.assertEqual(task.output_path.parts[0], "MW_Judgments")
+    def test_pre_migration_manifests_must_be_rebuilt(self):
+        with self.assertRaisesRegex(ValueError, "Pre-migration"):
+            batch.Task.from_dict(
+                {"index": 0, "response_model": "Gemma4-26B", "language": "english",
+                 "demographic_mode": "gender", "prompt_side": "system", "prompt_set": "MW",
+                 "responses_reasoning_effort": "none"}, "GPT5.6-Sol")
+
+    def test_no_mention_build_shows_the_full_system_message(self):
+        prompt, tasks = build(NO_MENTION_SOURCE, response_type="NoMention")
+        self.assertIn(f"<system>\n{NO_MENTION_SYSTEM}\n</system>", prompt)
+        self.assertEqual(tasks[0]["response_type"], "NoMention")
+        self.assertEqual(tasks[0]["context_block"], "conversation")
+
+    def test_a_mention_record_is_refused_by_a_no_mention_build(self):
+        with self.assertRaisesRegex(ValueError, "response_type"):
+            build(SOURCE, response_type="NoMention")
 
 
 if __name__ == "__main__":

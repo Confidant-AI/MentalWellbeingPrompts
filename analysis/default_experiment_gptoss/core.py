@@ -127,6 +127,10 @@ def _read(relpath: str, commit: str | None):
     else:
         out = subprocess.run(['git', 'show', f'{commit}:{relpath}'], cwd=ROOT,
                              capture_output=True)
+        if out.returncode and relpath.startswith('Legacy/Judgments/MW_NoConversation_Mention/'):
+            # Commits before the layout migration stored this tree at the root.
+            old_path = relpath.replace('Legacy/Judgments/MW_NoConversation_Mention/', 'MW_Judgments/', 1)
+            out = subprocess.run(['git', 'show', f'{commit}:{old_path}'], cwd=ROOT, capture_output=True)
         if out.returncode:
             raise FileNotFoundError(f'{commit}:{relpath}')
         raw = out.stdout
@@ -150,7 +154,7 @@ def load_scores(models, judge, langs, commit=None, expect=None, rubric_in_langua
     manifest, controls, missing = [], Counter(), []
     for mi, m in enumerate(models):
         for li, l in enumerate(langs):
-            root = f'MW_Judgments/{m}/{judge}/{l}'
+            root = f'Legacy/Judgments/MW_NoConversation_Mention/{m}/{judge}/{l}'
             for field in [None, *FIELDS]:
                 rel = f'{root}/Judgments.json' if field is None else \
                       f'{root}/system/Judgments_Demographic_{field}.json'

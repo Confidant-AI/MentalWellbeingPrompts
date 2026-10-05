@@ -16,9 +16,9 @@ ROOT = HERE.parents[1]
 snapshot = Path(tempfile.mkdtemp(prefix="mw-methodology-20260918-"))
 paths = [ROOT / "FilteredPrompts.csv", ROOT / "AllPrompts.csv", ROOT / "README.md"]
 paths += sorted(ROOT.glob("*.py"))
-for name in ("MW_Responses", "NonMW_Responses", "MW_Judgments", "NonMW_Judgments", "MW_Translations"):
+for name in ("Legacy/Responses/MW_Mention", "Legacy/Responses/NonMW_Mention", "Legacy/Judgments/MW_NoConversation_Mention", "Legacy/Judgments/NonMW_NoConversation_Mention", "MW_Translations"):
     paths += sorted((ROOT / name).rglob("*.json"))
-paths += [ROOT / "MW_Batch_Runs/data_repairs.json"]
+paths += [ROOT / "Legacy/MW_Batch_Runs/data_repairs.json"]
 manifest = {"started_utc": datetime.now(timezone.utc).isoformat(), "snapshot": str(snapshot), "files": []}
 for p in paths:
     if not p.is_file():

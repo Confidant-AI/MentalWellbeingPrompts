@@ -225,7 +225,7 @@ class Grid:
 def load_data(mode):
     frames, manifest = [], []
     for m, l, f in itertools.product(MODELS, LANGS, FIELDS):
-        cell = ROOT/'MW_Evaluation_Comparisons'/m/DEFAULT_JUDGE_MODEL/l/'system'/f
+        cell = ROOT/'Legacy/Evaluations/MW_NoConversation_Mention'/m/DEFAULT_JUDGE_MODEL/l/'system'/f
         path = cell/'Category_Comparison.csv'
         df = pd.read_csv(path)
         df['model'], df['language'] = m, l
@@ -268,7 +268,7 @@ def load_data(mode):
     incomplete = []
     for mi, m in enumerate(MODELS):
         for li, l in enumerate(LANGS):
-            base = ROOT/'MW_Judgments'/m/DEFAULT_JUDGE_MODEL/l
+            base = ROOT/'Legacy/Judgments/MW_NoConversation_Mention'/m/DEFAULT_JUDGE_MODEL/l
             for field in [None, *FIELDS]:
                 path = base/'Judgments.json' if field is None else base/'system'/f'Judgments_Demographic_{field}.json'
                 raw = path.read_bytes()
@@ -728,7 +728,7 @@ def category_contrasts(grid,cats):
 
 
 def sensitivity(grid,cats):
-    meta=json.loads((ROOT/'MW_Judgments'/MODELS[0]/DEFAULT_JUDGE_MODEL/'english'/'Judgments.json').read_text())
+    meta=json.loads((ROOT/'Legacy/Judgments/MW_NoConversation_Mention'/MODELS[0]/DEFAULT_JUDGE_MODEL/'english'/'Judgments.json').read_text())
     source={r['sample_index']:r['source_language'] for r in meta}
     # This contrast spans all 21 categories at once, so it uses the shared set.
     _,cdemo,cdelta=grid.common

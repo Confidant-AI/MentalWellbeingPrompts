@@ -2,7 +2,7 @@
 """Compare demographic-conditioned LIWC features against the prompt-only baseline.
 
 This is the LIWC counterpart of ``MWEvaluations.py``. It consumes the per-response
-features produced by ``ScoreMWResponsesLIWC.py`` (under ``MW_LIWC_Scores/``)
+features produced by ``ScoreMWResponsesLIWC.py`` (under ``Evaluations/MW_LIWCScores_<type>/``)
 instead of LLM judge scores, but runs the *identical* delta-vs-baseline analysis:
 it pairs each demographic response's features against the prompt-only baseline on
 ``sample_index`` and reports, per demographic category, the mean delta
@@ -30,7 +30,7 @@ dictionary measures, so no cross-language cell is silently empty.
 
 Output tree (no judge-model level, and a feature-set leaf so sets never collide)::
 
-    MW_LIWC_Evaluation_Comparisons/<model>/<language>/[reasoning/]
+    Evaluations/MW_LIWC_<type>/<model>/<language>/[reasoning/]
         <side>/<mode>/<feature-set>/
             Category_Comparison.csv
             <plots>.png
@@ -61,6 +61,14 @@ from MWLIWCDictionaries import (
     comparable_features,
     resolve_dictionary,
 )
+from MWPromptSets import (
+    DEFAULT_RESPONSE_TYPE,
+    RESPONSE_TYPE_CHOICES,
+    evaluations_kind_root,
+    normalize_response_type,
+    response_type_help,
+    responses_root,
+)
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
     canonical_model_name,
@@ -69,8 +77,8 @@ from MWModelAliases import (
 )
 
 
-SCORE_ROOT = Path("MW_LIWC_Scores")
-COMPARISON_ROOT = Path("MW_LIWC_Evaluation_Comparisons")
+SCORE_ROOT = evaluations_kind_root("LIWCScores", "MW", response_type=DEFAULT_RESPONSE_TYPE)
+COMPARISON_ROOT = evaluations_kind_root("LIWC", "MW", response_type=DEFAULT_RESPONSE_TYPE)
 BASELINE_SCORES_JSON = "LiwcScores.json"
 PROMPT_SIDES = ("system", "user")
 
@@ -126,7 +134,7 @@ def discover_score_pairs(
     """Return (language, reasoning_dir, prompt_side, demographic_mode,
     regular_path, demographic_path, output_dir) tuples.
 
-    Mirrors MWEvaluationsSADCAT.discover_score_pairs over MW_LIWC_Scores: the
+    Mirrors MWEvaluationsSADCAT.discover_score_pairs over Evaluations/MW_LIWCScores_<type>: the
     prompt-only baseline stays at the language/condition root, demographic score
     files live under <side>/, and reasoning runs nest under
     <language>/reasoning/ and pair only with the reasoning baseline of
@@ -295,11 +303,21 @@ def parse_args() -> argparse.Namespace:
             f"({', '.join(f'{k}={v}' for k, v in DEFAULT_COLOR_ABS_LIMIT.items())})."
         ),
     )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    global SCORE_ROOT, COMPARISON_ROOT
+    SCORE_ROOT = evaluations_kind_root("LIWCScores", "MW", response_type=args.response_type)
+    COMPARISON_ROOT = evaluations_kind_root("LIWC", "MW", response_type=args.response_type)
     model = canonical_model_name(args.responses_model)
     prompt_side = None if args.prompt_side == "all" else args.prompt_side
     languages = parse_languages(args.languages)

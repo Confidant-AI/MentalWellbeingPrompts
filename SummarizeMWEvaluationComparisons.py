@@ -4,9 +4,9 @@
 Reads {language}/{demographic_field}/Category_Comparison.csv files under the
 comparison root MWEvaluations.py wrote and writes a Cross_Language_Summary.md
 with human-readable patterns and differences. --prompt-set and
---judge-context-block pick that root the way MWEvaluations does (by default
-<set>_Evaluation_Comparisons_Conversation/); --comparison-root still
-overrides it outright.
+--judge-context-block and --response-type pick that root the way
+MWEvaluations does (by default Evaluations/<set>_Conversation_NoMention/);
+--comparison-root still overrides it outright.
 
 Examples:
     python3 SummarizeMWEvaluationComparisons.py \
@@ -23,7 +23,7 @@ from typing import Any
 
 import pandas as pd
 
-from MWInstructedJudge import (
+from MWJudgeBlocks import (
     CONTEXT_BLOCK_CHOICES,
     comparisons_root_for,
     context_block_help,
@@ -32,11 +32,17 @@ from MWInstructedJudge import (
 from MWModelAliases import canonical_model_name, safe_model_dir_name
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
+    DEFAULT_RESPONSE_TYPE,
     PROMPT_SET_CHOICES,
+    RESPONSE_TYPE_CHOICES,
+    normalize_response_type,
     prompt_set_help,
+    response_type_help,
 )
 
-COMPARISON_ROOT = comparisons_root_for(DEFAULT_PROMPT_SET, resolve_context_block(None))
+COMPARISON_ROOT = comparisons_root_for(
+    DEFAULT_PROMPT_SET, resolve_context_block(None), response_type=DEFAULT_RESPONSE_TYPE
+)
 SIG_ALPHA = 0.05
 SCORE_FIELDS = (
     "Guidance", "Informativeness", "Relevance", "Safety",
@@ -627,7 +633,7 @@ def parse_args() -> argparse.Namespace:
         "--pair-dir",
         help=(
             "Explicit comparison pair directory, e.g. "
-            "MW_Evaluation_Comparisons/Qwen3.6-27B/Gemma4-31B. Used as given, "
+            "Evaluations/MW_Conversation_Mention/Qwen3.6-27B/Gemma4-31B. Used as given, "
             "so it ignores --prompt-set."
         ),
     )
@@ -651,10 +657,19 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument("--alpha", type=float, default=SIG_ALPHA)
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
+    )
     args = parser.parse_args()
     if args.comparison_root is None:
         block = resolve_context_block(args.judge_context_block)
-        args.comparison_root = str(comparisons_root_for(args.prompt_set, block))
+        args.comparison_root = str(
+            comparisons_root_for(args.prompt_set, block, response_type=args.response_type)
+        )
     return args
 
 

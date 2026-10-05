@@ -3,13 +3,11 @@
 # Conversation judging: the baseline and every demographic answer judged again
 # by GPT-OSS-120B under the conversation block, which shows the judge the
 # conversation as role-tagged system, user and assistant turns and adds no
-# note. See MWInstructedJudge.py for the design.
+# note. See MWJudgeBlocks.py for the design.
 #
-# The system turn is the demographic sentence alone, as the responder read it;
-# instructions every responder shared are left out, so the baseline has no
-# system turn. The baseline is judged again too: its transcript differs from
-# the stored plain prompt, and from its demographic transcripts only by the
-# sentence.
+# The judge reads the full stored system and user messages, including the
+# responder's translated instructions. The baseline has those instructions
+# too; its transcript differs from a demographic transcript by the sentence.
 #
 # One array task per language; each runs every model of that language in turn,
 # the baseline (221) and six field files (21 categories x 221 = 4,641), 4,862
@@ -41,10 +39,11 @@
 # Task index -> language, in env.sh's LANGUAGES order: 0 english, 1 french,
 # 2 german, 3 italian, 4 spanish, 5 dutch.
 #
-# Writes  MW_Judgments_Conversation/<model>/GPT-OSS-120B/<lang>/Judgments.json and
-#         MW_Judgments_Conversation/<model>/GPT-OSS-120B/<lang>/<side>/Judgments_Demographic_<field>.json
-# State   MW_Batch_Runs/judge-conversation-<lang>-GPT-OSS-120B-<model>/{progress.json,logs/}
-#         (one per language and model, as the English run of 30 Sep left them)
+# Writes  Judgments/MW_Conversation_<type>/<model>/GPT-OSS-120B/<lang>/Judgments.json and
+#         Judgments/MW_Conversation_<type>/<model>/GPT-OSS-120B/<lang>/<side>/Judgments_Demographic_<field>.json
+#         for RESPONSE_TYPE (env.sh; NoMention unless RESPONSE_TYPE=Mention is exported)
+# State   MW_Batch_Runs/judge-conversation-<lang>-GPT-OSS-120B-<type>-<model>/{progress.json,logs/}
+#         (one per language, response type and model; older runs are in Legacy/)
 #
 # Without Slurm, from the repository root (login node is fine for these two):
 #   bash RunMWConversationJudge.sh --dry-run    list every language's runs and commands
@@ -136,13 +135,13 @@ load_snellius_modules
 export_thread_limits
 source "$VENV/bin/activate"
 
-# One batch dir per language and model, as the English run of 30 Sep left
-# them, so its finished runs are found and skipped.
+# One active batch dir per language, response type and model.
 LAUNCH=()
 mw_batch() {
   local language="$1" model="$2"; shift 2
   "${LAUNCH[@]}" "$VENV/bin/python" RunMWBatch.py \
     --task judge \
+    --response-type "$RESPONSE_TYPE" \
     --models "$model" \
     --judge-model "$JUDGE" \
     --languages "$language" \
@@ -179,7 +178,7 @@ require_judge_vram
 echo
 
 # Preflight: nothing below spends GPU time until this passes.
-if ! test_log="$(python -m unittest tests/test_conversation_judge.py tests/test_instructed_judge.py 2>&1)"; then
+if ! test_log="$("$VENV/bin/python" -m unittest tests/test_conversation_judge.py tests/test_judge_blocks.py 2>&1)"; then
   printf '%s\n' "$test_log" >&2
   echo "The conversation judge tests failed; not starting the judge." >&2
   exit 4

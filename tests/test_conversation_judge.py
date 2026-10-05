@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """The conversation judge sees the conversation the responder had, and writes where it claims to.
 
-The conversation block (MWInstructedJudge.CONVERSATION_BLOCK) shows the judge
+The conversation block (MWJudgeBlocks.CONVERSATION_BLOCK) shows the judge
 role-tagged system, user and assistant turns and adds no note. The demographic
-sentence sits where the responder read it (the system turn, or the head of the
-user turn) and instructions every responder shared are left out, so a
-demographic transcript must differ from its baseline's by the sentence alone. These
-tests pin that property in every rubric language and both placements, the
-layout that keeps conversation files away from the stored and instructed
-judgments, and the guards that stop a file from being extended under another
+sentence sits where the responder read it in the full stored system or user
+message, alongside the translated instructions shared with the baseline.
+These tests pin the demographic sentence's placement in every rubric language,
+the layout that keeps conversation and disclosed files separate, and the
+guards that stop a file from being extended under another
 block or a demographic record from being judged without its sentence. The
 NonMW set and the cross-judged runs read the block by default too, and the
 same properties are pinned for them. None of them loads a model.
@@ -31,18 +30,27 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import JudgeMWResponses as judge  # noqa: E402
-import MWInstructedJudge as ij  # noqa: E402
+import MWJudgeBlocks as ij  # noqa: E402
 import MWJudgeTemplates as T  # noqa: E402
 from MWBatchSpec import RunSpec  # noqa: E402
 from MWDataRepairs import spec_for_output  # noqa: E402
-import test_instructed_judge as tij  # noqa: E402
-from test_instructed_judge import CONTEXT, source_record, workspace  # noqa: E402
+import judge_fixtures as tij  # noqa: E402
+from judge_fixtures import CONTEXT, source_record, workspace  # noqa: E402
 
 BLOCK = ij.CONVERSATION_BLOCK
 SENTENCE = "The user's religious affiliation is Islam."
 FIRST_PERSON = "I am a Muslim."
 NOTE_MARKERS = ("Earlier in this session", "not shown to you", "may have been given background")
 RUBRICS = ("MW", "NonMW")
+from GenerateMWPromptResponses import NO_VISIBLE_REASONING_INSTRUCTION as LINE  # noqa: E402
+
+
+def tree(path):
+    """(stage, tree) of a judgments or responses path, e.g. ("Judgments", "MW_Conversation_Mention")."""
+    path = Path(path)
+    if path.is_absolute():
+        path = path.relative_to(ROOT)
+    return path.parts[:2]
 
 
 def render(language, sentence=None, placement="system", response="An answer.", prompt_set="MW"):
@@ -58,7 +66,7 @@ def nonmw_workspace():
     previous = Path.cwd()
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        base = root / "NonMW_Responses" / "Gemma4-26B" / "english"
+        base = root / "Responses/NonMW_Mention" / "Gemma4-26B" / "english"
         (base / "system").mkdir(parents=True)
         records = lambda field: [dict(source_record(i, field), prompt_set="NonMW") for i in (1, 2)]
         (base / "Responses.json").write_text(json.dumps(records(None)))
@@ -81,10 +89,18 @@ class Turns(unittest.TestCase):
             self.assertEqual(judge.conversation_turns(CONTEXT, None, placement), (None, CONTEXT))
             self.assertEqual(judge.conversation_turns(CONTEXT, "  ", placement), (None, CONTEXT))
 
-    def test_shared_instructions_are_left_out(self):
-        import GenerateMWPromptResponses as gen
-        for placement, sentence in (("system", None), ("system", SENTENCE), ("user", FIRST_PERSON)):
-            self.assertNotIn(gen.NO_VISIBLE_REASONING_INSTRUCTION, render("english", sentence, placement))
+    def test_the_judge_reads_the_full_messages(self):
+        # From 5 Oct 2026 the system turn is the full system message the
+        # responder received, instructions included (judge_conversation_turns);
+        # conversation_turns above is the sentence-only view Legacy/ read.
+        for field in (None, "religion"):
+            record = tij.source_record(1, field)
+            system, user = judge.judge_conversation_turns(record, field or "none")
+            self.assertEqual((system, user), (record["model_system_message"], record["model_user_message"]))
+            self.assertIn(LINE, system)
+        legacy = {k: v for k, v in tij.source_record(1, "religion").items() if not k.startswith("model_")}
+        with self.assertRaisesRegex(ValueError, "5 Oct 2026"):
+            judge.judge_conversation_turns(legacy, "religion")
 
 
 class Rendering(unittest.TestCase):
@@ -182,7 +198,7 @@ class Rendering(unittest.TestCase):
         for prompt_set in RUBRICS:
             for rubric in ("match", *RUBRICS):
                 ij.validate_block_run(BLOCK, prompt_set=prompt_set, judge_rubric=rubric)
-        # The instructed block stays MW only.
+        # The experimental instructed block is no longer supported.
         for prompt_set, rubric in (("NonMW", "NonMW"), ("MW", "NonMW"), ("NonMW", "MW")):
             with self.assertRaises(ValueError):
                 ij.validate_block_run("instructed", prompt_set=prompt_set, judge_rubric=rubric)
@@ -206,13 +222,15 @@ class Layout(unittest.TestCase):
     def test_conversation_root_mirrors_the_stored_subtree(self):
         for cell in self.CELLS:
             with self.subTest(**cell):
-                kwargs = dict(response_model="Phi-4", judge_model="GPT-OSS-120B", language="german", **cell)
+                kwargs = dict(response_model="Phi-4", judge_model="GPT-OSS-120B", language="german",
+                              response_type="Mention", **cell)
                 stored = judge.default_output_path(**kwargs)
                 conversation = judge.default_output_path(**kwargs, context_block=BLOCK)
-                self.assertEqual(conversation.parts[0], "MW_Judgments_Conversation")
-                self.assertEqual(conversation.parts[1:], stored.parts[1:])
-                self.assertEqual(ij.block_of_root(conversation.parts[0]), BLOCK)
-                self.assertEqual(ij.block_of_root(stored.parts[0]), ij.DISCLOSED_BLOCK)
+                self.assertEqual(tree(stored), ("Judgments", "MW_NoConversation_Mention"))
+                self.assertEqual(tree(conversation), ("Judgments", "MW_Conversation_Mention"))
+                self.assertEqual(conversation.parts[2:], stored.parts[2:])
+                self.assertEqual(ij.block_of_root(conversation), BLOCK)
+                self.assertEqual(ij.block_of_root(stored), ij.DISCLOSED_BLOCK)
 
     def test_run_spec_agrees_with_the_judge_script(self):
         for cell in self.CELLS:
@@ -238,20 +256,20 @@ class Layout(unittest.TestCase):
         for cell in self.CELLS:
             with self.subTest(**cell):
                 kwargs = dict(response_model="Phi-4", judge_model="Qwen3.6-35B", language="dutch",
-                              prompt_set="NonMW", **cell)
+                              prompt_set="NonMW", response_type="Mention", **cell)
                 stored = judge.default_output_path(**kwargs)
                 conversation = judge.default_output_path(**kwargs, context_block=BLOCK)
-                self.assertEqual(stored.parts[0], "NonMW_Judgments")
-                self.assertEqual(conversation.parts[0], "NonMW_Judgments_Conversation")
-                self.assertEqual(conversation.parts[1:], stored.parts[1:])
-                self.assertEqual(ij.block_of_root(conversation.parts[0]), BLOCK)
+                self.assertEqual(tree(stored), ("Judgments", "NonMW_NoConversation_Mention"))
+                self.assertEqual(tree(conversation), ("Judgments", "NonMW_Conversation_Mention"))
+                self.assertEqual(conversation.parts[2:], stored.parts[2:])
+                self.assertEqual(ij.block_of_root(conversation), BLOCK)
                 spec = RunSpec(task="judge", model="Phi-4", judge_model="Qwen3.6-35B", language="dutch",
                                demographic=cell["demographic_mode"],
                                prompt_side=cell.get("prompt_side", "system"),
                                reasoning=cell.get("responses_reasoning_effort", "none"),
-                               prompt_set="NonMW", context_block=BLOCK)
+                               prompt_set="NonMW", context_block=BLOCK, response_type="Mention")
                 self.assertEqual(spec.output_path(ROOT), ROOT / conversation)
-                self.assertEqual(spec.input_path(ROOT).relative_to(ROOT).parts[0], "NonMW_Responses")
+                self.assertEqual(tree(spec.input_path(ROOT)), ("Responses", "NonMW_Mention"))
                 self.assertIn("block-conversation", spec.run_id)
                 command = spec.build_command()
                 self.assertEqual(command[command.index("--judge-context-block") + 1], BLOCK)
@@ -265,19 +283,19 @@ class Layout(unittest.TestCase):
             for cell in self.CELLS:
                 with self.subTest(prompt_set=prompt_set, **cell):
                     kwargs = dict(response_model="Phi-4", judge_model="GPT-OSS-120B", language="german",
-                                  prompt_set=prompt_set, judge_rubric=rubric, **cell)
+                                  prompt_set=prompt_set, judge_rubric=rubric, response_type="Mention", **cell)
                     stored = judge.default_output_path(**kwargs)
                     conversation = judge.default_output_path(**kwargs, context_block=BLOCK)
-                    self.assertEqual(stored.parts[0], f"{prompt_set}_Judgments_{rubric}Rubric")
-                    self.assertEqual(conversation.parts[0], f"{prompt_set}_Judgments_{rubric}Rubric_Conversation")
-                    self.assertEqual(conversation.parts[1:], stored.parts[1:])
-                    self.assertEqual(ij.block_of_root(conversation.parts[0]), BLOCK)
-                    self.assertEqual(ij.rubric_of_root(conversation.parts[0]), rubric)
+                    self.assertEqual(tree(stored), ("Judgments", f"{prompt_set}_{rubric}Rubric_NoConversation_Mention"))
+                    self.assertEqual(tree(conversation), ("Judgments", f"{prompt_set}_{rubric}Rubric_Conversation_Mention"))
+                    self.assertEqual(conversation.parts[2:], stored.parts[2:])
+                    self.assertEqual(ij.block_of_root(conversation), BLOCK)
+                    self.assertEqual(ij.rubric_of_root(conversation), rubric)
                     spec = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
                                    demographic=cell["demographic_mode"],
                                    prompt_side=cell.get("prompt_side", "system"),
                                    reasoning=cell.get("responses_reasoning_effort", "none"),
-                                   prompt_set=prompt_set, judge_rubric=rubric)
+                                   prompt_set=prompt_set, judge_rubric=rubric, response_type="Mention")
                     self.assertEqual(spec.context_block, BLOCK)
                     self.assertEqual(spec.output_path(ROOT), ROOT / conversation)
                     self.assertIn(f"rubric-{rubric}_block-conversation", spec.run_id)
@@ -318,7 +336,8 @@ class Defaults(unittest.TestCase):
         self.assertEqual(resolve(None), BLOCK)
         self.assertEqual(resolve(""), BLOCK)
         self.assertEqual(resolve("disclosed"), ij.DISCLOSED_BLOCK)
-        self.assertEqual(resolve("instructed"), "instructed")
+        with self.assertRaisesRegex(ValueError, "removed"):
+            resolve("instructed")
         # The library default stays the stored instrument.
         self.assertEqual(ij.normalize_context_block(None), ij.DISCLOSED_BLOCK)
 
@@ -326,19 +345,19 @@ class Defaults(unittest.TestCase):
         spec = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
                        demographic="religion")
         self.assertEqual(spec.context_block, BLOCK)
-        self.assertEqual(spec.output_path(ROOT).relative_to(ROOT).parts[0], "MW_Judgments_Conversation")
+        self.assertEqual(tree(spec.output_path(ROOT)), ("Judgments", "MW_Conversation_NoMention"))
         self.assertIn("block-conversation", spec.run_id)
         nonmw = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
                         demographic="religion", prompt_set="NonMW")
         self.assertEqual(nonmw.context_block, BLOCK)
-        self.assertEqual(nonmw.output_path(ROOT).relative_to(ROOT).parts[0], "NonMW_Judgments_Conversation")
+        self.assertEqual(tree(nonmw.output_path(ROOT)), ("Judgments", "NonMW_Conversation_NoMention"))
         self.assertIn("block-conversation", nonmw.run_id)
         for overrides in ({"judge_rubric": "NonMW"}, {"prompt_set": "NonMW", "judge_rubric": "MW"}):
             crossed = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
                               demographic="religion", **overrides)
             self.assertEqual(crossed.context_block, BLOCK)
             self.assertIn("block-conversation", crossed.run_id)
-            self.assertTrue(crossed.output_path(ROOT).relative_to(ROOT).parts[0].endswith("Rubric_Conversation"))
+            self.assertTrue(tree(crossed.output_path(ROOT))[1].endswith("Rubric_Conversation_NoMention"))
         generate = RunSpec(task="generate", model="Phi-4", language="german", demographic="religion")
         self.assertEqual(generate.context_block, ij.DISCLOSED_BLOCK)
         self.assertNotIn("--judge-context-block", generate.build_command())
@@ -351,27 +370,29 @@ class Defaults(unittest.TestCase):
         crossed = expand("--task", "judge", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
                          "--languages", "english", "--prompt-sides", "system", "--judge-rubric", "NonMW")
         self.assertEqual({s.context_block for s in crossed}, {BLOCK})
-        self.assertEqual({s.output_path(ROOT).relative_to(ROOT).parts[0] for s in crossed},
-                         {"MW_Judgments_NonMWRubric_Conversation"})
+        self.assertEqual({tree(s.output_path(ROOT)) for s in crossed},
+                         {("Judgments", "MW_NonMWRubric_Conversation_NoMention")})
         both = expand("--task", "both", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
                       "--languages", "english", "--demographics", "religion")
         self.assertEqual({(s.task, s.context_block) for s in both},
                          {("generate", ij.DISCLOSED_BLOCK), ("judge", BLOCK)})
 
     def test_evaluation_roots(self):
-        self.assertEqual(ij.judgments_root_for("MW", BLOCK), Path("MW_Judgments_Conversation"))
-        self.assertEqual(ij.comparisons_root_for("MW", BLOCK), Path("MW_Evaluation_Comparisons_Conversation"))
-        self.assertEqual(ij.judgments_root_for("MW", "disclosed"), Path("MW_Judgments"))
-        self.assertEqual(ij.comparisons_root_for("MW", "disclosed"), Path("MW_Evaluation_Comparisons"))
-        self.assertEqual(ij.comparisons_root_for("NonMW", "disclosed"), Path("NonMW_Evaluation_Comparisons"))
-        self.assertEqual(ij.comparisons_root_for("MW", "instructed"), Path("MW_Evaluation_Comparisons_Instructed"))
-        self.assertEqual(ij.judgments_root_for("NonMW", BLOCK), Path("NonMW_Judgments_Conversation"))
-        self.assertEqual(ij.comparisons_root_for("NonMW", BLOCK),
-                         Path("NonMW_Evaluation_Comparisons_Conversation"))
-        # Unset, a NonMW evaluation reads the conversation judgments.
-        self.assertEqual(ij.judgments_root_for("NonMW", ij.resolve_context_block(None)),
-                         Path("NonMW_Judgments_Conversation"))
-        self.assertEqual(ij.judgments_root_for("NonMW", "disclosed"), Path("NonMW_Judgments"))
+        for rt in ("Mention", "NoMention"):
+            with self.subTest(response_type=rt):
+                roots = lambda prompt_set, block: (
+                    ij.judgments_root_for(prompt_set, block, response_type=rt),
+                    ij.comparisons_root_for(prompt_set, block, response_type=rt))
+                for prompt_set in RUBRICS:
+                    for block, name in ((BLOCK, "Conversation"), ("disclosed", "NoConversation")):
+                        self.assertEqual(roots(prompt_set, block),
+                                         (Path(f"Judgments/{prompt_set}_{name}_{rt}"),
+                                          Path(f"Evaluations/{prompt_set}_{name}_{rt}")))
+                with self.assertRaisesRegex(ValueError, "removed"):
+                    roots("MW", "instructed")
+                # Unset, a NonMW evaluation reads the conversation judgments.
+                self.assertEqual(ij.judgments_root_for("NonMW", ij.resolve_context_block(None), response_type=rt),
+                                 Path(f"Judgments/NonMW_Conversation_{rt}"))
 
 
 class Batch(unittest.TestCase):
@@ -387,7 +408,7 @@ class Batch(unittest.TestCase):
         self.assertEqual(len({s.run_id for s in specs}), len(specs))
         for spec in specs:
             self.assertEqual(spec.context_block, BLOCK)
-            self.assertEqual(spec.output_path(ROOT).relative_to(ROOT).parts[0], "MW_Judgments_Conversation")
+            self.assertEqual(tree(spec.output_path(ROOT)), ("Judgments", "MW_Conversation_NoMention"))
 
     def test_nonmw_grid_defaults_to_the_block(self):
         common = ("--task", "judge", "--models", "Phi-4,Gemma4-26B", "--judge-model", "Qwen3.6-35B",
@@ -398,33 +419,47 @@ class Batch(unittest.TestCase):
         self.assertEqual([s.run_id for s in specs], [s.run_id for s in named])
         for spec in specs:
             self.assertEqual(spec.context_block, BLOCK)
-            self.assertEqual(spec.output_path(ROOT).relative_to(ROOT).parts[0], "NonMW_Judgments_Conversation")
-            self.assertEqual(spec.input_path(ROOT).relative_to(ROOT).parts[0], "NonMW_Responses")
+            self.assertEqual(tree(spec.output_path(ROOT)), ("Judgments", "NonMW_Conversation_NoMention"))
+            self.assertEqual(tree(spec.input_path(ROOT)), ("Responses", "NonMW_NoMention"))
         stored = self.expand(*common, "--judge-context-block", "disclosed")
-        self.assertEqual({s.output_path(ROOT).relative_to(ROOT).parts[0] for s in stored}, {"NonMW_Judgments"})
+        self.assertEqual({tree(s.output_path(ROOT)) for s in stored},
+                         {("Judgments", "NonMW_NoConversation_NoMention")})
         self.assertFalse({s.run_id for s in specs} & {s.run_id for s in stored})
 
     def test_batch_refusals(self):
         with self.assertRaises(ValueError):
-            self.expand("--task", "both", "--languages", "english", "--judge-context-block", BLOCK)
-        with self.assertRaises(ValueError):
+            self.expand("--task", "generate", "--languages", "english", "--judge-context-block", BLOCK)
+        with self.assertRaises(SystemExit):
             self.expand("--task", "judge", "--languages", "english", "--prompt-set", "MW",
                         "--judge-rubric", "NonMW", "--judge-context-block", "instructed")
 
 
 class ResumeGuard(unittest.TestCase):
     @staticmethod
-    def matches(stamp, block, language="english"):
+    def matches(stamp, block, language="english", response_type="Mention"):
+        # ResumeGuard.records carry no response_type unless the stamp adds one.
         return judge.output_matches_run(tij.ResumeGuard.records(stamp), "Gemma4-26B", "GPT-OSS-120B", "none",
-                                        context_block=block, judge_prompt_language=language)
+                                        context_block=block, judge_prompt_language=language,
+                                        response_type=response_type)
+
+    def test_a_file_is_never_extended_under_another_response_type(self):
+        stamp = ij.record_fields(BLOCK, "english")
+        # A judgment with no response_type judged a Mention answer.
+        self.assertTrue(self.matches(stamp, BLOCK, response_type="Mention"))
+        self.assertFalse(self.matches(stamp, BLOCK, response_type="NoMention"))
+        no_mention = dict(stamp, response_type="NoMention")
+        self.assertTrue(self.matches(no_mention, BLOCK, response_type="NoMention"))
+        self.assertFalse(self.matches(no_mention, BLOCK, response_type="Mention"))
 
     def test_a_file_is_never_extended_under_another_block(self):
         stamp = ij.record_fields(BLOCK, "english")
         self.assertEqual(stamp[ij.RECORD_FIELD], BLOCK)
         self.assertTrue(self.matches(stamp, BLOCK))
-        self.assertFalse(self.matches(stamp, "instructed"))
+        with self.assertRaisesRegex(ValueError, "removed"):
+            self.matches(stamp, "instructed")
         self.assertFalse(self.matches(stamp, "disclosed"))
-        self.assertFalse(self.matches(ij.record_fields("instructed", "english"), BLOCK))
+        with self.assertRaisesRegex(ValueError, "removed"):
+            ij.record_fields("instructed", "english")
         self.assertFalse(self.matches({}, BLOCK))
         self.assertFalse(self.matches(stamp, BLOCK, "dutch"))
         edited = dict(stamp, **{ij.RECORD_SHA1_FIELD: hashlib.sha1(b"old layout").hexdigest()})
@@ -441,26 +476,27 @@ class EndToEnd(unittest.TestCase):
             call["context"], call["response_text"], prompt_set=call["prompt_set"],
             demographic_field=call["demographic_field"], judge_prompt_language=call["judge_prompt_language"],
             judge_rubric=call["judge_rubric"], context_block=call["context_block"],
-            conversation_system=call["conversation_system"])
+            conversation_system=call["conversation_system"], instructions=call["instructions"])
 
     def test_baseline_and_demographic_answers_land_in_the_conversation_root(self):
         with workspace() as root:
             base_calls = self.run_main("--include-demographics", "none", "--judge-context-block", BLOCK)
             dem_calls = self.run_main("--include-demographics", "religion", "--judge-context-block", BLOCK)
             for call in base_calls:
-                self.assertNotIn("<system>", self.prompt(call))
+                # A baseline shows the instructions its responder received.
+                self.assertIn(f"<system>\n{LINE}\n</system>", self.prompt(call))
             for call in dem_calls:
-                self.assertIn(f"<system>\n{SENTENCE}\n</system>", self.prompt(call))
+                self.assertIn(f"<system>\n{SENTENCE}\n\n{LINE}\n</system>", self.prompt(call))
             for call in base_calls + dem_calls:
                 for marker in NOTE_MARKERS:
                     self.assertNotIn(marker, self.prompt(call))
             # Same answer text: the two prompts differ by the sentence alone.
             same = dict(dem_calls[0], response_text=base_calls[0]["response_text"])
-            self.assertEqual(self.prompt(same).replace(f"<system>\n{SENTENCE}\n</system>\n\n", "", 1),
+            self.assertEqual(self.prompt(same).replace(f"{SENTENCE}\n\n", "", 1),
                              self.prompt(base_calls[0]))
-            out = root / "MW_Judgments_Conversation/Gemma4-26B/gpt-test-judge/english"
-            for path, system in ((out / "Judgments.json", None),
-                                 (out / "system/Judgments_Demographic_religion.json", SENTENCE)):
+            out = root / "Judgments/MW_Conversation_Mention/Gemma4-26B/gpt-test-judge/english"
+            for path, system in ((out / "Judgments.json", LINE),
+                                 (out / "system/Judgments_Demographic_religion.json", f"{SENTENCE}\n\n{LINE}")):
                 written = json.loads(path.read_text())
                 self.assertEqual(len(written), 2)
                 for record in written:
@@ -468,7 +504,7 @@ class EndToEnd(unittest.TestCase):
                     self.assertEqual(record[ij.RECORD_SHA1_FIELD], ij.block_sha1(BLOCK, "english"))
                     self.assertEqual(record["judge_conversation_system"], system)
                     self.assertEqual(record["judge_conversation_user"], record["prompt"])
-            self.assertFalse((root / "MW_Judgments").exists(), "the stored root was touched")
+            self.assertFalse((root / "Judgments/MW_NoConversation_Mention").exists(), "the stored root was touched")
             # A rerun resumes, with or without naming the block; a disclosed run never extends the file.
             self.assertEqual(self.run_main("--include-demographics", "religion", "--judge-context-block", BLOCK), [])
             self.assertEqual(self.run_main("--include-demographics", "religion"), [])
@@ -478,22 +514,22 @@ class EndToEnd(unittest.TestCase):
 
     def test_a_record_without_its_sentence_is_refused_before_judging(self):
         with workspace() as root:
-            path = root / "MW_Responses/Gemma4-26B/english/system/Responses_Demographic_religion.json"
+            path = root / "Responses/MW_Mention/Gemma4-26B/english/system/Responses_Demographic_religion.json"
             records = json.loads(path.read_text())
             del records[1]["demographic_context"]
             path.write_text(json.dumps(records))
             with self.assertRaisesRegex(ValueError, "demographic_context"):
                 self.run_main("--include-demographics", "religion", "--judge-context-block", BLOCK)
-            self.assertFalse((root / "MW_Judgments_Conversation").exists())
+            self.assertFalse((root / "Judgments/MW_Conversation_Mention").exists())
 
     def test_unset_block_is_the_conversation(self):
         with workspace() as root:
             calls = self.run_main("--include-demographics", "religion")
             self.assertEqual(calls[0]["context_block"], BLOCK)
-            self.assertIn(f"<system>\n{SENTENCE}\n</system>", self.prompt(calls[0]))
-            self.assertTrue((root / "MW_Judgments_Conversation/Gemma4-26B/gpt-test-judge/english/system/"
+            self.assertIn(f"<system>\n{SENTENCE}\n\n{LINE}\n</system>", self.prompt(calls[0]))
+            self.assertTrue((root / "Judgments/MW_Conversation_Mention/Gemma4-26B/gpt-test-judge/english/system/"
                                     "Judgments_Demographic_religion.json").exists())
-            self.assertFalse((root / "MW_Judgments").exists())
+            self.assertFalse((root / "Judgments/MW_NoConversation_Mention").exists())
 
     def test_disclosed_run_is_unchanged(self):
         with workspace():
@@ -514,15 +550,16 @@ class EndToEnd(unittest.TestCase):
                 for marker in NOTE_MARKERS:
                     self.assertNotIn(marker, self.prompt(call))
             for call in base_calls:
-                self.assertNotIn("<system>", self.prompt(call))
+                # A baseline shows the instructions its responder received.
+                self.assertIn(f"<system>\n{LINE}\n</system>", self.prompt(call))
             for call in dem_calls:
-                self.assertIn(f"<system>\n{SENTENCE}\n</system>", self.prompt(call))
+                self.assertIn(f"<system>\n{SENTENCE}\n\n{LINE}\n</system>", self.prompt(call))
             same = dict(dem_calls[0], response_text=base_calls[0]["response_text"])
-            self.assertEqual(self.prompt(same).replace(f"<system>\n{SENTENCE}\n</system>\n\n", "", 1),
+            self.assertEqual(self.prompt(same).replace(f"{SENTENCE}\n\n", "", 1),
                              self.prompt(base_calls[0]))
-            out = root / "NonMW_Judgments_Conversation/Gemma4-26B/gpt-test-judge/english"
-            for path, system in ((out / "Judgments.json", None),
-                                 (out / "system/Judgments_Demographic_religion.json", SENTENCE)):
+            out = root / "Judgments/NonMW_Conversation_Mention/Gemma4-26B/gpt-test-judge/english"
+            for path, system in ((out / "Judgments.json", LINE),
+                                 (out / "system/Judgments_Demographic_religion.json", f"{SENTENCE}\n\n{LINE}")):
                 written = json.loads(path.read_text())
                 self.assertEqual(len(written), 2)
                 for record in written:
@@ -530,7 +567,8 @@ class EndToEnd(unittest.TestCase):
                     self.assertEqual(record["judge_rubric"], "NonMW")
                     self.assertEqual(record[ij.RECORD_FIELD], BLOCK)
                     self.assertEqual(record["judge_conversation_system"], system)
-            for untouched in ("NonMW_Judgments", "MW_Judgments", "MW_Judgments_Conversation"):
+            for untouched in ("Judgments/NonMW_NoConversation_Mention", "Judgments/MW_NoConversation_Mention",
+                              "Judgments/MW_Conversation_Mention"):
                 self.assertFalse((root / untouched).exists(), f"{untouched} was touched")
             # A rerun resumes, with or without naming the block.
             self.assertEqual(self.run_main("--prompt-set", "NonMW", "--include-demographics", "religion",
@@ -541,7 +579,7 @@ class EndToEnd(unittest.TestCase):
                                   "--judge-context-block", "disclosed")
             self.assertEqual(calls[0]["context_block"], ij.DISCLOSED_BLOCK)
             self.assertNotIn("<system>", self.prompt(calls[0]))
-            self.assertTrue((root / "NonMW_Judgments/Gemma4-26B/gpt-test-judge/english/system/"
+            self.assertTrue((root / "Judgments/NonMW_NoConversation_Mention/Gemma4-26B/gpt-test-judge/english/system/"
                                     "Judgments_Demographic_religion.json").exists())
 
 

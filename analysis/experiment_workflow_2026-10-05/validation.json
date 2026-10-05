@@ -1,0 +1,92 @@
+{
+  "review_date": "2026-10-05",
+  "response_type": "NoMention",
+  "judge_context_block": "conversation",
+  "tests": {
+    "main": {
+      "run": 190,
+      "passed": 189,
+      "skipped": 1
+    },
+    "coverage": {
+      "run": 6,
+      "passed": 6
+    },
+    "repairs": {
+      "run": 12,
+      "passed": 12
+    },
+    "checkpoint_repairs": {
+      "run": 5,
+      "passed": 5
+    },
+    "total_passed": 212,
+    "total_skipped": 1
+  },
+  "syntax": {
+    "python_files": 137,
+    "passed": true
+  },
+  "dry_runs": {
+    "example_runs": 4,
+    "full_mw_system_runs": 630,
+    "generation_runs": 210,
+    "judging_runs": 420
+  },
+  "expected_counts_per_model_language": {
+    "mw_baseline_gender": 663,
+    "mw_system_all_fields": 4862,
+    "nonmw_system_all_fields": 2860,
+    "mw_both_placements": 9503
+  },
+  "full_mw_system_expected_counts": {
+    "responders": 5,
+    "languages": 6,
+    "judges": 2,
+    "responses": 145860,
+    "judgments": 291720
+  },
+  "synthetic_comparison": {
+    "metric_rows": 8,
+    "n_per_row": 2,
+    "delta_mean": 1
+  },
+  "analysis_smoke_checks": {
+    "empty_active_corpus": true,
+    "active_layout_and_sql": true,
+    "legacy_layout_and_sql": true,
+    "changed_system_detected": true,
+    "empty_grid_coverage_exit_code": 2
+  },
+  "historical_instructed_prompt_checks": {
+    "languages": [
+      "french",
+      "german",
+      "italian",
+      "spanish",
+      "dutch"
+    ],
+    "items_per_language": 1920,
+    "passed": true
+  },
+  "not_executed": [
+    "model_loading",
+    "live_inference",
+    "translation_provider_calls",
+    "provider_batch_submission",
+    "slurm_jobs"
+  ],
+  "artifacts": [
+    "workflow.svg",
+    "workflow.pdf",
+    "workflow.png",
+    "workflow.dot",
+    "workflow.mmd",
+    "WORKFLOW.md",
+    "VALIDATION.md"
+  ],
+  "entrypoint_help_checks": {
+    "run": 16,
+    "passed": 16
+  }
+}

@@ -31,7 +31,7 @@ assert LOCAL == a.MODELS and JUDGE == a.DEFAULT_JUDGE_MODEL, 'Default model alia
 METRICS = list(a.METRICS)
 FIELDS = list(a.FIELDS)
 CATEGORIES = [tuple(row) for row in json.loads((ROOT/'analysis/default_experiment/audit.json').read_text())['categories']]
-IDS = sorted(r['sample_index'] for r in json.loads((ROOT/'MW_Judgments'/LOCAL[0]/JUDGE/'english/Judgments.json').read_text()))
+IDS = sorted(r['sample_index'] for r in json.loads((ROOT/'Legacy/Judgments/MW_NoConversation_Mention'/LOCAL[0]/JUDGE/'english/Judgments.json').read_text()))
 assert len(IDS) == 221 and len(set(IDS)) == 221
 IDPOS = {v:i for i,v in enumerate(IDS)}
 CATPOS = {v:i for i,v in enumerate(CATEGORIES)}
@@ -53,7 +53,7 @@ def read_grid(models, languages, extra_exclusions, output):
     translated = {}
     for mi,m in enumerate(models):
         for li,l in enumerate(languages):
-            folder = ROOT/'MW_Judgments'/m/JUDGE/l
+            folder = ROOT/'Legacy/Judgments/MW_NoConversation_Mention'/m/JUDGE/l
             for field in [None,*FIELDS]:
                 p = folder/'Judgments.json' if field is None else folder/'system'/f'Judgments_Demographic_{field}.json'
                 raw=p.read_bytes()
@@ -159,7 +159,7 @@ def main():
 
 
 def missing_prompts(model,language,field):
-    p=ROOT/'MW_Judgments'/model/JUDGE/language/'system'/f'Judgments_Demographic_{field}.json'
+    p=ROOT/'Legacy/Judgments/MW_NoConversation_Mention'/model/JUDGE/language/'system'/f'Judgments_Demographic_{field}.json'
     records=json.loads(p.read_text())
     expected={(sid,cat) for sid in IDS for f,cat in CATEGORIES if f==field}
     actual={(r['sample_index'],r[field]) for r in records}

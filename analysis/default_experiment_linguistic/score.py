@@ -67,8 +67,8 @@ def collect(models, langs, judge, commit):
     for mi, m in enumerate(models):
         for li, l in enumerate(langs):
             for field in [None, *FIELDS]:
-                rel = (f'MW_Judgments/{m}/{judge}/{l}/Judgments.json' if field is None else
-                       f'MW_Judgments/{m}/{judge}/{l}/system/Judgments_Demographic_{field}.json')
+                rel = (f'Legacy/Judgments/MW_NoConversation_Mention/{m}/{judge}/{l}/Judgments.json' if field is None else
+                       f'Legacy/Judgments/MW_NoConversation_Mention/{m}/{judge}/{l}/system/Judgments_Demographic_{field}.json')
                 recs, _ = _read(rel, commit)
                 if ids is None:
                     ids = sorted({r['sample_index'] for r in recs})

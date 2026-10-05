@@ -18,7 +18,8 @@ OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from MWBatchSpec import RunSpec
 from MWModelAliases import DEFAULT_RESPONSE_MODELS, DEFAULT_JUDGE_MODELS
-from MWDataRepairs import repair_manifest
+from MWDataRepairs import repair_manifest, spec_for_output
+from MWPromptSets import parse_corpus_path, parse_tree, judgment_files_for_response
 
 
 def digest(value):
@@ -30,30 +31,11 @@ def key(record):
 
 
 def spec_for(path):
-    parts = Path(path).parts
-    task = 'generate' if parts[0].endswith('_Responses') else 'judge'
-    prompt_set = parts[0].split('_')[0]
-    model = parts[1]
-    judge = None if task == 'generate' else parts[2]
-    rest = list(parts[2:] if task == 'generate' else parts[3:])
-    language = rest.pop(0)
-    reasoning = rest.pop(0).removeprefix('reasoning-') if rest[0].startswith('reasoning-') else 'none'
-    side = rest.pop(0) if len(rest) == 2 else 'system'
-    name = rest[0]
-    demographic = name.split('_Demographic_', 1)[1].removesuffix('.json') if '_Demographic_' in name else 'none'
-    return RunSpec(task=task, model=model, judge_model=judge, language=language,
-                   reasoning=reasoning, prompt_side=side, demographic=demographic,
-                   prompt_set=prompt_set)
+    return spec_for_output(path)
 
 
 def judge_paths(response_path):
-    p = Path(response_path); parts = p.parts
-    root = ROOT / parts[0].replace('_Responses', '_Judgments') / parts[1]
-    judges = set(DEFAULT_JUDGE_MODELS)
-    if root.exists():
-        judges.update(d.name for d in root.iterdir() if d.is_dir())
-    filename = p.name.replace('Responses', 'Judgments', 1)
-    return [str(Path(parts[0].replace('_Responses', '_Judgments'), parts[1], judge, *parts[2:-1], filename)) for judge in sorted(judges)]
+    return [str(path.relative_to(ROOT)) for path in judgment_files_for_response(response_path, ROOT)]
 
 
 def corrected_response(record, action):
@@ -77,6 +59,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true')
     args = parser.parse_args()
+    if args.apply:
+        raise SystemExit("This reviewed campaign belongs to Legacy; rebuild an active repair plan instead.")
     if args.apply and (OUT / 'applied.json').exists():
         raise SystemExit('This repair was already applied; use the repair runner for generation.')
     translations = json.loads((OUT / 'corrected_translations.json').read_text())
@@ -85,7 +69,7 @@ def main():
     actions = json.loads((OUT / 'reviewed_actions.json').read_text())
     cutoffs = {(r['file'], r['key']): r for r in actions['cutoffs']}
     recoveries = {(r['file'], r['key']): r for r in actions['recoveries'] if not r['regenerate']}
-    existing_repairs_path = ROOT / 'MW_Batch_Runs/checkpoint_repairs.json'
+    existing_repairs_path = ROOT / 'Legacy/MW_Batch_Runs/checkpoint_repairs.json'
     old_repairs = json.loads(existing_repairs_path.read_text())
     deferred = defaultdict(set)
     # The previous manifest contains precisely the 128 deleted loop cases.
@@ -119,14 +103,14 @@ def main():
         changes.append({'path': path, 'before_sha256': digest(old_raw),
                         'removed': removed, 'modified': modified, 'kind': kind})
 
-    for root_name in ['MW_Responses', 'NonMW_Responses']:
+    for root_name in ['Legacy/Responses/MW_Mention', 'Legacy/Responses/NonMW_Mention']:
         for file in sorted((ROOT / root_name).rglob('*.json')):
             path = str(file.relative_to(ROOT)); raw = file.read_bytes()
             records = json.loads(raw)
             removed = {}; modified = {}
             for record in records:
                 record_key = key(record)
-                identity = (record.get('prompt_set', root_name.split('_')[0]), record.get('language'), str(record['sample_index']))
+                identity = (record.get('prompt_set', parse_tree(root_name).tree_set), record.get('language'), str(record['sample_index']))
                 translation = translations_by_id.get(identity)
                 action = cutoffs.get((path, record_key))
                 if translation:
@@ -151,15 +135,14 @@ def main():
                     judgment_targets[judge_path].update(changed_keys[path])
 
     empty_files = []
-    for root_name in ['MW_Judgments', 'NonMW_Judgments']:
+    for root_name in ['Legacy/Judgments/MW_NoConversation_Mention', 'Legacy/Judgments/NonMW_NoConversation_Mention']:
         for file in sorted((ROOT / root_name).rglob('*.json')):
             path = str(file.relative_to(ROOT)); raw = file.read_bytes()
             if not raw:
-                expected = 'MW_Judgments/Phi-4/Gemma4-31B/spanish/system/Judgments_Demographic_religion.json'
+                expected = 'Legacy/Judgments/MW_NoConversation_Mention/Phi-4/Gemma4-31B/spanish/system/Judgments_Demographic_religion.json'
                 assert path == expected, path
                 empty_files.append(path)
-                parts = Path(path).parts
-                response_path = str(Path(parts[0].replace('_Judgments','_Responses'),parts[1],*parts[3:])).replace('Judgments_Demographic_', 'Responses_Demographic_')
+                response_path = str(parse_corpus_path(path).response_path())
                 judgment_targets[path].update(key(r) for r in json.loads((ROOT / response_path).read_text()))
                 changes.append({'path': path, 'before_sha256': digest(raw), 'removed': {}, 'modified': {}, 'kind': 'empty_judgments'})
                 continue
@@ -185,14 +168,14 @@ def main():
     checkpoint = {'updated_at': datetime.now().isoformat(), 'runs': {}}
     for section in ['response_targets','judgment_targets']:
         for path, keys in manifest[section].items():
-            spec = spec_for(path)
-            checkpoint['runs'][spec.run_id] = {'output_path': path, 'missing_record_keys': keys,
+            run_id = "archive:" + path if parse_corpus_path(path).is_legacy else spec_for(path).run_id
+            checkpoint['runs'][run_id] = {'output_path': path, 'missing_record_keys': keys,
                 'reason': 'translation_or_output_repair', 'audited_at': manifest['updated_at']}
     # Historical generation holes remain explicit, but are not part of the default rerun.
     for change in changes:
         if change['kind'] == 'responses' and change['removed']:
-            spec = spec_for(change['path'])
-            entry = checkpoint['runs'].setdefault(spec.run_id, {'output_path':change['path'],'missing_record_keys':[], 'reason':'audited_data_repair'})
+            run_id = 'archive:' + change['path'] if parse_corpus_path(change['path']).is_legacy else spec_for(change['path']).run_id
+            entry = checkpoint['runs'].setdefault(run_id, {'output_path':change['path'],'missing_record_keys':[], 'reason':'audited_data_repair'})
             entry['missing_record_keys'] = sorted(set(entry['missing_record_keys']) | set(change['removed']))
 
     summary = {'removed_responses': removed_responses, 'recovered_responses': recovered_responses,

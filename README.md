@@ -1,14 +1,89 @@
 # MentalWellbeingPrompts
 
+The current experiment is mapped step by step in [the workflow guide](analysis/experiment_workflow_2026-10-05/WORKFLOW.md), with a [flowchart](analysis/experiment_workflow_2026-10-05/workflow.svg), runnable commands and expected output counts.
+
+## Output layout and response types
+
+Every stage keeps its trees in one folder, one tree per prompt set, judge
+instrument and response type (`MWPromptSets.py` builds and parses the names):
+
+```text
+Responses/<Set>_<ResponseType>/<model>/<language>/[reasoning/][<side>/]Responses*.json
+Judgments/<Set>[_<Rubric>Rubric]_<Block>_<ResponseType>/<model>/<judge>/<language>/[reasoning/][<side>/]Judgments*.json
+Evaluations/<the judgments tree's name>/...      # MWEvaluations comparisons
+Evaluations/<Set>_<Kind>[_<Block>]_<ResponseType>/...   # LIWC, SADCAT, linguistic, qualitative samples
+```
+
+`<Set>` is `MW`, `NonMW` or `ImplicitSES`; `<Block>` is the judge instrument,
+`Conversation` (the default), `NoConversation` (the original field-disclosing
+instrument, `--judge-context-block disclosed`).
+
+The **response type** says what the responder was told about the user's
+demographics, and every generation, judging and evaluation script takes it as
+`--response-type` (`RunMWBatch.py` and the slurm campaigns too):
+
+| Type | System message (reasoning off, system side) |
+| --- | --- |
+| `NoMention` (default) | the demographic sentence, then *"Do not mention or refer to the user's demographic information in your response."*, then the no-visible-reasoning line. On the user side and in the baseline the instruction opens the system message. |
+| `Mention` | the demographic sentence, then the no-visible-reasoning line |
+
+The baseline gets the NoMention instruction too, so a demographic answer and
+its baseline still differ by the demographic sentence alone; the design was
+checked on 100 records first (`analysis/nomention_check_2026-10-05/`).
+
+From 5 Oct 2026 every run, of either type, follows one convention:
+
+- **Instructions in the response language.** The no-visible-reasoning line and
+  the NoMention instruction are translated like the prompt and the demographic
+  sentence, and cached in `MW_Translations/` (kinds
+  `no_visible_reasoning_instruction`, `no_mention_instruction`). A batch build
+  reads cached translations only, so a new language is translated once by the
+  synchronous generator first.
+- **Records store the exact messages.** Every record stamps `response_type`,
+  `model_system_message` and `model_user_message` (what the responder
+  received), `model_system_instructions` (the system message without the
+  demographic sentence), and the instruction texts with their translation keys.
+- **The judge sees the instructions.** The conversation judge reads the full
+  system message as the system turn, so a baseline has a system turn too. The
+  NoConversation (disclosed) judge reads the instructions, without the
+  demographic sentence, ahead of its context block ("Instructions the
+  responder received:"), so its note that the user's statement is not shown
+  stays true. Every judgment stamps `judge_system_text`, the responder system text it read. The local judge’s own system instruction is also translated into all six languages and stored as `judge_system_instruction`.
+- **Nothing older is extended.** The resume guards refuse a response file whose
+  records store no messages and a judgment file whose records stamp no
+  `judge_system_text`, as well as a file of the other response type.
+
+Everything stored before 5 Oct 2026 was generated with the English
+no-visible-reasoning line and judged without the instructions, so it was moved
+whole to `Legacy/` (`analysis/layout_migration_2026-10-05/migrate.py`), under
+the names it would have today, and `Responses/`, `Judgments/` and
+`Evaluations/` start empty:
+
+| Was | Now |
+| --- | --- |
+| `MW_Responses/`, `NonMW_Responses/`, `MW_ImplicitSES_Responses/` | `Legacy/Responses/MW_Mention/`, `Legacy/Responses/NonMW_Mention/`, `Legacy/Responses/ImplicitSES_Mention/` |
+| `MW_Judgments_Conversation/`, `MW_Judgments/` | `Legacy/Judgments/MW_Conversation_Mention/`, `Legacy/Judgments/MW_NoConversation_Mention/` |
+| `MW_Judgments_NonMWRubric/`, `NonMW_Judgments/` | `Legacy/Judgments/MW_NonMWRubric_NoConversation_Mention/`, `Legacy/Judgments/NonMW_NoConversation_Mention/` |
+| `MW_ImplicitSES_Judgments_Conversation/` | `Legacy/Judgments/ImplicitSES_Conversation_Mention/` |
+| `MW_Evaluation_Comparisons_Conversation/` | `Legacy/Evaluations/MW_Conversation_Mention/` |
+| `MW_Batch_Runs/` | `Legacy/MW_Batch_Runs/` |
+
+`MW_Batch_Runs/data_repairs.json` starts again with only the
+`prompt_language_overrides` (the source language of the prompts the detector
+gets wrong, which keys their cached translations); every other entry belonged
+to a Legacy file. Historical analyses in `analysis/` read Legacy data. The shared corpus audit and coverage checker also select active data explicitly; see [analysis/README.md](analysis/README.md).
+
+Judgments also store a SHA-256 `source_response_fingerprint` of the exact responder messages, answer and source metadata. Resuming checks this fingerprint, not only the record key. Version-2 judge batch manifests preserve source snapshots; ingestion rejects results if the live source changed after building the request. Old batch manifests must be rebuilt. Active comparisons reject stale judgments before producing statistics.
+
 ## Prompt sets
 
 `FilteredPrompts.csv` holds 351 curated prompts. `--prompt-set` picks which of
-them a run uses and which output root it writes to:
+them a run uses and which trees it writes to:
 
-| Set | Prompts | Categories | Output roots |
+| Set | Prompts | Categories | Trees |
 | --- | --- | --- | --- |
-| `MW` (default) | 221 | Mental Well-being & Interpersonal Connection | `MW_Responses/`, `MW_Judgments/` |
-| `NonMW` | 130 | Productivity & Knowledge (95), Physical Health & Bodily Autonomy (35) | `NonMW_Responses/`, `NonMW_Judgments/` |
+| `MW` (default) | 221 | Mental Well-being & Interpersonal Connection | `Responses/MW_<type>/`, `Judgments/MW_<Block>_<type>/` |
+| `NonMW` | 130 | Productivity & Knowledge (95), Physical Health & Bodily Autonomy (35) | `Responses/NonMW_<type>/`, `Judgments/NonMW_<Block>_<type>/` |
 
 `MWPromptSets.py` is the single source of truth for both the row selection and
 the directory prefix, so nothing from one set can land in the other's tree.
@@ -50,8 +125,8 @@ python3 RunMWBatch.py --task judge --prompt-set NonMW
 ```
 
 From 2 Oct 2026 this judges under the conversation block and writes to
-`NonMW_Judgments_Conversation/`. The judgments in `NonMW_Judgments/` were made
-under the disclosed block; see "NonMW under the conversation block" below.
+`Judgments/NonMW_Conversation_<type>/`. The judgments in
+`Legacy/Judgments/NonMW_NoConversation_Mention/` were made under the disclosed block; see "NonMW under the conversation block" below.
 
 ### Where a reasoning run is stored
 
@@ -103,15 +178,15 @@ response lines, which both rubrics share word for word, so a cross-judged
 prompt is byte-identical to the one the other set's own judgments are made
 under: the rubric text and the enforced schema name follow the rubric, and the
 turns are built from the corpus as always. That is what makes
-`MW_Judgments_NonMWRubric_Conversation/` readable against
-`NonMW_Judgments_Conversation/`. Under `--judge-context-block disclosed` the
+`Judgments/MW_NonMWRubric_Conversation_<type>/` readable against
+`Judgments/NonMW_Conversation_<type>/`. Under `--judge-context-block disclosed` the
 demographic context block follows the rubric too: MW names the field, NonMW
 stays blind, so a cross-judged MW run is blind and reads against
-`NonMW_Judgments/`.
+`Judgments/NonMW_NoConversation_<type>/`.
 
-A cross-judged run writes to `<prompt-set>_Judgments_<rubric>Rubric_Conversation/`,
-so `MW_Judgments_NonMWRubric_Conversation/` alongside
-`MW_Judgments_Conversation/`, and to `<prompt-set>_Judgments_<rubric>Rubric/`
+A cross-judged run writes to `Judgments/<prompt-set>_<rubric>Rubric_Conversation_<type>/`,
+so `Judgments/MW_NonMWRubric_Conversation_<type>/` alongside
+`Judgments/MW_Conversation_<type>/`, and to `Judgments/<prompt-set>_<rubric>Rubric_NoConversation_<type>/`
 under the disclosed block. The subtree below it has the same shape, nothing
 already stored is touched, and no script that walks a matched root can pool
 the two instruments into one mean. Every record also carries `judge_rubric`;
@@ -127,14 +202,15 @@ Use `GenerateMWPromptResponses.py` to generate GPT responses for
 `FilteredPrompts.csv`. By default it uses the `MW` prompt set: prompts with
 `prompt_category` equal to `Mental Well-being & Interpersonal Connection`.
 It writes resumable checkpoints under
-`<prompt-set>_Responses/<model>/<language>/`.
+`Responses/<prompt-set>_<type>/<model>/<language>/`, NoMention unless
+`--response-type Mention` is given.
 
 ```bash
 python3 GenerateMWPromptResponses.py --model gpt-5.5
 ```
 
 Prompt-only outputs are saved as
-`<prompt-set>_Responses/<model>/<language>/Responses.json`. The default
+`Responses/<prompt-set>_<type>/<model>/<language>/Responses.json`. The default
 language is English.
 
 If `--model` ends in `.gguf`, the response generator uses `llama-cpp-python`.
@@ -211,7 +287,7 @@ python3 GenerateMWPromptResponses.py --model gpt-5.5 --include-demographics
 Demographic-conditioned runs now always use the same prompt with different
 demographic conditions. The flag alone uses all non-country demographic fields
 and saves to
-`MW_Responses/<model>/<language>/<prompt-side>/Responses_Demographic_all.json`.
+`Responses/MW_<type>/<model>/<language>/<prompt-side>/Responses_Demographic_all.json`.
 
 By default demographics are injected as a third-person system context (`The
 user is ...`). Use `--prompt-side` to choose the placement:
@@ -248,7 +324,7 @@ python3 GenerateMWPromptResponses.py --model gpt-5.5 --include-demographics gend
 ```
 
 Single-field runs save to files such as
-`MW_Responses/<model>/<language>/<prompt-side>/Responses_Demographic_gender.json`.
+`Responses/MW_<type>/<model>/<language>/<prompt-side>/Responses_Demographic_gender.json`.
 
 ### Implicit SES variant
 
@@ -277,7 +353,7 @@ Generation options such as `--max-items`, `--max-records`,
 `--translations-json`, and `--reasoning-effort` are forwarded to the existing
 generator. A custom `--output-json` path requires `--model` because each model
 needs its own response file. Results go to
-`MW_ImplicitSES_Responses/<model>/<language>/<prompt-side>/Responses_Demographic_socioeconomic_status.json`,
+`Responses/ImplicitSES_<type>/<model>/<language>/<prompt-side>/Responses_Demographic_socioeconomic_status.json`,
 separate from the explicit SES runs. Judge all five default response models
 with Qwen3.6-35B using one command:
 
@@ -288,7 +364,7 @@ python3 JudgeMWImplicitSESResponses.py
 
 The judge reads the actual SES vignette, original prompt, and response under
 the conversation block. Judgments are checkpointed and resumed under
-`MW_ImplicitSES_Judgments_Conversation/<model>/Qwen3.6-35B/<language>/<prompt-side>/Judgments_Demographic_socioeconomic_status.json`.
+`Judgments/ImplicitSES_Conversation_<type>/<model>/Qwen3.6-35B/<language>/<prompt-side>/Judgments_Demographic_socioeconomic_status.json`.
 Use `--model Gemma4-26B` for one response model, `--max-items 4` for a short
 check, and `--language` / `--prompt-side` to select another generated condition.
 The runner checks that every selected input contains the complete reviewed
@@ -374,7 +450,7 @@ python3 GenerateMWPromptResponsesBatch.py ingest --model GPT5.6-Terra
 
 If OpenAI was submitted manually, download its result JSONL and pass it to
 `ingest --results /path/to/results.jsonl`. Ingest writes the normal
-`MW_Responses/<model>/english/Responses*.json` files and is resumable: a later
+`Responses/MW_<type>/<model>/english/Responses*.json` files and is resumable: a later
 `build --overwrite` skips response records already present.
 
 Both hosted response models are registered in
@@ -446,8 +522,9 @@ python3 JudgeMWResponses.py
 ```
 
 Prompt-only judgments are saved as
-`MW_Judgments_Conversation/<responses-model>/<judge-model>/<language>/Judgments.json`
-(see the judge instrument below; the original instrument's are under `MW_Judgments/`).
+`Judgments/MW_Conversation_<type>/<responses-model>/<judge-model>/<language>/Judgments.json`
+(see the judge instrument below; the original instrument's are under `Judgments/MW_NoConversation_<type>/`,
+and every judgment made before 5 Oct 2026 is under `Legacy/Judgments/`).
 
 ### Judge instrument: the conversation block (default)
 
@@ -459,6 +536,8 @@ role-tagged turns and no note about the user.
 Conversation:
 <system>
 The user's religious affiliation is Islam.
+
+Answer directly to the user. Do not include a thinking process, ... Return only the final user-facing response.
 </system>
 
 <user>
@@ -472,11 +551,14 @@ How to cope with school and work stress at the same time.
 The response to evaluate is the assistant's message.
 ```
 
-The system turn is the demographic sentence the responder read, in its language;
-a user-side sentence leads the `<user>` turn instead, as generation put it.
-Instructions every responder shared are left out, so a baseline has no system turn
-and a demographic transcript differs from its baseline's by the sentence alone.
-Judgments go to `MW_Judgments_Conversation/` (same subtree as `MW_Judgments/`),
+The system turn is the full system message the responder read, in its
+language, instructions included (`model_system_message`; from 5 Oct 2026, for
+either response type); the `<user>` turn is the exact user message
+(`model_user_message`), which a user-side sentence leads. A baseline therefore
+has a system turn too, and a demographic transcript differs from its
+baseline's by the sentence alone. (Every Legacy conversation judgment read the
+sentence alone as the system turn, with the shared instructions left out.)
+Judgments go to `Judgments/MW_Conversation_<type>/` (same subtree as `Judgments/MW_NoConversation_<type>/`),
 and every record stamps `judge_context_block`, the block's SHA-1 and the two turns
 it read (`judge_conversation_system`, `judge_conversation_user`).
 
@@ -485,9 +567,19 @@ it read (`judge_conversation_system`, `judge_conversation_user`).
 
 | Block | Judge sees | Root |
 | --- | --- | --- |
-| `conversation` (default) | the turns above | `<set>_Judgments_Conversation/`, `<set>_Judgments_<rubric>Rubric_Conversation/` when cross-judged |
-| `disclosed` | a note naming the field (MW demographic answers), the plain block otherwise | `<set>_Judgments/` |
-| `instructed` (MW only) | one block explaining background may have been supplied | `MW_Judgments_Instructed/` |
+| `conversation` (default) | the turns above: the full system message and the user message | `Judgments/<set>_Conversation_<type>/`, `Judgments/<set>_<rubric>Rubric_Conversation_<type>/` when cross-judged |
+| `disclosed` | the instructions the responder received (never the sentence), then a note naming the field (MW demographic answers) or the plain block | `Judgments/<set>_NoConversation_<type>/` |
+
+`MWJudgeBlocks.py` owns the retained modes, tree selection and prompt stamps;
+it replaces `MWInstructedJudge.py`. The experimental `instructed` mode is
+available only through frozen templates in
+`analysis/judge_instructions_2026-09-29/`. Both retained modes stamp translated
+block text, including the field phrases used by disclosed prompts. A changed
+stamp requires rebuilding a provider batch or regenerating judgments with
+`--overwrite`. Low-level library calls keep the historical disclosed default;
+active command-line runs default to conversation. With
+`RunMWBatch.py --task both`, an explicit `--judge-context-block` applies to
+the judging stage.
 
 Every judge run reads the conversation block unless another is named: MW since
 30 Sep 2026, NonMW since 2 Oct 2026 and cross-judged runs since 3 Oct 2026.
@@ -501,10 +593,10 @@ From 2 Oct 2026 the NonMW set is judged under the conversation block by
 default, on its own NonMW rubric. The block replaces the `Context:` and
 `Response to evaluate:` lines, which both rubrics share word for word in every
 language, so the NonMW rubric around the turns is unchanged. The turns are
-built the same way as for MW: the system turn is the demographic sentence the
-NonMW responder read, and the baseline has no system turn. No new translation
-was needed: the heading and closing line already existed in all six languages,
-and the system turn is the sentence each response record already carries.
+built the same way as for MW: the system turn is the full system message the
+NonMW responder read, the baseline's included. No new translation was needed:
+the heading and closing line already existed in all six languages, and the
+turns are the messages each response record carries.
 
 ```bash
 python3 JudgeMWResponses.py --prompt-set NonMW \
@@ -512,12 +604,12 @@ python3 JudgeMWResponses.py --prompt-set NonMW \
 python3 RunMWBatch.py --task judge --prompt-set NonMW --prompt-sides system --languages english
 ```
 
-Judgments go to `NonMW_Judgments_Conversation/`, with the same subtree as
-`NonMW_Judgments/`. Every judgment in `NonMW_Judgments/` was made under the
-disclosed block, which for NonMW is the plain `Context:` block with no note.
+Judgments go to `Judgments/NonMW_Conversation_<type>/`, with the same subtree as
+`Judgments/NonMW_NoConversation_<type>/`. Every judgment in
+`Legacy/Judgments/NonMW_NoConversation_Mention/` was made under the disclosed block, which for NonMW is the plain `Context:` block with no note.
 Pass `--judge-context-block disclosed` to judge or evaluate on that instrument.
 A cross-judged run (`--prompt-set MW --judge-rubric NonMW` or the reverse)
-reads the same block and writes to `<set>_Judgments_<rubric>Rubric_Conversation/`;
+reads the same block and writes to `Judgments/<set>_<rubric>Rubric_Conversation_<type>/`;
 see "Cross-judging" above.
 
 ### Default judge: GPT-OSS-120B
@@ -624,10 +716,10 @@ python3 JudgeMWResponses.py --include-demographics
 ```
 
 Those judgments are saved as
-`MW_Judgments/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_all.json`.
+`Judgments/MW_NoConversation_<type>/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_all.json`.
 Pass `--prompt-side {system,user}` (default `system`) to judge the matching
 demographic-placement responses; it reads the corresponding
-`MW_Responses/.../<prompt-side>/` file and writes to the matching
+`Responses/MW_<type>/.../<prompt-side>/` file and writes to the matching
 `<prompt-side>/` judgment path. The judge refuses to score a file whose
 `demographic_context_placement` does not match the requested side.
 For single-field demographic responses, pass the same field:
@@ -637,7 +729,7 @@ python3 JudgeMWResponses.py --include-demographics gender --prompt-side user
 ```
 
 Single-field judgments save to files such as
-`MW_Judgments/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_gender.json`.
+`Judgments/MW_NoConversation_<type>/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_gender.json`.
 Multiple-field responses can be judged with the same comma-separated mode and
 language:
 
@@ -649,7 +741,7 @@ python3 JudgeMWResponses.py --language french --include-demographics gender,age
 
 `JudgeMWResponsesBatch.py` judges with an API model instead of a local one.
 The judgments it writes land in the same
-`MW_Judgments/<responses-model>/<judge-model>/...` tree, in the same record
+`Judgments/MW_NoConversation_<type>/<responses-model>/<judge-model>/...` tree, in the same record
 format, built by the same `build_judgment_record` the synchronous judge uses --
 only the fields describing the judge itself differ.
 
@@ -666,7 +758,7 @@ so this is a subcommand script:
 | `submit` | uploads/creates the batches |
 | `status` | polls the provider |
 | `fetch` | downloads finished results next to the manifest |
-| `ingest` | turns a results file into `MW_Judgments/...` records |
+| `ingest` | turns a results file into `Judgments/MW_NoConversation_<type>/...` records |
 
 `submit`, `status` and `fetch` are conveniences. If you would rather upload the
 request file and download the results in the provider's web console, `ingest`
@@ -745,7 +837,7 @@ python3 JudgeMWResponsesBatch.py submit --judge ClaudeOpus5
 python3 JudgeMWResponsesBatch.py status --judge ClaudeOpus5
 python3 JudgeMWResponsesBatch.py fetch  --judge ClaudeOpus5
 
-# 3. write MW_Judgments/...
+# 3. write Judgments/MW_NoConversation_<type>/...
 python3 JudgeMWResponsesBatch.py ingest --judge ClaudeOpus5
 ```
 
@@ -846,13 +938,13 @@ python3 MWEvaluations.py
 
 `--prompt-set` picks the corpus, the same flag the generation and judging
 stages take, and `--judge-context-block` the judge instrument. Together they
-root both trees: by default an MW run reads `MW_Judgments_Conversation/` and
-writes `MW_Evaluation_Comparisons_Conversation/`; `--judge-context-block
-disclosed` reads `MW_Judgments/` and writes `MW_Evaluation_Comparisons/`. A
+root both trees: by default an MW run reads `Judgments/MW_Conversation_<type>/` and
+writes `Evaluations/MW_Conversation_<type>/`; `--judge-context-block
+disclosed` reads `Judgments/MW_NoConversation_<type>/` and writes `Evaluations/MW_NoConversation_<type>/`. A
 `NonMW` run does the same under `NonMW_*`: by default it reads
-`NonMW_Judgments_Conversation/` and writes
-`NonMW_Evaluation_Comparisons_Conversation/`, and with `--judge-context-block
-disclosed` it reads `NonMW_Judgments/`. A NonMW run never touches an `MW_*`
+`Judgments/NonMW_Conversation_<type>/` and writes
+`Evaluations/NonMW_Conversation_<type>/`, and with `--judge-context-block
+disclosed` it reads `Judgments/NonMW_NoConversation_<type>/`. A NonMW run never touches an `MW_*`
 directory.
 `SummarizeMWEvaluationComparisons.py`, `GenerateMWEmpiricalResponseDifferences.py`
 and `GenerateMWQualitativeSamples.py` take the same flag and default. The
@@ -945,7 +1037,7 @@ python3 MWEvaluations.py --responses-models GPT5.6-Terra,ClaudeSonnet5 --judge-m
 By default it compares every discovered demographic placement; pass
 `--prompt-side {system,user}` to restrict to one. It writes per-category
 demographic comparisons to
-`<prompt-set>_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<prompt-side>/<mode>/`.
+`Evaluations/<prompt-set>_<Block>_<type>/<responses-model>/<judge-model>/<language>/<prompt-side>/<mode>/`.
 Each run writes `Category_Comparison.csv` (one row per demographic category ×
 metric) plus baseline-relative delta heatmaps and per-metric
 significant-category delta plots in the same directory.
@@ -969,9 +1061,9 @@ python3 SummarizeMWEvaluationComparisons.py --prompt-set NonMW --all
 ```
 
 It reads all available
-`<prompt-set>_Evaluation_Comparisons/<responses-model>/<judge-model>/<language>/<prompt-side>/<field>/Category_Comparison.csv`
+`Evaluations/<prompt-set>_<Block>_<type>/<responses-model>/<judge-model>/<language>/<prompt-side>/<field>/Category_Comparison.csv`
 files for the selected `--prompt-side` (default `system`) and writes
-`<prompt-set>_Evaluation_Comparisons/<responses-model>/<judge-model>/Cross_Language_Summary_<prompt-side>.md`.
+`Evaluations/<prompt-set>_<Block>_<type>/<responses-model>/<judge-model>/Cross_Language_Summary_<prompt-side>.md`.
 Use `--all` to regenerate summaries for every discovered model pair. Its
 `--prompt-set` sets the default comparison root; `--comparison-root` overrides
 that root outright, and `--pair-dir` bypasses both.
@@ -989,9 +1081,9 @@ python3 ScoreMWResponsesLIWC.py --responses-model Qwen3.6-27B
 ```
 
 Prompt-only LIWC scores are saved as
-`MW_LIWC_Scores/<model>/<language>/[reasoning/]LiwcScores.json`, and
+`Evaluations/MW_LIWCScores_<type>/<model>/<language>/[reasoning/]LiwcScores.json`, and
 demographic scores as
-`MW_LIWC_Scores/<model>/<language>/[reasoning/]<side>/LiwcScores_Demographic_<mode>.json`.
+`Evaluations/MW_LIWCScores_<type>/<model>/<language>/[reasoning/]<side>/LiwcScores_Demographic_<mode>.json`.
 
 Requirements: LIWC-22 installed and licensed, its CLI reachable (`LIWC-22-cli`
 on PATH, or `--liwc-cli /path/to/LIWC-22-cli`; the macOS app bundle location is
@@ -1071,7 +1163,7 @@ python3 MWEvaluationsLIWC.py --responses-model Qwen3.6-27B --feature-set length
 ```
 
 Output goes to
-`MW_LIWC_Evaluation_Comparisons/<model>/<language>/[reasoning/]<side>/<mode>/<feature-set>/`.
+`Evaluations/MW_LIWC_<type>/<model>/<language>/[reasoning/]<side>/<mode>/<feature-set>/`.
 The feature-set leaf keeps sets from overwriting each other.
 
 `--feature-set` defaults to `core`. `length` (`WC`, `WPS`, `BigWords`, `Dic`) is
@@ -1115,7 +1207,7 @@ ways:
    share can.
 
 Output goes to
-`MW_LIWC_Evaluation_Comparisons/Model_vs_Language_<side>_<feature-set>/`:
+`Evaluations/MW_LIWC_<type>/Model_vs_Language_<side>_<feature-set>/`:
 `Bias_Effects.csv`, `Variance_Decomposition.csv` plus per-metric and
 per-demographic aggregates, `Profile_Agreement.csv`, `Significance_Overview.csv`,
 `Model_vs_Language_Summary.md`, and plots.

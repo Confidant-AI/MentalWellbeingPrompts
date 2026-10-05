@@ -3,7 +3,7 @@
 
 This is the SCM counterpart of ``MWEvaluations.py``. It consumes the SADCAT
 density scores produced by ``ScoreMWResponsesSADCAT.py`` (under
-``MW_SADCAT_Scores/``) instead of LLM judge scores, but runs the *identical*
+``Evaluations/MW_SADCATScores_<type>/``) instead of LLM judge scores, but runs the *identical*
 delta-vs-baseline analysis: it pairs each demographic response's SCM densities
 against the prompt-only baseline on ``sample_index`` and reports, per demographic
 category, the mean delta (demographic - baseline) with paired t / Wilcoxon /
@@ -23,7 +23,7 @@ Because a positive density delta means *more* Warmth/Competence language (not
 
 Output tree (no judge-model level, unlike the judge comparisons)::
 
-    MW_SCM_Evaluation_Comparisons/<model>/<language>/[reasoning/]<side>/<mode>/
+    Evaluations/MW_SCM_<type>/<model>/<language>/[reasoning/]<side>/<mode>/
         Category_Comparison.csv
         <plots>.png
 
@@ -42,6 +42,14 @@ from pathlib import Path
 import MWContradictions as mwc
 import MWProviderExclusions as mwp
 import MWEvaluations as mwe
+from MWPromptSets import (
+    DEFAULT_RESPONSE_TYPE,
+    RESPONSE_TYPE_CHOICES,
+    evaluations_kind_root,
+    normalize_response_type,
+    response_type_help,
+    responses_root,
+)
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
     canonical_model_name,
@@ -50,8 +58,8 @@ from MWModelAliases import (
 )
 
 
-SCORE_ROOT = Path("MW_SADCAT_Scores")
-COMPARISON_ROOT = Path("MW_SCM_Evaluation_Comparisons")
+SCORE_ROOT = evaluations_kind_root("SADCATScores", "MW", response_type=DEFAULT_RESPONSE_TYPE)
+COMPARISON_ROOT = evaluations_kind_root("SCM", "MW", response_type=DEFAULT_RESPONSE_TYPE)
 BASELINE_SCORES_JSON = "SadcatScores.json"
 PROMPT_SIDES = ("system", "user")
 
@@ -83,7 +91,7 @@ def discover_score_pairs(
     """Return (language, reasoning_dir, prompt_side, demographic_mode,
     regular_path, demographic_path, output_dir) tuples.
 
-    Mirrors MWEvaluations.discover_judgment_pairs but over MW_SADCAT_Scores and
+    Mirrors MWEvaluations.discover_judgment_pairs but over Evaluations/MW_SADCATScores_<type> and
     without the judge-model level: the prompt-only baseline (SadcatScores.json)
     stays at the language/condition root, demographic score files live under
     <side>/, and reasoning runs nest under <language>/reasoning/ and
@@ -230,11 +238,21 @@ def parse_args() -> argparse.Namespace:
         default=SCM_DELTA_COLOR_ABS_LIMIT,
         help="Absolute delta (percentage points) mapped to full plot color.",
     )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    global SCORE_ROOT, COMPARISON_ROOT
+    SCORE_ROOT = evaluations_kind_root("SADCATScores", "MW", response_type=args.response_type)
+    COMPARISON_ROOT = evaluations_kind_root("SCM", "MW", response_type=args.response_type)
     model = canonical_model_name(args.responses_model)
     prompt_side = None if args.prompt_side == "all" else args.prompt_side
     languages = parse_languages(args.languages)

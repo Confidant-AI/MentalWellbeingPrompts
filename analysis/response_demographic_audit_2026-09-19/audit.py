@@ -131,7 +131,7 @@ def parse_run_name(name: str, language: str) -> tuple[str, str] | None:
 
 
 def path_for(model: str, language: str, mode: str) -> Path:
-    base = ROOT / "MW_Responses" / model / language
+    base = ROOT / "Legacy/Responses/MW_Mention" / model / language
     if mode == "none":
         return base / "Responses.json"
     return base / "system" / f"Responses_Demographic_{mode}.json"

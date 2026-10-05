@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Compare demographic-conditioned judgments against the prompt-only baseline.
 
-``--prompt-set`` picks the corpus and ``--judge-context-block`` the judge
-instrument (MWInstructedJudge). By default ``MW`` reads the conversation
-judgments, ``MW_Judgments_Conversation/``, and writes
-``MW_Evaluation_Comparisons_Conversation/``; ``--judge-context-block
-disclosed`` reads the original ``MW_Judgments/`` and writes
-``MW_Evaluation_Comparisons/``. ``NonMW`` follows the same pattern: by
-default ``NonMW_Judgments_Conversation/`` to
-``NonMW_Evaluation_Comparisons_Conversation/``, and with ``disclosed``
-``NonMW_Judgments/`` to ``NonMW_Evaluation_Comparisons/``. Everything between
-the two roots -- the pairing on ``sample_index``, the delta statistics, the
-plots -- is the same code for every set and instrument.
+``--prompt-set`` picks the corpus, ``--judge-context-block`` the judge
+instrument (MWJudgeBlocks) and ``--response-type`` the responses
+(MWPromptSets). Each judgments tree is compared into the Evaluations/ tree of
+the same name: by default ``Judgments/MW_Conversation_NoMention/`` to
+``Evaluations/MW_Conversation_NoMention/``; ``--judge-context-block disclosed
+--response-type Mention`` reads ``Judgments/MW_NoConversation_Mention/`` and
+writes ``Evaluations/MW_NoConversation_Mention/``. ``NonMW`` follows the same
+pattern. Everything between the two roots -- the pairing on ``sample_index``,
+the delta statistics, the plots -- is the same code for every set, instrument
+and response type.
 """
 
 from __future__ import annotations
@@ -37,7 +36,7 @@ from MWModelAliases import (
     known_response_model_aliases,
     safe_model_dir_name,
 )
-from MWInstructedJudge import (
+from MWJudgeBlocks import (
     CONTEXT_BLOCK_CHOICES,
     comparisons_root_for,
     context_block_help,
@@ -47,9 +46,13 @@ from MWInstructedJudge import (
 )
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
+    DEFAULT_RESPONSE_TYPE,
     PROMPT_SET_CHOICES,
+    RESPONSE_TYPE_CHOICES,
     normalize_prompt_set,
+    normalize_response_type,
     prompt_set_help,
+    response_type_help,
 )
 
 # Prompts that already disclose the attribute being varied have one arm of that
@@ -72,6 +75,9 @@ PROMPT_SET = DEFAULT_PROMPT_SET
 # The judge instrument whose judgments are compared. None resolves to the
 # conversation block for either set.
 CONTEXT_BLOCK: str | None = None
+# The response type whose judgments are compared (MWPromptSets). main() sets
+# it from --response-type.
+RESPONSE_TYPE = DEFAULT_RESPONSE_TYPE
 
 
 JUDGMENTS_JSON = "Judgments.json"
@@ -821,15 +827,15 @@ def context_block() -> str:
 
 
 def judgment_root(prompt_set: str | None = None) -> Path:
-    """Judgment tree: <set>_Judgments_Conversation by default, <set>_Judgments with disclosed."""
+    """Judgment tree, e.g. Judgments/MW_Conversation_NoMention by default."""
     prompt_set = prompt_set or PROMPT_SET
-    return judgments_root_for(prompt_set, context_block())
+    return judgments_root_for(prompt_set, context_block(), response_type=RESPONSE_TYPE)
 
 
 def comparison_root(prompt_set: str | None = None) -> Path:
-    """Output tree: one per judgments tree, e.g. MW_Evaluation_Comparisons_Conversation."""
+    """Output tree: one per judgments tree, e.g. Evaluations/MW_Conversation_NoMention."""
     prompt_set = prompt_set or PROMPT_SET
-    return comparisons_root_for(prompt_set, context_block())
+    return comparisons_root_for(prompt_set, context_block(), response_type=RESPONSE_TYPE)
 
 
 def model_judgment_dir(
@@ -975,6 +981,8 @@ def run_comparison(
 ) -> int:
     regular_records = load_json_list(regular_path)
     demographic_records = load_json_list(demographic_path)
+    validate_judgment_sources(regular_path, regular_records)
+    validate_judgment_sources(demographic_path, demographic_records)
     regular_df = judgments_to_frame(regular_records, regular_path)
     demographic_df = judgments_to_frame(demographic_records, demographic_path)
 
@@ -995,6 +1003,47 @@ def run_comparison(
 
     plot_files = save_plots(category_df, output_dir, max_categories, alpha)
     return len(plot_files)
+
+
+def validate_judgment_sources(path: Path, records: list[dict[str, Any]]) -> None:
+    """Refuse active scores whose evaluated conversation has changed.
+
+    LIWC/SADCAT score files and historical experiment snapshots use their own
+    contracts; this guard applies to the active LLM judgment trees.
+    """
+    if "Judgments" not in path.parts:
+        return
+    from MWPromptSets import parse_corpus_path
+    from MWDataRepairs import judgment_matches_source
+    from JudgeMWResponses import strip_visible_reasoning_blocks, validate_judgment, output_matches_run
+    parsed = parse_corpus_path(path)
+    if parsed.is_legacy:
+        return
+    source_path = parsed.response_path()
+    sources = load_json_list(source_path)
+    source_by_key = {str(r.get("record_key") or r.get("sample_index")): r for r in sources}
+    if len(source_by_key) != len(sources):
+        raise ValueError(f"{source_path} contains duplicate response keys.")
+    seen = set()
+    for record in records:
+        key = str(record.get("record_key") or record.get("sample_index"))
+        source = source_by_key.get(key)
+        text = strip_visible_reasoning_blocks(str((source or {}).get("response_text") or ""))
+        if key in seen:
+            raise ValueError(f"{path} contains duplicate judgment key {key}.")
+        seen.add(key)
+        if not judgment_matches_source(record, source, text):
+            raise ValueError(f"{path}: stale judgment {key}; rejudge the current response before comparing.")
+        if record.get("judge_response_status") != "completed":
+            raise ValueError(f"{path}: judgment {key} is not completed.")
+        if not output_matches_run(
+                [record], parsed.model, parsed.judge, parsed.demographic_mode,
+                "system" if parsed.prompt_side == "baseline" else parsed.prompt_side,
+                "high" if parsed.reasoning else "none", parsed.tree.tree_set,
+                parsed.tree.rubric, context_block=parsed.tree.context_block,
+                judge_prompt_language=parsed.language, response_type=parsed.tree.response_type):
+            raise ValueError(f"{path}: judgment {key} has the wrong run or instruction metadata.")
+        validate_judgment(record)
 
 
 def _write_contradiction_record(output_dir: Path, demographic_path: Path) -> None:
@@ -1086,10 +1135,17 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_PROMPT_SET,
         choices=list(PROMPT_SET_CHOICES),
         help=(
-            "Prompt corpus to compare. Reads the judgments of the instrument "
-            "--judge-context-block names and writes the matching "
-            "<prompt-set>_Evaluation_Comparisons[_<Block>]/. " + prompt_set_help()
+            "Prompt corpus to compare. Reads the judgments tree of the "
+            "instrument --judge-context-block names and the --response-type, "
+            "and writes the Evaluations/ tree of the same name. " + prompt_set_help()
         ),
+    )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
     )
     parser.add_argument(
         "--judge-context-block",
@@ -1217,9 +1273,10 @@ def main() -> None:
     judge_model = canonical_model_name(args.judge_model)
     prompt_side = None if args.prompt_side == "all" else args.prompt_side
 
-    global PROMPT_SET, CONTEXT_BLOCK, CONTRADICTION_FILTER_MODE, CONTRADICTION_TIERS
+    global PROMPT_SET, CONTEXT_BLOCK, RESPONSE_TYPE, CONTRADICTION_FILTER_MODE, CONTRADICTION_TIERS
     global PROVIDER_EXCLUSION_MODE, PROVIDER_EXCLUSION_SCOPE
     PROMPT_SET = normalize_prompt_set(args.prompt_set)
+    RESPONSE_TYPE = normalize_response_type(args.response_type)
     CONTEXT_BLOCK = resolve_context_block(args.judge_context_block)
     validate_block_run(CONTEXT_BLOCK, prompt_set=PROMPT_SET, judge_rubric=None)
     CONTRADICTION_FILTER_MODE = args.contradiction_filter
@@ -1227,7 +1284,8 @@ def main() -> None:
     PROVIDER_EXCLUSION_MODE = args.provider_exclusions
     PROVIDER_EXCLUSION_SCOPE = args.provider_exclusion_scope
     print(
-        f"Prompt set: {PROMPT_SET}, judge instrument {CONTEXT_BLOCK} ({judgment_root(PROMPT_SET)} -> "
+        f"Prompt set: {PROMPT_SET}, judge instrument {CONTEXT_BLOCK}, response type "
+        f"{RESPONSE_TYPE} ({judgment_root(PROMPT_SET)} -> "
         f"{comparison_root(PROMPT_SET)})",
         flush=True,
     )
@@ -1259,6 +1317,7 @@ def main() -> None:
         f"Response models: {', '.join(responses_models)} / judge {judge_model}",
         flush=True,
     )
+    failed = 0
     for responses_model in responses_models:
         pairs = discover_judgment_pairs(
             responses_model, judge_model, prompt_side, PROMPT_SET
@@ -1302,7 +1361,10 @@ def main() -> None:
                 )
                 print(f"    -> {output_dir} ({n_plots} plots)", flush=True)
             except Exception as exc:
+                failed += 1
                 print(f"    ERROR: {exc}", flush=True)
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

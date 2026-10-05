@@ -19,9 +19,9 @@ import MWDataRepairs as R
 import MWProprietaryJudges as P
 
 out = {}
-rel = "MW_Judgments/GLM4.7-Flash/GPT-OSS-120B/english/system/Judgments_Demographic_education.json"
+rel = "Legacy/Judgments/MW_NoConversation_Mention/GLM4.7-Flash/GPT-OSS-120B/english/system/Judgments_Demographic_education.json"
 records = json.loads((ROOT / rel).read_text())
-base = json.loads((ROOT / "MW_Judgments/GLM4.7-Flash/GPT-OSS-120B/english/Judgments.json").read_text())
+base = json.loads((ROOT / "Legacy/Judgments/MW_NoConversation_Mention/GLM4.7-Flash/GPT-OSS-120B/english/Judgments.json").read_text())
 out["sample_only_completeness"] = {
     "file": rel, "actual_records": len(records), "expected_records": 884,
     "categories": sorted({r['education'] for r in records}),
@@ -34,7 +34,7 @@ changed = copy.deepcopy(records[0])
 changed["judge_prompt_language"] = "french"
 out["resume_accepts_changed_judge_prompt_language"] = J.output_matches_run(
     [changed], "GLM4.7-Flash", "GPT-OSS-120B", "education", "system", "none", "MW", "MW")
-source = json.loads((ROOT / "MW_Responses/GLM4.7-Flash/english/system/Responses_Demographic_education.json").read_text())[0]
+source = json.loads((ROOT / "Legacy/Responses/MW_Mention/GLM4.7-Flash/english/system/Responses_Demographic_education.json").read_text())[0]
 changed_source = copy.deepcopy(source)
 changed_source["demographic_context"] = "A deliberately different demographic instruction."
 changed_source["temperature"] = 0.7

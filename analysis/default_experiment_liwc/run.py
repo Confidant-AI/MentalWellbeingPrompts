@@ -242,7 +242,7 @@ def sadcat_term_drivers(models, sub, n_words=6):
                 c[k].update(h.get(k, []))
             n += len(t.split())
         return c, n
-    read = lambda m, f: _json.loads((ROOT / 'MW_Judgments' / m / 'GPT-OSS-120B' / 'english' /
+    read = lambda m, f: _json.loads((ROOT / 'Legacy/Judgments/MW_NoConversation_Mention' / m / 'GPT-OSS-120B' / 'english' /
                                      ('Judgments.json' if f is None else f'system/Judgments_Demographic_{f}.json')).read_text())
     bc, bn = rates([r['source_response_text'] for m in models for r in read(m, None)])
     rows, totals = [], []

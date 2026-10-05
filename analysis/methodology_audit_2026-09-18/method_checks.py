@@ -12,6 +12,7 @@ ROOT = Path((HERE / "snapshot_path.txt").read_text().strip())
 sys.path.insert(0, str(ROOT))
 import GenerateMWPromptResponses as G
 import MWContradictions as MC
+from MWPromptSets import parse_corpus_path
 
 
 def dump(name, value):
@@ -55,17 +56,15 @@ fields_to_check = ["judge_prompt_language", "judge_rubric", "judge_output_gramma
                    "timestamp", "created_at", "generation_timestamp", "system_fingerprint", "repeat_penalty"]
 statuses = C.Counter()
 score_counts = C.defaultdict(C.Counter)
-for root_name in ("MW_Responses", "NonMW_Responses", "MW_Judgments", "NonMW_Judgments"):
-    kind = "response" if root_name.endswith("Responses") else "judgment"
-    ps = root_name.split("_")[0]
+for root_name in ("Legacy/Responses/MW_Mention", "Legacy/Responses/NonMW_Mention", "Legacy/Judgments/MW_NoConversation_Mention", "Legacy/Judgments/NonMW_NoConversation_Mention"):
     for p in sorted((ROOT / root_name).rglob("*.json")):
-        rel = str(p.relative_to(ROOT)); parts = Path(rel).parts
-        model = parts[1]; judge = parts[2] if kind == "judgment" else ""
-        lang = parts[3] if kind == "judgment" else parts[2]
-        side = next((v for v in parts if v in ("system", "user")), "baseline")
+        rel = str(p.relative_to(ROOT)); parsed = parse_corpus_path(rel)
+        kind = "response" if parsed.tree.stage == "Responses" else "judgment"
+        ps, model, judge, lang = parsed.tree.tree_set, parsed.model, parsed.judge or "", parsed.language
+        side = parsed.prompt_side
         # The path segment stopped naming the effort on 19 Sep 2026; it is
         # read off the records below when a file sits under one.
-        reasoning_on = any(v == "reasoning" or v.startswith("reasoning-") for v in parts)
+        reasoning_on = parsed.reasoning
         effort = "on" if reasoning_on else "none"
         field = p.stem.split("_Demographic_")[1] if "_Demographic_" in p.stem else "none"
         try:

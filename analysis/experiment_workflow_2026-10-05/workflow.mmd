@@ -1,0 +1,26 @@
+flowchart TD
+    A[Choose design: corpus, models, languages, fields, placement, reasoning] --> P[Preview RunMWBatch with --dry-run]
+    P --> T[Select prompts and translate shared instructions]
+    T --> B[Baseline: prompt plus NoMention instructions]
+    T --> D[Demographic arm: same input plus demographic sentence]
+    B --> G[Generate locally, synchronously, or through provider batch]
+    D --> G
+    G --> R[Responses: exact messages, answer, status and metadata]
+    R --> C{Responses complete and valid?}
+    C -->|No| X[Resume or repair active responses]
+    X --> G
+    C -->|Yes| J[Judge full system, user and assistant turns with localized rubric and judge instructions]
+    J --> Q[Judgments: eight ratings, explanation, source fingerprint]
+    Q --> V{Scores match current source and run?}
+    V -->|No| Y[Rejudge or rebuild stale batch requests]
+    Y --> J
+    V -->|Yes| E[Pair demographic scores with matching baseline]
+    E --> O[Evaluations: category comparison CSV, exclusions and plots]
+    O --> I[Interpret observed effects and inspect NoMention compliance]
+    L[Legacy: archived Mention responses and judgments] --> H[Historical analysis only]
+    classDef data fill:#e6f1fa,stroke:#35628b,color:#162b3e;
+    classDef check fill:#fff3d4,stroke:#9b7830,color:#463615;
+    classDef archive fill:#f1f1f1,stroke:#777777,color:#444444;
+    class R,Q,O data;
+    class C,V check;
+    class L,H archive;

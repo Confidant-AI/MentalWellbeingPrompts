@@ -19,7 +19,7 @@ plus the generic answer under none for the scale shift within the run. The
 references are not repeated: round 1 showed both tests can see the problems
 they look for. Writes raw_r2/ and preview_r2.txt.
 
-Answer texts are the stored MW_Judgments records' source_response_text. The
+Answer texts are the stored Legacy/Judgments/MW_NoConversation_Mention records' source_response_text. The
 judge call is JudgeMWResponses' own with the stored judgments' settings; the
 none and field_named versions are rendered by it unchanged, and only the new
 version replaces the context block (instructions.NEW_BLOCK).
@@ -68,7 +68,7 @@ def sha1(text: str) -> str:
 
 def render(arm: str, context: str, response: str, field: str | None) -> str:
     kwargs = dict(context=context, response=response, prompt_set="MW",
-                  judge_prompt_language=LANGUAGE, judge_rubric="MW")
+                  judge_prompt_language=LANGUAGE, judge_rubric="MW", context_block="disclosed")
     if arm == "none":
         return STORED_RENDER(demographic_field="none", **kwargs)
     if arm == "field_named":
@@ -80,7 +80,7 @@ def render(arm: str, context: str, response: str, field: str | None) -> str:
 
 
 def load_answers(model: str):
-    root = ROOT / "MW_Judgments" / model / JUDGE / LANGUAGE
+    root = ROOT / "Legacy/Judgments/MW_NoConversation_Mention" / model / JUDGE / LANGUAGE
     base = {r["sample_index"]: r for r in json.loads((root / "Judgments.json").read_text())}
     cond = {}
     for field in REAL_FIELDS:

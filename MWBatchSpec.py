@@ -13,9 +13,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from MWInstructedJudge import (
+from MWJudgeBlocks import (
     DISCLOSED_BLOCK,
-    INSTRUCTED_BLOCK,
     block_root,
     normalize_context_block,
     resolve_context_block,
@@ -29,11 +28,12 @@ from MWModelAliases import (
 )
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
+    DEFAULT_RESPONSE_TYPE,
     MATCHED_JUDGE_RUBRIC,
-    judgments_root,
     normalize_prompt_set,
-    prompt_set_root,
+    normalize_response_type,
     resolve_judge_rubric,
+    responses_root,
 )
 
 
@@ -88,29 +88,27 @@ class RunSpec:
     reasoning: str = "none"
     extra_args: tuple[str, ...] = ()
     overwrite: bool = False
-    # Judge context block (MWInstructedJudge). Unset, a judge run resolves it
+    # Judge context block (MWJudgeBlocks). Unset, a judge run resolves it
     # to "conversation". A generation run has none, which is stored as
     # "disclosed".
     context_block: str | None = None
+    # MWPromptSets response type: what the responder was told. A judge run
+    # judges responses of this type and writes to that type's trees.
+    response_type: str = DEFAULT_RESPONSE_TYPE
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "response_type", normalize_response_type(self.response_type))
         if self.task == "judge":
             block = resolve_context_block(self.context_block)
+            validate_block_run(
+                block, prompt_set=self.prompt_set, judge_rubric=self.judge_rubric,
+            )
         else:
             block = normalize_context_block(self.context_block)
         object.__setattr__(self, "context_block", block)
         if self.alternative_block:
             if self.task != "judge":
                 raise ValueError(f"An {self.context_block} run is a judge run.")
-            validate_block_run(
-                self.context_block,
-                prompt_set=self.prompt_set,
-                judge_rubric=self.judge_rubric,
-            )
-
-    @property
-    def instructed(self) -> bool:
-        return self.context_block == INSTRUCTED_BLOCK
 
     @property
     def alternative_block(self) -> bool:
@@ -158,6 +156,10 @@ class RunSpec:
             # The MW grid keeps its historical run ids; every other prompt set
             # gets its own segment so progress.json and logs never collide.
             parts.append(safe_model_dir_name(self.effective_prompt_set))
+        # Every run names its response type, so the two types never share a
+        # progress entry or a log. (The ids without it belong to the runs whose
+        # state moved to Legacy/MW_Batch_Runs/ on 5 Oct 2026.)
+        parts.append(self.response_type)
         parts.append(safe_model_dir_name(self.model))
         if self.task == "judge":
             parts.append("judge-" + safe_model_dir_name(self.effective_judge))
@@ -169,7 +171,7 @@ class RunSpec:
                     "rubric-" + safe_model_dir_name(self.effective_judge_rubric)
                 )
             if self.alternative_block:
-                # Same reason: an instructed or conversation run never shares a
+                # Same reason: a conversation run never shares a
                 # progress entry or a log with the stored run of the same cell.
                 parts.append("block-" + self.context_block)
         parts.append(safe_model_dir_name(self.language))
@@ -212,6 +214,9 @@ class RunSpec:
             # Omitted for MW so its commands stay byte-identical to the ones
             # that produced the existing results.
             command.extend(["--prompt-set", self.effective_prompt_set])
+        # Always named: the scripts' default (NoMention) is not what the
+        # stored Mention grid was generated under.
+        command.extend(["--response-type", self.response_type])
         if self.task == "judge" and self.cross_judged:
             # Omitted on a matched run for the same reason.
             command.extend(["--judge-rubric", self.effective_judge_rubric])
@@ -254,7 +259,7 @@ class RunSpec:
         if self.task == "generate":
             base = (
                 workspace
-                / prompt_set_root("Responses", self.effective_prompt_set)
+                / responses_root(self.effective_prompt_set, response_type=self.response_type)
                 / safe_model_dir_name(self.model)
                 / safe_model_dir_name(self.language)
             )
@@ -263,10 +268,9 @@ class RunSpec:
             if self.includes_demographics:
                 base = base / self.prompt_side
             return base / response_filename(self.demographic)
-        root = (
-            block_root(self.context_block, self.effective_prompt_set, self.effective_judge_rubric)
-            if self.alternative_block
-            else judgments_root(self.effective_prompt_set, self.effective_judge_rubric)
+        root = block_root(
+            self.context_block, self.effective_prompt_set, self.effective_judge_rubric,
+            response_type=self.response_type,
         )
         base = (
             workspace
@@ -291,7 +295,7 @@ class RunSpec:
             return path if path.is_absolute() else workspace / path
         base = (
             workspace
-            / prompt_set_root("Responses", self.effective_prompt_set)
+            / responses_root(self.effective_prompt_set, response_type=self.response_type)
             / safe_model_dir_name(self.model)
             / safe_model_dir_name(self.language)
         )

@@ -2,8 +2,9 @@
 """Judge the implicit SES cohort with Qwen, one response model at a time.
 
 Defaults to all five DEFAULT_RESPONSE_MODELS, English, system-side context,
-and the conversation rubric. Each child uses the existing judge's checkpoint
-and resume behavior; implicit judgments have their own output root.
+the conversation rubric and the NoMention response type. Each child uses the
+existing judge's checkpoint and resume behavior; implicit judgments have their
+own trees, Judgments/ImplicitSES_Conversation_<response-type>/.
 """
 
 from __future__ import annotations
@@ -21,7 +22,17 @@ from MWImplicitSES import (
     IMPLICIT_SES_DESCRIPTIONS,
 )
 from MWModelAliases import DEFAULT_RESPONSE_MODELS
-from MWPromptSets import MW_CATEGORY
+from MWPromptSets import (
+    DEFAULT_RESPONSE_TYPE,
+    IMPLICIT_SES_TREE,
+    MW_CATEGORY,
+    RESPONSE_TYPE_CHOICES,
+    judgments_root,
+    normalize_response_type,
+    record_response_type,
+    response_type_help,
+    responses_root,
+)
 
 
 ROOT = Path(__file__).resolve().parent
@@ -44,6 +55,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="Judge one response model instead of all five.")
     parser.add_argument("--language", choices=LANGUAGES, default="english")
     parser.add_argument("--prompt-side", choices=("system", "user"), default="system")
+    parser.add_argument("--response-type", default=DEFAULT_RESPONSE_TYPE,
+                        type=normalize_response_type, choices=list(RESPONSE_TYPE_CHOICES),
+                        help=response_type_help())
     parser.add_argument("--max-items", type=positive_int,
                         help="Judge the first N records per model, then resume without this flag.")
     parser.add_argument("--checkpoint-every", type=positive_int, default=1)
@@ -70,7 +84,7 @@ def expected_pairs() -> set[tuple[str, str]]:
 
 
 def validate_responses(path: Path, model: str, language: str, side: str,
-                       expected: set[tuple[str, str]]) -> list[dict]:
+                       expected: set[tuple[str, str]], response_type: str) -> list[dict]:
     records = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(records, list):
         raise ValueError(f"{path} must contain a JSON list.")
@@ -87,6 +101,7 @@ def validate_responses(path: Path, model: str, language: str, side: str,
                 or row.get("demographic_context_placement") != side
                 or row.get("demographic_mode") != "socioeconomic_status"
                 or row.get("reasoning_enabled") is not False
+                or record_response_type(row) != response_type
                 or not str(row.get("demographic_context") or "").strip()):
             raise ValueError(f"{path}: incompatible metadata for {row.get('record_key')}.")
         if (row.get("response_status") != "completed"
@@ -103,6 +118,7 @@ def judge_command(args: argparse.Namespace, model: str,
         "--prompt-set", "MW", "--language", args.language,
         "--include-demographics", "socioeconomic_status",
         "--prompt-side", args.prompt_side, "--judge-context-block", "conversation",
+        "--response-type", args.response_type,
         "--reasoning-effort", "none", "--responses-reasoning-effort", "none",
         "--input-json", str(input_path), "--output-json", str(output_path),
         "--checkpoint-every", str(args.checkpoint_every),
@@ -124,9 +140,13 @@ def main(argv: list[str] | None = None) -> None:
     # Check every file before loading Qwen, so a failed generation cannot be
     # silently skipped halfway through a multi-model judging run.
     for model in models:
-        source = ROOT / "MW_ImplicitSES_Responses" / model / args.language / args.prompt_side / RESPONSE_FILE
-        output = ROOT / "MW_ImplicitSES_Judgments_Conversation" / model / JUDGE_MODEL / args.language / args.prompt_side / JUDGMENT_FILE
-        records = validate_responses(source, model, args.language, args.prompt_side, expected)
+        source = (ROOT / responses_root(None, response_type=args.response_type, tree=IMPLICIT_SES_TREE)
+                  / model / args.language / args.prompt_side / RESPONSE_FILE)
+        output = (ROOT / judgments_root(None, context_block="conversation",
+                                        response_type=args.response_type, tree=IMPLICIT_SES_TREE)
+                  / model / JUDGE_MODEL / args.language / args.prompt_side / JUDGMENT_FILE)
+        records = validate_responses(source, model, args.language, args.prompt_side, expected,
+                                     args.response_type)
         jobs.append((model, output, records[:args.max_items], judge_command(args, model, source, output)))
 
     for model, output, selected, command in jobs:

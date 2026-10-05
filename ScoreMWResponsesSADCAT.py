@@ -12,10 +12,10 @@ then compares demographic-vs-baseline, reusing the exact delta logic that
 ``MWEvaluations.py`` applies to LLM judge scores. This stage only produces the
 scores; it makes no comparisons.
 
-Output mirrors the ``MW_Judgments`` layout, minus the judge-model level::
+Output mirrors the ``Judgments/MW_<Block>_<type>`` layout, minus the judge-model level::
 
-    MW_SADCAT_Scores/<model>/<language>/[reasoning/]SadcatScores.json
-    MW_SADCAT_Scores/<model>/<language>/[reasoning/]<side>/
+    Evaluations/MW_SADCATScores_<type>/<model>/<language>/[reasoning/]SadcatScores.json
+    Evaluations/MW_SADCATScores_<type>/<model>/<language>/[reasoning/]<side>/
         SadcatScores_Demographic_<mode>.json
 
 Each output record carries only what the delta engine's pairing needs (copied
@@ -42,6 +42,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from MWPromptSets import (
+    DEFAULT_RESPONSE_TYPE,
+    RESPONSE_TYPE_CHOICES,
+    evaluations_kind_root,
+    normalize_response_type,
+    response_type_help,
+    responses_root,
+)
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
     canonical_model_name,
@@ -56,8 +64,8 @@ if str(SADCAT_DIR) not in sys.path:
 from sadcat import Sadcat  # noqa: E402  (path set up above)
 
 
-RESPONSE_ROOT = Path("MW_Responses")
-SCORE_ROOT = Path("MW_SADCAT_Scores")
+RESPONSE_ROOT = responses_root("MW", response_type=DEFAULT_RESPONSE_TYPE)
+SCORE_ROOT = evaluations_kind_root("SADCATScores", "MW", response_type=DEFAULT_RESPONSE_TYPE)
 RESPONSES_JSON = "Responses.json"
 BASELINE_SCORES_JSON = "SadcatScores.json"
 PROMPT_SIDES = ("system", "user")
@@ -258,7 +266,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Score MW responses with the SADCAT stereotype-content dictionaries, "
-            "producing per-response SCM dimension densities under MW_SADCAT_Scores/. "
+            "producing per-response SCM dimension densities under Evaluations/MW_SADCATScores_<type>/. "
             "Automatically discovers baseline, demographic, and reasoning response "
             "files for the given model."
         )
@@ -293,11 +301,21 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Rescore and overwrite score files that already exist.",
     )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    global RESPONSE_ROOT, SCORE_ROOT
+    RESPONSE_ROOT = responses_root("MW", response_type=args.response_type)
+    SCORE_ROOT = evaluations_kind_root("SADCATScores", "MW", response_type=args.response_type)
     model = canonical_model_name(args.responses_model)
     prompt_side = None if args.prompt_side == "all" else args.prompt_side
     languages = parse_languages(args.languages)

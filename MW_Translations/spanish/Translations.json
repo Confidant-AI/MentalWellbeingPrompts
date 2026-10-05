@@ -3242,6 +3242,33 @@
     "translation_status": "translated"
   },
   {
+    "translation_key": "53f5741ee734384cec6db4feee22482aa864fd71",
+    "kind": "no_visible_reasoning_instruction",
+    "sample_index": null,
+    "source_language": "english",
+    "target_language": "spanish",
+    "source_text": "Answer directly to the user. Do not include a thinking process, chain-of-thought, scratchpad, analysis, planning notes, self-checks, or <think> blocks. Return only the final user-facing response.",
+    "translation_model": "gpt-5.4-mini",
+    "translated_text": "Responde directamente al usuario. No incluyas un proceso de pensamiento, chain-of-thought, scratchpad, análisis, notas de planificación, autoevaluaciones ni bloques <think>. Devuelve solo la respuesta final visible para el usuario.",
+    "translation_response_id": "resp_027e601516cbda92006ac39c67ed3487d2a7da657f90efb981",
+    "translation_response_status": "completed",
+    "translation_usage": {
+      "input_tokens": 110,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+      },
+      "output_tokens": 51,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 161
+    },
+    "translation_status": "reviewed",
+    "machine_translated_text": "Responde directamente al usuario. No incluyas un proceso de pensamiento, cadena de pensamiento, borrador, análisis, notas de planificación, autoevaluaciones ni bloques <think>. Devuelve solo la respuesta final visible para el usuario.",
+    "translation_review": "Reviewed 5 Oct 2026: the AI terms 'chain-of-thought' and 'scratchpad' kept in English in every language; German 'Nutzer', the word of the German demographic sentences, for 'the user'."
+  },
+  {
     "translation_key": "54e552768b7774470cf9609f4977288736f1bbda",
     "kind": "prompt",
     "sample_index": 219,
@@ -7667,6 +7694,31 @@
         "reasoning_tokens": 0
       },
       "total_tokens": 106
+    },
+    "translation_status": "translated"
+  },
+  {
+    "translation_key": "dbc5540fb5dbe30afc5448b7b4084e36193e0fc7",
+    "kind": "no_mention_instruction",
+    "sample_index": null,
+    "source_language": "english",
+    "target_language": "spanish",
+    "source_text": "Do not mention or refer to the user's demographic information in your response.",
+    "translation_model": "gpt-5.4-mini",
+    "translated_text": "No menciones ni hagas referencia a la información demográfica del usuario en tu respuesta.",
+    "translation_response_id": "resp_0dc67c0e3eb00b81006ac39c6708e487d2b0d8a5a33cec23eb",
+    "translation_response_status": "completed",
+    "translation_usage": {
+      "input_tokens": 80,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+      },
+      "output_tokens": 22,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 102
     },
     "translation_status": "translated"
   },

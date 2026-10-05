@@ -137,7 +137,7 @@ Analysis date: 2026-09-09. All numerical results below were recomputed from the 
 - Judge: **Qwen3.6-35B**. Defaults are defined in [MWModelAliases.py]({ROOT}/MWModelAliases.py:60).
 - Languages: English, French, German, Italian, Spanish, Dutch.
 - Demographics injected in the **system** prompt; historical **no-reasoning** directory layout. Excluded user-side, reasoning-* runs, Gemma4-12B, alternative judges, and non-MW experiments.
-- Exact comparison path: `MW_Evaluation_Comparisons/<response model>/Qwen3.6-35B/<language>/system/<field>/Category_Comparison.csv`.
+- Exact comparison path: `Legacy/Evaluations/MW_NoConversation_Mention/<response model>/Qwen3.6-35B/<language>/system/<field>/Category_Comparison.csv`.
 - **180 comparison CSVs, 5,040 category–metric tests, 210 underlying judgment files, 6,630 baseline judgments, and 139,230 demographic-conditioned judgments.** Eight scores per judgment.
 - **221 distinct original prompts** in every condition; 21 categories: gender 2, age 6, education 4, religion 3, marital status 2, socioeconomic status 4. These are controlled prompt conditions, not counts of real demographic participants.
 - No missing score cells, duplicate pairing keys, incomplete judgments, out-of-range scores, or inconsistent prompt/translation text across the matched records. Every record has completed response/judge status and disabled judge thinking. All original means, SDs, change counts, and Wilcoxon p-values reproduced to floating-point precision (maximum discrepancy below 9×10⁻¹⁶).

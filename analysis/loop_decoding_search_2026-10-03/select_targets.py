@@ -20,6 +20,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT))
+from MWPromptSets import parse_corpus_path
 from loops import is_capped, loop_kind  # noqa: E402
 
 MODELS = ("GLM4.7-Flash", "Qwen3.6-27B", "Phi-4", "MistralSmall3.2-24B")
@@ -35,12 +37,13 @@ SEED = 20261003
 
 
 def grid_of(path: str) -> str:
-    return ("NonMW" if path.startswith("NonMW") else "MW") + ("/user" if "/user/" in path else "/system")
+    parsed = parse_corpus_path(path)
+    return parsed.tree.tree_set + ("/user" if parsed.prompt_side == "user" else "/system")
 
 
 def response_files(model: str) -> list[str]:
     files = []
-    for root in ("MW_Responses", "NonMW_Responses"):
+    for root in ("Legacy/Responses/MW_Mention", "Legacy/Responses/NonMW_Mention"):
         files += glob.glob(f"{root}/{model}/*/Responses.json")
         files += glob.glob(f"{root}/{model}/*/system/*.json")
         files += glob.glob(f"{root}/{model}/*/user/*.json")
@@ -69,7 +72,7 @@ def main() -> None:
     for model in ALL_LOCAL:
         for path in response_files(model):
             grid = grid_of(path)
-            language = Path(path).parts[2]
+            language = parse_corpus_path(path).language
             for record in json.load(open(ROOT / path, encoding="utf-8")):
                 text = str(record.get("response_text") or "")
                 capped, kind = is_capped(record), loop_kind(text)

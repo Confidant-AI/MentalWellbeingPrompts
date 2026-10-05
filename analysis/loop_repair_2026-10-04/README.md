@@ -62,8 +62,8 @@ below). 502 exist:
 
 | tree | per judge | after the repair |
 |---|---:|---|
-| MW_Judgments_Conversation (default instrument) | 27 | re-judged by both judges (`rejudge.sbatch`) |
-| MW_Judgments, MW_Judgments_NonMWRubric, NonMW_Judgments (disclosed block) | 224 | dropped, not re-judged |
+| Legacy/Judgments/MW_Conversation_Mention (default instrument) | 27 | re-judged by both judges (`rejudge.sbatch`) |
+| Legacy/Judgments/MW_NoConversation_Mention, Legacy/Judgments/MW_NonMWRubric_NoConversation_Mention, Legacy/Judgments/NonMW_NoConversation_Mention (disclosed block) | 224 | dropped, not re-judged |
 
 The MW user, NonMW and cross-judged conversation campaigns have not run yet;
 they judge the repaired answers the first time round.

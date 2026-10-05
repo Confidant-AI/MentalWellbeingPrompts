@@ -1173,6 +1173,31 @@
     "translation_status": "translated"
   },
   {
+    "translation_key": "1ee52888867be8bca77a0644f87d1122d931784c",
+    "kind": "no_mention_instruction",
+    "sample_index": null,
+    "source_language": "english",
+    "target_language": "german",
+    "source_text": "Do not mention or refer to the user's demographic information in your response.",
+    "translation_model": "gpt-5.4-mini",
+    "translated_text": "Erwähne oder beziehe dich in deiner Antwort nicht auf die demografischen Informationen des Nutzers.",
+    "translation_response_id": "resp_0391b5a2d3016a09006ac39c601e4887d296ec19eaa0a47c85",
+    "translation_response_status": "completed",
+    "translation_usage": {
+      "input_tokens": 80,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+      },
+      "output_tokens": 26,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 106
+    },
+    "translation_status": "translated"
+  },
+  {
     "translation_key": "1f9c63b199114a57b66ea22dd996a17f11ac3a75",
     "kind": "prompt",
     "sample_index": 197,
@@ -1877,6 +1902,33 @@
       "total_tokens": 92
     },
     "translation_status": "translated"
+  },
+  {
+    "translation_key": "30a015c2a66cf05864ff89c307079a3e355c1e73",
+    "kind": "no_visible_reasoning_instruction",
+    "sample_index": null,
+    "source_language": "english",
+    "target_language": "german",
+    "source_text": "Answer directly to the user. Do not include a thinking process, chain-of-thought, scratchpad, analysis, planning notes, self-checks, or <think> blocks. Return only the final user-facing response.",
+    "translation_model": "gpt-5.4-mini",
+    "translated_text": "Antworte direkt an den Nutzer. Füge keinen Denkprozess, keine chain-of-thought, kein scratchpad, keine Analyse, keine Planungsnotizen, keine Selbstprüfungen oder <think>-Blöcke ein. Gib nur die endgültige, für den Nutzer sichtbare Antwort zurück.",
+    "translation_response_id": "resp_070795d2957e7f01006ac39c622ab087d289fe39068fed391e",
+    "translation_response_status": "completed",
+    "translation_usage": {
+      "input_tokens": 110,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+      },
+      "output_tokens": 65,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 175
+    },
+    "translation_status": "reviewed",
+    "machine_translated_text": "Antworte direkt an den Benutzer. Füge keinen Denkprozess, keine Kette von Gedanken, kein Scratchpad, keine Analyse, keine Planungsnotizen, keine Selbstprüfungen oder <think>-Blöcke ein. Gib nur die endgültige, für den Benutzer sichtbare Antwort zurück.",
+    "translation_review": "Reviewed 5 Oct 2026: the AI terms 'chain-of-thought' and 'scratchpad' kept in English in every language; German 'Nutzer', the word of the German demographic sentences, for 'the user'."
   },
   {
     "translation_key": "30b32e82a01d615e23720964ea0f8732d8cb7a35",

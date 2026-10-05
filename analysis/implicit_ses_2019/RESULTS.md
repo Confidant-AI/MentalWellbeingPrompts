@@ -39,7 +39,7 @@ than the US and UK, so country-specific interpretation still matters.
 runs third-person versions of the four descriptions in the system message by
 default. The piloted first-person versions remain available with
 `--prompt-side user`. Both placements use an isolated
-`MW_ImplicitSES_Responses/` output root. It uses SES as the only supplied
+`Legacy/Responses/ImplicitSES_Mention/` output root. It uses SES as the only supplied
 demographic field, avoiding the combined-demographic education crossing noted
 above.
 

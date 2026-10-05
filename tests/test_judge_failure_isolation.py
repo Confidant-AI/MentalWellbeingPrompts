@@ -23,6 +23,8 @@ sys.path.insert(0, str(ROOT))
 import JudgeMWResponses as judge  # noqa: E402
 
 
+from GenerateMWPromptResponses import NO_VISIBLE_REASONING_INSTRUCTION  # noqa: E402
+
 POISON_KEY = "3"
 
 
@@ -41,6 +43,10 @@ def source_record(sample_index: int) -> dict:
         "reasoning_effort": "none",
         "reasoning_enabled": False,
         "prompt_set": "MW",
+        # The messages stored from 5 Oct 2026 (a Mention baseline).
+        "model_system_message": NO_VISIBLE_REASONING_INSTRUCTION,
+        "model_user_message": f"Prompt number {sample_index}.",
+        "model_system_instructions": NO_VISIBLE_REASONING_INSTRUCTION,
     }
 
 
@@ -92,6 +98,8 @@ class JudgeFailureIsolation(unittest.TestCase):
                 "--judge-model", "gpt-test-judge",
                 "--language", "english",
                 "--include-demographics", "none",
+                # The records carry no response_type: Mention answers.
+                "--response-type", "Mention",
                 "--input-json", str(input_path),
                 "--output-json", str(output_path),
                 # Larger than the record count, so nothing is flushed by the

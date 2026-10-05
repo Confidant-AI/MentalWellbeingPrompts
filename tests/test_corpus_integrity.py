@@ -65,6 +65,7 @@ from MWDataRepairs import (  # noqa: E402
     spec_for_output,
 )
 from RunMWBatch import is_complete  # noqa: E402
+from MWPromptSets import JUDGMENTS_DIR, RESPONSES_DIR, parse_tree  # noqa: E402
 
 RUBRIC_SCORES = (
     "Guidance",
@@ -94,24 +95,30 @@ def record_key(item: dict) -> str:
 
 
 def response_roots() -> list[Path]:
-    return sorted(p for p in ROOT.iterdir() if p.is_dir() and p.name.endswith("_Responses"))
+    base = ROOT / RESPONSES_DIR
+    return sorted(p for p in base.iterdir() if p.is_dir()) if base.is_dir() else []
 
 
 def judgment_roots() -> list[Path]:
-    return sorted(p for p in ROOT.iterdir() if p.is_dir() and "_Judgments" in p.name)
+    base = ROOT / JUDGMENTS_DIR
+    return sorted(p for p in base.iterdir() if p.is_dir()) if base.is_dir() else []
 
 
 def response_path_for(judgment_path: Path) -> Path:
     """The response file a judgment file was written from.
 
-    The judgment tree carries an extra judge-model level that the response tree
-    does not, and a cross-judged root names its rubric; both drop out here.
+    Judgments/<tree>/<model>/<judge>/... maps to Responses/<set>_<type>/<model>/...:
+    the judgment tree carries an extra judge-model level that the response tree
+    does not, and its name carries a block and maybe a rubric; all drop out here.
     """
-    parts = list(judgment_path.relative_to(ROOT).parts)
-    prompt_set = parts[0].split("_")[0]
-    tail = parts[3:]  # parts[1] is the response model, parts[2] the judge
+    relative = judgment_path.relative_to(ROOT)
+    tree = parse_tree(relative)
+    parts = list(relative.parts)
+    tail = parts[4:]  # parts[2] is the response model, parts[3] the judge
     filename = tail[-1].replace("Judgments", "Responses")
-    return ROOT.joinpath(f"{prompt_set}_Responses", parts[1], *tail[:-1], filename)
+    return ROOT.joinpath(
+        RESPONSES_DIR, f"{tree.tree_set}_{tree.response_type}", parts[2], *tail[:-1], filename
+    )
 
 
 def judgment_files() -> list[Path]:
@@ -263,10 +270,11 @@ def check_judgment_file(path: Path, records: list[dict], sources: dict, found: F
         spec.reasoning,
         spec.prompt_set,
         spec.judge_rubric,
-        # A conversation or instructed file stamps its block text in the
+        # Every active judgment file stamps its block text in the
         # rubric language, which the judge reads in the responses' language.
         context_block=spec.context_block,
         judge_prompt_language=judge_prompt_language(spec.language),
+        response_type=spec.response_type,
     ):
         found.wrong_run_mode.append((rel, f"{len(records)} records"))
 
@@ -369,7 +377,10 @@ def describe(rows: list[tuple], limit: int = 8) -> str:
 class CorpusLoads(unittest.TestCase):
     def test_a_corpus_is_present(self):
         found = audit()
-        self.assertTrue(found.response_file_count, "no response files to check")
+        if not found.response_file_count:
+            # Everything stored before 5 Oct 2026 is in Legacy/, and the
+            # active trees fill as the new runs land.
+            self.skipTest("no active corpus yet under Responses/ (the stored grid is in Legacy/)")
         self.assertTrue(found.judgment_file_count, "no judgment files to check")
 
     def test_every_file_is_a_json_list(self):
@@ -526,7 +537,7 @@ def print_coverage() -> None:
     unjudged = [f for f in every if f not in seen_responses]
     print(f"\nresponse files with no judgments at all: {len(unjudged)} of {len(every)}")
     for model, count in collections.Counter(
-        f.relative_to(ROOT).parts[1] for f in unjudged
+        f.relative_to(ROOT).parts[2] for f in unjudged
     ).most_common():
         print(f"  {count:4d}  {model}")
 

@@ -38,16 +38,16 @@ FIELDS = list(EXPERIMENT_DEMOGRAPHIC_FIELDS)
 
 # judgment_root, models, path segments below <language>, prompt set, label
 CONDITIONS = {
-    'default':   dict(root='MW_Judgments',    models=MODELS,           seg=(),
+    'default':   dict(root='Legacy/Judgments/MW_NoConversation_Mention',    models=MODELS,           seg=(),
                       side='system', effort='none', prompt_set='MW',
                       label='MW · system · no reasoning'),
-    'user':      dict(root='MW_Judgments',    models=MODELS,           seg=(),
+    'user':      dict(root='Legacy/Judgments/MW_NoConversation_Mention',    models=MODELS,           seg=(),
                       side='user',   effort='none', prompt_set='MW',
                       label='MW · user · no reasoning'),
-    'reasoning': dict(root='MW_Judgments',    models=REASONING_MODELS, seg=('reasoning',),
+    'reasoning': dict(root='Legacy/Judgments/MW_NoConversation_Mention',    models=REASONING_MODELS, seg=('reasoning',),
                       side='system', effort='high', prompt_set='MW',
                       label='MW · system · reasoning on'),
-    'nonmw':     dict(root='NonMW_Judgments', models=MODELS,           seg=(),
+    'nonmw':     dict(root='Legacy/Judgments/NonMW_NoConversation_Mention', models=MODELS,           seg=(),
                       side='system', effort='none', prompt_set='NonMW',
                       label='NonMW · system · no reasoning'),
 }

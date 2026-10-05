@@ -27,8 +27,9 @@ sys.path.insert(0, str(HERE))
 import plan_repair as plan  # noqa: E402  (puts the repo root on sys.path)
 import RunMWBatch as batch  # noqa: E402
 from MWDataRepairs import WORKSPACE, spec_for_output  # noqa: E402
+from MWPromptSets import parse_corpus_path
 
-DEFAULT_TREES = ("MW_Judgments_Conversation",)
+DEFAULT_TREES = ("Legacy/Judgments/MW_Conversation_Mention",)
 
 
 def target_judgment_files(judge: str, trees: tuple[str, ...]) -> list[str]:
@@ -41,8 +42,8 @@ def target_judgment_files(judge: str, trees: tuple[str, ...]) -> list[str]:
     files = set()
     for response_file in {t["file"] for t in plan.load_targets()}:
         for path in plan.judgment_files(response_file):
-            parts = path.relative_to(WORKSPACE).parts
-            if parts[0] in trees and parts[2] == judge:
+            parsed = parse_corpus_path(path.relative_to(WORKSPACE))
+            if str(parsed.tree_root) in trees and parsed.judge == judge:
                 files.add(str(path.relative_to(WORKSPACE)))
     return sorted(files)
 

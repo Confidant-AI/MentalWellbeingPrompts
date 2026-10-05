@@ -18,10 +18,23 @@ from MWDataRepairs import judgment_matches_source, repair_record_keys
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
     PROMPT_SET_CHOICES,
+    judgments_root,
     normalize_prompt_set,
     prompt_set_help,
-    prompt_set_root,
+    responses_root,
 )
+
+
+def prompt_set_root(base: str, prompt_set: str | None) -> Path:
+    """The roots this snapshot read and wrote, in the 5 Oct 2026 layout.
+
+    Added when the trees moved under Responses/ and Judgments/: the snapshot
+    predates response types and judge blocks, so its responses are Mention
+    and its judgments the disclosed (NoConversation) Mention trees.
+    """
+    if base == "Responses":
+        return responses_root(prompt_set, response_type="Mention")
+    return judgments_root(prompt_set, context_block="disclosed", response_type="Mention")
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
     DEFAULT_RESPONSE_MODEL,

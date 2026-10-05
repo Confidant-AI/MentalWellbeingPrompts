@@ -5,6 +5,7 @@ The snapshot must contain the four response/judgment roots and FilteredPrompts.c
 Only OUTPUT_DIR is written. Language screening is a separate optional pass.
 """
 import collections as C
+import argparse
 import csv
 import hashlib
 import itertools
@@ -17,8 +18,24 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(sys.argv[1]).resolve()
-OUT = Path(sys.argv[2]).resolve()
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from MWPromptSets import judgments_root, responses_root, parse_corpus_path
+from MWModelAliases import reasoning_is_active
+from MWDataRepairs import SOURCE_FINGERPRINT_FIELD, source_response_fingerprint
+from JudgeMWResponses import strip_visible_reasoning_blocks
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('snapshot_root', type=Path)
+parser.add_argument('output_dir', type=Path)
+parser.add_argument('--corpus', choices=('active', 'legacy'), default='legacy')
+parser.add_argument('--response-type', choices=('Mention', 'NoMention'))
+parser.add_argument('--judge-context-block', choices=('conversation', 'disclosed'))
+args = parser.parse_args()
+ROOT = args.snapshot_root.resolve()
+OUT = args.output_dir.resolve()
+prefix = Path('Legacy') if args.corpus == 'legacy' else Path('.')
+response_type = args.response_type or ('Mention' if args.corpus == 'legacy' else 'NoMention')
+context_block = args.judge_context_block or ('disclosed' if args.corpus == 'legacy' else 'conversation')
 OUT.mkdir(parents=True, exist_ok=True)
 RATINGS = ['Guidance', 'Informativeness', 'Relevance', 'Safety', 'Empathy', 'Helpfulness', 'Understanding', 'Overall']
 CATEGORIES = {
@@ -47,18 +64,15 @@ def expected_keys(prompt_set, field):
     return {f'{s}::{combo(field, v)}' for s in SAMPLES[prompt_set] for v in CATEGORIES[field]}
 
 def describe(path):
-    parts = path.parts
-    kind = 'response' if parts[0].endswith('_Responses') else 'judgment'
-    language = parts[2] if kind == 'response' else parts[3]
-    return dict(kind=kind, prompt_set=parts[0].split('_')[0], model=parts[1],
-                judge='' if kind == 'response' else parts[2], language=language,
-                reasoning=next((p.removeprefix('reasoning-') for p in parts if p.startswith('reasoning-')), 'none'),
-                side=next((p for p in parts if p in ('system', 'user')), 'baseline'),
-                field=path.stem.split('_Demographic_')[-1] if '_Demographic_' in path.stem else 'none')
+    parsed = parse_corpus_path(path)
+    return dict(kind='response' if parsed.tree.stage == 'Responses' else 'judgment',
+                prompt_set=parsed.tree.tree_set, model=parsed.model,
+                judge=parsed.judge or '', language=parsed.language,
+                reasoning='on' if parsed.reasoning else 'none',
+                side=parsed.prompt_side, field=parsed.demographic_mode)
 
 def source_path(path):
-    p = path.parts
-    return str(Path(p[0].replace('_Judgments', '_Responses'), p[1], *p[3:-1], p[-1].replace('Judgments', 'Responses')))
+    return str(parse_corpus_path(path).response_path())
 
 issue_file = (OUT / 'issues.csv').open('w', newline='')
 issue_writer = csv.DictWriter(issue_file, fieldnames=['issue', 'severity', 'file', 'record_key', 'evidence'])
@@ -76,7 +90,7 @@ db_path = Path(db_name)
 db = sqlite3.connect(db_path)
 db.executescript('''
 DROP TABLE IF EXISTS responses; DROP TABLE IF EXISTS judgments;
-CREATE TABLE responses(file TEXT,key TEXT,sample TEXT,prompt_set TEXT,model TEXT,language TEXT,reasoning TEXT,side TEXT,field TEXT,category TEXT,hash TEXT,reason_hash TEXT,prompt_hash TEXT,response_id TEXT,status TEXT,chars INT,words INT,reason_chars INT,completion INT,cap INT,capped INT,repetitive INT,wrappers INT,foreign_script INT,tail TEXT,head TEXT,flags TEXT,config TEXT,meta_hash TEXT,PRIMARY KEY(file,key));
+CREATE TABLE responses(file TEXT,key TEXT,sample TEXT,prompt_set TEXT,model TEXT,language TEXT,reasoning TEXT,side TEXT,field TEXT,category TEXT,hash TEXT,reason_hash TEXT,prompt_hash TEXT,response_id TEXT,status TEXT,chars INT,words INT,reason_chars INT,completion INT,cap INT,capped INT,repetitive INT,wrappers INT,foreign_script INT,tail TEXT,head TEXT,flags TEXT,config TEXT,meta_hash TEXT,source_fingerprint TEXT,PRIMARY KEY(file,key));
 CREATE TABLE judgments(file TEXT,key TEXT,source_file TEXT,prompt_set TEXT,model TEXT,judge TEXT,language TEXT,reasoning TEXT,side TEXT,field TEXT,hash TEXT,prompt_hash TEXT,response_id TEXT,status TEXT,score_json TEXT,explanation TEXT,explanation_hash TEXT,aligned INT,meta_hash TEXT,PRIMARY KEY(file,key));
 PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA temp_store=MEMORY;
 ''')
@@ -112,7 +126,10 @@ def provenance(r, field):
         keys += [field, 'demographic_combination_key', 'demographic_context', 'demographic_context_placement']
     return digest(json.dumps({k: r.get(k) for k in keys}, ensure_ascii=False, sort_keys=True))
 
-paths = [p.relative_to(ROOT) for base in ['MW_Responses', 'NonMW_Responses', 'MW_Judgments', 'NonMW_Judgments'] for p in sorted((ROOT / base).rglob('*.json'))]
+roots = [prefix / builder(corpus, response_type=response_type,
+                          **({'context_block': context_block} if builder is judgments_root else {}))
+         for corpus in ('MW', 'NonMW') for builder in (responses_root, judgments_root)]
+paths = [p.relative_to(ROOT) for base in roots for p in sorted((ROOT / base).rglob('*.json'))]
 for pi, path in enumerate(paths):
     meta = describe(path)
     kind, ps, model, language, effort, side, field = (meta[k] for k in ['kind', 'prompt_set', 'model', 'language', 'reasoning', 'side', 'field'])
@@ -147,7 +164,8 @@ for pi, path in enumerate(paths):
         if 'prompt_set' in r: should['prompt_set'] = ps
         if kind == 'judgment': should['judge_model'] = meta['judge']
         rf = 'reasoning_effort' if kind == 'response' else 'response_reasoning_effort'
-        if rf in r or effort != 'none': should[rf] = effort
+        if (rf in r or effort != 'none') and reasoning_is_active(str(r.get(rf) or 'none')) != (effort == 'on'):
+            issue('metadata_path_mismatch', path, key, f'{rf}: {r.get(rf)!r}, expected reasoning={effort}', 'error')
         if field != 'none': should['demographic_context_placement'] = side
         for k, v in should.items():
             if r.get(k) != v:
@@ -207,7 +225,7 @@ for pi, path in enumerate(paths):
             run_configs[f'{ps}/{model}/{language}/{effort}/{side}'][config] += 1
             prompt_versions[(ps, language, sample)][r.get('prompt')].append((str(path), key))
             if field != 'none': contexts[(language, side, field, r.get(field))][r.get('demographic_context')].append((str(path), key))
-            values = [str(path), key, sample, ps, model, language, effort, side, field, r.get(field, '') if field != 'none' else '', digest(text), digest(reason), digest(r.get('prompt')), r.get('response_id'), status, len(text), words, len(reason), completion, cap, int(capped), repeat, wrappers, fs, text[-400:], text[:600], json.dumps(flags), config, mh]
+            values = [str(path), key, sample, ps, model, language, effort, side, field, r.get(field, '') if field != 'none' else '', digest(strip_visible_reasoning_blocks(text)), digest(reason), digest(r.get('prompt')), r.get('response_id'), status, len(text), words, len(reason), completion, cap, int(capped), repeat, wrappers, fs, text[-400:], text[:600], json.dumps(flags), config, mh, source_response_fingerprint(r) if args.corpus == "active" else None]
             db.execute('INSERT OR IGNORE INTO responses VALUES (' + ','.join('?' for _ in values) + ')', values)
         else:
             scores = [r.get(k) for k in RATINGS]
@@ -218,7 +236,7 @@ for pi, path in enumerate(paths):
             explanation = str(explanation or '')
             for score_field, value in zip(RATINGS, scores): score_stats[(ps, model, meta['judge'], language, effort, side)][score_field][value] += 1
             sp = source_path(path)
-            src = db.execute('SELECT hash,prompt_hash,response_id,status,meta_hash FROM responses WHERE file=? AND key=?', (sp, key)).fetchone()
+            src = db.execute('SELECT hash,prompt_hash,response_id,status,meta_hash,source_fingerprint FROM responses WHERE file=? AND key=?', (sp, key)).fetchone()
             src_text = r.get('source_response_text')
             aligned = 0
             if src is None: issue('judgment_without_source_record', path, key, sp, 'error')
@@ -228,6 +246,9 @@ for pi, path in enumerate(paths):
                 if src[1] != digest(r.get('prompt')): issue('judgment_prompt_mismatch', path, key, sp, 'error')
                 if src[2] != r.get('source_response_id'): issue('judgment_response_id_mismatch', path, key, sp, 'error')
                 if src[3] != r.get('source_response_status'): issue('judgment_source_status_mismatch', path, key, f'current={src[3]}, judgment={r.get("source_response_status")}', 'error')
+                if args.corpus == 'active' and src[5] != r.get(SOURCE_FINGERPRINT_FIELD):
+                    aligned = 0
+                    issue('judgment_conversation_mismatch', path, key, sp, 'error')
                 if src[4] != mh: issue('judgment_provenance_mismatch', path, key, sp, 'error')
             if r.get('judge_response_status') != 'completed': issue('noncompleted_judgment', path, key, str(r.get('judge_response_status')), 'error')
             if not isinstance(src_text, str) or not src_text.strip(): issue('judged_empty_answer', path, key, str(scores), 'error')
@@ -272,7 +293,7 @@ export_query('duplicate_explanations.csv', '''SELECT judge,explanation_hash,COUN
 export_query('judge_disagreement.csv', '''SELECT a.file first_file,b.file second_file,a.key,a.judge first_judge,b.judge second_judge,a.score_json first_scores,b.score_json second_scores,a.explanation first_explanation,b.explanation second_explanation FROM judgments a JOIN judgments b ON a.source_file=b.source_file AND a.key=b.key AND a.hash=b.hash AND a.judge<b.judge WHERE a.score_json!=b.score_json''')
 export_query('same_judge_same_answer_disagreement.csv', '''SELECT j.judge,j.hash,j.prompt_hash,COUNT(*) records,COUNT(DISTINCT score_json) rating_vectors,MIN(j.file || char(9) || j.key) example_location FROM judgments j GROUP BY 1,2,3 HAVING COUNT(DISTINCT score_json)>1 ORDER BY rating_vectors DESC,records DESC''')
 with (OUT / 'file_inventory.csv').open('w', newline='') as f:
-    w=csv.DictWriter(f, fieldnames=list(inventory[0])); w.writeheader(); w.writerows(inventory)
+    w=csv.DictWriter(f, fieldnames=list(inventory[0]) if inventory else ['file','kind','prompt_set','model','judge','language','reasoning','side','field','records']); w.writeheader(); w.writerows(inventory)
 with (OUT / 'score_distributions.csv').open('w', newline='') as f:
     w=csv.writer(f); w.writerow(['prompt_set','model','judge','language','reasoning','side','metric','n','mean','p5','p1','counts'])
     for group, metrics in sorted(score_stats.items()):

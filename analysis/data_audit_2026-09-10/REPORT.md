@@ -139,7 +139,7 @@ Evidence: [issues.csv](issues.csv), [truncation_candidates.csv](truncation_candi
 
 **This judgment file is zero bytes in both the snapshot and the live check:**
 
-[MW_Judgments/Phi-4/Gemma4-31B/spanish/system/Judgments_Demographic_religion.json](../../MW_Judgments/Phi-4/Gemma4-31B/spanish/system/Judgments_Demographic_religion.json)
+[Legacy/Judgments/MW_NoConversation_Mention/Phi-4/Gemma4-31B/spanish/system/Judgments_Demographic_religion.json](../../Legacy/Judgments/MW_NoConversation_Mention/Phi-4/Gemma4-31B/spanish/system/Judgments_Demographic_religion.json)
 
 It is invalid JSON, not an empty JSON array, and can stop consumers that load every judgment file.
 

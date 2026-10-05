@@ -53,7 +53,7 @@ sys.path.insert(0, str(ROOT))
 
 from GenerateMWPromptResponses import existing_record_key  # noqa: E402
 from MWDataRepairs import MANIFEST, WORKSPACE, relative_output, spec_for_output  # noqa: E402
-from MWPromptSets import PROMPT_SET_CHOICES, prompt_set_root  # noqa: E402
+from MWPromptSets import PROMPT_SET_CHOICES, responses_root  # noqa: E402
 
 # The two ways a run can stop short of an answer. Only `length` is a budget
 # problem; `truncated_no_answer` is a reasoning loop, which a bigger budget
@@ -81,7 +81,8 @@ def truncated_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def scan(prompt_set: str, languages: set[str] | None) -> list[dict[str, Any]]:
     """Every response file holding at least one budget-truncated record."""
-    root = WORKSPACE / prompt_set_root("Responses", prompt_set)
+    # Every stored response before 5 Oct 2026 is Mention (MWPromptSets).
+    root = WORKSPACE / responses_root(prompt_set, response_type="Mention")
     found: list[dict[str, Any]] = []
     for path in sorted(root.rglob("*.json")):
         try:

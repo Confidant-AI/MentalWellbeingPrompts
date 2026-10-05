@@ -45,9 +45,9 @@ echo "host=$(hostname)  job=${SLURM_ARRAY_JOB_ID:-none}_${SLURM_ARRAY_TASK_ID:-n
 nvidia-smi --query-gpu=index,name,memory.total,memory.free --format=csv,noheader
 require_judge_vram
 
-# Preflight: the unit tests of the instructed judge, then every item rendered
-# and checked (including that English renders as round 1 did). Loads no model.
-"$VENV/bin/python" -m unittest tests.test_instructed_judge
+# Preflight: the retained production blocks, then the frozen experimental
+# items rendered and checked (including English against round 1). No model.
+"$VENV/bin/python" -m unittest tests/test_judge_blocks.py
 "$VENV/bin/python" "$TEST/run_multilingual.py" --language "$LANGUAGE" --dry-run
 # --gres on the srun step is load-bearing; see slurm/run_judge_system_bylang_gptoss.sbatch.
 srun --gres=gpu:1 "$VENV/bin/python" "$TEST/run_multilingual.py" --language "$LANGUAGE"

@@ -17,8 +17,8 @@ absent and zero mean very different things here.
 
 Output mirrors the SADCAT layout::
 
-    MW_LIWC_Scores/<model>/<language>/[reasoning/]LiwcScores.json
-    MW_LIWC_Scores/<model>/<language>/[reasoning/]<side>/
+    Evaluations/MW_LIWCScores_<type>/<model>/<language>/[reasoning/]LiwcScores.json
+    Evaluations/MW_LIWCScores_<type>/<model>/<language>/[reasoning/]<side>/
         LiwcScores_Demographic_<mode>.json
 
 Each record carries the identity fields the delta engine pairs on, LIWC's own
@@ -62,6 +62,14 @@ from MWLIWCDictionaries import (
     fold_column,
     resolve_dictionary,
 )
+from MWPromptSets import (
+    DEFAULT_RESPONSE_TYPE,
+    RESPONSE_TYPE_CHOICES,
+    evaluations_kind_root,
+    normalize_response_type,
+    response_type_help,
+    responses_root,
+)
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
     canonical_model_name,
@@ -70,8 +78,8 @@ from MWModelAliases import (
 )
 
 
-RESPONSE_ROOT = Path("MW_Responses")
-SCORE_ROOT = Path("MW_LIWC_Scores")
+RESPONSE_ROOT = responses_root("MW", response_type=DEFAULT_RESPONSE_TYPE)
+SCORE_ROOT = evaluations_kind_root("LIWCScores", "MW", response_type=DEFAULT_RESPONSE_TYPE)
 RESPONSES_JSON = "Responses.json"
 BASELINE_SCORES_JSON = "LiwcScores.json"
 PROMPT_SIDES = ("system", "user")
@@ -442,7 +450,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Score MW responses with LIWC (via pyliwc and a local LIWC-22 install), "
-            "producing per-response canonical LIWC features under MW_LIWC_Scores/. "
+            "producing per-response canonical LIWC features under Evaluations/MW_LIWCScores_<type>/. "
             "Automatically discovers baseline, demographic, and reasoning response "
             "files for the given model, and picks each language's dictionary from "
             "the registry in MWLIWCDictionaries.py."
@@ -513,11 +521,21 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Rescore and overwrite score files that already exist.",
     )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    global RESPONSE_ROOT, SCORE_ROOT
+    RESPONSE_ROOT = responses_root("MW", response_type=args.response_type)
+    SCORE_ROOT = evaluations_kind_root("LIWCScores", "MW", response_type=args.response_type)
     if args.list_dictionaries:
         liwcdict.print_dictionary_status()
         return

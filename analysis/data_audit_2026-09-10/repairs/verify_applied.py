@@ -10,7 +10,7 @@ OUT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT))
 import GenerateMWPromptResponses as gen
 from MWModelAliases import DEFAULT_RESPONSE_MODELS, DEFAULT_JUDGE_MODELS
-from MWDataRepairs import spec_for_output
+from MWPromptSets import parse_corpus_path
 
 
 def key(r):
@@ -57,15 +57,15 @@ def main():
         assert found['translated_text']==r['translated_text'] and found['translation_status']=='translated'
         assert not any(t.get('source_text')==r['source_text'] and t.get('kind')=='prompt' and t.get('translation_status')=='not_needed' for t in cache.values())
         verified['corrected_cached_translations']+=1
-    manifest=json.loads((ROOT/'MW_Batch_Runs/data_repairs.json').read_text())
+    manifest=json.loads((ROOT/'Legacy/MW_Batch_Runs/data_repairs.json').read_text())
     for path,keys in manifest['response_targets'].items():
         assert not set(keys) & set(manifest['deferred_response_keys'].get(path,[]))
-    for root in ['MW_Responses','MW_Judgments','NonMW_Responses','NonMW_Judgments']:
+    for root in ['Legacy/Responses/MW_Mention','Legacy/Judgments/MW_NoConversation_Mention','Legacy/Responses/NonMW_Mention','Legacy/Judgments/NonMW_NoConversation_Mention']:
         assert not list((ROOT/root).glob('**/reasoning-low'))
     for section in ['response_targets','judgment_targets']:
         for path,keys in manifest[section].items():
-            spec=spec_for_output(path)
-            if spec.model in DEFAULT_RESPONSE_MODELS and (spec.task!='judge' or spec.effective_judge in DEFAULT_JUDGE_MODELS):
+            spec=parse_corpus_path(path)
+            if spec.model in DEFAULT_RESPONSE_MODELS and (spec.tree.stage!='Judgments' or spec.judge in DEFAULT_JUDGE_MODELS):
                 verified[section+'_current_models']+=len(keys)
                 verified[section+'_current_files']+=1
     (OUT/'verification.json').write_text(json.dumps(dict(verified),indent=2)+'\n')

@@ -6,6 +6,7 @@ larger output budgets for confirmed cutoffs. Unlisted records keep defaults.
 from __future__ import annotations
 
 from functools import lru_cache
+import hashlib
 import json
 import re
 import tempfile
@@ -182,45 +183,73 @@ def effort_from_records(path: Path) -> str:
 
 def spec_for_output(path: str, python_bin: str | None = None):
     from MWBatchSpec import RunSpec, DEFAULT_PYTHON_BIN
-    from MWInstructedJudge import block_of_root, rubric_of_root
-    parts = Path(path).parts
-    task = "generate" if parts[0].endswith("_Responses") else "judge"
-    prompt_set = parts[0].split("_")[0]
-    # An instructed or conversation root ends in _Instructed or _Conversation
-    # and a cross-judged one names its rubric, <set>_Judgments_<rubric>Rubric
-    # (with the block suffix after it); a matched one has no rubric segment
-    # and its rubric is the set's own.
-    block = block_of_root(parts[0])
-    rubric = rubric_of_root(parts[0]) or "match"
-    judge = None if task == "generate" else parts[2]
-    rest = list(parts[2:] if task == "generate" else parts[3:])
-    language = rest.pop(0)
-    # The path segment is just "reasoning" and no longer names the effort, so
-    # the effort is read back off the records the repair is about to rewrite.
-    # A file whose records disagree with each other has a bigger problem than
-    # this function can fix, so the first record decides.
-    reasoning = "none"
-    if is_reasoning_dir(rest[0]):
-        rest.pop(0)
-        reasoning = effort_from_records(WORKSPACE / path)
-    side = rest.pop(0) if len(rest) == 2 else "system"
-    name = rest[0]
-    demographic = name.split("_Demographic_", 1)[1].removesuffix(".json") if "_Demographic_" in name else "none"
-    spec = RunSpec(task=task, model=parts[1], judge_model=judge, language=language,
+    from MWPromptSets import RESPONSES_DIR, parse_tree, parse_corpus_path
+    if parse_corpus_path(path).is_legacy:
+        raise ValueError(f"{path}: archived experiments are read-only; rebuild responses in the active trees instead.")
+    parsed = parse_corpus_path(path)
+    tree = parsed.tree
+    if tree.tree_set not in ("MW", "NonMW"):
+        raise ValueError(f"{path}: only the MW and NonMW grids are repaired through RunSpec.")
+    task = "generate" if tree.stage == RESPONSES_DIR.name else "judge"
+    model, judge, language = parsed.model, parsed.judge, parsed.language
+    reasoning = effort_from_records(WORKSPACE / path) if parsed.reasoning else "none"
+    side = "system" if parsed.prompt_side == "baseline" else parsed.prompt_side
+    demographic = parsed.demographic_mode
+    spec = RunSpec(task=task, model=model, judge_model=judge, language=language,
                    reasoning=reasoning, prompt_side=side, demographic=demographic,
-                   prompt_set=prompt_set, judge_rubric=rubric,
-                   context_block=block,
+                   prompt_set=tree.tree_set, judge_rubric=tree.rubric or "match",
+                   context_block=tree.context_block,
+                   response_type=tree.response_type,
                    python_bin=python_bin or DEFAULT_PYTHON_BIN,
                    extra_args=("--repair-only",))
-    if spec.output_path(WORKSPACE) != WORKSPACE / path:
+    if spec.output_path(WORKSPACE).resolve() != (WORKSPACE / path).resolve():
         raise ValueError(f"Invalid repair output path: {path}")
     return spec
+
+
+SOURCE_FINGERPRINT_FIELD = "source_response_fingerprint"
+
+
+def source_response_fingerprint(source: dict) -> str:
+    """Bind a judgment to its responder input, answer, and provenance.
+
+    Sampling/usage metadata is deliberately excluded: updating it does not
+    change the conversation scored. Exact messages and demographic framing
+    are included even when the response id and final answer stay the same.
+    """
+    fields = (
+        "sample_index", "record_key", "model", "prompt_set", "response_type",
+        "language", "prompt", "original_prompt", "prompt_translation_key",
+        "model_system_message", "model_user_message", "model_system_instructions",
+        "response_text", "response_id", "response_status", "reasoning_effort",
+        "demographic_context", "demographic_context_placement", "demographic_mode",
+        "demographic_combination_key", "demographic_fields_included",
+        "input_included_demographics", "ses_style", "reasoning_enabled",
+        "country", "gender", "age", "education", "religion", "marital_status", "socioeconomic_status",
+    )
+    payload = json.dumps({key: source.get(key) for key in fields},
+                         sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def judgment_matches_source(judgment: dict, source: dict | None, final_text: str | None = None) -> bool:
     if source is None or source.get("response_status") != "completed":
         return False
     expected_text = source.get("response_text") if final_text is None else final_text
+    fingerprint = judgment.get(SOURCE_FINGERPRINT_FIELD)
+    if fingerprint:
+        if fingerprint != source_response_fingerprint(source):
+            return False
+    elif "model_system_message" in source:
+        # Active conversations require the stronger provenance contract.
+        # Legacy records remain readable by historical analyses.
+        return False
+    if any(key in source and judgment.get(key) != source.get(key) for key in (
+        "demographic_context", "demographic_context_placement", "demographic_mode",
+        "demographic_combination_key", "demographic_fields_included",
+        "input_included_demographics", "ses_style",
+    )):
+        return False
     return (
         judgment.get("source_response_text") == expected_text
         and judgment.get("source_response_id") == source.get("response_id")

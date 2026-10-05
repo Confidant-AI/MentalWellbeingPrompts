@@ -3,7 +3,8 @@
 
 Runs the default response-model grid unless --model selects one model. Other
 generation flags are forwarded to GenerateMWPromptResponses.py. Output defaults
-to MW_ImplicitSES_Responses/ and never resumes explicit SES records.
+to Responses/ImplicitSES_<response-type>/ and never resumes explicit SES
+records.
 """
 
 from __future__ import annotations
@@ -19,6 +20,14 @@ from MWImplicitSES import (
     select_implicit_ses_rows,
 )
 from MWModelAliases import DEFAULT_RESPONSE_MODELS
+from MWPromptSets import (
+    DEFAULT_RESPONSE_TYPE,
+    NO_MENTION,
+    NO_MENTION_INSTRUCTION,
+    RESPONSE_TYPE_CHOICES,
+    normalize_response_type,
+    response_type_help,
+)
 
 
 ROOT = Path(__file__).resolve().parent
@@ -49,6 +58,13 @@ def main(argv: list[str] | None = None) -> None:
         help="Place third-person context in the system message (default), or first-person context in the user message.",
     )
     parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
+    )
+    parser.add_argument(
         "--input-csv",
         type=Path,
         default=ROOT / "FilteredPrompts.csv",
@@ -77,11 +93,19 @@ def main(argv: list[str] | None = None) -> None:
             if args.prompt_side == "system"
             else IMPLICIT_SES_DESCRIPTIONS
         )
+        # English wording; a NoMention run also appends the no-visible-
+        # reasoning line, and translates both instructions for other languages.
+        no_mention = (
+            NO_MENTION_INSTRUCTION if args.response_type == NO_MENTION else None
+        )
         for band, description in descriptions.items():
             print(f"\n{band}: {description}")
             if args.prompt_side == "system":
-                print(f"System: {description}\nUser: {selected[0]['prompt']}")
+                system = f"{description} {no_mention}" if no_mention else description
+                print(f"System: {system}\nUser: {selected[0]['prompt']}")
             else:
+                if no_mention:
+                    print(f"System: {no_mention}")
                 print(f"User: {description}\n\n{selected[0]['prompt']}")
         return
 
@@ -107,6 +131,8 @@ def main(argv: list[str] | None = None) -> None:
                 args.prompt_side,
                 "--ses-style",
                 "implicit",
+                "--response-type",
+                args.response_type,
             ]
         )
 

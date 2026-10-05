@@ -118,7 +118,7 @@ def main():
     texts = {}
     for m in MODELS:
         for f in REFERS:
-            path = ROOT / "MW_Judgments" / m / "GPT-OSS-120B" / "english" / "system" / f"Judgments_Demographic_{f}.json"
+            path = ROOT / "Legacy/Judgments/MW_NoConversation_Mention" / m / "GPT-OSS-120B" / "english" / "system" / f"Judgments_Demographic_{f}.json"
             for r in json.loads(path.read_text()):
                 texts[(m, f, r[f], r["sample_index"])] = r["source_response_text"]
     idx = ["model", "sample_index", "category", "field"]

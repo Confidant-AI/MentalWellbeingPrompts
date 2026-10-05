@@ -8,7 +8,7 @@ This companion keeps paid, large response runs reviewable and resumable:
     submit  upload/create the batches after an explicit cost confirmation
     status  poll batches created by this CLI
     fetch   download completed provider result JSONL
-    ingest  write the usual MW_Responses/.../Responses*.json checkpoints
+    ingest  write the usual Responses/<set>_<type>/.../Responses*.json checkpoints
 
 OpenAI consumes the JSONL file directly after it is uploaded with
 ``purpose=batch``. Anthropic accepts the same requests inline on its batch
@@ -61,7 +61,7 @@ from MWPromptSets import (
 WORKSPACE = Path(__file__).resolve().parent
 BATCH_ROOT = "MW_Response_Batches"
 MANIFEST_NAME = "manifest.json"
-MANIFEST_VERSION = 1
+MANIFEST_VERSION = 2
 RESPONSE_MODEL_ALIASES = api_response_model_aliases()
 DEFAULT_RESPONSE_API_MODEL = "GPT5.6-Terra"
 PROVIDER_LIMITS = {
@@ -149,6 +149,9 @@ class Task:
     # loads, and still resolves to the non-reasoning output paths it was
     # ingested under.
     reasoning_effort: str = "none"
+    # Active tasks default to NoMention. Pre-migration manifests are rejected
+    # rather than reinterpreted as active tasks.
+    response_type: str = G.DEFAULT_RESPONSE_TYPE
 
     @property
     def output_path(self) -> Path:
@@ -159,6 +162,7 @@ class Task:
             self.prompt_side,
             self.reasoning_effort,
             self.prompt_set,
+            response_type=self.response_type,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -170,6 +174,7 @@ class Task:
             "prompt_side": self.prompt_side,
             "prompt_set": self.prompt_set,
             "reasoning_effort": self.reasoning_effort,
+            "response_type": self.response_type,
             "output_path": str(self.output_path),
             # These are the exact pre-response records built with the request.
             # Ingest therefore does not depend on a later CSV/cache revision.
@@ -178,7 +183,9 @@ class Task:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Task":
-        return cls(
+        if "response_type" not in data:
+            raise ValueError("Pre-migration response batch manifest: rebuild it for the active corpus.")
+        task = cls(
             index=int(data["index"]),
             model_alias=str(data["model_alias"]),
             language=str(data["language"]),
@@ -187,14 +194,27 @@ class Task:
             prompt_set=str(data["prompt_set"]),
             records=list(data.get("records") or []),
             reasoning_effort=str(data.get("reasoning_effort") or "none"),
+            response_type=G.normalize_response_type(data["response_type"]),
         )
+        for record in task.records:
+            if (not G.result_matches_run_mode(
+                    [record], task.model_alias, task.demographic_mode, task.prompt_side,
+                    task.reasoning_effort, task.prompt_set, task.response_type)
+                    or "model_system_instructions" not in record
+                    or not str(record.get("model_user_message") or "").strip()):
+                raise ValueError("Response batch records do not store the active prompt convention; rebuild the batch.")
+        return task
 
 
 def batch_dir_for(args: argparse.Namespace, model: ProprietaryJudge) -> Path:
     if args.batch_dir:
         path = Path(args.batch_dir)
         return path if path.is_absolute() else WORKSPACE / path
+    # Mention builds keep the historical <model> directory; NoMention ones
+    # get <model>_NoMention, so neither manifest replaces the other.
     name = args.name or G.safe_model_dir_name(model.alias)
+    if not args.name and G.normalize_response_type(args.response_type) != G.MENTION:
+        name = f"{name}_{G.normalize_response_type(args.response_type)}"
     return WORKSPACE / BATCH_ROOT / name
 
 
@@ -276,6 +296,7 @@ def existing_record_keys(
         task.prompt_side,
         task.reasoning_effort,
         task.prompt_set,
+        task.response_type,
     ):
         raise ValueError(f"{task.output_path} contains a different run mode.")
     return {
@@ -473,15 +494,29 @@ def build_record_and_body(
         )
         demographic_context = str(context_translation["translated_text"])
 
-    model_prompt = translated_prompt
-    system_demographics = demographic_context or None
-    if demographic_context and task.prompt_side == "user":
-        model_prompt = f"{demographic_context}\n\n{translated_prompt}"
-        system_demographics = None
-    reasoning_on = reasoning_is_active(task.reasoning_effort)
-    system_context = G.generation_system_context(
-        model.model_id, system_demographics, task.reasoning_effort
+    # Cached translations only, as for the prompt: a build in another language
+    # needs the instructions translated once by the synchronous generator.
+    instructions = G.instruction_translations(
+        None,
+        translation_cache,
+        translations_path,
+        target_language=task.language,
+        translation_model=args.translation_model,
+        max_retries=1,
+        request_timeout=1.0,
+        max_output_tokens=args.translation_max_output_tokens,
     )
+    model_prompt, system_context = G.model_messages(
+        model=model.model_id,
+        response_type=task.response_type,
+        prompt=translated_prompt,
+        demographic_context=demographic_context,
+        prompt_side=task.prompt_side,
+        reasoning_effort=task.reasoning_effort,
+        no_mention=instructions[G.NO_MENTION_KIND]["translated_text"],
+        no_visible_reasoning=instructions[G.NO_VISIBLE_REASONING_KIND]["translated_text"],
+    )
+    reasoning_on = reasoning_is_active(task.reasoning_effort)
     if not reasoning_on and not system_context:
         # Reasoning off always carries NO_VISIBLE_REASONING_INSTRUCTION, so an
         # empty context there means the prompt was built wrong. Reasoning on
@@ -523,6 +558,15 @@ def build_record_and_body(
         "input_included_demographics": task.demographic_mode != "none",
         "demographic_mode": task.demographic_mode,
         "demographic_fields_included": list(demographics),
+        **G.instruction_record_fields(task.response_type, instructions, task.reasoning_effort),
+        **G.message_record_fields(
+            model=model.model_id,
+            response_type=task.response_type,
+            reasoning_effort=task.reasoning_effort,
+            user_message=model_prompt,
+            system_message=system_context,
+            instructions=instructions,
+        ),
     }
     if combination_id is not None and combination_key is not None:
         record.update(
@@ -578,7 +622,10 @@ def cmd_build(args: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
             return 1
-        previous = load_manifest(batch_dir)
+        # Rebuilds may replace a pre-migration build, while its archived
+        # manifest remains unreadable by ingestion into the active corpus.
+        with current_manifest.open("r", encoding="utf-8") as handle:
+            previous = json.load(handle)
 
     build_id = new_build_id()
     requests_dir = batch_dir / "requests"
@@ -646,6 +693,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             prompt_set=prompt_set,
             records=[],
             reasoning_effort=reasoning_effort,
+            response_type=G.normalize_response_type(args.response_type),
         )
         already = existing_record_keys(
             task, args.overwrite_responses, args.retry_incomplete
@@ -1131,6 +1179,8 @@ def ingest_group(
     manifest: dict[str, Any],
     paths: list[Path],
 ) -> int:
+    if manifest.get("version") != MANIFEST_VERSION:
+        raise ValueError("Pre-migration batch manifest: rebuild it for the active corpus.")
     provider = str(manifest["response_model"]["provider"])
     build_id = str(manifest["build_id"])
     tasks = {
@@ -1157,6 +1207,7 @@ def ingest_group(
                 task.prompt_side,
                 task.reasoning_effort,
                 task.prompt_set,
+                task.response_type,
             ):
                 raise ValueError(f"{path} contains a different run mode.")
             outputs[path] = records
@@ -1295,6 +1346,15 @@ def add_common_args(parser: argparse.ArgumentParser) -> None:
         help=f"Working directory; defaults to {BATCH_ROOT}/<model>.",
     )
     parser.add_argument("--name", default=None, help=f"Name under {BATCH_ROOT}/.")
+    parser.add_argument(
+        "--response-type",
+        default=G.DEFAULT_RESPONSE_TYPE,
+        type=G.normalize_response_type,
+        choices=list(G.RESPONSE_TYPE_CHOICES),
+        help=G.response_type_help()
+        + f" The batch directory is {BATCH_ROOT}/<model> for Mention and "
+        f"{BATCH_ROOT}/<model>_NoMention for NoMention unless --name is given.",
+    )
 
 
 def add_selection_args(parser: argparse.ArgumentParser) -> None:
@@ -1335,7 +1395,7 @@ def add_selection_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--overwrite-responses",
         action="store_true",
-        help="Build requests even for records already present in MW_Responses.",
+        help="Build requests even for records already present in the responses tree.",
     )
     parser.add_argument(
         "--retry-incomplete",

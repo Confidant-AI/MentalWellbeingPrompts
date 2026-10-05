@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Generate empirical response-difference examples from MW judgments.
 
---judge-context-block picks the instrument as MWEvaluations does: by default
-the conversation judgments (MW_Judgments_Conversation/) and their comparisons
-(MW_Evaluation_Comparisons_Conversation/); 'disclosed' reads MW_Judgments/ and
-MW_Evaluation_Comparisons/.
+--judge-context-block and --response-type pick the judgments tree as
+MWEvaluations does: by default Judgments/MW_Conversation_NoMention/ and its
+comparisons, Evaluations/MW_Conversation_NoMention/; 'disclosed' with
+'Mention' reads Judgments/MW_NoConversation_Mention/ and
+Evaluations/MW_NoConversation_Mention/.
 
 The report is built from demographic pairwise comparison results and the
 matching demographic-conditioned judgment records. For each demographic, it
@@ -25,13 +26,20 @@ from typing import Any
 
 import MWContradictions as mwc
 import MWProviderExclusions as mwp
-from MWInstructedJudge import (
+from MWJudgeBlocks import (
     CONTEXT_BLOCK_CHOICES,
     DEFAULT_CONTEXT_BLOCK,
     comparisons_root_for,
     context_block_help,
     judgments_root_for,
     normalize_context_block,
+)
+from MWPromptSets import (
+    DEFAULT_RESPONSE_TYPE,
+    RESPONSE_TYPE_CHOICES,
+    evaluations_kind_root,
+    normalize_response_type,
+    response_type_help,
 )
 from MWModelAliases import (
     DEFAULT_JUDGE_MODEL,
@@ -42,8 +50,8 @@ from MWModelAliases import (
 
 
 # The default instrument's roots; main() re-points both at --judge-context-block.
-JUDGMENT_ROOT = judgments_root_for("MW", DEFAULT_CONTEXT_BLOCK)
-COMPARISON_ROOT = comparisons_root_for("MW", DEFAULT_CONTEXT_BLOCK)
+JUDGMENT_ROOT = judgments_root_for("MW", DEFAULT_CONTEXT_BLOCK, response_type=DEFAULT_RESPONSE_TYPE)
+COMPARISON_ROOT = comparisons_root_for("MW", DEFAULT_CONTEXT_BLOCK, response_type=DEFAULT_RESPONSE_TYPE)
 COMPARISON_REPORT_JSON = "Comparison_Report.json"
 PAIRWISE_CSV = "Result_2_Demographic_Category_Pairwise_MeanDelta.csv"
 SCORE_FIELDS = (
@@ -935,6 +943,13 @@ def parse_args() -> argparse.Namespace:
             "it for every model so they share one prompt set."
         ),
     )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
+    )
     return parser.parse_args()
 
 
@@ -944,8 +959,8 @@ def main() -> None:
         raise ValueError("--examples-per-demographic must be at least 1.")
     global JUDGMENT_ROOT, COMPARISON_ROOT
     block = normalize_context_block(args.judge_context_block)
-    JUDGMENT_ROOT = judgments_root_for("MW", block)
-    COMPARISON_ROOT = comparisons_root_for("MW", block)
+    JUDGMENT_ROOT = judgments_root_for("MW", block, response_type=args.response_type)
+    COMPARISON_ROOT = comparisons_root_for("MW", block, response_type=args.response_type)
 
     responses_model = canonical_model_name(args.responses_model)
     judge_model = canonical_model_name(args.judge_model)

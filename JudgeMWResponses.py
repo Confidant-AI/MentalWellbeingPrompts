@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
 """Judge generated MW or NonMW responses and checkpoint judgments to JSON.
 
+``--response-type`` picks which responses are judged, NoMention (the default)
+or Mention, and the judgments go to that type's trees (MWPromptSets):
+``Judgments/<set>[_<rubric>Rubric]_<Block>_<type>/``.
+
 Each prompt set has its own rubric and reads it by default. ``--judge-rubric``
 crosses the two: MW responses scored on the NonMW instrument, or the reverse.
-A cross-judged run writes to ``<set>_Judgments_<rubric>Rubric/`` and stamps
+A cross-judged run writes to a ``<set>_<rubric>Rubric_...`` tree and stamps
 ``judge_rubric`` on every record, so the matched judgments stay where they are
 and nothing pools two instruments into one mean.
 
-``--judge-context-block`` picks the instrument (MWInstructedJudge). Unset, a
-run reads ``conversation``, the default for MW from 30 Sep 2026, for NonMW
-from 2 Oct 2026 and for cross-judged runs from 3 Oct 2026:
-the judge sees the conversation as role-tagged turns, system, user, assistant,
-and no note -- the demographic sentence as the system turn (a system-side
-answer) or at the head of the user turn (a user-side one), where the responder
-read it, then the prompt and the answer, with instructions every responder
-shared left out; the baseline has no system turn. It writes to
-``<set>_Judgments_Conversation/``, or ``<set>_Judgments_<rubric>Rubric_
-Conversation/`` when cross-judged. ``disclosed`` is the original instrument in
-``<set>_Judgments/`` and ``<set>_Judgments_<rubric>Rubric/``. ``instructed``
-(MW only) writes to ``<set>_Judgments_Instructed/``.
-Conversation and instructed records stamp ``judge_context_block`` and the
-block's SHA-1.
+``--judge-context-block`` picks the instrument (MWJudgeBlocks). Unset, a run
+reads ``conversation``: the full stored system and user messages, including
+the responder's translated instructions, and the answer as role-tagged
+turns, with no demographic note. Baseline responses carry their instructions
+too. ``disclosed`` writes to the separate NoConversation tree; it shows the
+instructions without the demographic sentence, then the prompt and answer,
+and names the demographic field for MW-rubric demographic conditions.
+Pre-5 Oct 2026 judgments in Legacy/ omitted responder instructions and are
+never extended by active runs.
+Every record stamps ``judge_context_block`` and the SHA-1 of the block's
+fixed text (MWJudgeBlocks).
 """
 
 from __future__ import annotations
@@ -35,18 +36,18 @@ from pathlib import Path
 from typing import Any
 
 from openai import OpenAI
-from MWDataRepairs import judgment_matches_source, repair_record_keys
+from MWDataRepairs import (
+    SOURCE_FINGERPRINT_FIELD, judgment_matches_source, repair_record_keys,
+    source_response_fingerprint,
+)
 import MWJudgeTemplates as T
-from MWInstructedJudge import (
+from MWJudgeBlocks import (
     CONTEXT_BLOCK_CHOICES,
     DISCLOSED_BLOCK,
     RECORD_FIELD as CONTEXT_BLOCK_RECORD_FIELD,
     RECORD_SHA1_FIELD as CONTEXT_BLOCK_SHA1_FIELD,
     block_root,
-    instructed_block,
-    is_alternative,
     is_conversation,
-    is_instructed,
     context_block_help,
     record_fields as context_block_record_fields,
     resolve_context_block,
@@ -54,20 +55,27 @@ from MWInstructedJudge import (
 )
 from GenerateMWPromptResponses import (
     GPT_OSS_STOP_TOKENS,
+    MODEL_SYSTEM_MESSAGE_FIELD,
     gpt_oss_reasoning_level,
     is_gpt_oss_model,
 )
 
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
+    DEFAULT_RESPONSE_TYPE,
     JUDGE_RUBRIC_CHOICES,
     MATCHED_JUDGE_RUBRIC,
+    MENTION,
     PROMPT_SET_CHOICES,
+    RESPONSE_TYPE_CHOICES,
+    RESPONSE_TYPE_FIELD,
     judge_rubric_help,
-    judgments_root,
     normalize_prompt_set,
+    normalize_response_type,
     prompt_set_help,
-    prompt_set_root,
+    record_response_type,
+    response_type_help,
+    responses_root,
     resolve_judge_rubric,
 )
 from MWModelAliases import (
@@ -87,11 +95,7 @@ from MWModelAliases import (
 OPENAI_BACKEND = "openai"
 HUGGINGFACE_BACKEND = "huggingface"
 LLAMACPP_BACKEND = "llamacpp"
-NO_VISIBLE_REASONING_INSTRUCTION = (
-    "Do not include a thinking process, chain-of-thought, scratchpad, "
-    "analysis, planning notes, self-checks, or <think> blocks. Return only "
-    "the requested JSON object."
-)
+NO_VISIBLE_REASONING_INSTRUCTION = T.JUDGE_SYSTEM_INSTRUCTIONS["english"]
 LOCAL_CHAT_TEMPLATE_KWARGS: dict[str, Any] = {
     "enable_thinking": False,
     "reasoning_effort": "low",
@@ -133,11 +137,14 @@ LANGUAGE_ALIASES = {
     "es": "spanish",
     "nl": "dutch",
 }
-RESPONSES_DIR_BASE = "Responses"
 JUDGMENTS_DIR_BASE = "Judgments"
 RESPONSES_JSON = "Responses.json"
 DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
 JUDGMENTS_JSON = "Judgments.json"
+# What system text the judge was shown (judge_system_text): the system turn
+# under the conversation block, the instructions under NoConversation (None
+# when there were none). Every judgment made from 5 Oct 2026 carries it.
+JUDGE_SYSTEM_TEXT_FIELD = "judge_system_text"
 DEMOGRAPHIC_JUDGMENTS_JSON = "Judgments_Demographic_all.json"
 PROMPT_SIDES = ("system", "user")
 DEFAULT_PROMPT_SIDE = "system"
@@ -278,10 +285,11 @@ def default_input_path(
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     responses_reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
+    response_type: str = DEFAULT_RESPONSE_TYPE,
 ) -> Path:
     filename = response_filename(demographic_mode)
     base = (
-        prompt_set_root(RESPONSES_DIR_BASE, prompt_set)
+        responses_root(prompt_set, response_type=response_type)
         / safe_model_dir_name(response_model)
         / safe_model_dir_name(language)
     )
@@ -303,22 +311,16 @@ def default_output_path(
     prompt_set: str = DEFAULT_PROMPT_SET,
     judge_rubric: str | None = None,
     context_block: str = DISCLOSED_BLOCK,
+    response_type: str = DEFAULT_RESPONSE_TYPE,
 ) -> Path:
     """Where a judging run writes.
 
-    A run that read its own set's rubric keeps the historical root. A
-    cross-judged run gets ``<set>_Judgments_<rubric>Rubric/`` with the same
-    subtree below it, so the two instruments never land in one file. An
-    instructed or a conversation run gets that root with ``_Instructed`` or
-    ``_Conversation`` after it, ``<set>_Judgments_Conversation/`` or
-    ``<set>_Judgments_<rubric>Rubric_Conversation/``, with the same subtree
-    below it (see MWInstructedJudge).
+    ``Judgments/<set>[_<rubric>Rubric]_<Block>_<type>/`` (MWPromptSets): a
+    tree per set, rubric, instrument and response type, with the same
+    subtree below each, so no two of them ever land in one file.
     """
     filename = judgment_filename(demographic_mode)
-    root = (
-        block_root(context_block, prompt_set, judge_rubric) if is_alternative(context_block)
-        else judgments_root(prompt_set, judge_rubric)
-    )
+    root = block_root(context_block, prompt_set, judge_rubric, response_type=response_type)
     base = (
         root
         / safe_model_dir_name(response_model)
@@ -498,18 +500,77 @@ def conversation_turns(
     demographic_context: str | None,
     placement: str,
 ) -> tuple[str | None, str]:
-    """The system and user turns the conversation judge reads.
+    """The system and user turns the conversation judge read before 5 Oct 2026.
 
     The demographic sentence goes where the responder read it: the system turn
     for a system-side answer, the head of the user message for a user-side
-    one, as GenerateMWPromptResponses and GenerateMWPromptResponsesBatch built
-    it. The instructions every responder shared, the no-visible-reasoning line
+    one. The instructions every responder shared, the no-visible-reasoning line
     among them, are left out on both sides, so a baseline has no system turn.
+    Every Legacy/ conversation judgment read this view; the judge now reads
+    judge_conversation_turns, the full messages.
     """
     sentence = demographic_context if (demographic_context or "").strip() else None
     if sentence is not None and normalize_prompt_side(placement) == "user":
         return None, f"{sentence}\n\n{prompt}"
     return sentence, prompt
+
+
+def judge_conversation_turns(
+    source: dict[str, Any], demographic_mode: str
+) -> tuple[str | None, str]:
+    """The (system, user) turns the conversation judge reads for one record.
+
+    The full system message the responder received and its exact user
+    message, for either response type (the user's call, 5 Oct 2026): the
+    instructions, in the response language, change what a good answer looks
+    like, so the judge is shown them. A baseline therefore has a system turn
+    too (none only when a reasoning run left nothing to say), and still
+    differs from a demographic transcript by the sentence alone. Raises
+    ValueError for a record that cannot be rendered as its responder read it,
+    including one generated before 5 Oct 2026, which stores no messages
+    (conversation_turns is the view its judgments read).
+    """
+    key = source.get("record_key") or source.get("sample_index")
+    if demographic_mode != "none" and not str(source.get("demographic_context") or "").strip():
+        # Rendered without its sentence it would read as a baseline
+        # conversation and be stamped as a demographic one.
+        raise ValueError(f"record {key} carries no demographic_context for the conversation judge.")
+    if MODEL_SYSTEM_MESSAGE_FIELD not in source or not str(source.get("model_user_message") or "").strip():
+        raise ValueError(
+            f"record {key} carries no model_system_message/model_user_message: it was "
+            "generated before the 5 Oct 2026 prompt convention (Legacy/)."
+        )
+    system = source[MODEL_SYSTEM_MESSAGE_FIELD]
+    return (system if str(system or "").strip() else None), source["model_user_message"]
+
+
+def judge_instructions(source: dict[str, Any]) -> str | None:
+    """The instructions the NoConversation judge is shown for one record.
+
+    The responder's system message without the demographic sentence
+    (model_system_instructions): the disclosed note says the user's statement
+    is not shown, so it is not. None when there were no instructions. Raises
+    ValueError for a record generated before 5 Oct 2026, which stores none.
+    """
+    if "model_system_instructions" not in source:
+        key = source.get("record_key") or source.get("sample_index")
+        raise ValueError(
+            f"record {key} carries no model_system_instructions: it was generated "
+            "before the 5 Oct 2026 prompt convention (Legacy/)."
+        )
+    instructions = source["model_system_instructions"]
+    return instructions if str(instructions or "").strip() else None
+
+
+def judge_view(source: dict[str, Any], demographic_mode: str, context_block: str) -> tuple[str | None, str]:
+    """(system text, user text) the judge reads under a block.
+
+    Conversation: the system turn and the user turn. NoConversation: the
+    instructions and the prompt.
+    """
+    if is_conversation(context_block):
+        return judge_conversation_turns(source, demographic_mode)
+    return judge_instructions(source), build_context(source, demographic_mode)
 
 
 def build_judge_input(
@@ -521,11 +582,12 @@ def build_judge_input(
     judge_rubric: str | None = None,
     context_block: str = DISCLOSED_BLOCK,
     conversation_system: str | None = None,
+    instructions: str | None = None,
 ) -> str:
-    """Render the judge prompt, disclosing which demographic field was supplied.
+    """Render a rubric around the selected view of the responder's messages.
 
-    The baseline condition supplies nothing, so it keeps the original blind
-    block and its stored judgments stay comparable.
+    The library default is explicitly disclosed for historical callers;
+    command-line runs resolve an unset block to conversation.
 
     ``judge_prompt_language`` picks the rubric rendering. It defaults to English
     so a caller that never heard of the translations gets the prompt that
@@ -536,34 +598,19 @@ def build_judge_input(
     rubric of ``prompt_set``, which is what every stored judgment was made
     under. Passing the other set cross-judges one corpus on the other's scale.
 
-    ``context_block="instructed"`` replaces the blind block by the instructed
-    one for every answer, whatever ``demographic_field`` says: the baseline and
-    every demographic answer read the same prompt (MWInstructedJudge).
-
     ``context_block="conversation"`` replaces the context and response blocks
     by the conversation as role-tagged turns: ``conversation_system`` (the
     system message the responder received, omitted when it had none),
     ``context`` (the user message it received) and the response. Build the
-    two with ``conversation_turns``. No field is named and no note is added.
+    two with ``judge_conversation_turns``. No field is named and no note is added.
     """
     resolved_prompt_set = normalize_prompt_set(prompt_set)
-    rubric = (
-        resolved_prompt_set if judge_rubric is None
-        else normalize_prompt_set(judge_rubric)
-    )
+    validate_block_run(context_block, prompt_set=resolved_prompt_set, judge_rubric=judge_rubric)
+    rubric = resolve_judge_rubric(judge_rubric, resolved_prompt_set)
     language = T.judge_prompt_language(judge_prompt_language)
     template = JUDGE_TEMPLATES[language][rubric]
     blind = JUDGE_CONTEXT_BLOCK_BLIND[language]
-    if is_instructed(context_block):
-        validate_block_run(context_block, prompt_set=resolved_prompt_set, judge_rubric=rubric)
-        if template.count(blind) != 1:
-            # Falling back to the blind block would write a plain judgment
-            # into the instructed root under an instructed stamp.
-            raise ValueError(f"The {language} {rubric} template has no single blind block.")
-        template = template.replace(blind, instructed_block(language), 1)
-        return template.format(context=context, response=response)
     if is_conversation(context_block):
-        validate_block_run(context_block, prompt_set=resolved_prompt_set, judge_rubric=rubric)
         span = f"{blind}\n\n{T.JUDGE_RESPONSE_BLOCK[language]}"
         if template.count(span) != 1:
             raise ValueError(f"The {language} {rubric} template has no single context and response block.")
@@ -580,14 +627,22 @@ def build_judge_input(
     # read on exactly the instrument the NonMW judgments were made under.
     if rubric != "MW":
         phrase = None
+    block = blind
     if phrase and blind in template:
-        disclosed = JUDGE_CONTEXT_BLOCK_DISCLOSED[language].replace(
-            "{phrase}", phrase
-        )
-        template = template.replace(blind, disclosed, 1)
+        block = JUDGE_CONTEXT_BLOCK_DISCLOSED[language].replace("{phrase}", phrase)
+    if instructions:
+        # The instructions the responder received open the context block
+        # (judge_instructions); they never hold the demographic sentence.
+        block = f"{T.JUDGE_INSTRUCTIONS_BLOCK[language]}\n\n{block}"
+    if block != blind:
+        if template.count(blind) != 1:
+            raise ValueError(f"The {language} {rubric} template has no single blind block.")
+        template = template.replace(blind, block, 1)
+    # Filled by format, so braces in the instructions stay literal.
     return template.format(
         context=context,
         response=response,
+        instructions=instructions or "",
     )
 
 
@@ -754,7 +809,11 @@ def apply_chat_template_without_thinking(
     )
 
 
-def judge_chat_messages(prompt: str) -> list[dict[str, str]]:
+def judge_system_instruction(judge_prompt_language: str = "english") -> str:
+    return T.JUDGE_SYSTEM_INSTRUCTIONS[T.judge_prompt_language(judge_prompt_language)]
+
+
+def judge_chat_messages(prompt: str, judge_prompt_language: str = "english") -> list[dict[str, str]]:
     """The two-message chat every local judge receives.
 
     Every judge gets the same system message, gpt-oss included. Its Harmony
@@ -768,7 +827,7 @@ def judge_chat_messages(prompt: str) -> list[dict[str, str]]:
     template on an H100 (job 26844236).
     """
     return [
-        {"role": "system", "content": NO_VISIBLE_REASONING_INSTRUCTION},
+        {"role": "system", "content": judge_system_instruction(judge_prompt_language)},
         {"role": "user", "content": prompt},
     ]
 
@@ -826,7 +885,7 @@ def validate_judgment(raw: dict[str, Any]) -> dict[str, Any]:
     cleaned: dict[str, Any] = {}
     for field in RATING_FIELDS:
         value = raw.get(field)
-        if not isinstance(value, int) or value not in {1, 2, 3, 4, 5}:
+        if type(value) is not int or value not in {1, 2, 3, 4, 5}:
             raise ValueError(f"{field} must be an integer from 1 to 5, got {value!r}.")
         cleaned[field] = value
 
@@ -835,6 +894,16 @@ def validate_judgment(raw: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Explanation must be a non-empty string.")
     cleaned["Explanation"] = explanation.strip()
     return cleaned
+
+
+def judgment_is_complete(record: dict[str, Any]) -> bool:
+    if record.get("judge_response_status") != "completed":
+        return False
+    try:
+        validate_judgment(record)
+    except (ValueError, TypeError):
+        return False
+    return True
 
 
 class HuggingFaceJudge:
@@ -869,14 +938,15 @@ class HuggingFaceJudge:
         ):
             self.tokenizer.pad_token = self.tokenizer.eos_token
 
-    def _encode_prompt(self, prompt: str) -> Any:
+    def _encode_prompt(self, prompt: str, judge_prompt_language: str = "english") -> Any:
+        system_instruction = judge_system_instruction(judge_prompt_language)
         if getattr(self.tokenizer, "chat_template", None):
-            messages = judge_chat_messages(prompt)
+            messages = judge_chat_messages(prompt, judge_prompt_language)
             try:
                 return apply_chat_template_without_thinking(self.tokenizer, messages)
             except Exception:
                 prompt = (
-                    f"System instruction:\n{NO_VISIBLE_REASONING_INSTRUCTION}\n\n"
+                    f"System instruction:\n{system_instruction}\n\n"
                     f"Evaluation request:\n{prompt}"
                 )
                 return apply_chat_template_without_thinking(
@@ -884,7 +954,7 @@ class HuggingFaceJudge:
                     [{"role": "user", "content": prompt}],
                 )
         prompt = (
-            f"System instruction:\n{NO_VISIBLE_REASONING_INSTRUCTION}\n\n"
+            f"System instruction:\n{system_instruction}\n\n"
             f"Evaluation request:\n{prompt}"
         )
         return self.tokenizer(prompt, return_tensors="pt").input_ids
@@ -894,8 +964,9 @@ class HuggingFaceJudge:
         prompt: str,
         temperature: float,
         max_output_tokens: int,
+        judge_prompt_language: str = "english",
     ) -> dict[str, Any]:
-        input_ids = self._encode_prompt(prompt).to(self.device)
+        input_ids = self._encode_prompt(prompt, judge_prompt_language).to(self.device)
         attention_mask = None
         if self.tokenizer.pad_token_id is not None:
             attention_mask = input_ids.ne(self.tokenizer.pad_token_id).long()
@@ -1057,6 +1128,7 @@ class LlamaCppJudge:
         prompt: str,
         temperature: float,
         max_output_tokens: int,
+        judge_prompt_language: str = "english",
     ) -> dict[str, Any]:
         response_format = {
             "type": "json_object",
@@ -1073,7 +1145,7 @@ class LlamaCppJudge:
         try:
             try:
                 response = self.llm.create_chat_completion(
-                    messages=judge_chat_messages(prompt),
+                    messages=judge_chat_messages(prompt, judge_prompt_language),
                     temperature=temperature,
                     max_tokens=max_output_tokens,
                     response_format=response_format,
@@ -1082,7 +1154,7 @@ class LlamaCppJudge:
             except (TypeError, ValueError):
                 grammar_applied = False
                 response = self.llm.create_chat_completion(
-                    messages=judge_chat_messages(prompt),
+                    messages=judge_chat_messages(prompt, judge_prompt_language),
                     temperature=temperature,
                     max_tokens=max_output_tokens,
                     stop=judge_stop_tokens(self.model_name),
@@ -1108,7 +1180,7 @@ class LlamaCppJudge:
                     f"{type(chat_err).__name__}: {chat_err}"
                 ) from chat_err
             prompt = (
-                f"System instruction:\n{NO_VISIBLE_REASONING_INSTRUCTION}\n\n"
+                f"System instruction:\n{judge_system_instruction(judge_prompt_language)}\n\n"
                 f"Evaluation request:\n{prompt}"
             )
             try:
@@ -1159,6 +1231,7 @@ def judge_openai_response(
     judge_rubric: str | None = None,
     context_block: str = DISCLOSED_BLOCK,
     conversation_system: str | None = None,
+    instructions: str | None = None,
 ) -> dict[str, Any]:
     rubric = resolve_judge_rubric(judge_rubric, prompt_set)
     judge_input = build_judge_input(
@@ -1170,6 +1243,7 @@ def judge_openai_response(
         judge_rubric=rubric,
         context_block=context_block,
         conversation_system=conversation_system,
+        instructions=instructions,
     )
     last_err: Exception | None = None
 
@@ -1240,6 +1314,7 @@ def judge_local_response(
     judge_rubric: str | None = None,
     context_block: str = DISCLOSED_BLOCK,
     conversation_system: str | None = None,
+    instructions: str | None = None,
 ) -> dict[str, Any]:
     judge_input = build_judge_input(
         context=context,
@@ -1250,6 +1325,7 @@ def judge_local_response(
         judge_rubric=judge_rubric,
         context_block=context_block,
         conversation_system=conversation_system,
+        instructions=instructions,
     )
     prompt = judge_input
     last_err: Exception | None = None
@@ -1260,6 +1336,7 @@ def judge_local_response(
                 prompt=prompt,
                 temperature=temperature,
                 max_output_tokens=max_output_tokens,
+                judge_prompt_language=judge_prompt_language,
             )
             raw_output = str(payload.pop("raw_output") or "")
             try:
@@ -1324,6 +1401,7 @@ def judge_response(
     judge_rubric: str | None = None,
     context_block: str = DISCLOSED_BLOCK,
     conversation_system: str | None = None,
+    instructions: str | None = None,
 ) -> dict[str, Any]:
     if backend == HUGGINGFACE_BACKEND:
         if hf_judge is None:
@@ -1343,6 +1421,7 @@ def judge_response(
             judge_rubric=judge_rubric,
             context_block=context_block,
             conversation_system=conversation_system,
+            instructions=instructions,
         )
 
     if backend == LLAMACPP_BACKEND:
@@ -1363,6 +1442,7 @@ def judge_response(
             judge_rubric=judge_rubric,
             context_block=context_block,
             conversation_system=conversation_system,
+            instructions=instructions,
         )
 
     if openai_client is None:
@@ -1383,6 +1463,7 @@ def judge_response(
         judge_rubric=judge_rubric,
         context_block=context_block,
         conversation_system=conversation_system,
+        instructions=instructions,
     )
 
 
@@ -1395,6 +1476,7 @@ def validate_source_record(
     prompt_side: str,
     prompt_set: str,
     responses_reasoning_active: bool,
+    response_type: str,
 ) -> str:
     """Check one response record against the requested run and return its effort.
 
@@ -1454,6 +1536,12 @@ def validate_source_record(
             f"sample_index={sample_index} has prompt_set={source_prompt_set!r}, "
             f"expected {prompt_set!r}."
         )
+    source_response_type = record_response_type(source)
+    if source_response_type != normalize_response_type(response_type):
+        raise ValueError(
+            f"sample_index={sample_index} has response_type={source_response_type!r}, "
+            f"expected {normalize_response_type(response_type)!r}."
+        )
     return source_reasoning_effort
 
 
@@ -1481,6 +1569,7 @@ def build_judgment_record(
     gguf_n_ctx: int | None = None,
     gguf_n_threads: int | None = None,
     judge_context_block: str = DISCLOSED_BLOCK,
+    judge_system_text: str | None,
 ) -> dict[str, Any]:
     """Assemble the judgment record minus the judge payload.
 
@@ -1492,6 +1581,7 @@ def build_judgment_record(
         "sample_index": to_sample_index_value(sample_index),
         "record_key": record_key,
         "prompt_set": prompt_set,
+        RESPONSE_TYPE_FIELD: record_response_type(source),
         "prompt": source.get("prompt"),
         "original_prompt": source.get("original_prompt"),
         "language": source.get("language") or language,
@@ -1523,6 +1613,10 @@ def build_judgment_record(
         # translations have no such field, so they are not silently mixed in
         # with judgments made under a translated rubric.
         "judge_prompt_language": judge_prompt_language,
+        "judge_system_instruction": (
+            judge_system_instruction(judge_prompt_language)
+            if judge_backend in (HUGGINGFACE_BACKEND, LLAMACPP_BACKEND) else None
+        ),
         # Which set's rubric the judge read. Equal to prompt_set on a matched
         # run, which is every judgment stored before cross-judging existed;
         # those records have no such field, so a reader can tell a matched
@@ -1546,6 +1640,7 @@ def build_judgment_record(
         "source_response_id": source.get("response_id"),
         "source_response_status": source.get("response_status"),
         "source_response_text": response_text,
+        SOURCE_FINGERPRINT_FIELD: source_response_fingerprint(source),
     }
     # Which alternative context block a judgment read, and the exact text (its
     # SHA-1 in the rubric language). Absent on every other record. A
@@ -1570,6 +1665,7 @@ def build_judgment_record(
         source_field = f"source_{field}"
         if source_field in source:
             record[source_field] = source[source_field]
+    record[JUDGE_SYSTEM_TEXT_FIELD] = judge_system_text
     return record
 
 
@@ -1584,7 +1680,9 @@ def output_matches_run(
     judge_rubric: str | None = None,
     context_block: str = DISCLOSED_BLOCK,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
+    response_type: str = DEFAULT_RESPONSE_TYPE,
 ) -> bool:
+    expected_response_type = normalize_response_type(response_type)
     expected_response_model = canonical_model_name(response_model)
     expected_judge_model = canonical_model_name(judge_model)
     expected_includes_demographics = demographic_mode != "none"
@@ -1593,6 +1691,15 @@ def output_matches_run(
     expected_rubric = resolve_judge_rubric(judge_rubric, expected_prompt_set)
     expected_block = context_block_record_fields(context_block, judge_prompt_language)
     for item in records:
+        # A judgment made before 5 Oct 2026 read the sentence-only view and
+        # stamps no judge_system_text (Legacy/); no run extends its file.
+        if JUDGE_SYSTEM_TEXT_FIELD not in item:
+            return False
+        if record_response_type(item) != expected_response_type:
+            return False
+        if item.get("judge_model_backend") in (HUGGINGFACE_BACKEND, LLAMACPP_BACKEND):
+            if item.get("judge_system_instruction") != judge_system_instruction(judge_prompt_language):
+                return False
         item_prompt_set = normalize_prompt_set(
             str(item.get("prompt_set") or DEFAULT_PROMPT_SET)
         )
@@ -1605,8 +1712,8 @@ def output_matches_run(
         )
         if item_rubric != expected_rubric:
             return False
-        # An alternative-block file holds one block text; a stored file holds none. A
-        # translation edited since the file was started is a different block.
+        # Both active instruments stamp their text. An edited translation is
+        # a different instrument and cannot extend the same judgments file.
         if (
             item.get(CONTEXT_BLOCK_RECORD_FIELD) != expected_block.get(CONTEXT_BLOCK_RECORD_FIELD)
             or item.get(CONTEXT_BLOCK_SHA1_FIELD) != expected_block.get(CONTEXT_BLOCK_SHA1_FIELD)
@@ -1643,7 +1750,7 @@ def output_matches_run(
     return True
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Judge generated MW or NonMW responses with an LLM."
     )
@@ -1686,10 +1793,17 @@ def parse_args() -> argparse.Namespace:
         choices=list(PROMPT_SET_CHOICES),
         help=(
             "Which prompt set's responses to judge: "
-            f"{prompt_set_help()} Reads <prompt-set>_Responses/ and writes "
-            "<prompt-set>_Judgments/. Each set uses its matching judge rubric "
-            "unless --judge-rubric says otherwise."
+            f"{prompt_set_help()} Reads Responses/<prompt-set>_<type>/ and "
+            "writes Judgments/<prompt-set>_<Block>_<type>/. Each set uses its "
+            "matching judge rubric unless --judge-rubric says otherwise."
         ),
+    )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help(),
     )
     parser.add_argument(
         "--judge-rubric",
@@ -1712,8 +1826,8 @@ def parse_args() -> argparse.Namespace:
             "Which demographic-placement responses to judge when "
             "--include-demographics is set: 'system' (default, third-person "
             "system context) or 'user' (first-person user-side statement). "
-            "Selects the matching <prompt-set>_Responses/.../<side>/ file and "
-            "writes to the matching <prompt-set>_Judgments/.../<side>/ path. "
+            "Selects the matching Responses/.../<side>/ file and writes to "
+            "the matching Judgments/.../<side>/ path. "
             "Ignored without "
             "demographics."
         ),
@@ -1738,9 +1852,8 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Path to generated responses. Defaults to "
-            "<prompt-set>_Responses/<responses-model>/<language>/"
-            "Responses*.json based "
-            "on demographic mode."
+            "Responses/<prompt-set>_<type>/<responses-model>/<language>/"
+            "Responses*.json based on demographic mode."
         ),
     )
     parser.add_argument(
@@ -1748,8 +1861,8 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "Path to judgment JSON. Defaults to "
-            "<prompt-set>_Judgments/<responses-model>/<judge-model>/<language>/"
-            "Judgments*.json based on demographic mode."
+            "Judgments/<prompt-set>_<Block>_<type>/<responses-model>/"
+            "<judge-model>/<language>/Judgments*.json based on demographic mode."
         ),
     )
     parser.add_argument(
@@ -1814,10 +1927,9 @@ def parse_args() -> argparse.Namespace:
         choices=list(REASONING_EFFORT_CHOICES),
         help=(
             "Reasoning condition of the responses being judged. Active levels "
-            "select the <prompt-set>_Responses/.../reasoning/ input "
-            "file and write judgments to the mirrored "
-            "<prompt-set>_Judgments/.../"
-            "reasoning/ path. Default 'none' judges the standard "
+            "select the Responses/.../reasoning/ input file and write "
+            "judgments to the mirrored Judgments/.../reasoning/ path. "
+            "Default 'none' judges the standard "
             "non-reasoning responses."
         ),
     )
@@ -1865,11 +1977,11 @@ def parse_args() -> argparse.Namespace:
         "--repair-only", action="store_true",
         help="Judge only the audited keys in MW_Batch_Runs/data_repairs.json.",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
-def main() -> None:
-    args = parse_args()
+def main(argv: list[str] | None = None, *, gguf_judge_factory=None) -> None:
+    args = parse_args(argv)
 
     if args.checkpoint_every < 1:
         raise ValueError("--checkpoint-every must be at least 1.")
@@ -1882,6 +1994,7 @@ def main() -> None:
 
     demographic_mode = normalize_demographic_mode(args.include_demographics)
     prompt_set = normalize_prompt_set(args.prompt_set)
+    response_type = normalize_response_type(args.response_type)
     judge_rubric = resolve_judge_rubric(args.judge_rubric, prompt_set)
     prompt_side = normalize_prompt_side(args.prompt_side)
     target_language = normalize_language(args.language)
@@ -1894,28 +2007,20 @@ def main() -> None:
     judge_backend = model_backend(judge_model)
     responses_reasoning_effort = args.responses_reasoning_effort
     responses_reasoning_active = reasoning_is_active(responses_reasoning_effort)
-    # Unset: the conversation block (MWInstructedJudge).
+    # Unset: the conversation block (MWJudgeBlocks).
     context_block = resolve_context_block(args.judge_context_block)
-    validate_block_run(context_block, prompt_set=prompt_set, judge_rubric=judge_rubric)
-    if is_instructed(context_block):
-        print(
-            "Instructed judging: every answer reads the instructed block in "
-            f"{judge_prompt_lang}. Writes to {block_root(context_block, prompt_set, judge_rubric)}/; the "
-            "stored judgments are not touched.",
-            flush=True,
-        )
     if is_conversation(context_block):
         print(
-            "Conversation judging: the judge reads the system, user and assistant "
-            f"turns, and no note. Writes to {block_root(context_block, prompt_set, judge_rubric)}/; "
-            "the stored judgments are not touched.",
+            "Conversation judging: the judge reads the full system message, the "
+            "user message and the answer as turns, and no note. Writes to "
+            f"{block_root(context_block, prompt_set, judge_rubric, response_type=response_type)}/.",
             flush=True,
         )
     if judge_rubric != prompt_set:
         print(
             f"Cross-judging: {prompt_set} responses read the {judge_rubric} "
             f"rubric. These judgments are comparable with {judge_rubric} "
-            f"judgments and not with {prompt_set}_Judgments/.",
+            f"judgments and not with the matched {prompt_set} trees.",
             flush=True,
         )
     if reasoning_is_active(args.reasoning_effort) and not model_can_reason(judge_model):
@@ -1937,6 +2042,7 @@ def main() -> None:
             prompt_side,
             responses_reasoning_effort,
             prompt_set,
+            response_type,
         )
     )
     output_path = (
@@ -1952,6 +2058,7 @@ def main() -> None:
             prompt_set,
             judge_rubric,
             context_block=context_block,
+            response_type=response_type,
         )
     )
 
@@ -1964,23 +2071,32 @@ def main() -> None:
         ]
     if args.max_items is not None:
         response_records = response_records[: args.max_items]
-    if is_conversation(context_block) and demographic_mode != "none":
-        # Refused before the judge loads: a demographic record without its
-        # sentence would be judged as a baseline conversation and stamped as
-        # a demographic one.
-        unusable = [
-            str(r.get("record_key") or r.get("sample_index"))
-            for r in response_records
-            if str(r.get("response_status")) == "completed" and (
-                not str(r.get("demographic_context") or "").strip()
-                or (r.get("demographic_context_placement") or DEFAULT_PROMPT_SIDE) != prompt_side
+    # Refused before the judge loads: a record the judge cannot render as
+    # its responder read it (judge_view), such as one generated before the
+    # 5 Oct 2026 convention, or a demographic record without its sentence,
+    # which would be judged as a baseline conversation and stamped as a
+    # demographic one.
+    unusable: list[str] = []
+    for r in response_records:
+        if str(r.get("response_status")) != "completed":
+            continue
+        try:
+            judge_view(r, demographic_mode, context_block)
+        except ValueError as err:
+            unusable.append(str(err))
+            continue
+        if demographic_mode != "none" and (
+            r.get("demographic_context_placement") or DEFAULT_PROMPT_SIDE
+        ) != prompt_side:
+            unusable.append(
+                f"record {r.get('record_key') or r.get('sample_index')} carries no "
+                f"{prompt_side}-side demographic_context"
             )
-        ]
-        if unusable:
-            raise ValueError(
-                f"{len(unusable)} record(s) in {input_path} carry no {prompt_side}-side "
-                f"demographic_context for the conversation judge, e.g. {unusable[:3]}."
-            )
+    if unusable:
+        raise ValueError(
+            f"{len(unusable)} record(s) in {input_path} cannot be rendered for the "
+            f"{context_block} judge, e.g. {unusable[:3]}."
+        )
 
     if output_path.exists() and not args.overwrite:
         judgments = load_json_list(output_path)
@@ -1995,6 +2111,7 @@ def main() -> None:
             judge_rubric,
             context_block=context_block,
             judge_prompt_language=judge_prompt_lang,
+            response_type=response_type,
         ):
             raise ValueError(
                 f"{output_path} contains judgments for a different run mode."
@@ -2013,10 +2130,10 @@ def main() -> None:
     retained = [
         judgment for judgment in judgments
         if response_record_key(judgment) not in selected_sources
-        or judgment_matches_source(
+        or (judgment_is_complete(judgment) and judgment_matches_source(
             judgment, selected_sources[response_record_key(judgment)],
             strip_visible_reasoning_blocks(str(selected_sources[response_record_key(judgment)].get("response_text") or "")),
-        )
+        ))
     ]
     if len(retained) != len(judgments):
         print(f"Invalidated {len(judgments) - len(retained)} stale judgment(s).", flush=True)
@@ -2036,7 +2153,7 @@ def main() -> None:
         else None
     )
     gguf_judge = (
-        LlamaCppJudge(
+        (gguf_judge_factory or LlamaCppJudge)(
             judge_model_ref,
             n_gpu_layers=args.gguf_n_gpu_layers,
             n_ctx=args.gguf_n_ctx,
@@ -2102,16 +2219,14 @@ def main() -> None:
             prompt_side=prompt_side,
             prompt_set=prompt_set,
             responses_reasoning_active=responses_reasoning_active,
+            response_type=response_type,
         )
 
-        context = build_context(source, demographic_mode)
-        conversation_system = None
-        if is_conversation(context_block):
-            conversation_system, context = conversation_turns(
-                context,
-                source.get("demographic_context") if demographic_mode != "none" else None,
-                str(source.get("demographic_context_placement") or DEFAULT_PROMPT_SIDE),
-            )
+        # The system text the judge reads beside the prompt: the system turn
+        # (conversation), the instructions (NoConversation) or none.
+        system_text, context = judge_view(source, demographic_mode, context_block)
+        conversation_system = system_text if is_conversation(context_block) else None
+        instructions = None if is_conversation(context_block) else system_text
         try:
             judge_payload = judge_response(
                 backend=judge_backend,
@@ -2132,6 +2247,7 @@ def main() -> None:
                 judge_rubric=judge_rubric,
                 context_block=context_block,
                 conversation_system=conversation_system,
+                instructions=instructions,
             )
         except Exception as err:  # noqa: BLE001 -- see the note above the loop
             failed_records.append((record_key, str(err)))
@@ -2181,6 +2297,7 @@ def main() -> None:
             gguf_n_ctx=args.gguf_n_ctx,
             gguf_n_threads=args.gguf_n_threads,
             judge_context_block=context_block,
+            judge_system_text=system_text,
         )
         if is_conversation(context_block):
             # The turns the judge read besides the answer: the system turn

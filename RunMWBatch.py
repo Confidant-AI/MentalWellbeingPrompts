@@ -18,7 +18,6 @@ Examples:
     python RunMWBatch.py --task generate --languages english --demographics none
     python RunMWBatch.py --status
     nohup python RunMWBatch.py --task both > MW_Batch_Runs/batch.log 2>&1 &
-    python RunMWBatch.py --task judge --judge-context-block instructed --languages english
     python RunMWBatch.py --task judge --languages english      # conversation block, the default
     python RunMWBatch.py --task judge --judge-context-block disclosed --languages english
 """
@@ -36,7 +35,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from MWInstructedJudge import CONTEXT_BLOCK_CHOICES, context_block_help, is_alternative, normalize_context_block
+from MWJudgeBlocks import CONTEXT_BLOCK_CHOICES, context_block_help
 from MWBatchSpec import (
     DEFAULT_PYTHON_BIN,
     DEMOGRAPHIC_MODES,
@@ -46,12 +45,16 @@ from MWBatchSpec import (
 )
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
+    DEFAULT_RESPONSE_TYPE,
     JUDGE_RUBRIC_CHOICES,
     MATCHED_JUDGE_RUBRIC,
     PROMPT_SET_CHOICES,
+    RESPONSE_TYPE_CHOICES,
     judge_rubric_help,
     normalize_prompt_set,
+    normalize_response_type,
     prompt_set_help,
+    response_type_help,
 )
 from MWModelAliases import (
     DEFAULT_JUDGE_MODELS,
@@ -184,6 +187,7 @@ def build_specs(
     overwrite: bool,
     extra_args: tuple[str, ...],
     context_block: str | None = None,
+    response_type: str = DEFAULT_RESPONSE_TYPE,
 ) -> list[RunSpec]:
     specs: list[RunSpec] = []
     for prompt_set in prompt_sets:
@@ -213,6 +217,7 @@ def build_specs(
                                     extra_args=extra_args,
                                     overwrite=overwrite,
                                     context_block=context_block,
+                                    response_type=response_type,
                                 )
                             )
     return specs
@@ -257,12 +262,8 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
         "generate": tuple(shlex.split(args.extra_generate_args)),
         "judge": tuple(shlex.split(args.extra_judge_args)),
     }
-    if args.judge_context_block and is_alternative(args.judge_context_block):
-        # Refused rather than ignored: generation has no judge prompt. Unset,
-        # every judge run resolves its own block (RunSpec).
-        block = normalize_context_block(args.judge_context_block)
-        if tasks != ("judge",):
-            raise ValueError(f"--judge-context-block {block} needs --task judge.")
+    if args.judge_context_block and "judge" not in tasks:
+        raise ValueError("--judge-context-block needs --task judge or --task both.")
 
     specs: list[RunSpec] = []
     for task in tasks:  # generate before judge so inputs exist for "both"
@@ -280,7 +281,8 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
                 python_bin=args.python_bin,
                 overwrite=args.overwrite,
                 extra_args=extra_by_task[task],
-                context_block=args.judge_context_block,
+                context_block=args.judge_context_block if task == "judge" else None,
+                response_type=args.response_type,
             )
         )
 
@@ -350,16 +352,38 @@ def record_keys(path: Path) -> set[str] | None:
 
 
 def judge_output_complete(spec: RunSpec) -> bool:
-    """Judge output covers every record in its input responses file."""
+    """Every source is covered by a valid judgment of its current conversation."""
     inp = spec.input_path(WORKSPACE)
     out = spec.output_path(WORKSPACE)
     if inp is None or not inp.exists() or not out.exists():
         return False
-    in_keys = record_keys(inp)
-    out_keys = record_keys(out)
-    if in_keys is None or out_keys is None:
+    from JudgeMWResponses import load_json_list, output_matches_run, strip_visible_reasoning_blocks, validate_judgment
+    from MWDataRepairs import deferred_response_keys, judgment_matches_source
+    try:
+        sources = load_json_list(inp)
+        judgments = load_json_list(out)
+        if not output_matches_run(
+                judgments, spec.model, spec.effective_judge, spec.demographic,
+                spec.prompt_side, spec.reasoning, spec.effective_prompt_set,
+                spec.effective_judge_rubric, context_block=spec.context_block,
+                judge_prompt_language=spec.language, response_type=spec.response_type):
+            return False
+        by_key = {str(item.get("record_key") or item.get("sample_index")): item for item in judgments}
+        deferred = deferred_response_keys(inp)
+        for source in sources:
+            key = str(source.get("record_key") or source.get("sample_index"))
+            if key in deferred:
+                continue
+            judgment = by_key.get(key)
+            if judgment is None or judgment.get("judge_response_status") != "completed":
+                return False
+            final_text = strip_visible_reasoning_blocks(str(source.get("response_text") or ""))
+            if not judgment_matches_source(judgment, source, final_text):
+                return False
+            validate_judgment(judgment)
+    except (OSError, ValueError, KeyError, TypeError):
         return False
-    return not (in_keys - out_keys)
+    return True
 
 
 # Arguments that narrow a run below the full grid. None of the specs
@@ -386,7 +410,7 @@ def generate_output_complete(spec: RunSpec) -> bool | None:
     out = spec.output_path(WORKSPACE)
     if out is None or not out.exists():
         return False
-    from GenerateMWPromptResponses import expected_record_keys
+    from GenerateMWPromptResponses import expected_record_keys, result_matches_run_mode
     from MWDataRepairs import deferred_response_keys, repair_record_keys
 
     try:
@@ -396,6 +420,9 @@ def generate_output_complete(spec: RunSpec) -> bool | None:
         return None
     if not isinstance(records, list):
         return None
+    if not result_matches_run_mode(records, spec.model, spec.demographic, spec.prompt_side,
+                                   spec.reasoning, spec.effective_prompt_set, spec.response_type):
+        return False
     if "--repair-only" in spec.extra_args:
         # A repair run's input is the manifest's target list, not the grid, so
         # it is finished once those records exist and answered. Measuring it
@@ -796,10 +823,17 @@ def parse_args() -> argparse.Namespace:
         default="default",
         help="Comma-separated prompt sets, or 'all'. "
         + prompt_set_help()
-        + " Each set writes to its own <set>_Responses/ and <set>_Judgments/ "
-        "roots. Default: "
+        + " Each set writes to its own Responses/<set>_<type>/ and "
+        "Judgments/<set>_<Block>_<type>/ trees. Default: "
         + DEFAULT_PROMPT_SET
         + ". This is the prompt corpus, not --prompt-sides.",
+    )
+    parser.add_argument(
+        "--response-type",
+        default=DEFAULT_RESPONSE_TYPE,
+        type=normalize_response_type,
+        choices=list(RESPONSE_TYPE_CHOICES),
+        help=response_type_help() + " Generation writes that type; judging reads it.",
     )
     parser.add_argument(
         "--judge-rubric",
