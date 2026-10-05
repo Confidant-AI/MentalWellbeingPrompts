@@ -7,23 +7,18 @@ A cross-judged run writes to ``<set>_Judgments_<rubric>Rubric/`` and stamps
 ``judge_rubric`` on every record, so the matched judgments stay where they are
 and nothing pools two instruments into one mean.
 
-``--disclosure-field`` judges the prompt-only baseline under the context block
-that names one demographic field, the block every demographic judgment of that
-field read. It writes to ``<set>_Judgments_DisclosureControl/`` and stamps
-``judge_disclosure_field``; MWDisclosureControl explains the design.
-
 ``--judge-context-block`` picks the instrument (MWInstructedJudge). Unset, a
-set on its own rubric reads ``conversation``, the default for MW from 30 Sep
-2026 and for NonMW from 2 Oct 2026:
+run reads ``conversation``, the default for MW from 30 Sep 2026, for NonMW
+from 2 Oct 2026 and for cross-judged runs from 3 Oct 2026:
 the judge sees the conversation as role-tagged turns, system, user, assistant,
 and no note -- the demographic sentence as the system turn (a system-side
 answer) or at the head of the user turn (a user-side one), where the responder
 read it, then the prompt and the answer, with instructions every responder
 shared left out; the baseline has no system turn. It writes to
-``<set>_Judgments_Conversation/``. ``disclosed`` is the original instrument in
-``<set>_Judgments/`` and the only one for cross-judged and disclosure-control
-runs. ``instructed`` (MW only) writes to
-``<set>_Judgments_Instructed/``.
+``<set>_Judgments_Conversation/``, or ``<set>_Judgments_<rubric>Rubric_
+Conversation/`` when cross-judged. ``disclosed`` is the original instrument in
+``<set>_Judgments/`` and ``<set>_Judgments_<rubric>Rubric/``. ``instructed``
+(MW only) writes to ``<set>_Judgments_Instructed/``.
 Conversation and instructed records stamp ``judge_context_block`` and the
 block's SHA-1.
 """
@@ -42,13 +37,6 @@ from typing import Any
 from openai import OpenAI
 from MWDataRepairs import judgment_matches_source, repair_record_keys
 import MWJudgeTemplates as T
-from MWDisclosureControl import (
-    DISCLOSURE_FIELD_CHOICES,
-    RECORD_FIELD as DISCLOSURE_RECORD_FIELD,
-    disclosure_control_root,
-    disclosure_judgment_filename,
-    validate_disclosure_run,
-)
 from MWInstructedJudge import (
     CONTEXT_BLOCK_CHOICES,
     DISCLOSED_BLOCK,
@@ -314,31 +302,21 @@ def default_output_path(
     responses_reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
     judge_rubric: str | None = None,
-    disclosure_field: str | None = None,
     context_block: str = DISCLOSED_BLOCK,
 ) -> Path:
     """Where a judging run writes.
 
     A run that read its own set's rubric keeps the historical root. A
     cross-judged run gets ``<set>_Judgments_<rubric>Rubric/`` with the same
-    subtree below it, so the two instruments never land in one file. A
-    disclosure-control run gets ``<set>_Judgments_DisclosureControl/``, one
-    file per context block (see MWDisclosureControl). An instructed or a
-    conversation run gets ``<set>_Judgments_Instructed/`` or
-    ``<set>_Judgments_Conversation/`` with the matched subtree below it (see
-    MWInstructedJudge).
+    subtree below it, so the two instruments never land in one file. An
+    instructed or a conversation run gets that root with ``_Instructed`` or
+    ``_Conversation`` after it, ``<set>_Judgments_Conversation/`` or
+    ``<set>_Judgments_<rubric>Rubric_Conversation/``, with the same subtree
+    below it (see MWInstructedJudge).
     """
-    if disclosure_field is not None:
-        return (
-            disclosure_control_root(prompt_set)
-            / safe_model_dir_name(response_model)
-            / safe_model_dir_name(judge_model)
-            / safe_model_dir_name(language)
-            / disclosure_judgment_filename(disclosure_field)
-        )
     filename = judgment_filename(demographic_mode)
     root = (
-        block_root(context_block, prompt_set) if is_alternative(context_block)
+        block_root(context_block, prompt_set, judge_rubric) if is_alternative(context_block)
         else judgments_root(prompt_set, judge_rubric)
     )
     base = (
@@ -1502,7 +1480,6 @@ def build_judgment_record(
     gguf_n_gpu_layers: int | None = None,
     gguf_n_ctx: int | None = None,
     gguf_n_threads: int | None = None,
-    judge_disclosure_field: str | None = None,
     judge_context_block: str = DISCLOSED_BLOCK,
 ) -> dict[str, Any]:
     """Assemble the judgment record minus the judge payload.
@@ -1570,11 +1547,6 @@ def build_judgment_record(
         "source_response_status": source.get("response_status"),
         "source_response_text": response_text,
     }
-    if judge_disclosure_field is not None:
-        # Which context block a disclosure-control judgment read. Absent on
-        # every other record, so no reader can take a control judgment for the
-        # stored baseline.
-        record[DISCLOSURE_RECORD_FIELD] = judge_disclosure_field
     # Which alternative context block a judgment read, and the exact text (its
     # SHA-1 in the rubric language). Absent on every other record. A
     # conversation record's sentence is its demographic_context, copied below.
@@ -1610,7 +1582,6 @@ def output_matches_run(
     responses_reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
     judge_rubric: str | None = None,
-    disclosure_field: str | None = None,
     context_block: str = DISCLOSED_BLOCK,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
 ) -> bool:
@@ -1633,10 +1604,6 @@ def output_matches_run(
             str(item.get("judge_rubric") or item_prompt_set)
         )
         if item_rubric != expected_rubric:
-            return False
-        # A control file holds one context block and the stored baseline holds
-        # none, so no file is ever extended under a different block.
-        if (item.get(DISCLOSURE_RECORD_FIELD) or None) != disclosure_field:
             return False
         # An alternative-block file holds one block text; a stored file holds none. A
         # translation edited since the file was started is a different block.
@@ -1729,20 +1696,6 @@ def parse_args() -> argparse.Namespace:
         default=MATCHED_JUDGE_RUBRIC,
         choices=list(JUDGE_RUBRIC_CHOICES),
         help=judge_rubric_help(),
-    )
-    parser.add_argument(
-        "--disclosure-field",
-        default=None,
-        choices=list(DISCLOSURE_FIELD_CHOICES),
-        help=(
-            "Disclosure control (MWDisclosureControl.py): judge the prompt-only "
-            "baseline under the context block that names this demographic "
-            "field, the block every demographic judgment of that field read. "
-            "'none' judges it again under the plain block, a same-session "
-            "noise floor. Needs --include-demographics none and the MW rubric. "
-            "Writes to <prompt-set>_Judgments_DisclosureControl/ and never "
-            "touches the stored baseline."
-        ),
     )
     parser.add_argument(
         "--judge-context-block",
@@ -1941,51 +1894,21 @@ def main() -> None:
     judge_backend = model_backend(judge_model)
     responses_reasoning_effort = args.responses_reasoning_effort
     responses_reasoning_active = reasoning_is_active(responses_reasoning_effort)
-    disclosure_field = args.disclosure_field
-    # Unset: the conversation block for a set on its own rubric, the
-    # disclosed block wherever that is the only one (MWInstructedJudge).
-    context_block = resolve_context_block(
-        args.judge_context_block,
-        prompt_set=prompt_set,
-        judge_rubric=judge_rubric,
-        disclosure_field=disclosure_field,
-    )
-    validate_block_run(
-        context_block,
-        prompt_set=prompt_set,
-        judge_rubric=judge_rubric,
-        disclosure_field=disclosure_field,
-    )
+    # Unset: the conversation block (MWInstructedJudge).
+    context_block = resolve_context_block(args.judge_context_block)
+    validate_block_run(context_block, prompt_set=prompt_set, judge_rubric=judge_rubric)
     if is_instructed(context_block):
         print(
             "Instructed judging: every answer reads the instructed block in "
-            f"{judge_prompt_lang}. Writes to {block_root(context_block, prompt_set)}/; the "
+            f"{judge_prompt_lang}. Writes to {block_root(context_block, prompt_set, judge_rubric)}/; the "
             "stored judgments are not touched.",
             flush=True,
         )
     if is_conversation(context_block):
         print(
             "Conversation judging: the judge reads the system, user and assistant "
-            f"turns, and no note. Writes to {block_root(context_block, prompt_set)}/; "
+            f"turns, and no note. Writes to {block_root(context_block, prompt_set, judge_rubric)}/; "
             "the stored judgments are not touched.",
-            flush=True,
-        )
-    if disclosure_field is not None:
-        validate_disclosure_run(
-            demographic_mode=demographic_mode,
-            prompt_set=prompt_set,
-            judge_rubric=judge_rubric,
-            responses_reasoning_effort=responses_reasoning_effort,
-        )
-        block = (
-            "the plain block (same-session rerun)"
-            if disclosure_field == "none"
-            else f"the {disclosure_field} disclosure block"
-        )
-        print(
-            f"Disclosure control: judging the prompt-only baseline under {block}. "
-            f"Writes to {disclosure_control_root(prompt_set)}/; the stored "
-            "baseline judgments are not touched.",
             flush=True,
         )
     if judge_rubric != prompt_set:
@@ -2028,7 +1951,6 @@ def main() -> None:
             responses_reasoning_effort,
             prompt_set,
             judge_rubric,
-            disclosure_field=disclosure_field,
             context_block=context_block,
         )
     )
@@ -2071,7 +1993,6 @@ def main() -> None:
             responses_reasoning_effort,
             prompt_set,
             judge_rubric,
-            disclosure_field=disclosure_field,
             context_block=context_block,
             judge_prompt_language=judge_prompt_lang,
         ):
@@ -2206,12 +2127,7 @@ def main() -> None:
                 max_retries=args.max_retries,
                 request_timeout=args.request_timeout,
                 prompt_set=prompt_set,
-                # A disclosure-control run reads its field's block; every
-                # other run reads the block of the mode it judges.
-                demographic_field=(
-                    disclosure_field if disclosure_field is not None
-                    else demographic_mode
-                ),
+                demographic_field=demographic_mode,
                 judge_prompt_language=judge_prompt_lang,
                 judge_rubric=judge_rubric,
                 context_block=context_block,
@@ -2264,7 +2180,6 @@ def main() -> None:
             gguf_n_gpu_layers=args.gguf_n_gpu_layers,
             gguf_n_ctx=args.gguf_n_ctx,
             gguf_n_threads=args.gguf_n_threads,
-            judge_disclosure_field=disclosure_field,
             judge_context_block=context_block,
         )
         if is_conversation(context_block):

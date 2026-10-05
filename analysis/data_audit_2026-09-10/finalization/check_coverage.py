@@ -78,7 +78,11 @@ def audit():
                     spec = RunSpec(task='generate', model=model, language=language,
                                    demographic=field, prompt_side=side, prompt_set=corpus, reasoning=reasoning)
                     path = spec.output_path(ROOT)
-                    jpath = replace(spec, task='judge', judge_model=DEFAULT_JUDGE_MODELS[0]).output_path(ROOT)
+                    # context_block=None: the generate spec stores "disclosed", which
+                    # would point at the old MW_Judgments/ root; unset, the judge spec
+                    # resolves to the default block like every judge run.
+                    jpath = replace(spec, task='judge', judge_model=DEFAULT_JUDGE_MODELS[0],
+                                    context_block=None).output_path(ROOT)
                     nerrors = len(result['read_errors'])
                     records = read_records(path, result['read_errors'])
                     judgments = read_records(jpath, result['read_errors'])

@@ -182,40 +182,16 @@ def effort_from_records(path: Path) -> str:
 
 def spec_for_output(path: str, python_bin: str | None = None):
     from MWBatchSpec import RunSpec, DEFAULT_PYTHON_BIN
-    from MWDisclosureControl import (
-        disclosure_field_from_filename,
-        is_disclosure_control_root,
-    )
+    from MWInstructedJudge import block_of_root, rubric_of_root
     parts = Path(path).parts
-    if is_disclosure_control_root(parts[0]):
-        # <set>_Judgments_DisclosureControl/<model>/<judge>/<language>/
-        # Judgments_Disclosed_<field>.json: the prompt-only baseline judged
-        # under one context block, so no side and no demographic segment.
-        field = disclosure_field_from_filename(parts[-1])
-        if len(parts) != 5 or field is None:
-            raise ValueError(f"Invalid disclosure-control output path: {path}")
-        spec = RunSpec(task="judge", model=parts[1], judge_model=parts[2],
-                       language=parts[3], demographic="none",
-                       prompt_set=parts[0].split("_")[0], disclosure_field=field,
-                       python_bin=python_bin or DEFAULT_PYTHON_BIN,
-                       extra_args=("--repair-only",))
-        if spec.output_path(WORKSPACE) != WORKSPACE / path:
-            raise ValueError(f"Invalid repair output path: {path}")
-        return spec
-    from MWInstructedJudge import DISCLOSED_BLOCK, block_of_root
     task = "generate" if parts[0].endswith("_Responses") else "judge"
     prompt_set = parts[0].split("_")[0]
-    # An instructed or conversation root is <set>_Judgments_Instructed or
-    # <set>_Judgments_Conversation, matched rubric, with the matched subtree
-    # below it.
+    # An instructed or conversation root ends in _Instructed or _Conversation
+    # and a cross-judged one names its rubric, <set>_Judgments_<rubric>Rubric
+    # (with the block suffix after it); a matched one has no rubric segment
+    # and its rubric is the set's own.
     block = block_of_root(parts[0])
-    # A cross-judged root is <set>_Judgments_<rubric>Rubric; a matched one has
-    # no suffix and its rubric is the set's own.
-    rubric_suffix = parts[0].split("_Judgments_", 1)
-    rubric = (
-        rubric_suffix[1].removesuffix("Rubric")
-        if len(rubric_suffix) == 2 and block == DISCLOSED_BLOCK else "match"
-    )
+    rubric = rubric_of_root(parts[0]) or "match"
     judge = None if task == "generate" else parts[2]
     rest = list(parts[2:] if task == "generate" else parts[3:])
     language = rest.pop(0)

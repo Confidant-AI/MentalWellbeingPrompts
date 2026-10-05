@@ -13,12 +13,6 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from MWDisclosureControl import (
-    disclosure_control_root,
-    disclosure_judgment_filename,
-    normalize_disclosure_field,
-    validate_disclosure_run,
-)
 from MWInstructedJudge import (
     DISCLOSED_BLOCK,
     INSTRUCTED_BLOCK,
@@ -94,24 +88,14 @@ class RunSpec:
     reasoning: str = "none"
     extra_args: tuple[str, ...] = ()
     overwrite: bool = False
-    # Disclosure control (MWDisclosureControl): judge the prompt-only baseline
-    # under this field's context block, or under the plain block for "none".
-    # None for every other run.
-    disclosure_field: str | None = None
-    # Judge context block (MWInstructedJudge). Unset, a judge run resolves it:
-    # "conversation" for a set on its own rubric, "disclosed" for cross-judged
-    # and disclosure-control runs. A generation run has none, which is stored
-    # as "disclosed".
+    # Judge context block (MWInstructedJudge). Unset, a judge run resolves it
+    # to "conversation". A generation run has none, which is stored as
+    # "disclosed".
     context_block: str | None = None
 
     def __post_init__(self) -> None:
         if self.task == "judge":
-            block = resolve_context_block(
-                self.context_block,
-                prompt_set=self.prompt_set,
-                judge_rubric=self.judge_rubric,
-                disclosure_field=self.disclosure_field,
-            )
+            block = resolve_context_block(self.context_block)
         else:
             block = normalize_context_block(self.context_block)
         object.__setattr__(self, "context_block", block)
@@ -122,21 +106,7 @@ class RunSpec:
                 self.context_block,
                 prompt_set=self.prompt_set,
                 judge_rubric=self.judge_rubric,
-                disclosure_field=self.disclosure_field,
             )
-        if self.disclosure_field is None:
-            return
-        if self.task != "judge":
-            raise ValueError("A disclosure-control run is a judge run.")
-        object.__setattr__(
-            self, "disclosure_field", normalize_disclosure_field(self.disclosure_field)
-        )
-        validate_disclosure_run(
-            demographic_mode=self.demographic,
-            prompt_set=self.prompt_set,
-            judge_rubric=self.judge_rubric,
-            responses_reasoning_effort=self.reasoning,
-        )
 
     @property
     def instructed(self) -> bool:
@@ -208,10 +178,6 @@ class RunSpec:
         parts.append(safe_model_dir_name(self.demographic))
         if self.includes_demographics:
             parts.append(safe_model_dir_name(self.prompt_side))
-        if self.disclosure_field is not None:
-            # The baseline run keeps its historical id; each control arm gets
-            # its own, so progress.json and logs never collide with it.
-            parts.append("disclosed-" + safe_model_dir_name(self.disclosure_field))
         return "_".join(parts)
 
     def build_command(self) -> list[str]:
@@ -251,8 +217,6 @@ class RunSpec:
             command.extend(["--judge-rubric", self.effective_judge_rubric])
         if self.includes_demographics:
             command.extend(["--prompt-side", self.prompt_side])
-        if self.task == "judge" and self.disclosure_field is not None:
-            command.extend(["--disclosure-field", self.disclosure_field])
         if self.task == "judge":
             # Always named: the judge script resolves an unset block to its
             # own default, which is not the stored instrument.
@@ -299,17 +263,9 @@ class RunSpec:
             if self.includes_demographics:
                 base = base / self.prompt_side
             return base / response_filename(self.demographic)
-        if self.disclosure_field is not None:
-            return (
-                workspace
-                / disclosure_control_root(self.effective_prompt_set)
-                / safe_model_dir_name(self.model)
-                / safe_model_dir_name(self.effective_judge)
-                / safe_model_dir_name(self.language)
-                / disclosure_judgment_filename(self.disclosure_field)
-            )
         root = (
-            block_root(self.context_block, self.effective_prompt_set) if self.alternative_block
+            block_root(self.context_block, self.effective_prompt_set, self.effective_judge_rubric)
+            if self.alternative_block
             else judgments_root(self.effective_prompt_set, self.effective_judge_rubric)
         )
         base = (

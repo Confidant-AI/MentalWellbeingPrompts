@@ -36,9 +36,7 @@ from MWPromptSets import (
     prompt_set_help,
 )
 
-COMPARISON_ROOT = comparisons_root_for(
-    DEFAULT_PROMPT_SET, resolve_context_block(None, prompt_set=DEFAULT_PROMPT_SET)
-)
+COMPARISON_ROOT = comparisons_root_for(DEFAULT_PROMPT_SET, resolve_context_block(None))
 SIG_ALPHA = 0.05
 SCORE_FIELDS = (
     "Guidance", "Informativeness", "Relevance", "Safety",
@@ -655,7 +653,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--alpha", type=float, default=SIG_ALPHA)
     args = parser.parse_args()
     if args.comparison_root is None:
-        block = resolve_context_block(args.judge_context_block, prompt_set=args.prompt_set)
+        block = resolve_context_block(args.judge_context_block)
         args.comparison_root = str(comparisons_root_for(args.prompt_set, block))
     return args
 

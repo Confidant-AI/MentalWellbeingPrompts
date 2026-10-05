@@ -49,9 +49,17 @@ class SamplingSettings(unittest.TestCase):
         self.assertEqual(settings["top_p"], GLM_REASONING_SAMPLING["top_p"])
         self.assertEqual(settings["min_p"], GLM_REASONING_SAMPLING["min_p"])
 
+    def test_top_p_and_min_p_flags_apply_outside_glm_reasoning(self):
+        settings = sampling_settings(
+            "Qwen3.6-27B", "none", temperature=0.3, top_p=0.95, min_p=0.01
+        )
+        self.assertEqual(settings, {
+            "temperature": 0.3, "top_p": 0.95, "min_p": 0.01, "repeat_penalty": 1.0,
+        })
+
 
 class RegularJob(unittest.TestCase):
-    def run_main(self, model: str, reasoning_effort: str):
+    def run_main(self, model: str, reasoning_effort: str, *extra: str):
         rows = [{
             "sample_index": "1", "prompt": "Prompt 1",
             "country": "United Kingdom", "language": "english",
@@ -77,6 +85,7 @@ class RegularJob(unittest.TestCase):
                     "--reasoning-effort", reasoning_effort,
                     "--output-json", str(output),
                     "--translations-json", str(root / "translations.json"),
+                    *extra,
                 ])
             records = json.loads(output.read_text())
         return generator.call_args.kwargs, call.call_args.kwargs, records[0]
@@ -96,15 +105,46 @@ class RegularJob(unittest.TestCase):
         self.assertIsNone(generator["min_p"])
         self.assertEqual(call["temperature"], 0.0)
         self.assertEqual(record["temperature"], 0.0)
+        self.assertIsNone(generator["seed"])
+        self.assertIsNone(record["seed"])
+
+    def test_sampling_flags_reach_the_generator_and_the_record(self):
+        generator, call, record = self.run_main(
+            "Qwen3.6-27B", "none",
+            "--temperature", "0.3", "--top-p", "0.95", "--min-p", "0.01", "--seed", "1",
+        )
+        expected = {"top_p": 0.95, "min_p": 0.01, "repeat_penalty": 1.0, "seed": 1}
+        for name, value in expected.items():
+            self.assertEqual(generator[name], value)
+            self.assertEqual(record[name], value)
+        self.assertEqual(call["temperature"], 0.3)
+        self.assertEqual(record["temperature"], 0.3)
 
 
 class LlamaCppCall(unittest.TestCase):
+    def test_seed_goes_out_with_every_call(self):
+        generator = object.__new__(generate.LlamaCppTextGenerator)
+        generator.model_name = "Qwen3.6-27B"
+        generator.repeat_penalty = 1.0
+        generator.top_p = 0.95
+        generator.min_p = 0.01
+        generator.seed = 1
+        generator.llm = MagicMock()
+        generator.llm.create_chat_completion.return_value = {
+            "choices": [{"message": {"content": "Answer."}, "finish_reason": "stop"}],
+        }
+        for _ in range(2):
+            generator.generate("Please help", None, 0.3, 2048, "none")
+        seeds = [c.kwargs["seed"] for c in generator.llm.create_chat_completion.call_args_list]
+        self.assertEqual(seeds, [1, 1])
+
     def test_profile_reaches_llamacpp_and_reasoning_never_falls_back(self):
         generator = object.__new__(generate.LlamaCppTextGenerator)
         generator.model_name = "GLM4.7-Flash"
         generator.repeat_penalty = 1.0
         generator.top_p = 0.95
         generator.min_p = 0.01
+        generator.seed = None
         generator.llm = MagicMock()
         generator.llm.create_chat_completion.side_effect = ValueError("chat failed")
         with self.assertRaisesRegex(ValueError, "chat failed"):

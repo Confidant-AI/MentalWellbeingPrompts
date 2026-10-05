@@ -10,8 +10,8 @@ tests pin that property in every rubric language and both placements, the
 layout that keeps conversation files away from the stored and instructed
 judgments, and the guards that stop a file from being extended under another
 block or a demographic record from being judged without its sentence. The
-NonMW set reads the block by default on its own rubric too, and the same
-properties are pinned for it. None of them loads a model.
+NonMW set and the cross-judged runs read the block by default too, and the
+same properties are pinned for them. None of them loads a model.
 """
 
 from __future__ import annotations
@@ -167,25 +167,25 @@ class Rendering(unittest.TestCase):
         for text in (f"<system>\n{odd} system\n", f"<user>\n{odd}\n", f"<assistant>\n{odd} reply\n"):
             self.assertIn(text, prompt)
 
-    def test_other_instruments_are_refused(self):
-        # Cross-judged runs have no conversation root, in either direction.
-        with self.assertRaises(ValueError):
-            judge.build_judge_input(CONTEXT, "A", judge_rubric="NonMW", context_block=BLOCK)
-        with self.assertRaises(ValueError):
-            judge.build_judge_input(CONTEXT, "A", prompt_set="NonMW", judge_rubric="MW", context_block=BLOCK)
-        for prompt_set in RUBRICS:
-            with self.assertRaises(ValueError):
-                ij.validate_block_run(BLOCK, prompt_set=prompt_set, judge_rubric=prompt_set, disclosure_field="age")
+    def test_cross_judged_runs_read_the_other_rubric_around_the_same_block(self):
+        for prompt_set, rubric in (("MW", "NonMW"), ("NonMW", "MW")):
+            with self.subTest(prompt_set=prompt_set, rubric=rubric):
+                system, user = judge.conversation_turns(CONTEXT, SENTENCE, "system")
+                crossed = judge.build_judge_input(user, "An answer.", prompt_set=prompt_set, judge_rubric=rubric,
+                                                  judge_prompt_language="english", context_block=BLOCK,
+                                                  conversation_system=system)
+                # The same prompt as a matched run on that rubric.
+                self.assertEqual(crossed, render("english", SENTENCE, prompt_set=rubric))
         self.assertEqual(ij.normalize_context_block("Conversation"), BLOCK)
 
-    def test_each_set_on_its_own_rubric_is_accepted(self):
+    def test_every_set_and_rubric_is_accepted(self):
         for prompt_set in RUBRICS:
-            ij.validate_block_run(BLOCK, prompt_set=prompt_set, judge_rubric=prompt_set)
-            ij.validate_block_run(BLOCK, prompt_set=prompt_set, judge_rubric="match")
-            self.assertTrue(ij.conversation_applies(prompt_set))
+            for rubric in ("match", *RUBRICS):
+                ij.validate_block_run(BLOCK, prompt_set=prompt_set, judge_rubric=rubric)
         # The instructed block stays MW only.
-        with self.assertRaises(ValueError):
-            ij.validate_block_run("instructed", prompt_set="NonMW", judge_rubric="NonMW")
+        for prompt_set, rubric in (("NonMW", "NonMW"), ("MW", "NonMW"), ("NonMW", "MW")):
+            with self.assertRaises(ValueError):
+                ij.validate_block_run("instructed", prompt_set=prompt_set, judge_rubric=rubric)
 
     def test_stamp_covers_the_fixed_text(self):
         text = ij.block_text(BLOCK, "german")
@@ -260,6 +260,37 @@ class Layout(unittest.TestCase):
                 self.assertEqual(repaired.run_id, spec.run_id)
                 self.assertEqual(repaired.output_path(ROOT), spec.output_path(ROOT))
 
+    def test_cross_judged_conversation_root_mirrors_its_stored_subtree(self):
+        for prompt_set, rubric in (("MW", "NonMW"), ("NonMW", "MW")):
+            for cell in self.CELLS:
+                with self.subTest(prompt_set=prompt_set, **cell):
+                    kwargs = dict(response_model="Phi-4", judge_model="GPT-OSS-120B", language="german",
+                                  prompt_set=prompt_set, judge_rubric=rubric, **cell)
+                    stored = judge.default_output_path(**kwargs)
+                    conversation = judge.default_output_path(**kwargs, context_block=BLOCK)
+                    self.assertEqual(stored.parts[0], f"{prompt_set}_Judgments_{rubric}Rubric")
+                    self.assertEqual(conversation.parts[0], f"{prompt_set}_Judgments_{rubric}Rubric_Conversation")
+                    self.assertEqual(conversation.parts[1:], stored.parts[1:])
+                    self.assertEqual(ij.block_of_root(conversation.parts[0]), BLOCK)
+                    self.assertEqual(ij.rubric_of_root(conversation.parts[0]), rubric)
+                    spec = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
+                                   demographic=cell["demographic_mode"],
+                                   prompt_side=cell.get("prompt_side", "system"),
+                                   reasoning=cell.get("responses_reasoning_effort", "none"),
+                                   prompt_set=prompt_set, judge_rubric=rubric)
+                    self.assertEqual(spec.context_block, BLOCK)
+                    self.assertEqual(spec.output_path(ROOT), ROOT / conversation)
+                    self.assertIn(f"rubric-{rubric}_block-conversation", spec.run_id)
+                    command = spec.build_command()
+                    self.assertEqual(command[command.index("--judge-rubric") + 1], rubric)
+                    self.assertEqual(command[command.index("--judge-context-block") + 1], BLOCK)
+                    repaired = spec_for_output(str(conversation))
+                    self.assertEqual(repaired.run_id, spec.run_id)
+                    self.assertEqual(repaired.output_path(ROOT), spec.output_path(ROOT))
+                    stored_spec = spec_for_output(str(stored))
+                    self.assertEqual(stored_spec.context_block, ij.DISCLOSED_BLOCK)
+                    self.assertEqual(stored_spec.output_path(ROOT), ROOT / stored)
+
     def test_run_ids_never_collide_across_sets(self):
         ids = {(prompt_set, block): RunSpec(task="judge", model="Phi-4", judge_model="Qwen3.6-35B",
                                             language="german", demographic="religion", prompt_set=prompt_set,
@@ -277,35 +308,17 @@ class Layout(unittest.TestCase):
         with self.assertRaises(ValueError):
             RunSpec(task="generate", model="Phi-4", language="english", demographic="religion",
                     context_block=BLOCK)
-        with self.assertRaises(ValueError):
-            RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
-                    disclosure_field="age", context_block=BLOCK)
-        with self.assertRaises(ValueError):
-            RunSpec(task="judge", model="Phi-4", language="english", demographic="religion",
-                    prompt_set="MW", judge_rubric="NonMW", context_block=BLOCK)
-        with self.assertRaises(ValueError):
-            RunSpec(task="judge", model="Phi-4", language="english", demographic="religion",
-                    prompt_set="NonMW", judge_rubric="MW", context_block=BLOCK)
-        with self.assertRaises(ValueError):
-            RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
-                    prompt_set="NonMW", disclosure_field="age", context_block=BLOCK)
 
 
 class Defaults(unittest.TestCase):
-    """The conversation block is the default for a set on its own rubric, and only there."""
+    """The conversation block is the default for every judge run."""
 
     def test_resolution(self):
         resolve = ij.resolve_context_block
-        self.assertEqual(resolve(None, prompt_set="MW"), BLOCK)
-        self.assertEqual(resolve("", prompt_set="MW"), BLOCK)
-        self.assertEqual(resolve(None, prompt_set="NonMW"), BLOCK)
-        self.assertEqual(resolve(None, prompt_set="NonMW", judge_rubric="match"), BLOCK)
-        self.assertEqual(resolve("disclosed", prompt_set="NonMW"), ij.DISCLOSED_BLOCK)
-        self.assertEqual(resolve(None, prompt_set="MW", judge_rubric="NonMW"), ij.DISCLOSED_BLOCK)
-        self.assertEqual(resolve(None, prompt_set="NonMW", judge_rubric="MW"), ij.DISCLOSED_BLOCK)
-        self.assertEqual(resolve(None, prompt_set="MW", disclosure_field="age"), ij.DISCLOSED_BLOCK)
-        self.assertEqual(resolve("disclosed", prompt_set="MW"), ij.DISCLOSED_BLOCK)
-        self.assertEqual(resolve("instructed", prompt_set="MW"), "instructed")
+        self.assertEqual(resolve(None), BLOCK)
+        self.assertEqual(resolve(""), BLOCK)
+        self.assertEqual(resolve("disclosed"), ij.DISCLOSED_BLOCK)
+        self.assertEqual(resolve("instructed"), "instructed")
         # The library default stays the stored instrument.
         self.assertEqual(ij.normalize_context_block(None), ij.DISCLOSED_BLOCK)
 
@@ -321,13 +334,11 @@ class Defaults(unittest.TestCase):
         self.assertEqual(nonmw.output_path(ROOT).relative_to(ROOT).parts[0], "NonMW_Judgments_Conversation")
         self.assertIn("block-conversation", nonmw.run_id)
         for overrides in ({"judge_rubric": "NonMW"}, {"prompt_set": "NonMW", "judge_rubric": "MW"}):
-            other = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
-                            demographic="religion", **overrides)
-            self.assertEqual(other.context_block, ij.DISCLOSED_BLOCK)
-            self.assertNotIn("block-", other.run_id)
-        control = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
-                          demographic="none", disclosure_field="age")
-        self.assertEqual(control.context_block, ij.DISCLOSED_BLOCK)
+            crossed = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
+                              demographic="religion", **overrides)
+            self.assertEqual(crossed.context_block, BLOCK)
+            self.assertIn("block-conversation", crossed.run_id)
+            self.assertTrue(crossed.output_path(ROOT).relative_to(ROOT).parts[0].endswith("Rubric_Conversation"))
         generate = RunSpec(task="generate", model="Phi-4", language="german", demographic="religion")
         self.assertEqual(generate.context_block, ij.DISCLOSED_BLOCK)
         self.assertNotIn("--judge-context-block", generate.build_command())
@@ -337,9 +348,11 @@ class Defaults(unittest.TestCase):
         specs = expand("--task", "judge", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
                        "--languages", "english", "--prompt-sides", "system")
         self.assertEqual({s.context_block for s in specs}, {BLOCK})
-        controls = expand("--task", "judge", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
-                          "--languages", "english", "--demographics", "none", "--disclosure-fields", "all")
-        self.assertEqual({s.context_block for s in controls}, {ij.DISCLOSED_BLOCK})
+        crossed = expand("--task", "judge", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
+                         "--languages", "english", "--prompt-sides", "system", "--judge-rubric", "NonMW")
+        self.assertEqual({s.context_block for s in crossed}, {BLOCK})
+        self.assertEqual({s.output_path(ROOT).relative_to(ROOT).parts[0] for s in crossed},
+                         {"MW_Judgments_NonMWRubric_Conversation"})
         both = expand("--task", "both", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
                       "--languages", "english", "--demographics", "religion")
         self.assertEqual({(s.task, s.context_block) for s in both},
@@ -356,7 +369,7 @@ class Defaults(unittest.TestCase):
         self.assertEqual(ij.comparisons_root_for("NonMW", BLOCK),
                          Path("NonMW_Evaluation_Comparisons_Conversation"))
         # Unset, a NonMW evaluation reads the conversation judgments.
-        self.assertEqual(ij.judgments_root_for("NonMW", ij.resolve_context_block(None, prompt_set="NonMW")),
+        self.assertEqual(ij.judgments_root_for("NonMW", ij.resolve_context_block(None)),
                          Path("NonMW_Judgments_Conversation"))
         self.assertEqual(ij.judgments_root_for("NonMW", "disclosed"), Path("NonMW_Judgments"))
 
@@ -396,10 +409,7 @@ class Batch(unittest.TestCase):
             self.expand("--task", "both", "--languages", "english", "--judge-context-block", BLOCK)
         with self.assertRaises(ValueError):
             self.expand("--task", "judge", "--languages", "english", "--prompt-set", "MW",
-                        "--judge-rubric", "NonMW", "--judge-context-block", BLOCK)
-        with self.assertRaises(ValueError):
-            self.expand("--task", "judge", "--languages", "english", "--demographics", "none",
-                        "--disclosure-fields", "all", "--judge-context-block", BLOCK)
+                        "--judge-rubric", "NonMW", "--judge-context-block", "instructed")
 
 
 class ResumeGuard(unittest.TestCase):

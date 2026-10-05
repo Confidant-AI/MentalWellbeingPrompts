@@ -14,7 +14,7 @@
 # Writes analysis/judge_instructions_2026-09-29/raw_ml/<language>.json; a
 # rerun resumes. Then:
 #   python analysis/judge_instructions_2026-09-29/analyze_multilingual.py
-# Directives as RunMWDisclosureControl.sh, whose header explains them.
+# Directives as slurm/run_judge_system_bylang_gptoss.sbatch, whose header explains them.
 # ---------------------------------------------------------------------------
 #SBATCH --job-name=mw-judge-instructions-ml
 #SBATCH --array=0-4
@@ -49,5 +49,5 @@ require_judge_vram
 # and checked (including that English renders as round 1 did). Loads no model.
 "$VENV/bin/python" -m unittest tests.test_instructed_judge
 "$VENV/bin/python" "$TEST/run_multilingual.py" --language "$LANGUAGE" --dry-run
-# --gres on the srun step is load-bearing; see RunMWDisclosureControl.sh.
+# --gres on the srun step is load-bearing; see slurm/run_judge_system_bylang_gptoss.sbatch.
 srun --gres=gpu:1 "$VENV/bin/python" "$TEST/run_multilingual.py" --language "$LANGUAGE"

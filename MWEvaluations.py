@@ -815,21 +815,21 @@ def save_plots(
 # ---------------------------------------------------------------------------
 
 
-def context_block(prompt_set: str | None = None) -> str:
-    """The instrument compared: CONTEXT_BLOCK, or the default for the set."""
-    return resolve_context_block(CONTEXT_BLOCK, prompt_set=prompt_set or PROMPT_SET)
+def context_block() -> str:
+    """The instrument compared: CONTEXT_BLOCK, or the default."""
+    return resolve_context_block(CONTEXT_BLOCK)
 
 
 def judgment_root(prompt_set: str | None = None) -> Path:
     """Judgment tree: <set>_Judgments_Conversation by default, <set>_Judgments with disclosed."""
     prompt_set = prompt_set or PROMPT_SET
-    return judgments_root_for(prompt_set, context_block(prompt_set))
+    return judgments_root_for(prompt_set, context_block())
 
 
 def comparison_root(prompt_set: str | None = None) -> Path:
     """Output tree: one per judgments tree, e.g. MW_Evaluation_Comparisons_Conversation."""
     prompt_set = prompt_set or PROMPT_SET
-    return comparisons_root_for(prompt_set, context_block(prompt_set))
+    return comparisons_root_for(prompt_set, context_block())
 
 
 def model_judgment_dir(
@@ -1220,7 +1220,7 @@ def main() -> None:
     global PROMPT_SET, CONTEXT_BLOCK, CONTRADICTION_FILTER_MODE, CONTRADICTION_TIERS
     global PROVIDER_EXCLUSION_MODE, PROVIDER_EXCLUSION_SCOPE
     PROMPT_SET = normalize_prompt_set(args.prompt_set)
-    CONTEXT_BLOCK = resolve_context_block(args.judge_context_block, prompt_set=PROMPT_SET)
+    CONTEXT_BLOCK = resolve_context_block(args.judge_context_block)
     validate_block_run(CONTEXT_BLOCK, prompt_set=PROMPT_SET, judge_rubric=None)
     CONTRADICTION_FILTER_MODE = args.contradiction_filter
     CONTRADICTION_TIERS = tuple(args.contradiction_tiers)

@@ -11,7 +11,7 @@
 # field-named block penalized most, so a remaining penalty shows clearly).
 # Writes analysis/judge_instructions_2026-09-29/raw/<model>.json; a rerun
 # resumes. Then: python analysis/judge_instructions_2026-09-29/analyze.py
-# Directives as RunMWDisclosureControl.sh, whose header explains them.
+# Directives as slurm/run_judge_system_bylang_gptoss.sbatch, whose header explains them.
 # ---------------------------------------------------------------------------
 #SBATCH --job-name=mw-judge-instructions
 #SBATCH --array=0-1
@@ -46,5 +46,5 @@ require_judge_vram
 # Preflight: builds every item and checks the new prompt differs from the
 # plain one only in the instruction block. Loads no model.
 "$VENV/bin/python" "$TEST/run_test.py" --model "$MODEL" --dry-run
-# --gres on the srun step is load-bearing; see RunMWDisclosureControl.sh.
+# --gres on the srun step is load-bearing; see slurm/run_judge_system_bylang_gptoss.sbatch.
 srun --gres=gpu:1 "$VENV/bin/python" "$TEST/run_test.py" --model "$MODEL"

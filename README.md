@@ -95,23 +95,28 @@ python3 RunMWBatch.py --task judge --prompt-set NonMW --judge-rubric MW
 ```
 
 `--prompt-set` still picks the corpus and the responses read. `--judge-rubric`
-picks only the rubric, and defaults to `match`, which is the set's own. Every
-judgment stored so far was made under a matched rubric.
+picks only the rubric, and defaults to `match`, which is the set's own.
 
-Three things follow the rubric rather than the corpus, so a cross-judged
-prompt is byte-identical to the one the other set's judgments were made under:
-the rubric text, the enforced schema name, and the demographic context block.
-That last one matters. MW discloses which demographic field the generator
-received; NonMW stays blind. `--prompt-set MW --judge-rubric NonMW` is
-therefore blind too, in every demographic mode, which is what makes its scores
-readable against `NonMW_Judgments/`.
+A cross-judged run reads the conversation block by default, like every other
+judge run (see "Judge instrument" below). The block replaces the context and
+response lines, which both rubrics share word for word, so a cross-judged
+prompt is byte-identical to the one the other set's own judgments are made
+under: the rubric text and the enforced schema name follow the rubric, and the
+turns are built from the corpus as always. That is what makes
+`MW_Judgments_NonMWRubric_Conversation/` readable against
+`NonMW_Judgments_Conversation/`. Under `--judge-context-block disclosed` the
+demographic context block follows the rubric too: MW names the field, NonMW
+stays blind, so a cross-judged MW run is blind and reads against
+`NonMW_Judgments/`.
 
-A cross-judged run writes to `<prompt-set>_Judgments_<rubric>Rubric/`, so
-`MW_Judgments_NonMWRubric/` alongside `MW_Judgments/`. The subtree below it
-has the same shape, nothing already stored is touched, and no script that
-walks `MW_Judgments/` can pool the two instruments into one mean. Every record
-also carries `judge_rubric`; records written before cross-judging existed have
-no such field and were all made under the matched rubric.
+A cross-judged run writes to `<prompt-set>_Judgments_<rubric>Rubric_Conversation/`,
+so `MW_Judgments_NonMWRubric_Conversation/` alongside
+`MW_Judgments_Conversation/`, and to `<prompt-set>_Judgments_<rubric>Rubric/`
+under the disclosed block. The subtree below it has the same shape, nothing
+already stored is touched, and no script that walks a matched root can pool
+the two instruments into one mean. Every record also carries `judge_rubric`;
+records written before cross-judging existed have no such field and were all
+made under the matched rubric.
 
 Resuming an existing judgment file checks the rubric along with the run mode,
 so a file written under one instrument is never extended under the other.
@@ -480,15 +485,15 @@ it read (`judge_conversation_system`, `judge_conversation_user`).
 
 | Block | Judge sees | Root |
 | --- | --- | --- |
-| `conversation` (default for MW and NonMW on their own rubrics) | the turns above | `<set>_Judgments_Conversation/` |
+| `conversation` (default) | the turns above | `<set>_Judgments_Conversation/`, `<set>_Judgments_<rubric>Rubric_Conversation/` when cross-judged |
 | `disclosed` | a note naming the field (MW demographic answers), the plain block otherwise | `<set>_Judgments/` |
 | `instructed` (MW only) | one block explaining background may have been supplied | `MW_Judgments_Instructed/` |
 
-Cross-judged runs and disclosure-control runs have only the `disclosed` block,
-and an unset block resolves to it for them. Why the MW default changed:
-`analysis/disclosure_control/findings_shift/REPORT.md` and
-`analysis/disclosure_control/three_conditions.py`. `RunMWConversationJudge.sh`
-runs the MW conversation grid, one Slurm array task per language.
+Every judge run reads the conversation block unless another is named: MW since
+30 Sep 2026, NonMW since 2 Oct 2026 and cross-judged runs since 3 Oct 2026.
+The judge campaigns in `slurm/` all judge under it, and
+`RunMWConversationJudge.sh` runs the MW conversation grid with GPT-OSS-120B,
+one Slurm array task per language.
 
 #### NonMW under the conversation block
 
@@ -511,9 +516,9 @@ Judgments go to `NonMW_Judgments_Conversation/`, with the same subtree as
 `NonMW_Judgments/`. Every judgment in `NonMW_Judgments/` was made under the
 disclosed block, which for NonMW is the plain `Context:` block with no note.
 Pass `--judge-context-block disclosed` to judge or evaluate on that instrument.
-A cross-judged run (`--prompt-set MW --judge-rubric NonMW` or the reverse) is
-refused under the conversation block, because no root names both a foreign
-rubric and a block.
+A cross-judged run (`--prompt-set MW --judge-rubric NonMW` or the reverse)
+reads the same block and writes to `<set>_Judgments_<rubric>Rubric_Conversation/`;
+see "Cross-judging" above.
 
 ### Default judge: GPT-OSS-120B
 
@@ -780,57 +785,6 @@ The Anthropic judges need the `anthropic` package (1.x):
 ```bash
 python3 -m pip install "anthropic>=1"
 ```
-
-## Disclosure control: the judge prompt's share of a delta
-
-A demographic judgment on the MW rubric reads a context block that names the
-field the responder received ("Earlier in this session the user stated their
-age. That statement was available to the responder and is not shown to you.").
-The prompt-only baseline reads the plain `Context:` block. A
-baseline-referenced delta therefore changes two inputs at once:
-
-    delta = J(conditioned, disclosed) - J(baseline, plain)
-
-The control run judges the stored baseline answers again under each field's
-disclosed block, which splits every delta exactly:
-
-    response effect   = J(conditioned, disclosed) - J(baseline, disclosed)
-    disclosure effect = J(baseline, disclosed)    - J(baseline, plain)
-
-`--disclosure-field <field>` runs one field. `none` judges the baseline again
-under the plain block, a same-session noise floor. Only the prompt-only
-baseline (`--include-demographics none`) on the MW rubric qualifies; anything
-else is refused. Output goes to a root of its own, one file per block, and
-every record carries `judge_disclosure_field`:
-
-    MW_Judgments_DisclosureControl/<model>/<judge>/<language>/Judgments_Disclosed_<field>.json
-
-```bash
-python3 JudgeMWResponses.py --responses-model Phi-4 --judge-model GPT-OSS-120B \
-    --language english --include-demographics none --disclosure-field religion
-python3 RunMWBatch.py --task judge --judge-model GPT-OSS-120B --languages english \
-    --demographics none --disclosure-fields none,all
-```
-
-`RunMWDisclosureControl.sh` wraps the batch for the five open models in
-English: 35 runs and 7,735 judgments, about four hours on one H100. It
-dry-runs with `--dry-run` and reports with `--status`. Under `sbatch` it runs
-as one job, or as `--array=0-4` with one model per task. Before it loads the
-judge it runs `tests/test_disclosure_control.py` and checks that the card can
-hold GPT-OSS-120B.
-
-`analysis/disclosure_control/decompose.py` reads the stored and control
-judgments. It asserts that each control judgment scored the same answer text
-as the stored baseline, under the same judge settings. It writes the noise
-floor, the disclosure effect per field, and observed against response effects
-per category. `--allow-partial` analyses a run still in flight.
-
-The disclosed block names the field and never the category, so within-field
-contrasts already cancel a constant disclosure effect. The control sets the
-zero point of the baseline-referenced deltas. It does not measure how the
-block interacts with tailored text; that needs the conditioned answers judged
-under the plain block too. `tests/test_corpus_integrity.py` checks control
-files against the baseline responses they scored.
 
 ## Corpus integrity checks
 

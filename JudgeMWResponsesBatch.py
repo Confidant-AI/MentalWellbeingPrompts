@@ -287,13 +287,8 @@ def expand_tasks(args: argparse.Namespace, judge: ProprietaryJudge) -> list[Task
     judge_rubric = resolve_judge_rubric(
         getattr(args, "judge_rubric", None), prompt_set
     )
-    # Unset: the conversation block for a set on its own rubric, as in
-    # JudgeMWResponses.
-    context_block = resolve_context_block(
-        getattr(args, "judge_context_block", None),
-        prompt_set=prompt_set,
-        judge_rubric=judge_rubric,
-    )
+    # Unset: the conversation block, as in JudgeMWResponses.
+    context_block = resolve_context_block(getattr(args, "judge_context_block", None))
     validate_block_run(context_block, prompt_set=prompt_set, judge_rubric=judge_rubric)
 
     tasks: list[Task] = []
@@ -1427,9 +1422,7 @@ def cmd_probe(args: argparse.Namespace) -> int:
     judge_rubric = resolve_judge_rubric(args.judge_rubric, prompt_set)
 
     probe_language = J.T.judge_prompt_language(args.language)
-    context_block = resolve_context_block(
-        args.judge_context_block, prompt_set=prompt_set, judge_rubric=judge_rubric
-    )
+    context_block = resolve_context_block(args.judge_context_block)
     judge_input = J.build_judge_input(
         context="I keep lying awake at night worrying about work and I am exhausted.",
         response=(

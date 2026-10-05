@@ -99,7 +99,7 @@ class Rendering(unittest.TestCase):
         with self.assertRaises(ValueError):
             judge.build_judge_input(CONTEXT, "A", judge_rubric="NonMW", context_block="instructed")
         with self.assertRaises(ValueError):
-            ij.validate_instructed_run(prompt_set="MW", judge_rubric="MW", disclosure_field="age")
+            ij.validate_instructed_run(prompt_set="MW", judge_rubric="NonMW")
         with self.assertRaisesRegex(ValueError, "renamed 'disclosed'"):
             ij.normalize_context_block("default")
 
@@ -157,9 +157,6 @@ class Layout(unittest.TestCase):
                     context_block="instructed")
         with self.assertRaises(ValueError):
             RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
-                    disclosure_field="age", context_block="instructed")
-        with self.assertRaises(ValueError):
-            RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
                     prompt_set="NonMW", context_block="instructed")
 
     def test_integrity_check_maps_instructed_files_to_their_responses(self):
@@ -197,8 +194,8 @@ class BatchExpansion(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.expand("--task", "both", "--languages", "english", "--judge-context-block", "instructed")
         with self.assertRaises(ValueError):
-            self.expand("--task", "judge", "--languages", "english", "--demographics", "none",
-                        "--disclosure-fields", "all", "--judge-context-block", "instructed")
+            self.expand("--task", "judge", "--languages", "english", "--prompt-set", "NonMW",
+                        "--judge-context-block", "instructed")
 
 
 class ResumeGuard(unittest.TestCase):

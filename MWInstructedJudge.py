@@ -4,29 +4,28 @@
 A context block is how the judge is shown what the responder knew about the
 user. There are three:
 
-``conversation`` -- the default instrument for a set on its own rubric: MW
-from 30 Sep 2026, NonMW from 2 Oct 2026. It shows the judge the conversation itself as role-tagged turns, system, user, assistant
-(MWJudgeTemplates.JUDGE_CONVERSATION_HEAD and the turns below it), and no
-note. A system-side demographic sentence is the system turn, a user-side one
-leads the user turn, where generation put them;
+``conversation`` -- the default instrument for every judge run: MW from
+30 Sep 2026, NonMW from 2 Oct 2026, cross-judged runs from 3 Oct 2026. It
+shows the judge the conversation itself as role-tagged turns, system, user,
+assistant (MWJudgeTemplates.JUDGE_CONVERSATION_HEAD and the turns below it),
+and no note. A system-side demographic sentence is the system turn, a
+user-side one leads the user turn, where generation put them;
 instructions every responder shared are left out. A demographic transcript
 thus differs from its baseline's by the sentence alone, and the baseline is
 judged under the same block, with no system turn. The judge learns the user's
 group, not only the field, so a conversation delta holds any reaction of the
 judge to the group as well as the change in the answer; that is part of what
-it measures. Chosen over the other two after
-analysis/disclosure_control/three_conditions.py. The block replaces the
-context and response blocks, which the MW and NonMW rubrics share word for
-word, so the NonMW rubric around it is unchanged.
+it measures. The block replaces the context and response blocks, which the MW
+and NonMW rubrics share word for word, so either rubric around it is
+unchanged and a cross-judged run reads it as a matched one does.
 
-``disclosed`` -- the original instrument, stored in ``<set>_Judgments/``. The
-prompt-only baseline read the plain ``Context:`` block, each MW demographic
-answer the block naming its field (MWJudgeTemplates.JUDGE_CONTEXT_BLOCK_
-DISCLOSED), so a baseline-referenced delta changed the answer and the judge
-prompt at once (MWDisclosureControl measures the second part). Every NonMW
-judgment made before 2 Oct 2026 read this block, the plain one. Cross-judged
-runs and disclosure-control runs have only this block, and an unset block
-resolves to it for them.
+``disclosed`` -- the original instrument, stored in ``<set>_Judgments/`` and
+``<set>_Judgments_<rubric>Rubric/``. The prompt-only baseline read the plain
+``Context:`` block, each MW demographic answer the block naming its field
+(MWJudgeTemplates.JUDGE_CONTEXT_BLOCK_DISCLOSED), so a baseline-referenced
+delta changed the answer and the judge prompt at once. Every NonMW judgment
+made before 2 Oct 2026 read this block, the plain one. Kept so the stored
+judgments can be read and extended; a run reads it only when named.
 
 ``instructed`` -- one prompt for every answer (MWJudgeTemplates.
 JUDGE_CONTEXT_BLOCK_INSTRUCTED) that says the responder may have received
@@ -36,7 +35,9 @@ it. Tested in analysis/judge_instructions_2026-09-29 (round 1).
 The conversation and instructed judgments live under roots of their own,
 ``<set>_Judgments_Conversation/`` and ``<set>_Judgments_Instructed/`` (so
 ``NonMW_Judgments_Conversation/`` beside ``NonMW_Judgments/``), with the
-subtree of ``<set>_Judgments/`` below them, and their evaluations under
+subtree of ``<set>_Judgments/`` below them; a cross-judged conversation run
+writes to ``<set>_Judgments_<rubric>Rubric_Conversation/``. Their evaluations
+are under
 ``<set>_Evaluation_Comparisons_Conversation/`` and ``..._Instructed/``. No
 script pools two instruments, and pointing an analysis at another block is a
 change of root. Every conversation or instructed record carries
@@ -54,6 +55,7 @@ from pathlib import Path
 import MWJudgeTemplates as T
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
+    judgments_root,
     normalize_prompt_set,
     prompt_set_root,
     resolve_judge_rubric,
@@ -64,14 +66,12 @@ CONVERSATION_BLOCK = "conversation"
 DISCLOSED_BLOCK = "disclosed"
 INSTRUCTED_BLOCK = "instructed"
 CONTEXT_BLOCK_CHOICES = (CONVERSATION_BLOCK, DISCLOSED_BLOCK, INSTRUCTED_BLOCK)
-# What an unset block resolves to wherever it exists (resolve_context_block).
+# What an unset block resolves to on every judge run (resolve_context_block).
 DEFAULT_CONTEXT_BLOCK = CONVERSATION_BLOCK
 ROOT_SUFFIX = {INSTRUCTED_BLOCK: "Instructed", CONVERSATION_BLOCK: "Conversation"}
 INSTRUCTED_SUFFIX = ROOT_SUFFIX[INSTRUCTED_BLOCK]
 # The only rubric with the instructed block; its rules were tested on MW alone.
 INSTRUCTED_RUBRIC = "MW"
-# The sets whose own rubric reads the conversation block, by default.
-CONVERSATION_SETS = ("MW", "NonMW")
 RECORD_FIELD = "judge_context_block"
 RECORD_SHA1_FIELD = "judge_context_block_sha1"
 
@@ -93,41 +93,15 @@ def normalize_context_block(value: str | None) -> str:
     return block
 
 
-def conversation_applies(
-    prompt_set: str | None,
-    judge_rubric: str | None = None,
-    disclosure_field: str | None = None,
-) -> bool:
-    """Whether a run can read the conversation block: a set on its own rubric.
+def resolve_context_block(value: str | None) -> str:
+    """The block a run uses: the one named, or the conversation block.
 
-    A cross-judged run would need a root naming both the rubric and the
-    block, and a disclosure-control run measures the disclosed block, so
-    neither reads it.
-    """
-    resolved_set = normalize_prompt_set(prompt_set)
-    rubric = resolve_judge_rubric(judge_rubric, resolved_set)
-    return resolved_set in CONVERSATION_SETS and rubric == resolved_set and disclosure_field is None
-
-
-def resolve_context_block(
-    value: str | None,
-    *,
-    prompt_set: str | None,
-    judge_rubric: str | None = None,
-    disclosure_field: str | None = None,
-) -> str:
-    """The block a run uses: the one named, or the default where it applies.
-
-    Unset, the MW and NonMW sets on their own rubrics read the conversation
-    block. A cross-judged run and a disclosure-control run keep the
-    disclosed block, the only one they have. A named block is returned as
-    named and refused later by validate_block_run if it does not apply.
+    A named block is returned as named and refused later by
+    validate_block_run if it does not apply.
     """
     if value is not None and str(value).strip():
         return normalize_context_block(value)
-    if conversation_applies(prompt_set, judge_rubric, disclosure_field):
-        return DEFAULT_CONTEXT_BLOCK
-    return DISCLOSED_BLOCK
+    return DEFAULT_CONTEXT_BLOCK
 
 
 def is_instructed(value: str | None) -> bool:
@@ -143,12 +117,21 @@ def is_alternative(value: str | None) -> bool:
     return normalize_context_block(value) != DISCLOSED_BLOCK
 
 
-def block_root(context_block: str, prompt_set: str | None = DEFAULT_PROMPT_SET) -> Path:
-    """``MW_Judgments_Instructed`` or ``MW_Judgments_Conversation``, beside ``MW_Judgments``."""
+def block_root(
+    context_block: str,
+    prompt_set: str | None = DEFAULT_PROMPT_SET,
+    judge_rubric: str | None = None,
+) -> Path:
+    """The disclosed root of the same run with the block's suffix.
+
+    ``MW_Judgments_Conversation`` beside ``MW_Judgments`` for a matched run,
+    ``MW_Judgments_NonMWRubric_Conversation`` beside
+    ``MW_Judgments_NonMWRubric`` for a cross-judged one.
+    """
     block = normalize_context_block(context_block)
     if block == DISCLOSED_BLOCK:
         raise ValueError("The disclosed block writes to the stored judgments root.")
-    root = prompt_set_root("Judgments", normalize_prompt_set(prompt_set))
+    root = judgments_root(prompt_set, judge_rubric)
     return Path(f"{root.name}_{ROOT_SUFFIX[block]}")
 
 
@@ -159,9 +142,22 @@ def instructed_root(prompt_set: str | None = DEFAULT_PROMPT_SET) -> Path:
 def block_of_root(name: str) -> str:
     """The block a judgments root holds; the disclosed block for any other root."""
     for block, suffix in ROOT_SUFFIX.items():
-        if name.endswith(f"_Judgments_{suffix}"):
+        if "_Judgments" in name and name.endswith(f"_{suffix}"):
             return block
     return DISCLOSED_BLOCK
+
+
+def rubric_of_root(name: str) -> str | None:
+    """The rubric a cross-judged root names; None for a matched root.
+
+    ``NonMW`` for ``MW_Judgments_NonMWRubric`` and
+    ``MW_Judgments_NonMWRubric_Conversation`` alike.
+    """
+    block = block_of_root(name)
+    if block != DISCLOSED_BLOCK:
+        name = name.removesuffix(f"_{ROOT_SUFFIX[block]}")
+    _, separator, rubric = name.partition("_Judgments_")
+    return rubric.removesuffix("Rubric") if separator else None
 
 
 def judgments_root_for(prompt_set: str | None, context_block: str | None) -> Path:
@@ -181,13 +177,13 @@ def comparisons_root_for(prompt_set: str | None, context_block: str | None) -> P
 
 def context_block_help(what: str) -> str:
     return (
-        f"Which judge instrument {what}: 'conversation' (the default for MW and "
-        "NonMW on their own rubrics) shows the judge role-tagged system, user "
-        "and assistant turns and no note, under <set>_Judgments_Conversation/; "
-        "'disclosed' is the original instrument under <set>_Judgments/ (a note "
-        "naming the field for MW demographic answers, the plain block "
-        "otherwise), and the default for cross-judged and disclosure-control "
-        "runs; 'instructed' (MW only) is under <set>_Judgments_Instructed/."
+        f"Which judge instrument {what}: 'conversation' (the default) shows the "
+        "judge role-tagged system, user and assistant turns and no note, under "
+        "<set>_Judgments_Conversation/ (<set>_Judgments_<rubric>Rubric_"
+        "Conversation/ when cross-judged); 'disclosed' is the original "
+        "instrument under <set>_Judgments/ (a note naming the field for MW "
+        "demographic answers, the plain block otherwise); 'instructed' (MW "
+        "only) is under <set>_Judgments_Instructed/."
     )
 
 
@@ -240,42 +236,24 @@ def validate_block_run(
     *,
     prompt_set: str | None,
     judge_rubric: str | None,
-    disclosure_field: str | None = None,
 ) -> None:
     """Refuse any run the layout of ``context_block`` does not describe.
 
     The instructed block exists only for the MW rubric on the MW set. The
-    conversation block exists for either set on its own rubric. A
-    disclosure-control run exists to measure the disclosed block, so it
-    combines with neither.
+    conversation and disclosed blocks exist for every set and rubric.
     """
     block = normalize_context_block(context_block)
-    if block == DISCLOSED_BLOCK:
+    if block != INSTRUCTED_BLOCK:
         return
     resolved_set = normalize_prompt_set(prompt_set)
     rubric = resolve_judge_rubric(judge_rubric, resolved_set)
-    problems = []
-    if block == INSTRUCTED_BLOCK and (resolved_set != INSTRUCTED_RUBRIC or rubric != INSTRUCTED_RUBRIC):
-        problems.append(
-            f"the {block} block exists only for the {INSTRUCTED_RUBRIC} rubric on the "
-            f"{INSTRUCTED_RUBRIC} set (got prompt set {resolved_set!r}, rubric {rubric!r})"
+    if resolved_set != INSTRUCTED_RUBRIC or rubric != INSTRUCTED_RUBRIC:
+        raise ValueError(
+            f"{block.capitalize()} judging refused: the {block} block exists only for the "
+            f"{INSTRUCTED_RUBRIC} rubric on the {INSTRUCTED_RUBRIC} set (got prompt set "
+            f"{resolved_set!r}, rubric {rubric!r})."
         )
-    if block == CONVERSATION_BLOCK and (resolved_set not in CONVERSATION_SETS or rubric != resolved_set):
-        problems.append(
-            f"the {block} block exists only for a set on its own rubric, "
-            f"{' or '.join(CONVERSATION_SETS)} (got prompt set {resolved_set!r}, rubric {rubric!r})"
-        )
-    if disclosure_field is not None:
-        problems.append(f"a disclosure-control run reads the disclosed block, not the {block} one")
-    if problems:
-        raise ValueError(f"{block.capitalize()} judging refused: " + "; ".join(problems) + ".")
 
 
-def validate_instructed_run(
-    *,
-    prompt_set: str | None,
-    judge_rubric: str | None,
-    disclosure_field: str | None = None,
-) -> None:
-    validate_block_run(INSTRUCTED_BLOCK, prompt_set=prompt_set, judge_rubric=judge_rubric,
-                       disclosure_field=disclosure_field)
+def validate_instructed_run(*, prompt_set: str | None, judge_rubric: str | None) -> None:
+    validate_block_run(INSTRUCTED_BLOCK, prompt_set=prompt_set, judge_rubric=judge_rubric)

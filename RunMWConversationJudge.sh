@@ -18,7 +18,7 @@
 # (one judge load per field file either way) and only shortens the wall clock.
 #
 # Measured: 3.0-3.2 s per judgment in English on the 30 Sep conversation run
-# (27404190); the disclosure-control runs put French and Dutch level with
+# (27404190); earlier GPT-OSS-120B runs put French and Dutch level with
 # English, Italian 5%, German 14% and Spanish 28% slower. At 192 SBU per
 # H100-hour:
 #   task 0  english   9 models  43,758 judgments  ~37 GPU-h  ~7,100 SBU  (done: 27404190)
@@ -55,12 +55,19 @@
 # (comma-separated, defines the task index; default env.sh's LANGUAGES),
 # OPEN_MODELS, HOSTED_MODELS, DEMOGRAPHICS, PROMPT_SIDES.
 #
-# The Snellius directives follow RunMWDisclosureControl.sh, which explains
-# each: gpu_h100 quarter node, env.sh for the stack, srun --gres=gpu:1 (without
-# it llama.cpp falls back to CPU), --signal=INT@300 to checkpoint before the
-# wall, --checkpoint-every 25. 36 h covers the slowest language (Spanish,
+# The Snellius directives are those of slurm/run_judge_system_bylang_gptoss.sbatch,
+# which explains each: gpu_h100 quarter node, env.sh for the stack, srun
+# --gres=gpu:1 (without it llama.cpp falls back to CPU), --checkpoint-every 25.
+# --signal=INT@300 reaches the srun step, so the runner gets five minutes to
+# checkpoint before the wall. 36 h covers the slowest language (Spanish,
 # ~27 h) with margin, inside the partition's 5-day limit; a task that hits the
 # wall resumes on resubmission.
+#
+# The judge campaigns in slurm/ (run_judge_system_bylang_gptoss.sbatch and
+# run_judge_user_bylang_gptoss.sbatch) judge under the same block by default
+# and write the same files. Do not queue one of them and this file for the
+# same language and side at once: each child checkpoints the whole file, so
+# two of them on one cell overwrite each other's judgments.
 # ---------------------------------------------------------------------------
 #SBATCH --job-name=mw-conversation-judge
 #SBATCH --array=0-5
@@ -172,7 +179,7 @@ require_judge_vram
 echo
 
 # Preflight: nothing below spends GPU time until this passes.
-if ! test_log="$(python -m unittest tests/test_conversation_judge.py tests/test_instructed_judge.py tests/test_disclosure_control.py 2>&1)"; then
+if ! test_log="$(python -m unittest tests/test_conversation_judge.py tests/test_instructed_judge.py 2>&1)"; then
   printf '%s\n' "$test_log" >&2
   echo "The conversation judge tests failed; not starting the judge." >&2
   exit 4
@@ -181,7 +188,7 @@ fi
 for model in "${model_list[@]}"; do
   LAUNCH=()  # the plan is printed by the runner alone; it needs no step
   echo "== ${LANGUAGE} ${model}: $(mw_batch "$LANGUAGE" "$model" --dry-run | tail -n 1)"
-  # --gres on the srun step is load-bearing; see RunMWDisclosureControl.sh.
+  # --gres on the srun step is load-bearing; see slurm/run_judge_system_bylang_gptoss.sbatch.
   LAUNCH=(srun --gres=gpu:1)
   mw_batch "$LANGUAGE" "$model"
 done

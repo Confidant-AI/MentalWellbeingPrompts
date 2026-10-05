@@ -1866,6 +1866,7 @@ class LlamaCppTextGenerator:
         repeat_penalty: float = DEFAULT_REPEAT_PENALTY,
         top_p: float | None = None,
         min_p: float | None = None,
+        seed: int | None = None,
     ) -> None:
         try:
             from llama_cpp import Llama
@@ -1879,6 +1880,7 @@ class LlamaCppTextGenerator:
         self.repeat_penalty = repeat_penalty
         self.top_p = top_p
         self.min_p = min_p
+        self.seed = seed
         llama_kwargs: dict[str, Any] = {
             "n_ctx": n_ctx,
             "n_gpu_layers": n_gpu_layers,
@@ -1903,11 +1905,15 @@ class LlamaCppTextGenerator:
         max_output_tokens: int,
         reasoning_effort: str,
     ) -> dict[str, Any]:
-        sampling_kwargs: dict[str, float] = {}
+        sampling_kwargs: dict[str, float | int] = {}
         if self.top_p is not None:
             sampling_kwargs["top_p"] = self.top_p
         if self.min_p is not None:
             sampling_kwargs["min_p"] = self.min_p
+        # Passed on every call: llama-cpp-python reseeds from it per call, so
+        # a record's sample does not depend on the calls before it.
+        if self.seed is not None:
+            sampling_kwargs["seed"] = self.seed
         try:
             messages = build_local_chat_messages(
                 model=self.model_name,
@@ -2395,6 +2401,39 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--top-p",
+        type=float,
+        default=None,
+        help=(
+            "Nucleus sampling cutoff for GGUF llama.cpp generation. Defaults to "
+            "llama.cpp's own, or "
+            f"{GLM_REASONING_SAMPLING['top_p']} for GLM under an active "
+            "--reasoning-effort. Has no effect at temperature 0."
+        ),
+    )
+    parser.add_argument(
+        "--min-p",
+        type=float,
+        default=None,
+        help=(
+            "Minimum-probability cutoff for GGUF llama.cpp generation. Defaults "
+            "to llama.cpp's own, or "
+            f"{GLM_REASONING_SAMPLING['min_p']} for GLM under an active "
+            "--reasoning-effort. Has no effect at temperature 0."
+        ),
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help=(
+            "RNG seed for GGUF llama.cpp sampling, applied afresh to every "
+            "record, so a sampled record does not depend on the records "
+            "generated before it. Without one, llama-cpp-python derives each "
+            "call's seed from the previous call's. Has no effect at temperature 0."
+        ),
+    )
+    parser.add_argument(
         "--max-output-tokens",
         type=int,
         default=None,
@@ -2476,11 +2515,13 @@ def sampling_settings(
     reasoning_effort: str,
     temperature: float | None = None,
     repeat_penalty: float | None = None,
+    top_p: float | None = None,
+    min_p: float | None = None,
 ) -> dict[str, float | None]:
     """Resolve a run's sampling: explicit flags, then GLM's profile, then defaults.
 
-    top_p and min_p stay None outside GLM reasoning, so llama.cpp keeps its own
-    values for them.
+    top_p and min_p stay None outside GLM reasoning unless a flag sets them, so
+    llama.cpp keeps its own values for them.
     """
     reasoning_active = reasoning_is_active(reasoning_effort)
     settings: dict[str, float | None] = {
@@ -2499,6 +2540,10 @@ def sampling_settings(
         settings["temperature"] = temperature
     if repeat_penalty is not None:
         settings["repeat_penalty"] = repeat_penalty
+    if top_p is not None:
+        settings["top_p"] = top_p
+    if min_p is not None:
+        settings["min_p"] = min_p
     return settings
 
 
@@ -2514,7 +2559,8 @@ def main(argv: list[str] | None = None) -> None:
             else DEFAULT_MAX_OUTPUT_TOKENS
         )
     sampling = sampling_settings(
-        args.model, args.reasoning_effort, args.temperature, args.repeat_penalty
+        args.model, args.reasoning_effort, args.temperature, args.repeat_penalty,
+        args.top_p, args.min_p,
     )
     gguf_n_ctx = args.gguf_n_ctx
     if gguf_n_ctx is None:
@@ -2751,6 +2797,7 @@ def main(argv: list[str] | None = None) -> None:
             repeat_penalty=sampling["repeat_penalty"],
             top_p=sampling["top_p"],
             min_p=sampling["min_p"],
+            seed=args.seed,
         )
         if response_backend == LLAMACPP_BACKEND
         else None
@@ -2772,7 +2819,8 @@ def main(argv: list[str] | None = None) -> None:
             f"Using GGUF llama.cpp backend for model {response_model} "
             f"(temperature={sampling['temperature']}, "
             f"repeat_penalty={sampling['repeat_penalty']}, "
-            f"top_p={sampling['top_p']}, min_p={sampling['min_p']})",
+            f"top_p={sampling['top_p']}, min_p={sampling['min_p']}, "
+            f"seed={args.seed})",
             flush=True,
         )
     translation_cache = load_translation_cache(translations_path)
@@ -2903,6 +2951,7 @@ def main(argv: list[str] | None = None) -> None:
             ),
             "top_p": sampling["top_p"] if response_backend == LLAMACPP_BACKEND else None,
             "min_p": sampling["min_p"] if response_backend == LLAMACPP_BACKEND else None,
+            "seed": args.seed if response_backend == LLAMACPP_BACKEND else None,
             "model": response_model,
             "model_resolved": (
                 response_model_ref if response_model_ref != response_model else None
