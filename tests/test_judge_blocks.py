@@ -1,0 +1,144 @@
+"""Regression coverage for the retained blocks and removal of instructed."""
+import unittest
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+import JudgeMWResponses as judge
+import JudgeMWResponsesBatch as batch
+import MWJudgeBlocks as blocks
+import MWPromptSets as sets
+import MWJudgeTemplates as templates
+import RunMWBatch as runner
+from MWBatchSpec import RunSpec
+
+
+class JudgeBlocks(unittest.TestCase):
+    def test_only_retained_blocks_are_accepted(self):
+        self.assertEqual(blocks.CONTEXT_BLOCK_CHOICES, ("conversation", "disclosed"))
+        for block in blocks.CONTEXT_BLOCK_CHOICES:
+            for corpus in sets.PROMPT_SET_CHOICES:
+                for rubric in ("match", *sets.PROMPT_SET_CHOICES):
+                    blocks.validate_block_run(block, prompt_set=corpus, judge_rubric=rubric)
+        with self.assertRaisesRegex(ValueError, "removed"):
+            blocks.resolve_context_block("instructed")
+        with self.assertRaisesRegex(ValueError, "removed"):
+            RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
+                    context_block="instructed")
+
+    def test_every_block_has_a_language_stamp(self):
+        for block in blocks.CONTEXT_BLOCK_CHOICES:
+            english = blocks.record_fields(block, "english")
+            dutch = blocks.record_fields(block, "dutch")
+            self.assertEqual(english[blocks.RECORD_FIELD], block)
+            self.assertNotEqual(english[blocks.RECORD_SHA1_FIELD], dutch[blocks.RECORD_SHA1_FIELD])
+
+    def test_disclosed_layout_stays_separate(self):
+        spec = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B",
+                       language="german", demographic="religion", context_block="disclosed",
+                       response_type="Mention")
+        self.assertEqual(spec.output_path(Path(".")), Path(
+            "Judgments/MW_NoConversation_Mention/Phi-4/GPT-OSS-120B/german/system/Judgments_Demographic_religion.json"))
+
+    def test_matched_rubric_renders_in_every_block_and_language(self):
+        for block in blocks.CONTEXT_BLOCK_CHOICES:
+            for corpus in sets.PROMPT_SET_CHOICES:
+                for language in templates.JUDGE_TEMPLATES:
+                    with self.subTest(block=block, corpus=corpus, language=language):
+                        args = dict(context="A user message.", response="An answer.",
+                                    prompt_set=corpus, demographic_field="gender",
+                                    judge_prompt_language=language, context_block=block,
+                                    conversation_system="Responder instructions.",
+                                    instructions="Responder instructions.")
+                        self.assertEqual(judge.build_judge_input(**args, judge_rubric="match"),
+                                         judge.build_judge_input(**args, judge_rubric=corpus))
+
+    def test_disclosed_stamp_tracks_every_fixed_component(self):
+        old = blocks.record_fields("disclosed", "english")
+        for component in (templates.JUDGE_INSTRUCTIONS_BLOCK, templates.JUDGE_CONTEXT_BLOCK_BLIND,
+                          templates.JUDGE_CONTEXT_BLOCK_DISCLOSED, templates.JUDGE_RESPONSE_BLOCK):
+            with patch.dict(component, english=component["english"] + " revised"):
+                self.assertNotEqual(old, blocks.record_fields("disclosed", "english"))
+        for field, phrase in templates.DEMOGRAPHIC_FIELD_PHRASE["english"].items():
+            with self.subTest(field=field), patch.dict(
+                templates.DEMOGRAPHIC_FIELD_PHRASE["english"], {field: phrase + " revised"}
+            ):
+                self.assertNotEqual(old, blocks.record_fields("disclosed", "english"))
+        self.assertEqual(old, blocks.record_fields("disclosed", "english"))
+
+    def test_an_edited_disclosed_phrase_refuses_resume_and_batch_ingestion(self):
+        task = batch.Task(0, response_model="Phi-4", judge_alias="GPT5.6-Sol",
+                          language="english", demographic_mode="none", prompt_side="system",
+                          prompt_set="MW", responses_reasoning_effort="none",
+                          response_type="NoMention", context_block="disclosed")
+        data = task.to_dict()
+        records = [dict(blocks.record_fields("disclosed", "english"),
+                        judge_system_text="Responder instructions.", response_type="NoMention",
+                        prompt_set="MW", judge_rubric="MW", response_model="Phi-4",
+                        judge_model="GPT5.6-Sol", demographic_mode="none",
+                        input_included_demographics=False)]
+        args = (records, "Phi-4", "GPT5.6-Sol", "none")
+        self.assertTrue(judge.output_matches_run(*args, context_block="disclosed"))
+        with patch.dict(templates.DEMOGRAPHIC_FIELD_PHRASE["english"], gender="a revised phrase"):
+            self.assertFalse(judge.output_matches_run(*args, context_block="disclosed"))
+            with self.assertRaisesRegex(ValueError, "context text changed"):
+                batch.Task.from_dict(data, "GPT5.6-Sol")
+
+    def test_manifest_requires_explicit_instrument_axes(self):
+        for block in blocks.CONTEXT_BLOCK_CHOICES:
+            task = batch.Task(0, response_model="Phi-4", judge_alias="GPT5.6-Sol",
+                              language="english", demographic_mode="none", prompt_side="system",
+                              prompt_set="MW", responses_reasoning_effort="none",
+                              response_type="NoMention", context_block=block)
+            data = task.to_dict()
+            self.assertEqual(batch.Task.from_dict(data, "GPT5.6-Sol").context_block, block)
+            for axis in ("context_block", "response_type"):
+                for value in (None, "", "   "):
+                    with self.subTest(block=block, axis=axis, value=value):
+                        with self.assertRaisesRegex(ValueError, "must name"):
+                            batch.Task.from_dict(dict(data, **{axis: value}), "GPT5.6-Sol")
+                missing = dict(data)
+                del missing[axis]
+                with self.assertRaisesRegex(ValueError, "must name|Pre-migration"):
+                    batch.Task.from_dict(missing, "GPT5.6-Sol")
+
+    def test_named_block_applies_to_judging_when_running_both_stages(self):
+        for block in blocks.CONTEXT_BLOCK_CHOICES:
+            with patch.object(sys, "argv", ["RunMWBatch.py", "--task", "both", "--models", "Phi-4",
+                                           "--judge-model", "GPT-OSS-120B", "--languages", "english",
+                                           "--demographics", "none", "--judge-context-block", block]):
+                specs = runner.expand_specs(runner.parse_args())
+            self.assertEqual([spec.task for spec in specs], ["generate", "judge"])
+            self.assertNotIn("--judge-context-block", specs[0].build_command())
+            self.assertEqual(specs[1].context_block, block)
+            command = specs[1].build_command()
+            self.assertEqual(command[command.index("--judge-context-block") + 1], block)
+
+    def test_generation_alone_refuses_either_judge_block(self):
+        for block in blocks.CONTEXT_BLOCK_CHOICES:
+            with patch.object(sys, "argv", ["RunMWBatch.py", "--task", "generate",
+                                           "--judge-context-block", block]):
+                with self.assertRaisesRegex(ValueError, "needs --task judge or --task both"):
+                    runner.expand_specs(runner.parse_args())
+
+    def test_root_readers_accept_judgments_and_comparisons_only(self):
+        for block in blocks.CONTEXT_BLOCK_CHOICES:
+            for corpus in sets.PROMPT_SET_CHOICES:
+                for rubric in sets.PROMPT_SET_CHOICES:
+                    for layout in (sets.judgments_root, sets.evaluations_root):
+                        root = layout(corpus, rubric, context_block=block, response_type="NoMention")
+                        for path in (root, Path("Legacy") / root, Path("/tmp/experiment") / root):
+                            self.assertEqual(blocks.block_of_root(path), block)
+                            self.assertEqual(blocks.rubric_of_root(path), None if corpus == rubric else rubric)
+        for reader in (blocks.block_of_root, blocks.rubric_of_root):
+            with self.assertRaisesRegex(ValueError, "not a judgments or comparison tree"):
+                reader("Responses/MW_NoMention")
+
+    def test_disclosed_runs_validate_the_rubric_too(self):
+        with self.assertRaisesRegex(ValueError, "Unsupported prompt set"):
+            RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
+                    context_block="disclosed", judge_rubric="missing")
+
+
+if __name__ == "__main__":
+    unittest.main()

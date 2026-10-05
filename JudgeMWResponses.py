@@ -2146,6 +2146,9 @@ def main(argv: list[str] | None = None, *, gguf_judge_factory=None) -> None:
         for item in response_records
         if response_record_key(item) not in seen
     )
+    if total_new == 0:
+        print(f"Nothing to judge: {len(judgments)} records already cover this run -> {output_path}", flush=True)
+        return
     client = OpenAI() if os.environ.get("OPENAI_API_KEY") else None
     hf_judge = (
         HuggingFaceJudge(judge_model_ref, cache_dir=args.hf_cache_dir)

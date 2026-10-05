@@ -8,6 +8,12 @@ See the [experiment workflow](experiment_workflow_2026-10-05/WORKFLOW.md) and
 [flowchart](experiment_workflow_2026-10-05/workflow.svg) for current commands,
 file contracts and expected output counts.
 
+The [real-sample smoke test](smoke_test_2026-10-05/README.md) provides Slurm
+scripts for 100 sampled cells per model/condition, two local responders, all
+six languages and all eight MW/NonMW, system/user and thinking combinations.
+Generation is audited before either default judge starts. Its outputs are
+isolated in the smoke run folder.
+
 The shared integrity audit can read either corpus. These commands write reports
 only to the output directory supplied:
 

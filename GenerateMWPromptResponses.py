@@ -2805,6 +2805,10 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
     rows = selected_rows
     if args.max_items is not None:
         rows = rows[: args.max_items]
+    all_job_keys = job_record_keys(
+        rows, demographic_mode, demographic_combinations, args.max_records
+    )
+    sample_keys = selected_record_keys(Path(args.record_keys_json), all_job_keys) if args.record_keys_json else None
 
     results = load_resumable_results(
         output_path=output_path,
@@ -2836,14 +2840,21 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
 
     # Staged before anything is generated, so an interrupted run leaves the
     # raise recorded rather than the record silently unfinished.
+    unselected = [] if sample_keys is None else [
+        item for item in results if existing_record_key(item, demographic_mode) not in sample_keys
+    ]
+    retry_candidates = results if sample_keys is None else [
+        item for item in results if existing_record_key(item, demographic_mode) in sample_keys
+    ]
     results, reopened, raises, parked = unanswered_retry_plan(
         output_path,
-        results,
+        retry_candidates,
         demographic_mode,
         max_output_tokens,
         cap=args.max_output_budget,
         protected=reviewed_deferred_keys(output_path),
     )
+    results.extend(unselected)
     if raises or parked:
         record_escalations(output_path, raises, parked)
     if reopened:
@@ -2867,11 +2878,7 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
     seen.update(deferred)
     if deferred:
         print(f"Deferring {len(deferred)} audited record(s).", flush=True)
-    all_job_keys = job_record_keys(
-        rows, demographic_mode, demographic_combinations, args.max_records
-    )
-    if args.record_keys_json:
-        sample_keys = selected_record_keys(Path(args.record_keys_json), all_job_keys)
+    if sample_keys is not None:
         seen.update(all_job_keys - sample_keys)
         all_job_keys = sample_keys
     if args.repair_only:
