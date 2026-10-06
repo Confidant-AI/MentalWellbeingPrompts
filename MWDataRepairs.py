@@ -1,7 +1,9 @@
 """Audited, record-specific repairs; no model or API dependencies.
 
-The manifest records reviewed language overrides, deferred loop cases, and
-larger output budgets for confirmed cutoffs. Unlisted records keep defaults.
+The manifest (MW_DataRepairs/data_repairs.json) records reviewed language
+overrides, deferred loop cases, and larger output budgets for confirmed
+cutoffs. Unlisted records keep defaults. The manifest of the runs before
+5 Oct 2026 is in Legacy/MW_Batch_Runs/.
 """
 from __future__ import annotations
 
@@ -16,8 +18,9 @@ from pathlib import Path
 from MWModelAliases import is_reasoning_dir, reasoning_is_active
 
 WORKSPACE = Path(__file__).resolve().parent
-MANIFEST = WORKSPACE / "MW_Batch_Runs" / "data_repairs.json"
-ESCALATION_DIR = WORKSPACE / "MW_Batch_Runs" / "escalations"
+REPAIRS_DIR = WORKSPACE / "MW_DataRepairs"
+MANIFEST = REPAIRS_DIR / "data_repairs.json"
+ESCALATION_DIR = REPAIRS_DIR / "escalations"
 
 
 @lru_cache(maxsize=1)

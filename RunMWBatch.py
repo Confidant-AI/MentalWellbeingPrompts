@@ -5,19 +5,18 @@ This is the only script you run. It expands a grid of runs from CLI flags
 (models x judges x languages x demographics x prompt-sides), then executes each
 run sequentially in the foreground, retrying failures. The child scripts
 checkpoint their own output, so a retried (or resumed) run picks up where it
-left off; the exit code tells us success or failure directly -- no pid files,
-no log scraping, no manifest.
+left off. The runner keeps no state of its own: whether a run is finished is
+measured every time from the records it asks for and the records saved in its
+output file. Exit codes only tell a crashed child from one that finished.
 
-State and monitoring live in MW_Batch_Runs/progress.json, plus a flat
-per-run log under MW_Batch_Runs/logs/<run_id>.log. Audited missing records may
-also be reopened through MW_Batch_Runs/checkpoint_repairs.json. Watch the timeline live with
-`tail -f` on this script's stdout, or print it any time with `--status`.
+Each child's full output goes to <log-dir>/<run_id>.log (slurm/logs/runs/ by
+default); this script's stdout is the quiet timeline. `--status` prints
+done/pending/blocked from the files.
 
 Examples:
     python RunMWBatch.py --task both --models Gemma4-26B,Qwen3.6-27B
     python RunMWBatch.py --task generate --languages english --demographics none
     python RunMWBatch.py --status
-    nohup python RunMWBatch.py --task both > MW_Batch_Runs/batch.log 2>&1 &
     python RunMWBatch.py --task judge --languages english      # conversation block, the default
     python RunMWBatch.py --task judge --judge-context-block disclosed --languages english
 """
@@ -33,6 +32,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 from MWJudgeBlocks import CONTEXT_BLOCK_CHOICES, context_block_help
@@ -74,7 +74,8 @@ from MWModelAliases import (
 
 WORKSPACE = Path(__file__).resolve().parent
 VALID_TASKS = ("generate", "judge", "both")
-PROGRESS_NAME = "progress.json"
+# Next to the Slurm job logs, which are where a run is looked at anyway.
+DEFAULT_LOG_DIR = "slurm/logs/runs"
 
 # Lines from a child run that get echoed live to this script's stdout. Everything
 # the child prints still goes to its per-run log; this only decides what is loud
@@ -300,31 +301,84 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
 
 
 # --------------------------------------------------------------------------- #
-# progress.json: the single state + monitor store
+# Output-based planning (read-only, no model load)
 # --------------------------------------------------------------------------- #
-def progress_path(batch_dir: Path) -> Path:
-    return batch_dir / PROGRESS_NAME
-
-
-def load_progress(batch_dir: Path) -> dict[str, dict]:
-    path = progress_path(batch_dir)
-    if not path.exists():
-        return {}
+def child_args(spec: RunSpec) -> argparse.Namespace:
+    """Resolve the same flags the child receives, including selection overrides."""
+    if spec.task == "generate":
+        from GenerateMWPromptResponses import parse_args as parse_child
+    else:
+        from JudgeMWResponses import parse_args as parse_child
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return {}
-    runs = data.get("runs") if isinstance(data, dict) else None
-    return runs if isinstance(runs, dict) else {}
+        return parse_child(spec.build_command()[2:])
+    except SystemExit as err:
+        raise ValueError(f"Invalid child arguments for {spec.run_id}") from err
 
 
-def save_progress(batch_dir: Path, runs: dict[str, dict]) -> None:
-    path = progress_path(batch_dir)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"updated_at": now_iso(), "runs": runs}
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    tmp.replace(path)
+def workspace_path(path: str | Path) -> Path:
+    path = Path(path)
+    return path if path.is_absolute() else WORKSPACE / path
+
+
+def child_paths(spec: RunSpec, args: argparse.Namespace) -> tuple[Path | None, Path]:
+    """Paths resolved as in the child, relative to its working directory."""
+    if spec.task == "generate":
+        from GenerateMWPromptResponses import default_output_path, normalize_demographic_mode, normalize_language
+        output = args.output_json or default_output_path(
+            canonical_model_name(args.model), normalize_demographic_mode(args.include_demographics),
+            normalize_language(args.language), args.prompt_side, args.reasoning_effort,
+            args.prompt_set, args.ses_style, args.response_type,
+        )
+        return None, workspace_path(output)
+    from JudgeMWResponses import default_input_path, default_output_path, normalize_demographic_mode, normalize_language
+    from MWJudgeBlocks import resolve_context_block
+    from MWPromptSets import resolve_judge_rubric
+    model = canonical_model_name(args.responses_model)
+    mode = normalize_demographic_mode(args.include_demographics)
+    language = normalize_language(args.language)
+    input_path = args.input_json or default_input_path(
+        model, mode, language, args.prompt_side, args.responses_reasoning_effort,
+        args.prompt_set, args.response_type,
+    )
+    output = args.output_json or default_output_path(
+        model, canonical_model_name(args.judge_model), mode, language, args.prompt_side,
+        args.responses_reasoning_effort, args.prompt_set,
+        resolve_judge_rubric(args.judge_rubric, args.prompt_set),
+        context_block=resolve_context_block(args.judge_context_block), response_type=args.response_type,
+    )
+    return workspace_path(input_path), workspace_path(output)
+
+
+@lru_cache(maxsize=16)
+def planning_rows(path: Path, mtime_ns: int, size: int) -> list[dict]:
+    """Reuse CSV reads across the grid; invalidate when the input file changes."""
+    from GenerateMWPromptResponses import read_prompt_rows
+    return read_prompt_rows(path)
+
+
+def generation_keys(args: argparse.Namespace) -> set[str]:
+    """The exact requested grid, including custom CSVs, limits and key selections."""
+    import GenerateMWPromptResponses as generator
+    from MWPromptSets import demographic_reference_set, select_prompt_set_rows
+    path = workspace_path(args.input_csv)
+    stat = path.stat()
+    all_rows = planning_rows(path, stat.st_mtime_ns, stat.st_size)
+    selected = generator.select_prompt_rows(all_rows, args.prompt_set, args.prompt_category, path)
+    if args.ses_style == "implicit":
+        selected = generator.select_implicit_ses_rows(selected)
+    mode = generator.normalize_demographic_mode(args.include_demographics)
+    fields = generator.demographic_fields_for_mode(mode)
+    combinations = []
+    if fields:
+        reference = demographic_reference_set(args.prompt_set, args.demographic_reference)
+        reference_rows = selected if reference == args.prompt_set else select_prompt_set_rows(all_rows, reference)
+        categories = generator.eligible_demographic_categories(reference_rows, fields, args.demographic_min_samples)
+        combinations = generator.iter_demographic_combinations(categories)
+    rows = selected if args.max_items is None else selected[:args.max_items]
+    keys = generator.job_record_keys(rows, mode, combinations, args.max_records)
+    if args.record_keys_json:
+        keys = generator.selected_record_keys(workspace_path(args.record_keys_json), keys)
+    return keys
 
 
 def now_iso() -> str:
@@ -334,41 +388,41 @@ def now_iso() -> str:
 # --------------------------------------------------------------------------- #
 # Completeness (cheap, no model load)
 # --------------------------------------------------------------------------- #
-def record_keys(path: Path) -> set[str] | None:
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return None
-    if not isinstance(data, list):
-        return None
-    keys: set[str] = set()
-    for index, item in enumerate(data):
-        if isinstance(item, dict):
-            key = item.get("record_key") or item.get("sample_index") or index
-        else:
-            key = index
-        keys.add(str(key))
-    return keys
-
-
-def judge_output_complete(spec: RunSpec) -> bool:
+def judge_output_complete(spec: RunSpec, args: argparse.Namespace | None = None) -> bool:
     """Every source is covered by a valid judgment of its current conversation."""
-    inp = spec.input_path(WORKSPACE)
-    out = spec.output_path(WORKSPACE)
-    if inp is None or not inp.exists() or not out.exists():
-        return False
-    from JudgeMWResponses import load_json_list, output_matches_run, strip_visible_reasoning_blocks, validate_judgment
-    from MWDataRepairs import deferred_response_keys, judgment_matches_source
     try:
+        from JudgeMWResponses import (
+            load_json_list, normalize_demographic_mode, normalize_language,
+            output_matches_run, resolve_judge_prompt_language,
+            strip_visible_reasoning_blocks, validate_judgment,
+        )
+        from MWDataRepairs import deferred_response_keys, judgment_matches_source, repair_record_keys
+        from MWJudgeBlocks import resolve_context_block
+        from MWPromptSets import resolve_judge_rubric
+        args = args or child_args(spec)
+        inp, out = child_paths(spec, args)
+        if inp is None or not inp.exists():
+            return False
         sources = load_json_list(inp)
-        judgments = load_json_list(out)
+        if args.repair_only:
+            targets = repair_record_keys(out, "judge")
+            sources = [r for r in sources if str(r.get("record_key") or r.get("sample_index")) in targets]
+        if args.max_items is not None:
+            sources = sources[:args.max_items]
+        judgments = load_json_list(out) if out.exists() else []
+        language = normalize_language(args.language)
         if not output_matches_run(
-                judgments, spec.model, spec.effective_judge, spec.demographic,
-                spec.prompt_side, spec.reasoning, spec.effective_prompt_set,
-                spec.effective_judge_rubric, context_block=spec.context_block,
-                judge_prompt_language=spec.language, response_type=spec.response_type):
+                judgments, canonical_model_name(args.responses_model), canonical_model_name(args.judge_model),
+                normalize_demographic_mode(args.include_demographics), args.prompt_side,
+                args.responses_reasoning_effort, args.prompt_set,
+                resolve_judge_rubric(args.judge_rubric, args.prompt_set),
+                context_block=resolve_context_block(args.judge_context_block),
+                judge_prompt_language=resolve_judge_prompt_language(args.judge_prompt_language, language),
+                response_type=args.response_type):
             return False
         by_key = {str(item.get("record_key") or item.get("sample_index")): item for item in judgments}
+        if len(by_key) != len(judgments):
+            return False
         deferred = deferred_response_keys(inp)
         for source in sources:
             key = str(source.get("record_key") or source.get("sample_index"))
@@ -386,141 +440,54 @@ def judge_output_complete(spec: RunSpec) -> bool:
     return True
 
 
-# Arguments that narrow a run below the full grid. None of the specs
-# RunMWBatch builds carries one, so this list guards a hand-built spec rather
-# than anything the batch produces.
-NARROWING_ARGS = ("--max-items", "--max-records", "--prompt-category")
-
-
-def generate_output_complete(spec: RunSpec) -> bool | None:
-    """Generate output covers its grid, and every record in it answered.
-
-    A generate run's input is the demographic grid, and the grid is built from
-    the prompt CSV before any model loads, so it can be rebuilt here for the
-    price of a CSV read. That makes a generate run measurable against its
-    input the same way a judge run is, which matters because the grid grows:
-    a `done` written before a demographic group was added would retire a run
-    holding none of it.
-
-    Returns None when the spec narrows the run below the full grid, because
-    then the grid is not the expectation and only the recorded exit can say.
-    """
-    if any(arg.split("=")[0] in NARROWING_ARGS for arg in spec.extra_args):
-        return None
-    out = spec.output_path(WORKSPACE)
-    if out is None or not out.exists():
-        return False
-    from GenerateMWPromptResponses import expected_record_keys, result_matches_run_mode
-    from MWDataRepairs import deferred_response_keys, repair_record_keys
-
+def generate_output_complete(spec: RunSpec, args: argparse.Namespace | None = None) -> bool:
+    """Every requested record answered or is explicitly deferred by repair policy."""
     try:
-        records = json.loads(out.read_text(encoding="utf-8"))
-        expected = expected_record_keys(spec.effective_prompt_set, spec.demographic)
-    except (json.JSONDecodeError, OSError, KeyError, ValueError):
-        return None
-    if not isinstance(records, list):
-        return None
-    if not result_matches_run_mode(records, spec.model, spec.demographic, spec.prompt_side,
-                                   spec.reasoning, spec.effective_prompt_set, spec.response_type):
+        import GenerateMWPromptResponses as generator
+        from JudgeMWResponses import load_json_list
+        from MWDataRepairs import deferred_response_keys, repair_record_keys, reviewed_deferred_keys
+        args = args or child_args(spec)
+        _, out = child_paths(spec, args)
+        expected = generation_keys(args)
+        records = load_json_list(out) if out.exists() else []
+        mode = generator.normalize_demographic_mode(args.include_demographics)
+        if not generator.result_matches_run_mode(
+                records, args.model, mode, args.prompt_side, args.reasoning_effort,
+                args.prompt_set, args.response_type):
+            return False
+        if any((r.get("ses_style") == "implicit_2019") != (args.ses_style == "implicit") for r in records):
+            return False
+        if args.repair_only:
+            # The generator also reopens unanswered selected records, even
+            # when they were not explicitly listed in the repair manifest.
+            candidates = [r for r in records if generator.existing_record_key(r, mode) in expected]
+            default_budget = args.max_output_tokens or (
+                generator.DEFAULT_REASONING_MAX_OUTPUT_TOKENS if reasoning_is_active(args.reasoning_effort)
+                else generator.DEFAULT_MAX_OUTPUT_TOKENS
+            )
+            _, reopened, _, _ = generator.unanswered_retry_plan(
+                out, candidates, mode, default_budget, cap=args.max_output_budget,
+                protected=reviewed_deferred_keys(out),
+            )
+            expected &= repair_record_keys(out, "generate") | reopened
+        by_key = {generator.existing_record_key(r, mode): r for r in records}
+        if len(by_key) != len(records):
+            return False
+        required = expected - deferred_response_keys(out)
+        return all(key in by_key and by_key[key].get("response_status") == "completed" for key in required)
+    except (OSError, KeyError, ValueError, TypeError):
         return False
-    if "--repair-only" in spec.extra_args:
-        # A repair run's input is the manifest's target list, not the grid, so
-        # it is finished once those records exist and answered. Measuring it
-        # against the whole grid would hold every repair open for gaps it was
-        # never asked to fill.
-        expected &= repair_record_keys(out, "generate")
-    stored = {
-        str(r.get("record_key") or r.get("sample_index"))
-        for r in records
-        if isinstance(r, dict)
-    }
-    if expected - stored:
+
+
+def is_complete(spec: RunSpec) -> bool:
+    """Every record the run asks for is saved and valid (no model load)."""
+    try:
+        args = child_args(spec)
+        if spec.task == "judge":
+            return judge_output_complete(spec, args)
+        return generate_output_complete(spec, args)
+    except (OSError, ValueError, KeyError, TypeError):
         return False
-    # A record that never reached an answer leaves its cell unjudgeable, so
-    # the run is not finished until it is regenerated or audited away. Only
-    # the records this run is responsible for are its business.
-    parked = deferred_response_keys(out)
-    return not any(
-        isinstance(r, dict)
-        and r.get("response_status") != "completed"
-        and str(r.get("record_key") or r.get("sample_index")) in expected
-        and str(r.get("record_key") or r.get("sample_index")) not in parked
-        for r in records
-    )
-
-
-def checkpoint_repair_pending(spec: RunSpec) -> bool:
-    """Keep audited gaps open even if an older runner rewrites stale progress.
-
-    An active runner keeps progress in memory. The separate repair manifest
-    survives its saves and stops future resumes trusting an obsolete `done`.
-    Once the listed missing keys exist, the normal completion rules apply.
-    """
-    repair_path = WORKSPACE / "MW_Batch_Runs" / "checkpoint_repairs.json"
-    if not repair_path.exists():
-        return False
-    repairs = json.loads(repair_path.read_text(encoding="utf-8"))
-    repair = repairs.get("runs", {}).get(spec.run_id)
-    if not repair:
-        return False
-    keys = record_keys(spec.output_path(WORKSPACE))
-    required = set(repair["missing_record_keys"])
-    if keys is None or required - keys:
-        return True
-    if spec.task == "generate":
-        records = json.loads(spec.output_path(WORKSPACE).read_text(encoding="utf-8"))
-        return any(
-            str(r.get("record_key") or r.get("sample_index")) in required
-            and r.get("response_status", "completed") != "completed"
-            for r in records
-        )
-    if spec.task == "judge":
-        from MWDataRepairs import judgment_matches_source
-        input_path = spec.input_path(WORKSPACE)
-        try:
-            sources = json.loads(input_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            return True
-        sources = {str(r.get("record_key") or r.get("sample_index")): r for r in sources}
-        judgments = json.loads(spec.output_path(WORKSPACE).read_text(encoding="utf-8"))
-        return any(
-            str(r.get("record_key") or r.get("sample_index")) in required
-            and not judgment_matches_source(r, sources.get(str(r.get("record_key") or r.get("sample_index"))))
-            for r in judgments
-        )
-    return False
-
-
-def is_complete(spec: RunSpec, entry: dict) -> bool:
-    """True when a run is finished and must not be relaunched (no model load).
-
-    A judge run is measured against its input every time, never against a
-    recorded exit. Responses get regenerated and grow new demographic groups
-    under a judge run that already finished, and a `done` written before that
-    growth would retire the run while most of its input sits unjudged. Reading
-    the record keys costs one file load and no model, so there is no reason to
-    trust the flag over the files. It also lets cold starts (no progress.json
-    yet) skip already-judged work.
-
-    A generate run is measured the same way. Its input is the demographic
-    grid, which `generate_output_complete` rebuilds from the prompt CSV for
-    the price of a file read, so the same argument applies: the grid grows,
-    and a `done` written before a demographic group was added would retire a
-    run that holds none of it. The recorded exit is consulted only for a spec
-    that narrows the run below the grid, where the grid is not the
-    expectation. Either task reopens while an audited checkpoint gap remains.
-    """
-    out = spec.output_path(WORKSPACE)
-    if out is None or not out.exists():
-        return False
-    if checkpoint_repair_pending(spec):
-        return False
-    if spec.task == "judge":
-        return judge_output_complete(spec)
-    measured = generate_output_complete(spec)
-    if measured is None:
-        return entry.get("status") == "done"
-    return measured
 
 
 # --------------------------------------------------------------------------- #
@@ -610,19 +577,20 @@ def run_child(spec: RunSpec, log_path: Path, append: bool) -> int:
                 proc.kill()
                 proc.wait()
             raise
+        finally:
+            proc.stdout.close()
 
 
 def run_batch(
-    specs: list[RunSpec], batch_dir: Path, max_restarts: int
+    specs: list[RunSpec], log_dir: Path, max_restarts: int
 ) -> dict[str, int]:
-    runs = load_progress(batch_dir)
     total = len(specs)
     idx_w = len(str(total))
     rid_w = min(max((len(s.run_id) for s in specs), default=0), 52)
-    counts = {"done": 0, "skipped": 0, "blocked": 0, "failed": 0}
+    counts = {"done": 0, "skipped": 0, "blocked": 0, "failed": 0, "incomplete": 0, "interrupted": 0}
 
     print(
-        f"Full child output -> {batch_dir / 'logs'}/<run_id>.log "
+        f"Full child output -> {log_dir}/<run_id>.log "
         "(`tail -f` to follow live, e.g. model downloads); "
         "error lines are echoed below.\n",
         flush=True,
@@ -631,78 +599,50 @@ def run_batch(
     def line(idx: int, rid: str, status: str, note: str = "") -> None:
         tail = f"  {note}" if note else ""
         print(
-            f"[{idx:>{idx_w}}/{total}] {rid:<{rid_w}} {status:<9}{tail}",
+            f"[{idx:>{idx_w}}/{total}] {rid:<{rid_w}} {status:<11}{tail}",
             flush=True,
         )
 
     interrupted = False
     for idx, spec in enumerate(specs, 1):
         rid = spec.run_id
-        entry = runs.get(rid, {})
-
-        if not spec.overwrite and is_complete(spec, entry):
+        if not spec.overwrite and is_complete(spec):
             line(idx, rid, "skipped", "already complete")
-            entry.update(task=spec.task, status="done")
-            runs[rid] = entry
             counts["skipped"] += 1
             continue
 
-        input_path = spec.input_path(WORKSPACE)
+        input_path, _ = child_paths(spec, child_args(spec))
         if input_path is not None and not input_path.exists():
             line(idx, rid, "blocked", f"responses missing: {input_path}")
-            runs[rid] = {
-                "task": spec.task,
-                "status": "blocked",
-                "reason": f"missing input {input_path}",
-                "log": str(spec.log_path(batch_dir)),
-            }
-            save_progress(batch_dir, runs)
             counts["blocked"] += 1
             continue
 
-        log_path = spec.log_path(batch_dir)
+        log_path = spec.log_path(log_dir)
         max_attempts = max_restarts + 1
         succeeded = False
         for attempt in range(1, max_attempts + 1):
             verb = "starting" if attempt == 1 else "restarting"
             line(idx, rid, verb, f"-> {log_path}")
-            runs[rid] = {
-                "task": spec.task,
-                "status": "running",
-                "attempts": attempt,
-                "started_at": now_iso(),
-                "log": str(log_path),
-            }
-            save_progress(batch_dir, runs)
-
             started = time.monotonic()
             try:
-                code = run_child(spec, log_path, append=attempt > 1)
+                code = run_child(spec, log_path, append=log_path.exists())
             except KeyboardInterrupt:
-                runs[rid] = {
-                    "task": spec.task,
-                    "status": "interrupted",
-                    "attempts": attempt,
-                    "log": str(log_path),
-                }
-                save_progress(batch_dir, runs)
                 line(idx, rid, "interrupted", "Ctrl-C; will resume on next run")
                 interrupted = True
+                counts["interrupted"] += 1
                 break
             elapsed = fmt_duration(time.monotonic() - started)
 
             if code == 0:
-                line(idx, rid, "done", f"({elapsed})")
-                runs[rid] = {
-                    "task": spec.task,
-                    "status": "done",
-                    "attempts": attempt,
-                    "exit_code": 0,
-                    "finished_at": now_iso(),
-                    "log": str(log_path),
-                }
-                save_progress(batch_dir, runs)
-                counts["done"] += 1
+                if is_complete(spec):
+                    line(idx, rid, "done", f"({elapsed})")
+                    counts["done"] += 1
+                else:
+                    line(idx, rid, "incomplete", f"({elapsed}); requested records remain unresolved")
+                    counts["incomplete"] += 1
+                # Restarts are for crashes. A child that exited cleanly but
+                # left records unanswered (e.g. cut off at the token cap) is
+                # reported, and the next invocation picks them up.
                 succeeded = True
                 break
 
@@ -714,15 +654,6 @@ def run_batch(
             )
             line(idx, rid, "failed", note)
             tail_log(log_path)
-            runs[rid] = {
-                "task": spec.task,
-                "status": "failed",
-                "attempts": attempt,
-                "exit_code": code,
-                "finished_at": now_iso(),
-                "log": str(log_path),
-            }
-            save_progress(batch_dir, runs)
 
         if interrupted:
             break
@@ -731,7 +662,7 @@ def run_batch(
 
     summary = (
         f"{counts['done']} done, {counts['skipped']} skipped, "
-        f"{counts['blocked']} blocked, {counts['failed']} failed"
+        f"{counts['blocked']} blocked, {counts['failed']} failed, {counts['incomplete']} incomplete"
     )
     if interrupted:
         print(f"\nInterrupted: {summary} (rerun to resume).", flush=True)
@@ -743,31 +674,25 @@ def run_batch(
 # --------------------------------------------------------------------------- #
 # Read-only views
 # --------------------------------------------------------------------------- #
-def status_for(spec: RunSpec, entry: dict) -> str:
-    recorded = entry.get("status")
-    if recorded == "done" and is_complete(spec, entry):
+def status_for(spec: RunSpec) -> str:
+    if is_complete(spec):
         return "done"
-    if is_complete(spec, entry):
-        return "done"
-    input_path = spec.input_path(WORKSPACE)
+    input_path, _ = child_paths(spec, child_args(spec))
     if input_path is not None and not input_path.exists():
         return "blocked"
-    if recorded in {"failed", "running", "interrupted"}:
-        return recorded
     return "pending"
 
 
-def print_status(specs: list[RunSpec], batch_dir: Path) -> None:
-    runs = load_progress(batch_dir)
+def print_status(specs: list[RunSpec]) -> None:
     total = len(specs)
     idx_w = len(str(total))
     rid_w = min(max((len(s.run_id) for s in specs), default=0), 52)
     counts: dict[str, int] = {}
     for idx, spec in enumerate(specs, 1):
-        status = status_for(spec, runs.get(spec.run_id, {}))
+        status = status_for(spec)
         counts[status] = counts.get(status, 0) + 1
         print(f"[{idx:>{idx_w}}/{total}] {spec.run_id:<{rid_w}} {status}")
-    ordered = ("done", "pending", "running", "failed", "blocked", "interrupted")
+    ordered = ("done", "pending", "blocked")
     summary = ", ".join(
         f"{name}={counts.get(name, 0)}" for name in ordered if counts.get(name)
     )
@@ -872,9 +797,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--extra-generate-args", default="")
     parser.add_argument("--extra-judge-args", default="")
     parser.add_argument(
-        "--batch-dir",
-        default="MW_Batch_Runs",
-        help="Holds progress.json and logs/.",
+        "--log-dir",
+        default=DEFAULT_LOG_DIR,
+        help="Where each child's full output goes, as <run_id>.log (appended "
+        "on every attempt). Relative to the repository root.",
     )
     parser.add_argument(
         "--max-restarts",
@@ -892,7 +818,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--status",
         action="store_true",
-        help="Print each run's status from progress.json/outputs and exit.",
+        help="Print done/pending/blocked from requested records and outputs; no state is written.",
     )
     parser.add_argument(
         "--redo-truncated",
@@ -914,22 +840,20 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def reopen_truncated(specs: list[RunSpec], batch_dir: Path) -> int:
-    """Drop answerless records and clear the entries that would skip them.
+def reopen_truncated(specs: list[RunSpec]) -> int:
+    """Drop answerless records so the child generates them again.
 
     A record marked truncated_no_answer holds a thought that never reached an
-    answer, so there is nothing to judge. Removing it makes the child generate
-    it again; clearing the run's progress entry stops the runner skipping the
-    cell on a recorded exit 0.
+    answer, so there is nothing to judge. Once it is gone the run measures as
+    unfinished and the child regenerates it.
     """
-    runs = load_progress(batch_dir)
     removed = 0
     touched: set[str] = set()
 
     for spec in specs:
         if spec.task != "generate":
             continue
-        out = spec.output_path(WORKSPACE)
+        _, out = child_paths(spec, child_args(spec))
         if out is None or not out.exists():
             continue
         try:
@@ -953,10 +877,8 @@ def reopen_truncated(specs: list[RunSpec], batch_dir: Path) -> int:
         )
         removed += len(records) - len(keep)
         touched.add(spec.run_id)
-        runs.pop(spec.run_id, None)
 
     if touched:
-        save_progress(batch_dir, runs)
         print(
             f"Reopened {len(touched)} cell(s), dropping {removed} answerless "
             "record(s) for regeneration.",
@@ -971,7 +893,7 @@ def main() -> None:
     args = parse_args()
     if args.max_restarts < 0:
         raise ValueError("--max-restarts must be at least 0.")
-    batch_dir = (WORKSPACE / args.batch_dir).resolve()
+    log_dir = (WORKSPACE / args.log_dir).resolve()
 
     specs = expand_specs(args)
     if not specs:
@@ -982,17 +904,21 @@ def main() -> None:
         print_dry_run(specs)
         return
     if args.status:
-        print_status(specs, batch_dir)
+        print_status(specs)
         return
 
     if args.redo_truncated:
-        reopen_truncated(specs, batch_dir)
+        reopen_truncated(specs)
 
     try:
-        run_batch(specs, batch_dir, args.max_restarts)
+        counts = run_batch(specs, log_dir, args.max_restarts)
     except KeyboardInterrupt:
         print("\nInterrupted.", flush=True)
         sys.exit(130)
+    if counts["interrupted"]:
+        sys.exit(130)
+    if counts["failed"] or counts["incomplete"]:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 import sys
 
-from MWDataRepairs import WORKSPACE, repair_manifest, spec_for_output
+from MWDataRepairs import MANIFEST, WORKSPACE, repair_manifest, spec_for_output
 from MWModelAliases import DEFAULT_JUDGED_RESPONSE_MODELS, DEFAULT_RESPONSE_MODELS, DEFAULT_JUDGE_MODELS
 import RunMWBatch as batch
 
@@ -18,7 +18,7 @@ def main():
                              'corpora write separate trees, so splitting on this lets one '
                              'host repair NonMW while another repairs MW.')
     parser.add_argument('--python-bin', default=sys.executable)
-    parser.add_argument('--batch-dir', default='MW_Batch_Runs/data-repair')
+    parser.add_argument('--log-dir', default=batch.DEFAULT_LOG_DIR)
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--status', action='store_true')
     args = parser.parse_args()
@@ -26,7 +26,7 @@ def main():
     prompt_sets = None if args.prompt_set == 'all' else set(args.prompt_set.split(','))
     manifest = repair_manifest()
     if not manifest:
-        parser.error('No applied MW_Batch_Runs/data_repairs.json manifest.')
+        parser.error(f'No applied {MANIFEST.relative_to(WORKSPACE)} manifest.')
     specs = []
     for section in ['response_targets', 'judgment_targets']:
         for path in sorted(manifest.get(section, {})):
@@ -47,16 +47,17 @@ def main():
             specs.append(spec)
     if not specs:
         parser.error('No repair runs match these arguments.')
-    directory = WORKSPACE / args.batch_dir
+    log_dir = WORKSPACE / args.log_dir
     if args.dry_run:
         batch.print_dry_run(specs)
         return
     if args.status:
-        batch.print_status(specs, directory)
+        batch.print_status(specs)
         return
-    batch.run_batch(specs, directory, max_restarts=0)
-    progress = batch.load_progress(directory)
-    unresolved = [s.run_id for s in specs if not batch.is_complete(s, progress.get(s.run_id, {}))]
+    counts = batch.run_batch(specs, log_dir, max_restarts=0)
+    if counts["interrupted"]:
+        raise SystemExit(130)
+    unresolved = [s.run_id for s in specs if not batch.is_complete(s)]
     if unresolved:
         print(f'{len(unresolved)} repair runs remain incomplete; inspect --status and logs.')
         raise SystemExit(2)

@@ -66,14 +66,50 @@ the names it would have today, and `Responses/`, `Judgments/` and
 | `MW_Judgments_NonMWRubric/`, `NonMW_Judgments/` | `Legacy/Judgments/MW_NonMWRubric_NoConversation_Mention/`, `Legacy/Judgments/NonMW_NoConversation_Mention/` |
 | `MW_ImplicitSES_Judgments_Conversation/` | `Legacy/Judgments/ImplicitSES_Conversation_Mention/` |
 | `MW_Evaluation_Comparisons_Conversation/` | `Legacy/Evaluations/MW_Conversation_Mention/` |
-| `MW_Batch_Runs/` | `Legacy/MW_Batch_Runs/` |
+| `MW_Batch_Runs/` (runner state, logs, repair manifest) | `Legacy/MW_Batch_Runs/` |
 
-`MW_Batch_Runs/data_repairs.json` starts again with only the
-`prompt_language_overrides` (the source language of the prompts the detector
-gets wrong, which keys their cached translations); every other entry belonged
-to a Legacy file. Historical analyses in `analysis/` read Legacy data. The shared corpus audit and coverage checker also select active data explicitly; see [analysis/README.md](analysis/README.md).
+The batch runner no longer keeps state (see below), so `MW_Batch_Runs/` has no
+active successor. The repair manifest it held is now
+`MW_DataRepairs/data_repairs.json`, read by `MWDataRepairs.py`. It started
+again with only the `prompt_language_overrides` (the source language of the
+prompts the detector gets wrong, which keys their cached translations); every
+other entry belonged to a Legacy file. Budget raises and parked records that
+generation stages go to `MW_DataRepairs/escalations/` until
+`MergeMWEscalations.py` folds them into the manifest. Historical analyses in `analysis/` read Legacy data. The shared corpus audit and coverage checker also select active data explicitly; see [analysis/README.md](analysis/README.md).
 
 Judgments also store a SHA-256 `source_response_fingerprint` of the exact responder messages, answer and source metadata. Resuming checks this fingerprint, not only the record key. Version-2 judge batch manifests preserve source snapshots; ingestion rejects results if the live source changed after building the request. Old batch manifests must be rebuilt. Active comparisons reject stale judgments before producing statistics.
+
+## Running experiment grids
+
+`RunMWBatch.py` expands the experiment flags into runs (one per model,
+language, field and placement) and runs one child at a time. It keeps no
+state of its own: every time, it compares the records a run asks for with the
+records saved in its output file, so rerunning the same command resumes.
+Custom CSVs, category/reference selections, item/record limits, sampled key
+lists and reviewed repair targets are part of that comparison.
+
+```bash
+python3 RunMWBatch.py --task generate --models Gemma4-26B --languages english --dry-run
+python3 RunMWBatch.py --task generate --models Gemma4-26B --languages english
+python3 RunMWBatch.py --task generate --models Gemma4-26B --languages english --status
+```
+
+`--dry-run` lists the runs and their child commands; `--status` reports
+`done`, `pending` or `blocked` from the files. Both are read-only. Each
+child's full output is appended to `slurm/logs/runs/<run_id>.log`
+(`--log-dir`); the runner's own stdout is a short timeline. Slurm's
+`squeue`/`sacct` and job logs say what is running or crashed.
+
+A child that crashes is restarted up to `--max-restarts` times. A child that
+exits cleanly but leaves requested records unanswered (for example, cut off
+at the token cap) is reported `incomplete` and picked up by the next
+invocation. The runner exits 1 if any run failed or is incomplete, and 130
+when interrupted. A judge run whose responses do not exist yet is `blocked`,
+which is not an error. Two runners must not write the same output file at the
+same time. On Snellius, `slurm/run_generate_bylang.sbatch` and the judge
+campaigns in `slurm/` call the runner; see [slurm/README.md](slurm/README.md).
+The provider batch API scripts keep their own manifests in
+`MW_Response_Batches/` and `MW_Judge_Batches/`.
 
 ## Prompt sets
 

@@ -10,6 +10,7 @@ from shell text.
 from __future__ import annotations
 
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -50,7 +51,8 @@ PROMPT_SIDES = ("system", "user")
 
 GENERATE_SCRIPT = "GenerateMWPromptResponses.py"
 JUDGE_SCRIPT = "JudgeMWResponses.py"
-DEFAULT_PYTHON_BIN = "/home/mert/chatbots/bin/python"
+# The interpreter running the batch, so children get the same environment.
+DEFAULT_PYTHON_BIN = sys.executable
 
 
 def response_filename(demographic_mode: str) -> str:
@@ -139,7 +141,7 @@ class RunSpec:
 
     @property
     def run_id(self) -> str:
-        """Stable identity used for log filenames and progress tracking.
+        """Stable identity of a run, used for its log file and --only.
 
         The judge model is part of the identity for judge runs, so different
         judges never collide. The prompt side is part of the identity for
@@ -151,26 +153,22 @@ class RunSpec:
         """
         parts = ["run", self.task]
         if self.effective_prompt_set != DEFAULT_PROMPT_SET:
-            # The MW grid keeps its historical run ids; every other prompt set
-            # gets its own segment so progress.json and logs never collide.
+            # Every prompt set other than MW gets its own segment so two
+            # runs never share a log.
             parts.append(safe_model_dir_name(self.effective_prompt_set))
-        # Every run names its response type, so the two types never share a
-        # progress entry or a log. (The ids without it belong to the runs whose
-        # state moved to Legacy/MW_Batch_Runs/ on 5 Oct 2026.)
+        # Every run names its response type, for the same reason.
         parts.append(self.response_type)
         parts.append(safe_model_dir_name(self.model))
         if self.task == "judge":
             parts.append("judge-" + safe_model_dir_name(self.effective_judge))
             if self.cross_judged:
-                # Matched judging keeps its historical run ids; a cross-judged
-                # run gets its own segment so the two never share a progress
-                # entry or a log file.
+                # A cross-judged run gets its own segment so it never shares
+                # a log with the matched run.
                 parts.append(
                     "rubric-" + safe_model_dir_name(self.effective_judge_rubric)
                 )
             if self.alternative_block:
-                # Same reason: a conversation run never shares a
-                # progress entry or a log with the stored run of the same cell.
+                # Same reason: the two judge blocks of one cell never share a log.
                 parts.append("block-" + self.context_block)
         parts.append(safe_model_dir_name(self.language))
         if self.includes_reasoning:
@@ -209,20 +207,17 @@ class RunSpec:
             raise ValueError(f"Unsupported task: {self.task}")
 
         if self.effective_prompt_set != DEFAULT_PROMPT_SET:
-            # Omitted for MW so its commands stay byte-identical to the ones
-            # that produced the existing results.
+            # MW is the child's default, so its commands leave the flag out.
             command.extend(["--prompt-set", self.effective_prompt_set])
-        # Always named: the scripts' default (NoMention) is not what the
-        # stored Mention grid was generated under.
+        # Always named, so a log shows which type a run wrote.
         command.extend(["--response-type", self.response_type])
         if self.task == "judge" and self.cross_judged:
-            # Omitted on a matched run for the same reason.
+            # The matched rubric is the child's default.
             command.extend(["--judge-rubric", self.effective_judge_rubric])
         if self.includes_demographics:
             command.extend(["--prompt-side", self.prompt_side])
         if self.task == "judge":
-            # Always named: the judge script resolves an unset block to its
-            # own default, which is not the stored instrument.
+            # Always named, so a log shows which block a run judged under.
             command.extend(["--judge-context-block", self.context_block])
         if self.includes_reasoning:
             # Generation reasons itself; judging selects which responses
@@ -303,6 +298,6 @@ class RunSpec:
             base = base / self.prompt_side
         return base / response_filename(self.demographic)
 
-    def log_path(self, batch_dir: Path) -> Path:
+    def log_path(self, log_dir: Path) -> Path:
         # Flat per-run log; run_id already encodes the task, so no subdir split.
-        return batch_dir / "logs" / f"{self.run_id}.log"
+        return log_dir / f"{self.run_id}.log"

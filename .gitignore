@@ -220,15 +220,12 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-# MW batch runner state and logs (machine-local runtime artifacts; regenerated)
-MW_Batch_Runs/progress.json
-MW_Batch_Runs/logs/
-MW_Batch_Runs/batch.log
+# The old batch runner's state and logs (archived; the runner keeps no state now)
 Legacy/MW_Batch_Runs/progress.json
 Legacy/MW_Batch_Runs/logs/
 Legacy/MW_Batch_Runs/batch.log
 
-# SLURM job output; regenerated.
+# SLURM job output and RunMWBatch's per-run logs (slurm/logs/runs/); regenerated.
 slurm/logs/
 
 # API judge batch working files. The request shards are large (a full-grid
