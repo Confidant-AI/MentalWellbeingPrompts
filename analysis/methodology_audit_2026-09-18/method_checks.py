@@ -149,9 +149,9 @@ dump("method_summary.json", {
     "mixed_config_files":len(mixed),
     "incomplete_files_passing_sample_only_check":sum(r['sample_only_check_passes'] and not r['full_grid_complete'] for r in coverage),
     "statuses":{str(k):v for k,v in statuses.items()},
-    "contradictions_by_field":{f:len(MC.contradicted_samples(f)) for f in cats},
-    "contradictions_tier_a_prompts":len(MC.contradicted_samples(tiers=['A'])),
-    "contradictions_all_prompts":len(MC.contradicted_samples()),
+    "contradictions_by_field":{f:len(MC.contradicted_samples(f, prompt_set="MW")) for f in cats},
+    "contradictions_tier_a_prompts":len(MC.contradicted_samples(tiers=['A'], prompt_set="MW")),
+    "contradictions_all_prompts":len(MC.contradicted_samples(prompt_set="MW")),
     "categories":cats,
 })
 dump("mixed_config_files.json",mixed)

@@ -128,7 +128,7 @@ def excluded_samples(field, mode):
     """Prompts whose own text rules out one of `field`'s injected categories."""
     if mode == 'keep':
         return frozenset()
-    return mwc.contradicted_samples(field)
+    return mwc.contradicted_samples(field, prompt_set='MW')
 
 
 class Grid:

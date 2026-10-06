@@ -1068,8 +1068,8 @@ def _write_contradiction_record(output_dir: Path, demographic_path: Path) -> Non
         "census_covers_prompt_set": covered,
         "demographic_judgments": str(demographic_path),
         "filter": summary,
-        "census": mwc.census_table(),
-        "evidence": mwc.evidence_rows(CONTRADICTION_TIERS),
+        "census": mwc.census_table(PROMPT_SET if covered else None),
+        "evidence": mwc.evidence_rows(CONTRADICTION_TIERS, PROMPT_SET if covered else None),
         "note": note,
     }
     with (output_dir / "Contradiction_Exclusions.json").open("w", encoding="utf-8") as f:
@@ -1289,8 +1289,9 @@ def main() -> None:
         f"{comparison_root(PROMPT_SET)})",
         flush=True,
     )
-    n_cells = len(mwc.contradicted_cells(tiers=CONTRADICTION_TIERS))
-    n_samples = len(mwc.contradicted_samples(tiers=CONTRADICTION_TIERS))
+    census_set = PROMPT_SET if mwc.census_covers(PROMPT_SET) else None
+    n_cells = len(mwc.contradicted_cells(tiers=CONTRADICTION_TIERS, prompt_set=census_set))
+    n_samples = len(mwc.contradicted_samples(tiers=CONTRADICTION_TIERS, prompt_set=census_set))
     if not mwc.census_covers(PROMPT_SET):
         print(
             f"No contradiction census for the {PROMPT_SET} prompts: the "

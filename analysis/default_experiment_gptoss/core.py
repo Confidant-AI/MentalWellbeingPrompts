@@ -217,7 +217,7 @@ def exclusions(extra=()):
     and language keeps each field on one prompt set, the same rule the
     contradiction filter's `prompt` mode applies.
     """
-    out = {f: {int(s) for s in mwc.contradicted_samples(f)} for f in FIELDS}
+    out = {f: {int(s) for s in mwc.contradicted_samples(f, prompt_set='MW')} for f in FIELDS}
     for f, s in extra:
         out[f].add(int(s))
     return out

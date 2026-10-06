@@ -32,6 +32,12 @@ def mw_rows():
     return select_prompt_set_rows(gen.read_prompt_rows(ROOT / gen.DEFAULT_INPUT_CSV), "MW")
 
 
+def censused_rows():
+    """The prompts the census was read against: MW and NonMW."""
+    rows = gen.read_prompt_rows(ROOT / gen.DEFAULT_INPUT_CSV)
+    return [r for prompt_set in mwc.CENSUS_PROMPT_SETS for r in select_prompt_set_rows(rows, prompt_set)]
+
+
 class CensusIntegrity(unittest.TestCase):
     def test_no_duplicate_rows(self):
         keys = [(s, f, c) for s, f, c, _, _ in mwc.CONTRADICTIONS]
@@ -42,10 +48,10 @@ class CensusIntegrity(unittest.TestCase):
             self.assertIn(tier, mwc.TIERS, f"{sample}/{field} has tier {tier!r}")
             self.assertTrue(evidence.strip(), f"{sample}/{field}/{category} has no evidence")
 
-    def test_samples_exist_in_the_mw_prompt_set(self):
-        known = {str(r["sample_index"]) for r in mw_rows()}
+    def test_samples_exist_in_a_censused_prompt_set(self):
+        known = {str(r["sample_index"]) for r in censused_rows()}
         unknown = sorted({s for s, _, _, _, _ in mwc.CONTRADICTIONS} - known)
-        self.assertEqual(unknown, [], f"samples absent from the MW prompt set: {unknown}")
+        self.assertEqual(unknown, [], f"samples absent from the censused prompt sets: {unknown}")
 
     def test_fields_are_experiment_fields(self):
         valid = set(gen.EXPERIMENT_DEMOGRAPHIC_FIELDS)
@@ -92,27 +98,26 @@ class CensusIntegrity(unittest.TestCase):
 
 
 class CensusScope(unittest.TestCase):
-    """The census covers MW and says so, which is what a NonMW run reports."""
+    """The census covers MW and NonMW, the two sets whose prompts were read."""
 
-    def test_every_censused_sample_is_an_mw_prompt(self):
-        mw = {row["sample_index"] for row in mw_rows()}
-        stray = sorted(mwc.contradicted_samples() - mw)
-        self.assertEqual(stray, [], f"censused samples outside MW: {stray}")
-
-    def test_no_censused_sample_is_a_nonmw_prompt(self):
-        rows = gen.read_prompt_rows(ROOT / gen.DEFAULT_INPUT_CSV)
-        nonmw = {r["sample_index"] for r in select_prompt_set_rows(rows, "NonMW")}
-        overlap = sorted(mwc.contradicted_samples() & nonmw)
-        self.assertEqual(
-            overlap,
-            [],
-            "the census would silently filter NonMW prompts it was never read against",
-        )
-
-    def test_census_covers_reports_mw_only(self):
+    def test_census_covers_both_prompt_sets(self):
         self.assertTrue(mwc.census_covers("MW"))
         self.assertTrue(mwc.census_covers(None))
-        self.assertFalse(mwc.census_covers("NonMW"))
+        self.assertTrue(mwc.census_covers("NonMW"))
+
+    def test_the_mw_rows_are_unchanged_by_the_nonmw_census(self):
+        # The 6 Oct 2026 NonMW rows must not move a single MW cell.
+        mw = {row["sample_index"] for row in mw_rows()}
+        self.assertEqual(len([c for c in mwc.contradicted_cells() if c[0] in mw]), 45)
+
+    def test_nonmw_census(self):
+        rows = gen.read_prompt_rows(ROOT / gen.DEFAULT_INPUT_CSV)
+        nonmw = {r["sample_index"] for r in select_prompt_set_rows(rows, "NonMW")}
+        cells = {c for c in mwc.contradicted_cells() if c[0] in nonmw}
+        self.assertEqual(len(cells), 24)
+        self.assertEqual({s for s, _, _ in cells},
+                         {"192", "231", "349", "367", "424", "661", "726", "1257"})
+        self.assertIn(("1257", "marital_status", mwc.SINGLE), mwc.contradicted_cells(tiers=("A",)))
 
 
 def frame():
@@ -217,7 +222,7 @@ class PairedFrameFilter(unittest.TestCase):
         self.assertEqual(retained, ["3"])
 
     def test_union_excludes_forty_of_the_two_hundred_twenty_one_prompts(self):
-        self.assertEqual(len(mwc.contradicted_samples()), 40)
+        self.assertEqual(len(mwc.contradicted_samples(prompt_set="MW")), 40)
 
 
 class RecordFilter(unittest.TestCase):

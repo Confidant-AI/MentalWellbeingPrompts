@@ -172,14 +172,18 @@ def make_views(plan, worker, rows, caches):
     return views
 
 
-def prepare(run, count=100, seed=20261005, models=DEFAULT_MODELS):
+THINKING_EFFORTS = {"both": ("none", "high"), "off": ("none",)}
+
+
+def prepare(run, count=100, seed=20261005, models=DEFAULT_MODELS, thinking="both"):
     run = Path(run).resolve()
     if len(models) != 2 or len(set(models)) != 2 or any(model not in MODEL_ALIASES or not model_can_reason(model) for model in models):
         raise ValueError("Choose two distinct local aliases that support reasoning.")
     if G.parse_args([]).response_type != NO_MENTION or J.parse_args([]).response_type != NO_MENTION or B.resolve_context_block(None) != "conversation":
         raise ValueError("Production defaults no longer select NoMention/conversation.")
     csv_path = ROOT / G.DEFAULT_INPUT_CSV
-    identity = dict(version=1, count=count, seed=seed, models=list(models),
+    efforts = THINKING_EFFORTS[thinking]
+    identity = dict(version=1, count=count, seed=seed, models=list(models), efforts=list(efforts),
                     source_csv_sha256=hashlib.sha256(csv_path.read_bytes()).hexdigest(),
                     pipeline_sha256=pipeline_digest())
     path = run / "manifest.json"
@@ -194,7 +198,7 @@ def prepare(run, count=100, seed=20261005, models=DEFAULT_MODELS):
     rows = {row["sample_index"]: row for row in all_rows}
     cells = sample_cells(all_rows, count, seed)
     workers = []
-    for prompt_set, side, effort in itertools.product(("MW", "NonMW"), ("system", "user"), ("none", "high")):
+    for prompt_set, side, effort in itertools.product(("MW", "NonMW"), ("system", "user"), efforts):
         for model in models:
             workers.append(dict(index=len(workers), model=model, prompt_set=prompt_set,
                                 prompt_side=side, reasoning_effort=effort,
@@ -447,10 +451,12 @@ def main(argv=None):
     parser.add_argument("--worker", type=int, default=0)
     parser.add_argument("--judge", choices=JUDGES, default=JUDGES[0])
     parser.add_argument("--phase", choices=("generation", "judge"), default="judge")
+    parser.add_argument("--thinking", choices=tuple(THINKING_EFFORTS), default="both",
+                        help="prepare only: 'off' builds the eight thinking-off workers alone.")
     args = parser.parse_args(argv)
     os.chdir(ROOT)
     if args.command == "prepare":
-        prepare(args.run_dir, args.count, args.seed, tuple(args.models.split(",")))
+        prepare(args.run_dir, args.count, args.seed, tuple(args.models.split(",")), args.thinking)
     elif args.command in ("generate", "judge"):
         execute(args.run_dir, args.worker, args.judge if args.command == "judge" else None)
     else:

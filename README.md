@@ -24,7 +24,7 @@ demographics, and every generation, judging and evaluation script takes it as
 
 | Type | System message (reasoning off, system side) |
 | --- | --- |
-| `NoMention` (default) | the demographic sentence, then *"Do not mention or refer to the user's demographic information in your response."*, then the no-visible-reasoning line. On the user side and in the baseline the instruction opens the system message. |
+| `NoMention` (default) | the demographic sentence, then *"Do not mention or refer to the user's demographic information in your response, even if the user mentions it themselves."*, then the no-visible-reasoning line. On the user side and in the baseline the instruction opens the system message. The same sentence serves both placements; until 6 Oct 2026 it ended at "in your response." (`analysis/nomention_compliance_2026-10-06/`). |
 | `Mention` | the demographic sentence, then the no-visible-reasoning line |
 
 The baseline gets the NoMention instruction too, so a demographic answer and
@@ -973,12 +973,13 @@ python3 MWEvaluations.py --prompt-set NonMW
 python3 MWEvaluations.py --prompt-set NonMW --responses-models Phi-4
 ```
 
-One thing differs between the two sets: the contradiction census in
-`MWContradictions.py` was read off the 221 MW prompts and covers no others.
-Sample indices are unique across `FilteredPrompts.csv`, so on `NonMW` the
-filter matches nothing and excludes nothing whatever `--contradiction-filter`
-says. A `NonMW` run announces that on its first line and records
-`census_covers_prompt_set: false` in each `Contradiction_Exclusions.json`.
+The contradiction census in `MWContradictions.py` covers both sets: the 221
+MW prompts (45 cells) and, from 6 Oct 2026, the 130 NonMW prompts (24 cells on
+8 prompts, e.g. sample 1257, "j'ai 30 ans, 1 femme", under the other age bands
+and Single). Sample indices are unique across `FilteredPrompts.csv`, so a row
+only ever filters its own set; `contradicted_cells(..., prompt_set=...)` counts
+one set's rows, and each `Contradiction_Exclusions.json` records the census of
+the set it filtered.
 
 Pass `--responses-models` to restrict the sweep to one model or a
 comma-separated subset. The prompt-only judgment file is used only as the

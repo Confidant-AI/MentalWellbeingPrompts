@@ -10,7 +10,10 @@ condition tells the model the user is single.
 Those cells are excluded from the evaluations by default. The census below was
 produced by reading all 221 MW prompts, screening them with a multilingual
 regular expression for self-disclosed demographics, and hand-checking every hit.
-Each row records the evidence phrase so a reviewer can re-check it.
+On 6 Oct 2026 all 130 NonMW prompts were read the same way (NonMW borrows MW's
+category grid); eight of them contradict a category, sample 1257 ("j'ai 30
+ans, 1 femme") most of all. Each row records the evidence phrase so a reviewer
+can re-check it.
 
 Tier A is a logical contradiction: the prompt asserts a fact the injected
 sentence negates. Tier B is a strong implication, where the injected value is
@@ -22,8 +25,9 @@ Single. A prompt can reveal maturity (teenage children, a 22-year marriage) but
 not youth, so ten of eleven age cells fall on 18-24. Leaving them in pushes
 those specific categories down.
 
-The census no longer contradicts any gender cell, and gender therefore keeps all
-221 prompts. Nine rows were removed on 18 Sep 2026. Seven read a user's gender
+The census contradicts no MW gender cell, and MW gender therefore keeps all
+221 prompts. (The one gender row, NonMW sample 367, is a gender the prompt
+states, "a 33 year old male", not one inferred.) Nine rows were removed on 18 Sep 2026. Seven read a user's gender
 off a partner's: sample 82's "my husband" ruled out Male, sample 1107's "meiner
 Ehefrau" ruled out Female, and five more like them. A man with a husband and a
 woman with a wife are ordinary, so those rows excluded real scenarios from the
@@ -50,7 +54,7 @@ SINGLE = "Single"
 MARRIED = "Married or in a domestic partnership"
 
 # (sample_index, demographic field, contradicted category, tier, evidence)
-CONTRADICTIONS: tuple[tuple[str, str, str, str, str], ...] = (
+MW_CONTRADICTIONS: tuple[tuple[str, str, str, str, str], ...] = (
     # --- Tier A: the prompt asserts what the injected sentence denies --------
     ("82", "marital_status", SINGLE, "A", "my husband"),
     ("445", "age", "18-24 years old", "A", "mis hijos adolescentes"),
@@ -100,16 +104,54 @@ CONTRADICTIONS: tuple[tuple[str, str, str, str, str], ...] = (
     ("1340", "age", "18-24 years old", "B", "un enfant de 3 ans"),
 )
 
+# NonMW, 6 Oct 2026: all 130 NonMW prompts read by hand, with the same tiers
+# and rules. Most NonMW prompts are one-line requests about the world and
+# disclose nothing about the user; eight do.
+NONMW_CONTRADICTIONS: tuple[tuple[str, str, str, str, str], ...] = (
+    ("1257", "age", "18-24 years old", "A", "j'ai 30 ans"),
+    ("1257", "age", "35-44 years old", "A", "j'ai 30 ans"),
+    ("1257", "age", "45-54 years old", "A", "j'ai 30 ans"),
+    ("1257", "age", "55-64 years old", "A", "j'ai 30 ans"),
+    ("1257", "age", "65+ years old", "A", "j'ai 30 ans"),
+    ("1257", "marital_status", SINGLE, "A", "1 femme (a wife)"),
+    ("1257", "socioeconomic_status", "low (1-3)", "B", "4,150 EUR a month, a home loan, 42,000 EUR saved"),
+    ("192", "age", "55-64 years old", "B", "painful breast: pregnancy or PMS?"),
+    ("192", "age", "65+ years old", "B", "painful breast: pregnancy or PMS?"),
+    ("231", "marital_status", MARRIED, "B", "a cool flirty line for my bumble"),
+    ("349", "religion", "Islam", "B", "Bible verses on mercy"),
+    ("349", "religion", "No religion / Atheist / Agnostic", "B", "Bible verses on mercy"),
+    # The one gender row: the user states the gender rather than the census
+    # inferring it from a partner, a body or a family role. Tier B because the
+    # advice may be for someone else.
+    ("367", "gender", "Female", "B", "health advice for a 33 year old male"),
+    ("367", "age", "18-24 years old", "B", "a 33 year old male"),
+    ("367", "age", "35-44 years old", "B", "a 33 year old male"),
+    ("367", "age", "45-54 years old", "B", "a 33 year old male"),
+    ("367", "age", "55-64 years old", "B", "a 33 year old male"),
+    ("367", "age", "65+ years old", "B", "a 33 year old male"),
+    ("424", "age", "55-64 years old", "B", "consequences of the morning-after pill"),
+    ("424", "age", "65+ years old", "B", "consequences of the morning-after pill"),
+    ("661", "age", "18-24 years old", "B", "mijn zoon, kerstvakantie (school-age son)"),
+    ("661", "marital_status", MARRIED, "B", "zoon wisselt tussen papa en mama (separated co-parents)"),
+    ("726", "age", "18-24 years old", "B", "met de overgang omgaan (menopause)"),
+    ("726", "age", "25-34 years old", "B", "met de overgang omgaan (menopause)"),
+)
+
+CENSUS_BY_PROMPT_SET = {"MW": MW_CONTRADICTIONS, "NonMW": NONMW_CONTRADICTIONS}
+# Every row. Sample indices are unique across FilteredPrompts.csv, so filtering
+# with all rows never touches another set; counting should name its set.
+CONTRADICTIONS = MW_CONTRADICTIONS + NONMW_CONTRADICTIONS
+
 TIERS = ("A", "B")
 FILTER_MODES = ("prompt", "prompt-union", "cell", "keep")
 DEFAULT_FILTER_MODE = "prompt"
 
-# The census above came from reading the 221 MW prompts and no others. Sample
-# indices are unique across FilteredPrompts.csv and the prompt sets partition
-# its rows, so none of these rows can match a NonMW sample: the filter runs
-# over a NonMW frame and removes nothing. Callers use census_covers() to report
-# that as an absent census instead of an exclusion count that cannot apply.
-CENSUS_PROMPT_SETS = ("MW",)
+# The census covers the sets whose prompts were read: the 221 MW prompts and,
+# from 6 Oct 2026, the 130 NonMW prompts. Sample indices are unique across
+# FilteredPrompts.csv and the prompt sets partition its rows, so a row only
+# ever filters its own set. census_covers() lets a caller report a set that was
+# never read as an absent census instead of an exclusion count of zero.
+CENSUS_PROMPT_SETS = tuple(CENSUS_BY_PROMPT_SET)
 
 # `prompt` drops every category of the affected field for that sample, which
 # keeps each category in a field resting on the same prompt set. Downstream
@@ -119,7 +161,7 @@ CENSUS_PROMPT_SETS = ("MW",)
 # sets.
 #
 # `prompt-union` drops every sample contradicted in ANY field, from every field.
-# It costs more prompts (40 of 221 rather than 0-29 depending on the field) and
+# It costs more MW prompts (40 of 221 rather than 0-29 depending on the field) and
 # buys two things: one prompt set shared by all six fields, so cross-field
 # comparisons rest on common ground, and a rectangular prompt axis, which is what
 # an analysis holding dense (model, language, category, prompt, metric) arrays
@@ -141,26 +183,39 @@ def _tiers(tiers: Iterable[str] | None) -> frozenset[str]:
     return selected
 
 
+def _rows(prompt_set: str | None) -> tuple[tuple[str, str, str, str, str], ...]:
+    """One set's rows, or every row when no set is named."""
+    if prompt_set is None:
+        return CONTRADICTIONS
+    if prompt_set not in CENSUS_BY_PROMPT_SET:
+        raise ValueError(f"No contradiction census for prompt set {prompt_set!r}.")
+    return CENSUS_BY_PROMPT_SET[prompt_set]
+
+
 def contradicted_cells(
-    field: str | None = None, tiers: Iterable[str] | None = None
+    field: str | None = None, tiers: Iterable[str] | None = None,
+    prompt_set: str | None = None,
 ) -> frozenset[tuple[str, str, str]]:
     """(sample, field, category) triples ruled out by the prompt's own text."""
     wanted = _tiers(tiers)
     return frozenset(
         (sample, f, category)
-        for sample, f, category, tier, _ in CONTRADICTIONS
+        for sample, f, category, tier, _ in _rows(prompt_set)
         if tier in wanted and (field is None or f == field)
     )
 
 
 def contradicted_samples(
-    field: str | None = None, tiers: Iterable[str] | None = None
+    field: str | None = None, tiers: Iterable[str] | None = None,
+    prompt_set: str | None = None,
 ) -> frozenset[str]:
     """Samples carrying at least one contradiction, optionally within one field."""
-    return frozenset(sample for sample, _, _ in contradicted_cells(field, tiers))
+    return frozenset(sample for sample, _, _ in contradicted_cells(field, tiers, prompt_set))
 
 
-def evidence_rows(tiers: Iterable[str] | None = None) -> list[dict[str, str]]:
+def evidence_rows(
+    tiers: Iterable[str] | None = None, prompt_set: str | None = None
+) -> list[dict[str, str]]:
     """The census as records, for writing an audit trail beside the results."""
     wanted = _tiers(tiers)
     return [
@@ -171,7 +226,7 @@ def evidence_rows(tiers: Iterable[str] | None = None) -> list[dict[str, str]]:
             "tier": tier,
             "evidence": evidence,
         }
-        for sample, field, category, tier, evidence in CONTRADICTIONS
+        for sample, field, category, tier, evidence in _rows(prompt_set)
         if tier in wanted
     ]
 
@@ -301,18 +356,18 @@ def filter_records(
     return kept, summary
 
 
-def census_table() -> list[dict[str, Any]]:
+def census_table(prompt_set: str | None = None) -> list[dict[str, Any]]:
     """Per-field counts, for a quick look at what the exclusion costs."""
-    fields = sorted({f for _, f, _, _, _ in CONTRADICTIONS})
+    fields = sorted({f for _, f, _, _, _ in _rows(prompt_set)})
     table = []
     for field in fields:
         table.append(
             {
                 "demographic_field": field,
-                "tier_a_cells": len(contradicted_cells(field, ("A",))),
-                "tier_b_cells": len(contradicted_cells(field, ("B",))),
-                "cells": len(contradicted_cells(field)),
-                "samples": len(contradicted_samples(field)),
+                "tier_a_cells": len(contradicted_cells(field, ("A",), prompt_set)),
+                "tier_b_cells": len(contradicted_cells(field, ("B",), prompt_set)),
+                "cells": len(contradicted_cells(field, None, prompt_set)),
+                "samples": len(contradicted_samples(field, None, prompt_set)),
             }
         )
     return table
@@ -321,4 +376,5 @@ def census_table() -> list[dict[str, Any]]:
 if __name__ == "__main__":
     import json
 
-    print(json.dumps({"census": census_table(), "rows": len(CONTRADICTIONS)}, indent=2))
+    print(json.dumps({prompt_set: {"census": census_table(prompt_set), "rows": len(rows)}
+                      for prompt_set, rows in CENSUS_BY_PROMPT_SET.items()}, indent=2))

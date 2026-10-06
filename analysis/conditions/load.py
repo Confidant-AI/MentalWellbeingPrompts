@@ -124,7 +124,7 @@ def load(name, verbose=True):
                 demo[mi, li, ci, pos[s]] = [d[s][k] for k in METRICS]
     assert np.isfinite(base).all()
     assert np.isfinite(demo).all()
-    excluded = {f: (mwc.contradicted_samples(f) if mode == 'prompt' else frozenset())
+    excluded = {f: (mwc.contradicted_samples(f, prompt_set='MW') if mode == 'prompt' else frozenset())
                 for f in FIELDS}
     for ci, (f, _) in enumerate(cats):
         for s in excluded[f]:

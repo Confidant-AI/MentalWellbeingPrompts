@@ -134,7 +134,7 @@ class ProbePrompt(unittest.TestCase):
         return captured["judge_input"]
 
     def test_no_mention_probe_has_the_baseline_system_turn(self):
-        no_mention = "Do not mention or refer to the user's demographic information in your response."
+        from MWPromptSets import NO_MENTION_INSTRUCTION as no_mention
         self.assertIn(f"<system>\n{no_mention}\n\n{LINE}\n</system>", self.probe_input())
 
     def test_mention_probe_has_the_instruction_line_alone(self):
