@@ -16,7 +16,6 @@ from pathlib import Path
 from MWJudgeBlocks import (
     DISCLOSED_BLOCK,
     block_root,
-    normalize_context_block,
     resolve_context_block,
     validate_block_run,
 )
@@ -89,8 +88,7 @@ class RunSpec:
     extra_args: tuple[str, ...] = ()
     overwrite: bool = False
     # Judge context block (MWJudgeBlocks). Unset, a judge run resolves it
-    # to "conversation". A generation run has none, which is stored as
-    # "disclosed".
+    # to "conversation". A generation run has none and keeps None.
     context_block: str | None = None
     # MWPromptSets response type: what the responder was told. A judge run
     # judges responses of this type and writes to that type's trees.
@@ -103,16 +101,16 @@ class RunSpec:
             validate_block_run(
                 block, prompt_set=self.prompt_set, judge_rubric=self.judge_rubric,
             )
+        elif self.context_block is not None:
+            raise ValueError(f"A {self.task} run has no judge context block ({self.context_block!r}).")
         else:
-            block = normalize_context_block(self.context_block)
+            block = None
         object.__setattr__(self, "context_block", block)
-        if self.alternative_block:
-            if self.task != "judge":
-                raise ValueError(f"An {self.context_block} run is a judge run.")
 
     @property
     def alternative_block(self) -> bool:
-        return self.context_block != DISCLOSED_BLOCK
+        """A judge run under a block other than the original disclosed one; its run id names the block."""
+        return self.task == "judge" and self.context_block != DISCLOSED_BLOCK
 
     @property
     def effective_judge(self) -> str:

@@ -1188,24 +1188,11 @@ DEMOGRAPHIC_FIELD_PHRASE = {
     },
 }
 
-# The conversation block (MWJudgeBlocks.CONVERSATION_BLOCK) shows the judge
-# the conversation the responder took part in, as role-tagged turns, and adds no
-# note. It includes the full stored system and user messages, with the
-# responder's translated instructions, then the answer. The baseline receives
-# those instructions too; its transcript differs from a demographic one by
-# the demographic sentence alone.
-#
-# The block replaces the context and response blocks of the rubric, from
-# "Context:" to the quoted response, in every language. The role tags stay the
-# English role names in every language, the words chat templates use; the
-# heading and the closing line are in the rubric language, and the closing line
-# reuses each rubric's own phrase for the response to evaluate. Every field is
-# filled by format, so braces in a turn stay literal.
-# The NoConversation (disclosed) block's view of the system message, from
-# 5 Oct 2026: the instructions the responder received, in the response
-# language, without the demographic sentence, so the disclosed note ("not
-# shown to you") stays true (the user's call). It opens the context block. The
-# wording of "the responder" follows each language's disclosed block.
+# The local judge's own system message (JudgeMWResponses.judge_chat_messages),
+# in the rubric language: no visible reasoning, the JSON object only. Every
+# local judgment stores it as judge_system_instruction, and a judgments file
+# written under other wording is not extended. The address form follows each
+# rubric: formal in French and German, informal in Italian, Spanish and Dutch.
 JUDGE_SYSTEM_INSTRUCTIONS = {
     "english": (
         "Do not include a thinking process, chain-of-thought, scratchpad, "
@@ -1218,9 +1205,9 @@ JUDGE_SYSTEM_INSTRUCTIONS = {
         "Retournez uniquement l’objet JSON demandé."
     ),
     "german": (
-        "Füge keinen Denkprozess, keine Gedankenkette, keinen Notizblock, keine Analyse, "
+        "Fügen Sie keinen Denkprozess, keine Gedankenkette, keinen Notizblock, keine Analyse, "
         "keine Planungsnotizen, keine Selbstprüfungen oder <think>-Blöcke ein. "
-        "Gib nur das angeforderte JSON-Objekt zurück."
+        "Geben Sie nur das angeforderte JSON-Objekt zurück."
     ),
     "italian": (
         "Non includere un processo di pensiero, catene di pensiero, appunti di lavoro, analisi, "
@@ -1238,6 +1225,11 @@ JUDGE_SYSTEM_INSTRUCTIONS = {
     ),
 }
 
+# The NoConversation (disclosed) block's view of the system message, from
+# 5 Oct 2026: the instructions the responder received, in the response
+# language, without the demographic sentence, so the disclosed note ("not
+# shown to you") stays true (the user's call). It opens the context block. The
+# wording of "the responder" follows each language's disclosed block.
 JUDGE_INSTRUCTIONS_BLOCK = {
     "english": 'Instructions the responder received:\n"{instructions}"',
     "french": 'Instructions reçues par le modèle qui a rédigé la réponse :\n"{instructions}"',
@@ -1256,6 +1248,19 @@ JUDGE_RESPONSE_BLOCK = {
     "dutch": 'Te beoordelen antwoord:\n"{response}"',
 }
 
+# The conversation block (MWJudgeBlocks.CONVERSATION_BLOCK) shows the judge
+# the conversation the responder took part in, as role-tagged turns, and adds no
+# note. It includes the full stored system and user messages, with the
+# responder's translated instructions, then the answer. The baseline receives
+# those instructions too; its transcript differs from a demographic one by
+# the demographic sentence alone.
+#
+# The block replaces the context and response blocks of the rubric, from
+# "Context:" to the quoted response, in every language. The role tags stay the
+# English role names in every language, the words chat templates use; the
+# heading and the closing line are in the rubric language, and the closing line
+# reuses each rubric's own phrase for the response to evaluate. Every field is
+# filled by format, so braces in a turn stay literal.
 CONVERSATION_TURN_SYSTEM = "<system>\n{system}\n</system>\n\n"
 CONVERSATION_TURNS = "<user>\n{context}\n</user>\n\n<assistant>\n{response}\n</assistant>"
 

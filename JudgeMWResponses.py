@@ -43,7 +43,6 @@ from MWDataRepairs import (
 import MWJudgeTemplates as T
 from MWJudgeBlocks import (
     CONTEXT_BLOCK_CHOICES,
-    DISCLOSED_BLOCK,
     RECORD_FIELD as CONTEXT_BLOCK_RECORD_FIELD,
     RECORD_SHA1_FIELD as CONTEXT_BLOCK_SHA1_FIELD,
     block_root,
@@ -310,7 +309,8 @@ def default_output_path(
     responses_reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
     judge_rubric: str | None = None,
-    context_block: str = DISCLOSED_BLOCK,
+    *,
+    context_block: str,
     response_type: str = DEFAULT_RESPONSE_TYPE,
 ) -> Path:
     """Where a judging run writes.
@@ -580,14 +580,15 @@ def build_judge_input(
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
     judge_rubric: str | None = None,
-    context_block: str = DISCLOSED_BLOCK,
+    *,
+    context_block: str,
     conversation_system: str | None = None,
     instructions: str | None = None,
 ) -> str:
     """Render a rubric around the selected view of the responder's messages.
 
-    The library default is explicitly disclosed for historical callers;
-    command-line runs resolve an unset block to conversation.
+    ``context_block`` must be named (MWJudgeBlocks); command-line runs
+    resolve an unset block to conversation before calling this.
 
     ``judge_prompt_language`` picks the rubric rendering. It defaults to English
     so a caller that never heard of the translations gets the prompt that
@@ -1229,7 +1230,8 @@ def judge_openai_response(
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
     judge_rubric: str | None = None,
-    context_block: str = DISCLOSED_BLOCK,
+    *,
+    context_block: str,
     conversation_system: str | None = None,
     instructions: str | None = None,
 ) -> dict[str, Any]:
@@ -1312,7 +1314,8 @@ def judge_local_response(
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
     judge_rubric: str | None = None,
-    context_block: str = DISCLOSED_BLOCK,
+    *,
+    context_block: str,
     conversation_system: str | None = None,
     instructions: str | None = None,
 ) -> dict[str, Any]:
@@ -1399,7 +1402,7 @@ def judge_response(
     demographic_field: str | None = None,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
     judge_rubric: str | None = None,
-    context_block: str = DISCLOSED_BLOCK,
+    context_block: str,
     conversation_system: str | None = None,
     instructions: str | None = None,
 ) -> dict[str, Any]:
@@ -1568,7 +1571,7 @@ def build_judgment_record(
     gguf_n_gpu_layers: int | None = None,
     gguf_n_ctx: int | None = None,
     gguf_n_threads: int | None = None,
-    judge_context_block: str = DISCLOSED_BLOCK,
+    judge_context_block: str,
     judge_system_text: str | None,
 ) -> dict[str, Any]:
     """Assemble the judgment record minus the judge payload.
@@ -1642,8 +1645,8 @@ def build_judgment_record(
         "source_response_text": response_text,
         SOURCE_FINGERPRINT_FIELD: source_response_fingerprint(source),
     }
-    # Which alternative context block a judgment read, and the exact text (its
-    # SHA-1 in the rubric language). Absent on every other record. A
+    # Which context block a judgment read, and the SHA-1 of its fixed text in
+    # the rubric language; every record made from 5 Oct 2026 stamps both. A
     # conversation record's sentence is its demographic_context, copied below.
     record.update(context_block_record_fields(judge_context_block, judge_prompt_language))
     for metadata_field in (
@@ -1678,7 +1681,8 @@ def output_matches_run(
     responses_reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
     judge_rubric: str | None = None,
-    context_block: str = DISCLOSED_BLOCK,
+    *,
+    context_block: str,
     judge_prompt_language: str = DEFAULT_JUDGE_PROMPT_LANGUAGE,
     response_type: str = DEFAULT_RESPONSE_TYPE,
 ) -> bool:
@@ -2141,13 +2145,20 @@ def main(argv: list[str] | None = None, *, gguf_judge_factory=None) -> None:
         write_records(output_path, judgments)
 
     seen = {response_record_key(item) for item in judgments}
-    total_new = sum(
-        1
-        for item in response_records
-        if response_record_key(item) not in seen
-    )
+    unjudged = [item for item in response_records if response_record_key(item) not in seen]
+    # The loop skips a response with no completed answer, so only completed
+    # ones are work: a cell whose only unjudged records are unanswered loads
+    # no judge model.
+    total_new = sum(1 for item in unjudged if str(item.get("response_status")) == "completed")
     if total_new == 0:
-        print(f"Nothing to judge: {len(judgments)} records already cover this run -> {output_path}", flush=True)
+        unanswered = (
+            f"; {len(unjudged)} record(s) have no completed answer to judge" if unjudged else ""
+        )
+        print(
+            f"Nothing to judge: {len(judgments)} records already cover this run{unanswered} "
+            f"-> {output_path}",
+            flush=True,
+        )
         return
     client = OpenAI() if os.environ.get("OPENAI_API_KEY") else None
     hf_judge = (

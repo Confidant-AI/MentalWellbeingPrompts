@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import io
 import json
 import os
 import string
@@ -224,7 +225,7 @@ class Layout(unittest.TestCase):
             with self.subTest(**cell):
                 kwargs = dict(response_model="Phi-4", judge_model="GPT-OSS-120B", language="german",
                               response_type="Mention", **cell)
-                stored = judge.default_output_path(**kwargs)
+                stored = judge.default_output_path(**kwargs, context_block="disclosed")
                 conversation = judge.default_output_path(**kwargs, context_block=BLOCK)
                 self.assertEqual(tree(stored), ("Judgments", "MW_NoConversation_Mention"))
                 self.assertEqual(tree(conversation), ("Judgments", "MW_Conversation_Mention"))
@@ -257,7 +258,7 @@ class Layout(unittest.TestCase):
             with self.subTest(**cell):
                 kwargs = dict(response_model="Phi-4", judge_model="Qwen3.6-35B", language="dutch",
                               prompt_set="NonMW", response_type="Mention", **cell)
-                stored = judge.default_output_path(**kwargs)
+                stored = judge.default_output_path(**kwargs, context_block="disclosed")
                 conversation = judge.default_output_path(**kwargs, context_block=BLOCK)
                 self.assertEqual(tree(stored), ("Judgments", "NonMW_NoConversation_Mention"))
                 self.assertEqual(tree(conversation), ("Judgments", "NonMW_Conversation_Mention"))
@@ -284,7 +285,7 @@ class Layout(unittest.TestCase):
                 with self.subTest(prompt_set=prompt_set, **cell):
                     kwargs = dict(response_model="Phi-4", judge_model="GPT-OSS-120B", language="german",
                                   prompt_set=prompt_set, judge_rubric=rubric, response_type="Mention", **cell)
-                    stored = judge.default_output_path(**kwargs)
+                    stored = judge.default_output_path(**kwargs, context_block="disclosed")
                     conversation = judge.default_output_path(**kwargs, context_block=BLOCK)
                     self.assertEqual(tree(stored), ("Judgments", f"{prompt_set}_{rubric}Rubric_NoConversation_Mention"))
                     self.assertEqual(tree(conversation), ("Judgments", f"{prompt_set}_{rubric}Rubric_Conversation_Mention"))
@@ -338,8 +339,11 @@ class Defaults(unittest.TestCase):
         self.assertEqual(resolve("disclosed"), ij.DISCLOSED_BLOCK)
         with self.assertRaisesRegex(ValueError, "removed"):
             resolve("instructed")
-        # The library default stays the stored instrument.
-        self.assertEqual(ij.normalize_context_block(None), ij.DISCLOSED_BLOCK)
+        # The library names no default: a forgotten block fails instead of
+        # silently picking an instrument.
+        for unset in (None, "", "  "):
+            with self.assertRaisesRegex(ValueError, "No judge context block named"):
+                ij.normalize_context_block(unset)
 
     def test_run_spec(self):
         spec = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
@@ -359,7 +363,11 @@ class Defaults(unittest.TestCase):
             self.assertIn("block-conversation", crossed.run_id)
             self.assertTrue(tree(crossed.output_path(ROOT))[1].endswith("Rubric_Conversation_NoMention"))
         generate = RunSpec(task="generate", model="Phi-4", language="german", demographic="religion")
-        self.assertEqual(generate.context_block, ij.DISCLOSED_BLOCK)
+        self.assertIsNone(generate.context_block)
+        self.assertNotIn("block-", generate.run_id)
+        with self.assertRaisesRegex(ValueError, "no judge context block"):
+            RunSpec(task="generate", model="Phi-4", language="german", demographic="religion",
+                    context_block="disclosed")
         self.assertNotIn("--judge-context-block", generate.build_command())
 
     def test_batch_expansion(self):
@@ -375,7 +383,7 @@ class Defaults(unittest.TestCase):
         both = expand("--task", "both", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
                       "--languages", "english", "--demographics", "religion")
         self.assertEqual({(s.task, s.context_block) for s in both},
-                         {("generate", ij.DISCLOSED_BLOCK), ("judge", BLOCK)})
+                         {("generate", None), ("judge", BLOCK)})
 
     def test_evaluation_roots(self):
         for rt in ("Mention", "NoMention"):
@@ -511,6 +519,20 @@ class EndToEnd(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "different run mode"):
                 self.run_main("--include-demographics", "religion", "--judge-context-block", "disclosed",
                               "--output-json", str(out / "system/Judgments_Demographic_religion.json"))
+
+    def test_unanswered_responses_alone_load_no_judge(self):
+        with workspace() as root:
+            path = root / "Responses/MW_Mention/Gemma4-26B/english/Responses.json"
+            self.assertEqual(len(self.run_main("--include-demographics", "none")), 2)
+            records = json.loads(path.read_text())
+            records.append(dict(records[0], sample_index="3", response_id="resp-3",
+                                response_status="incomplete", response_text=""))
+            path.write_text(json.dumps(records))
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                self.assertEqual(self.run_main("--include-demographics", "none"), [])
+            self.assertIn("Nothing to judge: 2 records already cover this run; "
+                          "1 record(s) have no completed answer", printed.getvalue())
 
     def test_a_record_without_its_sentence_is_refused_before_judging(self):
         with workspace() as root:

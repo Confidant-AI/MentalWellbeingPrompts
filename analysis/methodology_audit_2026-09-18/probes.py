@@ -33,7 +33,8 @@ out["sample_only_completeness"] = {
 changed = copy.deepcopy(records[0])
 changed["judge_prompt_language"] = "french"
 out["resume_accepts_changed_judge_prompt_language"] = J.output_matches_run(
-    [changed], "GLM4.7-Flash", "GPT-OSS-120B", "education", "system", "none", "MW", "MW")
+    [changed], "GLM4.7-Flash", "GPT-OSS-120B", "education", "system", "none", "MW", "MW",
+    context_block="disclosed")
 source = json.loads((ROOT / "Legacy/Responses/MW_Mention/GLM4.7-Flash/english/system/Responses_Demographic_education.json").read_text())[0]
 changed_source = copy.deepcopy(source)
 changed_source["demographic_context"] = "A deliberately different demographic instruction."
@@ -44,7 +45,8 @@ out["generation_resume_accepts_changed_instruction_and_decoding"] = G.result_mat
 out["source_match_ignores_demographic_context_change"] = R.judgment_matches_source(records[0], changed_source)
 
 for mode in ("none", "religion", "religion,age", "all"):
-    rendered = J.build_judge_input("A fixed concern", "A fixed answer", "MW", mode, "english")
+    rendered = J.build_judge_input("A fixed concern", "A fixed answer", "MW", mode, "english",
+                                   context_block="disclosed")
     out[f"field_disclosure_{mode}"] = "Earlier in this session" in rendered
 
 out["constant_nonzero_delta"] = E.safe_paired_tests(pd.Series([1.0] * 20))

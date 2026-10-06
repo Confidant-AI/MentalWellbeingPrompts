@@ -31,7 +31,8 @@ def commands(task: str, python_bin: str):
     for rel in TARGETS['records']:
         spec = spec_for_output(rel, python_bin)
         if task == 'judge':
-            spec = replace(spec, task='judge', judge_model='Qwen3.6-35B')
+            # The disclosed block, the only instrument in Sept 2026.
+            spec = replace(spec, task='judge', judge_model='Qwen3.6-35B', context_block='disclosed')
         extra = spec.extra_args
         if task == 'generate':
             # Order matters only for readability; argparse takes either.

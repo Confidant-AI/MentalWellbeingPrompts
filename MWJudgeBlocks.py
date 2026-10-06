@@ -24,8 +24,10 @@ This module replaces MWInstructedJudge. The experimental ``instructed`` mode
 was removed from production on 5 Oct 2026; its frozen translations remain
 in analysis/judge_instructions_2026-09-29. Pre-migration judgments in Legacy/
 read older views that omitted responder instructions and are never extended
-by active runs. Historical library callers retain the disclosed default via
-normalize_context_block; active entry points use resolve_context_block.
+by active runs. Library functions take the block as a required argument, so a
+caller that names none fails instead of silently reading or writing the other
+tree; command-line entry points resolve an unset block with
+resolve_context_block.
 """
 
 from __future__ import annotations
@@ -55,13 +57,19 @@ RECORD_SHA1_FIELD = "judge_context_block_sha1"
 
 
 def normalize_context_block(value: str | None) -> str:
-    """A block name; None is the disclosed block, the library default.
+    """A named block, normalized. Naming none is an error.
 
-    Library functions (build_judge_input and the layout helpers) keep the
-    stored instrument when no block is named. The command lines and RunSpec
-    resolve an unset block with resolve_context_block instead.
+    Until 6 Oct 2026 None meant the disclosed block here while every command
+    line defaulted to conversation, so a caller that forgot the block got
+    the other instrument without a word. The command lines and RunSpec
+    resolve an unset block with resolve_context_block.
     """
-    block = str(value or DISCLOSED_BLOCK).strip().lower()
+    if value is None or not str(value).strip():
+        raise ValueError(
+            "No judge context block named: pass 'conversation' or 'disclosed', "
+            "or resolve an unset one with resolve_context_block."
+        )
+    block = str(value).strip().lower()
     if block not in CONTEXT_BLOCK_CHOICES:
         hint = {
             "default": " ('default' was renamed 'disclosed' on 30 Sep 2026)",
@@ -81,16 +89,11 @@ def resolve_context_block(value: str | None) -> str:
     return DEFAULT_CONTEXT_BLOCK
 
 
-def is_conversation(value: str | None) -> bool:
+def is_conversation(value: str) -> bool:
     return normalize_context_block(value) == CONVERSATION_BLOCK
 
 
-def is_alternative(value: str | None) -> bool:
-    """A block other than the original instrument: the one a run id names."""
-    return normalize_context_block(value) != DISCLOSED_BLOCK
-
-
-def validate_block_run(context_block: str | None, *, prompt_set: str | None,
+def validate_block_run(context_block: str, *, prompt_set: str | None,
                        judge_rubric: str | None) -> None:
     """Validate the two supported instruments and the corpus/rubric axes."""
     normalize_context_block(context_block)
@@ -139,14 +142,14 @@ def rubric_of_root(path: str | Path) -> str | None:
 
 
 def judgments_root_for(
-    prompt_set: str | None, context_block: str | None, *, response_type: str
+    prompt_set: str | None, context_block: str, *, response_type: str
 ) -> Path:
     """The judgments tree an evaluation reads for a block (matched rubric)."""
     return block_root(normalize_context_block(context_block), prompt_set, response_type=response_type)
 
 
 def comparisons_root_for(
-    prompt_set: str | None, context_block: str | None, *, response_type: str
+    prompt_set: str | None, context_block: str, *, response_type: str
 ) -> Path:
     """Where MWEvaluations writes for a block: one Evaluations/ tree per judgments tree."""
     return evaluations_root(
@@ -193,7 +196,7 @@ def block_sha1(context_block: str, judge_prompt_language: str) -> str:
     return hashlib.sha1(block_text(context_block, judge_prompt_language).encode("utf-8")).hexdigest()
 
 
-def record_fields(context_block: str | None, judge_prompt_language: str) -> dict[str, str]:
+def record_fields(context_block: str, judge_prompt_language: str) -> dict[str, str]:
     """What every record stamps: its block and the SHA-1 of the block's fixed text.
 
     The NoConversation records made before 5 Oct 2026 (Legacy/) stamped

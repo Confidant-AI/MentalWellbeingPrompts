@@ -54,7 +54,6 @@ from MWDataRepairs import judgment_matches_source, source_response_fingerprint
 from MWBatchSpec import DEMOGRAPHIC_MODES, LANGUAGES
 from MWJudgeBlocks import (
     CONTEXT_BLOCK_CHOICES,
-    DISCLOSED_BLOCK,
     context_block_help,
     is_conversation,
     normalize_context_block,
@@ -161,8 +160,8 @@ class Task:
         prompt_set: str,
         responses_reasoning_effort: str,
         judge_alias: str,
+        context_block: str,
         judge_rubric: str | None = None,
-        context_block: str | None = None,
         response_type: str | None = None,
     ) -> None:
         self.index = index
@@ -178,9 +177,9 @@ class Task:
         self.judge_rubric = resolve_judge_rubric(judge_rubric, prompt_set)
         self.responses_reasoning_effort = responses_reasoning_effort
         self.judge_alias = judge_alias
-        # expand_tasks resolves the run default. Direct library callers retain
-        # the disclosed default; from_dict refuses a missing manifest axis.
-        self.context_block = normalize_context_block(context_block or DISCLOSED_BLOCK)
+        # Always named: expand_tasks resolves the run default and from_dict
+        # refuses a manifest without one.
+        self.context_block = normalize_context_block(context_block)
         self.record_keys: list[str] = []
         self.source_records: dict[str, dict[str, Any]] = {}
         self.context_stamp = J.context_block_record_fields(self.context_block, self.language)

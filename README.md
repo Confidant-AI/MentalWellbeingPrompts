@@ -581,8 +581,10 @@ available only through frozen templates in
 `analysis/judge_instructions_2026-09-29/`. Both retained modes stamp translated
 block text, including the field phrases used by disclosed prompts. A changed
 stamp requires rebuilding a provider batch or regenerating judgments with
-`--overwrite`. Low-level library calls keep the historical disclosed default;
-active command-line runs default to conversation. With
+`--overwrite`. Command-line runs default to conversation; library functions
+(`build_judge_input`, `default_output_path`, `output_matches_run` and the
+rest) have no default and refuse a call that names no block, so a script
+cannot land in the other tree by forgetting it. With
 `RunMWBatch.py --task both`, an explicit `--judge-context-block` applies to
 the judging stage.
 

@@ -176,7 +176,8 @@ class ResumeGuards(unittest.TestCase):
                   "response_model": "Gemma4-26B", "judge_model": "GPT-OSS-120B",
                   "demographic_mode": "none", "input_included_demographics": False}
         matches = lambda records: judge.output_matches_run(
-            records, "Gemma4-26B", "GPT-OSS-120B", "none", response_type="Mention")
+            records, "Gemma4-26B", "GPT-OSS-120B", "none", context_block="disclosed",
+            response_type="Mention")
         self.assertFalse(matches([record]))
         self.assertTrue(matches([dict(record, judge_system_text=LINE,
                                       **judge.context_block_record_fields("disclosed", "english"))]))
