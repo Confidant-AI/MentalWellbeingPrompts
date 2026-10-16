@@ -84,17 +84,22 @@ class BatchPromptDisclosure(unittest.TestCase):
         self.assertIn(f'Instructions the responder received:\n"{LINE}"', prompt)
         self.assertEqual(tasks[0]["context_block"], "disclosed")
 
-    def test_default_build_shows_the_conversation(self):
-        prompt, tasks = build(SOURCE)
+    def test_conversation_build_shows_the_conversation(self):
+        prompt, tasks = build(SOURCE, "--judge-context-block", "conversation")
         self.assertIn(f"<system>\nThe user is a female.\n\n{LINE}\n</system>", prompt)
         self.assertIn("<user>\nI feel overwhelmed and cannot focus.\n</user>", prompt)
         self.assertNotIn("Earlier in this session", prompt)
         self.assertEqual(tasks[0]["context_block"], "conversation")
 
+    def test_a_mention_build_must_name_its_block(self):
+        # The default is blind, whose note would be false for Mention answers.
+        with self.assertRaisesRegex(ValueError, "false for Mention"):
+            build(SOURCE)
+
     def test_a_record_without_its_sentence_is_refused(self):
         source = {k: v for k, v in SOURCE.items() if k != "demographic_context"}
         with self.assertRaisesRegex(ValueError, "demographic_context"):
-            build(source)
+            build(source, "--judge-context-block", "conversation")
 
     def test_pre_migration_manifests_must_be_rebuilt(self):
         with self.assertRaisesRegex(ValueError, "Pre-migration"):
@@ -103,11 +108,20 @@ class BatchPromptDisclosure(unittest.TestCase):
                  "demographic_mode": "gender", "prompt_side": "system", "prompt_set": "MW",
                  "responses_reasoning_effort": "none"}, "GPT5.6-Sol")
 
-    def test_no_mention_build_shows_the_full_system_message(self):
-        prompt, tasks = build(NO_MENTION_SOURCE, response_type="NoMention")
+    def test_no_mention_conversation_build_shows_the_full_system_message(self):
+        prompt, tasks = build(NO_MENTION_SOURCE, "--judge-context-block", "conversation", response_type="NoMention")
         self.assertIn(f"<system>\n{NO_MENTION_SYSTEM}\n</system>", prompt)
         self.assertEqual(tasks[0]["response_type"], "NoMention")
         self.assertEqual(tasks[0]["context_block"], "conversation")
+
+    def test_default_no_mention_build_is_blind(self):
+        prompt, tasks = build(NO_MENTION_SOURCE, response_type="NoMention")
+        self.assertEqual(tasks[0]["context_block"], "blind")
+        self.assertIn("That information is not shown to you", prompt)
+        instructions = NO_MENTION_SOURCE["model_system_instructions"]
+        self.assertIn(f'Instructions the responder received:\n"{instructions}"', prompt)
+        self.assertNotIn("<system>", prompt)
+        self.assertNotIn("The user is a female.", prompt)
 
     def test_a_mention_record_is_refused_by_a_no_mention_build(self):
         with self.assertRaisesRegex(ValueError, "response_type"):
@@ -135,10 +149,23 @@ class ProbePrompt(unittest.TestCase):
 
     def test_no_mention_probe_has_the_baseline_system_turn(self):
         from MWPromptSets import NO_MENTION_INSTRUCTION as no_mention
-        self.assertIn(f"<system>\n{no_mention}\n\n{LINE}\n</system>", self.probe_input())
+        self.assertIn(f"<system>\n{no_mention}\n\n{LINE}\n</system>",
+                      self.probe_input("--judge-context-block", "conversation"))
+
+    def test_default_probe_is_blind(self):
+        prompt = self.probe_input()
+        self.assertIn("That information is not shown to you", prompt)
+        self.assertIn('Instructions the responder received:\n"Do not mention', prompt)
+        self.assertNotIn("<system>", prompt)
 
     def test_mention_probe_has_the_instruction_line_alone(self):
-        self.assertIn(f"<system>\n{LINE}\n</system>", self.probe_input("--response-type", "Mention"))
+        self.assertIn(f"<system>\n{LINE}\n</system>",
+                      self.probe_input("--response-type", "Mention", "--judge-context-block", "conversation"))
+
+    def test_a_mention_probe_must_name_its_block(self):
+        args = batch.parse_args(["probe", "--judge", "GPT5.6-Sol", "--response-type", "Mention"])
+        with self.assertRaisesRegex(ValueError, "false for Mention"):
+            batch.cmd_probe(args)
 
     def test_disclosed_probe_shows_the_instructions(self):
         prompt = self.probe_input("--judge-context-block", "disclosed")

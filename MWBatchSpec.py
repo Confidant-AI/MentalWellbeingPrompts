@@ -30,6 +30,7 @@ from MWPromptSets import (
     DEFAULT_PROMPT_SET,
     DEFAULT_RESPONSE_TYPE,
     MATCHED_JUDGE_RUBRIC,
+    check_block_response_type,
     normalize_prompt_set,
     normalize_response_type,
     resolve_judge_rubric,
@@ -90,7 +91,7 @@ class RunSpec:
     extra_args: tuple[str, ...] = ()
     overwrite: bool = False
     # Judge context block (MWJudgeBlocks). Unset, a judge run resolves it
-    # to "conversation". A generation run has none and keeps None.
+    # to "blind". A generation run has none and keeps None.
     context_block: str | None = None
     # MWPromptSets response type: what the responder was told. A judge run
     # judges responses of this type and writes to that type's trees.
@@ -103,6 +104,7 @@ class RunSpec:
             validate_block_run(
                 block, prompt_set=self.prompt_set, judge_rubric=self.judge_rubric,
             )
+            check_block_response_type(block, self.response_type)
         elif self.context_block is not None:
             raise ValueError(f"A {self.task} run has no judge context block ({self.context_block!r}).")
         else:

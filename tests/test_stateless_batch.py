@@ -84,6 +84,8 @@ class StatelessBatch(unittest.TestCase):
         repairs.repair_manifest.cache_clear()
 
     def judge_spec(self, **kwargs):
+        # Mention fixtures name their block: the blind default refuses Mention answers.
+        kwargs.setdefault("context_block", "conversation")
         return RunSpec(task="judge", model="Gemma4-26B", judge_model="GPT-OSS-120B",
                        language="english", demographic="none", response_type="Mention", **kwargs)
 

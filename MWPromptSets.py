@@ -220,10 +220,12 @@ EVALUATIONS_DIR = Path("Evaluations")
 IMPLICIT_SES_TREE = "ImplicitSES"
 TREE_SETS = (*PROMPT_SET_CHOICES, IMPLICIT_SES_TREE)
 # Judge context block (MWJudgeBlocks) -> its name in a judgments tree.
-# "disclosed", the original instrument, shows no conversation.
+# "disclosed", the original instrument, shows no conversation. "blind" shows no
+# conversation either and names no field, so its prompt is the same in every arm.
 BLOCK_TREE_NAMES = {
     "conversation": "Conversation",
     "disclosed": "NoConversation",
+    "blind": "Blind",
 }
 
 
@@ -286,6 +288,24 @@ def responses_root(
     return RESPONSES_DIR / name
 
 
+def check_block_response_type(context_block: str, response_type: str | None) -> None:
+    """Refuse the blind judge block on Mention responses.
+
+    The blind note tells the judge the responder was instructed not to mention
+    the user's demographic. Mention responses were never given that
+    instruction, so the note would be false. The user's call on 15 Oct 2026:
+    stop with an error and let the run name another block.
+    """
+    if (str(context_block).strip().lower() == "blind"
+            and normalize_response_type(response_type) == MENTION):
+        raise ValueError(
+            "The blind judge block tells the judge that the responder was instructed "
+            "not to mention the user's demographic, which is false for Mention "
+            "responses. Judge or evaluate Mention responses with "
+            "--judge-context-block conversation (or disclosed)."
+        )
+
+
 def judgments_tree_name(
     prompt_set: str | None,
     judge_rubric: str | None = None,
@@ -299,6 +319,7 @@ def judgments_tree_name(
     A matched rubric names no rubric segment; a cross-judged run names the
     rubric it read, so the two instruments never share a tree.
     """
+    check_block_response_type(context_block, response_type)
     base = _tree_set(prompt_set, tree)
     parts = [base]
     if tree is None:

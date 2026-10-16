@@ -86,6 +86,7 @@ from MWPromptSets import (
     JUDGE_RUBRIC_CHOICES,
     MATCHED_JUDGE_RUBRIC,
     PROMPT_SET_CHOICES,
+    check_block_response_type,
     judge_rubric_help,
     normalize_prompt_set,
     prompt_set_help,
@@ -300,9 +301,10 @@ def expand_tasks(args: argparse.Namespace, judge: ProprietaryJudge) -> list[Task
     judge_rubric = resolve_judge_rubric(
         getattr(args, "judge_rubric", None), prompt_set
     )
-    # Unset: the conversation block, as in JudgeMWResponses.
+    # Unset: the blind block, as in JudgeMWResponses.
     context_block = resolve_context_block(getattr(args, "judge_context_block", None))
     validate_block_run(context_block, prompt_set=prompt_set, judge_rubric=judge_rubric)
+    check_block_response_type(context_block, getattr(args, "response_type", None))
 
     tasks: list[Task] = []
     for model in models:
@@ -1473,6 +1475,7 @@ def cmd_probe(args: argparse.Namespace) -> int:
 
     probe_language = J.T.judge_prompt_language(args.language)
     context_block = resolve_context_block(args.judge_context_block)
+    check_block_response_type(context_block, args.response_type)
     # A prompt-only exchange, shown as a real baseline request shows it: the
     # responder's (English) instructions are the system turn under the
     # conversation block and the instructions line under the disclosed one.

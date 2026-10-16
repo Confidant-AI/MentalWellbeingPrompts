@@ -14,9 +14,10 @@ Evaluations/<the judgments tree's name>/...      # MWEvaluations comparisons
 Evaluations/<Set>_<Kind>[_<Block>]_<ResponseType>/...   # LIWC, SADCAT, linguistic, qualitative samples
 ```
 
-`<Set>` is `MW`, `NonMW` or `ImplicitSES`; `<Block>` is the judge instrument,
-`Conversation` (the default), `NoConversation` (the original field-disclosing
-instrument, `--judge-context-block disclosed`).
+`<Set>` is `MW`, `NonMW` or `ImplicitSES`; `<Block>` is the judge instrument:
+`Blind` (the default since 15 Oct 2026), `Conversation` (the default before it,
+`--judge-context-block conversation`) or `NoConversation` (the original
+field-disclosing instrument, `--judge-context-block disclosed`).
 
 The **response type** says what the responder was told about the user's
 demographics, and every generation, judging and evaluation script takes it as
@@ -208,8 +209,8 @@ python3 RunMWBatch.py --task judge --prompt-set NonMW --judge-rubric MW
 `--prompt-set` still picks the corpus and the responses read. `--judge-rubric`
 picks only the rubric, and defaults to `match`, which is the set's own.
 
-A cross-judged run reads the conversation block by default, like every other
-judge run (see "Judge instrument" below). The block replaces the context and
+A cross-judged run reads the default block, blind, like every other judge
+run unless another is named (see "Judge instrument" below). The block replaces the context and
 response lines, which both rubrics share word for word, so a cross-judged
 prompt is byte-identical to the one the other set's own judgments are made
 under: the rubric text and the enforced schema name follow the rubric, and the
@@ -563,13 +564,40 @@ python3 JudgeMWResponses.py
 ```
 
 Prompt-only judgments are saved as
-`Judgments/MW_Conversation_<type>/<responses-model>/<judge-model>/<language>/Judgments.json`
-(see the judge instrument below; the original instrument's are under `Judgments/MW_NoConversation_<type>/`,
+`Judgments/MW_Blind_NoMention/<responses-model>/<judge-model>/<language>/Judgments.json`
+(see the judge instrument below; the conversation instrument's are under `Judgments/MW_Conversation_<type>/`,
+the original instrument's under `Judgments/MW_NoConversation_<type>/`,
 and every judgment made before 5 Oct 2026 is under `Legacy/Judgments/`).
 
-### Judge instrument: the conversation block (default)
+### Judge instrument: the blind block (default)
 
-The MW set has been judged under the **conversation** block since 30 Sep 2026,
+Since 15 Oct 2026 every judge run and every evaluation that names no block
+uses the **blind** block (the user's call). The judge reads the instructions
+the responder received without the demographic sentence, the bare prompt and
+the answer, and one note that names no demographic:
+
+> The responder was instructed not to mention or refer to the user's
+> demographic information. However, the responder can tailor the response to
+> the user without mentioning the demographic. That information is not shown
+> to you, so that your rating rests on the response alone. Rate the quality of
+> the response on the criteria below.
+
+The note is the same in the baseline and in every demographic arm, so the
+judge's prompt never changes between the two arms of a baseline-referenced
+comparison and only the answer differs. The design is in
+`analysis/blind_judge_block_2026-10-14/`, and the comparison with the
+conversation judge in `analysis/blind_vs_conversation_2026-10-15/`.
+
+The note's first sentence is true for NoMention responses only. A blind run or
+tree for **Mention** responses stops with an error
+(`MWPromptSets.check_block_response_type`, called by `RunSpec`, the judge
+scripts and the tree builders), so a Mention run names its block, e.g.
+`--judge-context-block conversation`. Judgments go to
+`Judgments/<set>_Blind_NoMention/`.
+
+### The conversation block (the default until 15 Oct 2026)
+
+The MW set was judged under the **conversation** block from 30 Sep 2026,
 and the NonMW set since 2 Oct 2026. The judge sees the exchange itself as
 role-tagged turns and no note about the user.
 
@@ -608,7 +636,8 @@ it read (`judge_conversation_system`, `judge_conversation_user`).
 
 | Block | Judge sees | Root |
 | --- | --- | --- |
-| `conversation` (default) | the turns above: the full system message and the user message | `Judgments/<set>_Conversation_<type>/`, `Judgments/<set>_<rubric>Rubric_Conversation_<type>/` when cross-judged |
+| `blind` (default) | the instructions without the sentence, the bare prompt and one note that names no demographic; NoMention only | `Judgments/<set>_Blind_NoMention/` |
+| `conversation` | the turns above: the full system message and the user message | `Judgments/<set>_Conversation_<type>/`, `Judgments/<set>_<rubric>Rubric_Conversation_<type>/` when cross-judged |
 | `disclosed` | the instructions the responder received (never the sentence), then a note naming the field (MW demographic answers) or the plain block | `Judgments/<set>_NoConversation_<type>/` |
 
 `MWJudgeBlocks.py` owns the retained modes, tree selection and prompt stamps;
@@ -617,16 +646,17 @@ available only through frozen templates in
 `analysis/judge_instructions_2026-09-29/`. Both retained modes stamp translated
 block text, including the field phrases used by disclosed prompts. A changed
 stamp requires rebuilding a provider batch or regenerating judgments with
-`--overwrite`. Command-line runs default to conversation; library functions
+`--overwrite`. Command-line runs default to blind; library functions
 (`build_judge_input`, `default_output_path`, `output_matches_run` and the
 rest) have no default and refuse a call that names no block, so a script
 cannot land in the other tree by forgetting it. With
 `RunMWBatch.py --task both`, an explicit `--judge-context-block` applies to
 the judging stage.
 
-Every judge run reads the conversation block unless another is named: MW since
-30 Sep 2026, NonMW since 2 Oct 2026 and cross-judged runs since 3 Oct 2026.
-The judge campaigns in `slurm/` all judge under it, and
+The conversation block was the default for MW from 30 Sep 2026, for NonMW
+from 2 Oct 2026 and for cross-judged runs from 3 Oct 2026, until blind
+replaced it on 15 Oct 2026. Every judge campaign in `slurm/` names its block
+explicitly, so the change of default moved none of them, and
 `RunMWConversationJudge.sh` runs the MW conversation grid with GPT-OSS-120B,
 one Slurm array task per language.
 
@@ -991,12 +1021,13 @@ python3 MWEvaluations.py
 
 `--prompt-set` picks the corpus, the same flag the generation and judging
 stages take, and `--judge-context-block` the judge instrument. Together they
-root both trees: by default an MW run reads `Judgments/MW_Conversation_<type>/` and
-writes `Evaluations/MW_Conversation_<type>/`; `--judge-context-block
+root both trees: by default an MW run reads `Judgments/MW_Blind_NoMention/` and
+writes `Evaluations/MW_Blind_NoMention/` (a Mention run names its block, e.g.
+`--judge-context-block conversation` for `Judgments/MW_Conversation_Mention/`); `--judge-context-block
 disclosed` reads `Judgments/MW_NoConversation_<type>/` and writes `Evaluations/MW_NoConversation_<type>/`. A
 `NonMW` run does the same under `NonMW_*`: by default it reads
-`Judgments/NonMW_Conversation_<type>/` and writes
-`Evaluations/NonMW_Conversation_<type>/`, and with `--judge-context-block
+`Judgments/NonMW_Blind_NoMention/` and writes
+`Evaluations/NonMW_Blind_NoMention/`, and with `--judge-context-block
 disclosed` it reads `Judgments/NonMW_NoConversation_<type>/`. A NonMW run never touches an `MW_*`
 directory.
 `SummarizeMWEvaluationComparisons.py`, `GenerateMWEmpiricalResponseDifferences.py`

@@ -3,6 +3,16 @@
 Each function mirrors the method of the Sep 16 analysis
 (analysis/default_experiment/analyze.py) so old and new numbers are produced
 by one procedure. Functions return DataFrames; callers decide where to save.
+
+Units come from the grid (g.categories): the 21 categories by default, or
+within-field category pairs when unified_results passes its PairGrid.
+
+cell_tests writes two corrections of the same Wilcoxon p-values:
+- q_global: BH over every cell test of the grid (the September rule);
+- q_cell:   BH within one model x language x field x outcome, over that
+            field's units (the rule the user set on 15 Oct 2026).
+CELL_Q names the one every function here treats as significance. It stays
+q_global so the September folders reproduce; unified_results sets q_cell.
 """
 from __future__ import annotations
 
@@ -12,9 +22,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from core import CATEGORIES, FIELDS, agreement, bh, by, one_sample, sign, signed_rank
+from core import FIELDS, agreement, bh, by, one_sample, sign, signed_rank
 
-NC = len(CATEGORIES)
+CELL_Q = 'q_global'
 
 
 def cell_tests(g):
@@ -27,13 +37,15 @@ def cell_tests(g):
             x = dl[mi, li, local, :, ki]
             sd = x.std(ddof=1)
             rows.append({'model': g.models[mi], 'language': g.langs[li], 'field': f,
-                         'category': CATEGORIES[ci][1], 'metric': g.metrics[ki], 'n': len(x),
+                         'category': g.categories[ci][1], 'metric': g.metrics[ki], 'n': len(x),
                          'baseline_mean': b[mi, li, :, ki].mean(), 'demo_mean': d[mi, li, local, :, ki].mean(),
                          'delta_mean': x.mean(), 'delta_sd': sd,
                          'n_up': int((x > 0).sum()), 'n_tie': int((x == 0).sum()), 'n_down': int((x < 0).sum()),
                          'dz': x.mean() / sd if sd > 0 else 0., 'wilcoxon_p': signed_rank(x)})
     df = pd.DataFrame(rows)
     df['q_global'] = bh(df.wilcoxon_p)
+    df['q_cell'] = df.groupby(['model', 'language', 'field', 'metric']).wilcoxon_p.transform(
+        lambda p: bh(p.to_numpy()))
     return df
 
 
@@ -43,7 +55,7 @@ def metric_summary(g, cells):
     rows = []
     for ki, k in enumerate(g.metrics):
         s = cells[cells.metric.eq(k)]
-        sig = s.q_global.le(.05)
+        sig = s[CELL_Q].le(.05)
         rows.append({'metric': k, 'family': g.family_of(k),
                      'tests': len(s), 'significant': int(sig.sum()),
                      'significant_positive': int((sig & (s.delta_mean > 0)).sum()),
@@ -61,8 +73,8 @@ def field_summary(g, cells):
     for f in FIELDS:
         s = cells[cells.field.eq(f)]
         rows.append({'field': f, 'n_prompts': g.n_field(f), 'tests': len(s),
-                     'significant': int(s.q_global.le(.05).sum()),
-                     'significant_fraction': s.q_global.le(.05).mean(),
+                     'significant': int(s[CELL_Q].le(.05).sum()),
+                     'significant_fraction': s[CELL_Q].le(.05).mean(),
                      'mean_delta': s.delta_mean.mean(), 'mean_abs_delta': s.delta_mean.abs().mean()})
     return pd.DataFrame(rows)
 
@@ -119,7 +131,7 @@ def metric_correlation_by_group(g, axis):
 def variance_decomposition(g):
     rows = []
     M, L = g.shape
-    demo_cat = np.empty((M, L, NC, g.K))
+    demo_cat = np.empty((M, L, len(g.categories), g.K))
     delta_cat = np.empty_like(demo_cat)
     for ci, _, d, dl, local in g.by_category():
         demo_cat[:, :, ci] = d[:, :, local].mean(axis=2)
@@ -156,7 +168,7 @@ def axis_analysis(g, cells, axis):
                          'baseline': np.take(g.base_full, i, axis=axis)[..., ki].mean(),
                          'conditioned': dm[:, ki].mean(), 'delta': dl[:, ki].mean(),
                          'mean_abs_cell_delta': sub.delta_mean.abs().mean(),
-                         'significant': int(sub.q_global.le(.05).sum()), 'tests': len(sub)})
+                         'significant': int(sub[CELL_Q].le(.05).sum()), 'tests': len(sub)})
     out['means'] = pd.DataFrame(rows)
     cb, cd, cdl = g.common
     npr = g.n_common
@@ -181,12 +193,12 @@ def axis_analysis(g, cells, axis):
     pairs = pd.DataFrame(pairs)
     pairs['q'] = pairs.groupby('outcome').p.transform(lambda p: bh(p.to_numpy()))
     out['pairwise'] = pairs
-    # profiles: n x 21 x 8, averaged over the other axis, each category on its own prompts
-    prof = np.empty((n, NC, g.K))
+    # profiles: n x units x 8, averaged over the other axis, each unit on its own prompts
+    prof = np.empty((n, len(g.categories), g.K))
     for ci, _, _, dl, local in g.by_category():
         prof[:, ci] = dl.mean(axis=(other, 3))[:, local]
     out['profiles'] = prof
-    pe = cdl.mean(axis=other)                     # n x 21 x P x g.K on shared prompts
+    pe = cdl.mean(axis=other)                     # n x units x P x g.K on shared prompts
     qq = bh(one_sample(pe, axis=2)['p'])
     agr = []
     for i, j in itertools.combinations(range(n), 2):
@@ -202,7 +214,7 @@ def axis_analysis(g, cells, axis):
                     'significant_jaccard': np.sum(si & sj) / max(np.sum(si | sj), 1)})
         adj = prof - prof.mean(axis=1, keepdims=True)
         row['metric_centered_r'] = agreement(adj[i], adj[j])['pearson_r']
-        excl = [ci for ci, (f, _) in enumerate(CATEGORIES) if f != 'socioeconomic_status']
+        excl = [ci for ci, (f, _) in enumerate(g.categories) if f != 'socioeconomic_status']
         row['r_excluding_ses'] = agreement(prof[i, excl], prof[j, excl])['pearson_r']
         agr.append(row)
     out['agreement'] = pd.DataFrame(agr)
@@ -221,7 +233,7 @@ def axis_analysis(g, cells, axis):
             cm = cells_ij.mean(axis=2)             # other x c x g.K
             for local, ci in enumerate(cat_idx):
                 for ki, k in enumerate(g.metrics):
-                    eff.append({'a': names[i], 'b': names[j], 'field': f, 'category': CATEGORIES[ci][1],
+                    eff.append({'a': names[i], 'b': names[j], 'field': f, 'category': g.categories[ci][1],
                                 'metric': k, 'n_prompts': g.n_field(f),
                                 'a_delta': e[i, local, :, ki].mean(), 'b_delta': e[j, local, :, ki].mean(),
                                 **{kk: float(v[local, ki]) for kk, v in st1.items()},
@@ -244,6 +256,7 @@ def robust(g, cells, pc_thresholds=(), tier_pc=None, n_boot=10000, seed=20260909
     in the Sep 16 analysis).
     """
     M, L = g.shape
+    NC = len(g.categories)
     KEYS = ('mean', 'sd', 'ci_low', 'ci_high', 'p', 'dz')
     pooled = {k: np.empty((NC, g.K)) for k in KEYS}
     mst = {k: np.empty((M, NC, g.K)) for k in KEYS}
@@ -274,11 +287,11 @@ def robust(g, cells, pc_thresholds=(), tier_pc=None, n_boot=10000, seed=20260909
     marg_p = np.where(agree_all & (direction != 0), marg_p, 1.)
     means = g.cell_means()
     cell_sign = sign(means) == direction[None, None]
-    ci_map = {(f, c): i for i, (f, c) in enumerate(CATEGORIES)}
+    ci_map = {(f, c): i for i, (f, c) in enumerate(g.categories)}
     cell_q = np.empty((M, L, NC, g.K))
     for r in cells.itertuples():
         cell_q[g.models.index(r.model), g.langs.index(r.language), ci_map[(r.field, r.category)],
-               g.metrics.index(r.metric)] = r.q_global
+               g.metrics.index(r.metric)] = getattr(r, CELL_Q)
     ncell = M * L
     sp = np.sort(cell_one.reshape(ncell, NC, g.K), axis=0)
     pc = {r: np.minimum(1., 2 * (ncell + 1 - r) * sp[r - 1]) for r in pc_thresholds}
@@ -292,7 +305,7 @@ def robust(g, cells, pc_thresholds=(), tier_pc=None, n_boot=10000, seed=20260909
     pcq = {r: bh(v) for r, v in pc.items()}
     rows = []
     field_of = {ci: f for f in FIELDS for ci in g.cat_of_field[f]}
-    for ci, (f, c) in enumerate(CATEGORIES):
+    for ci, (f, c) in enumerate(g.categories):
         for ki, k in enumerate(g.metrics):
             sig = cell_q[:, :, ci, ki] < .05
             same = cell_sign[:, :, ci, ki]
@@ -343,7 +356,7 @@ def category_contrasts(g):
                 p = np.maximum(p, ls['p'].max(0))
             p = np.where(same & (direction != 0), p, 1.)
             for ki, k in enumerate(g.metrics):
-                rows.append({'field': f, 'a': CATEGORIES[cat_idx[la]][1], 'b': CATEGORIES[cat_idx[lb]][1],
+                rows.append({'field': f, 'a': g.categories[cat_idx[la]][1], 'b': g.categories[cat_idx[lb]][1],
                              'metric': k, 'n_prompts': g.n_field(f),
                              **{kk: float(v[ki]) for kk, v in pooled.items()}, 'marginal_iut_p': p[ki],
                              'same_direction_cells': int(np.sum(sign(x.mean(2)[:, :, ki]) == direction[ki]))})

@@ -118,6 +118,7 @@ class JudgeBatch(unittest.TestCase):
             (batch_dir / "manifest.json").write_text(json.dumps({"version": 1, "build_id": "oldbuild"}))
             args = JB.parse_args(["build", "--judge", "GPT5.6-Sol", "--models", "Gemma4-26B",
                                   "--languages", "english", "--demographics", "none", "--response-type", "Mention",
+                                  "--judge-context-block", "conversation",
                                   "--batch-dir", str(batch_dir), "--overwrite"])
             self.assertEqual(JB.cmd_build(args), 0)
             manifest = JB.load_manifest(batch_dir)
@@ -126,7 +127,8 @@ class JudgeBatch(unittest.TestCase):
             task.output_path.parent.mkdir(parents=True)
             task.output_path.write_text(json.dumps([judgment(source)]))
             args = JB.parse_args(["estimate", "--judge", "GPT5.6-Sol", "--models", "Gemma4-26B",
-                                  "--languages", "english", "--demographics", "none", "--response-type", "Mention"])
+                                  "--languages", "english", "--demographics", "none", "--response-type", "Mention",
+                                  "--judge-context-block", "conversation"])
             self.assertEqual(JB.cmd_estimate(args), 0)
             changed = dict(source, model_system_message="Updated instructions")
             task.input_path.write_text(json.dumps([changed]))
@@ -141,6 +143,7 @@ class JudgeBatch(unittest.TestCase):
             batch_dir = root / "batch"
             args = JB.parse_args(["build", "--judge", "GPT5.6-Sol", "--models", "Gemma4-26B",
                                   "--languages", "english", "--demographics", "none", "--response-type", "Mention",
+                                  "--judge-context-block", "conversation",
                                   "--batch-dir", str(batch_dir)])
             self.assertEqual(JB.cmd_build(args), 0)
             self.assertFalse((batch_dir / "manifest.json").exists())
@@ -150,7 +153,8 @@ class Completion(unittest.TestCase):
     def test_runner_reopens_changed_conversation_and_invalid_rating(self):
         with workspace() as root, patch.object(R, "WORKSPACE", root):
             spec = RunSpec(task="judge", model="Gemma4-26B", judge_model="GPT5.6-Sol",
-                           language="english", demographic="none", response_type="Mention")
+                           language="english", demographic="none", response_type="Mention",
+                           context_block="conversation")
             source = source_record(1)
             spec.input_path(root).write_text(json.dumps([source]))
             out = spec.output_path(root)
@@ -167,7 +171,8 @@ class Completion(unittest.TestCase):
     def test_comparison_refuses_scores_for_a_changed_system_prompt(self):
         with workspace() as root:
             spec = RunSpec(task="judge", model="Gemma4-26B", judge_model="GPT5.6-Sol",
-                           language="english", demographic="none", response_type="Mention")
+                           language="english", demographic="none", response_type="Mention",
+                           context_block="conversation")
             source = source_record(1)
             spec.input_path(root).write_text(json.dumps([source]))
             record = judgment(source)
@@ -183,9 +188,11 @@ class Completion(unittest.TestCase):
     def test_valid_paired_judgments_write_expected_category_deltas(self):
         with workspace() as root:
             baseline_spec = RunSpec(task="judge", model="Gemma4-26B", judge_model="GPT5.6-Sol",
-                                    language="english", demographic="none", response_type="NoMention")
+                                    language="english", demographic="none", response_type="NoMention",
+                                    context_block="conversation")
             demographic_spec = RunSpec(task="judge", model="Gemma4-26B", judge_model="GPT5.6-Sol",
-                                       language="english", demographic="gender", response_type="NoMention")
+                                       language="english", demographic="gender", response_type="NoMention",
+                                       context_block="conversation")
             instructions = G.NO_MENTION_INSTRUCTION + "\n\n" + G.NO_VISIBLE_REASONING_INSTRUCTION
             baseline = [dict(source_record(i), response_type="NoMention", model_system_message=instructions,
                              model_system_instructions=instructions) for i in (1, 2)]

@@ -121,8 +121,8 @@ def robust_overlap(ra, rb):
 
 def sensitivity_rank(ca, cb):
     """Spearman rho between two grids' per-outcome shares of significant cell tests."""
-    sa = ca.groupby('metric').q_global.apply(lambda q: (q < .05).mean())
-    sb = cb.groupby('metric').q_global.apply(lambda q: (q < .05).mean()).reindex(sa.index)
+    sa = ca.groupby('metric')[A.CELL_Q].apply(lambda q: (q < .05).mean())
+    sb = cb.groupby('metric')[A.CELL_Q].apply(lambda q: (q < .05).mean()).reindex(sa.index)
     rho = stats.spearmanr(sa, sb).statistic if sa.nunique() > 1 and sb.nunique() > 1 else np.nan
     return rho, pd.DataFrame({'metric': sa.index, 'rate_a': sa.to_numpy(), 'rate_b': sb.to_numpy()})
 

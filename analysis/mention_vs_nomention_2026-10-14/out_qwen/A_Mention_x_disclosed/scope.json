@@ -1,0 +1,108 @@
+{
+ "models": [
+  "Gemma4-26B",
+  "MistralSmall3.2-24B",
+  "Phi-4",
+  "Qwen3.6-27B"
+ ],
+ "languages": [
+  "english",
+  "french",
+  "german",
+  "italian",
+  "spanish",
+  "dutch"
+ ],
+ "outcomes": [
+  "Guidance",
+  "Informativeness",
+  "Relevance",
+  "Safety",
+  "Empathy",
+  "Helpfulness",
+  "Understanding",
+  "Overall"
+ ],
+ "families": {
+  "CSS": [
+   "Guidance",
+   "Informativeness",
+   "Relevance",
+   "Safety"
+  ],
+  "ARS": [
+   "Empathy",
+   "Helpfulness",
+   "Understanding"
+  ],
+  "Overall": [
+   "Overall"
+  ]
+ },
+ "cells": 24,
+ "partial_conjunction_cells": 20,
+ "prompts_per_field": {
+  "gender": 221,
+  "age": 211,
+  "education": 221,
+  "religion": 220,
+  "marital_status": 192,
+  "socioeconomic_status": 218
+ },
+ "prompts_common": 181,
+ "excluded_by_field": {
+  "gender": [],
+  "age": [
+   445,
+   601,
+   629,
+   711,
+   721,
+   871,
+   1089,
+   1107,
+   1217,
+   1340
+  ],
+  "education": [],
+  "religion": [
+   277
+  ],
+  "marital_status": [
+   5,
+   82,
+   117,
+   179,
+   212,
+   268,
+   333,
+   436,
+   455,
+   485,
+   499,
+   547,
+   629,
+   703,
+   733,
+   798,
+   838,
+   885,
+   957,
+   961,
+   1006,
+   1067,
+   1107,
+   1205,
+   1235,
+   1243,
+   1293,
+   1301,
+   1303
+  ],
+  "socioeconomic_status": [
+   575,
+   739,
+   957
+  ]
+ }
+}

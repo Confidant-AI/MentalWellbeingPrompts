@@ -98,8 +98,10 @@ class JudgeFailureIsolation(unittest.TestCase):
                 "--judge-model", "gpt-test-judge",
                 "--language", "english",
                 "--include-demographics", "none",
-                # The records carry no response_type: Mention answers.
+                # The records carry no response_type: Mention answers, which
+                # must name a block (the blind default refuses them).
                 "--response-type", "Mention",
+                "--judge-context-block", "conversation",
                 "--input-json", str(input_path),
                 "--output-json", str(output_path),
                 # Larger than the record count, so nothing is flushed by the
