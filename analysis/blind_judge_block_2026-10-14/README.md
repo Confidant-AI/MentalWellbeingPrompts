@@ -143,3 +143,11 @@ sentence is false for them (`MWPromptSets.check_block_response_type`); a Mention
 names its block. The preflight in `run_judge_system_bylang_gptoss_blind.sbatch` now
 stamps its synthetic record with the run's response type, without which the new check
 read it as a Mention answer and refused it.
+
+## Job file merged — 16 Oct 2026
+
+`slurm/run_judge_system_bylang_gptoss_blind.sbatch` was deleted. Every judge campaign in
+`slurm/` now passes `--judge-context-block "$CONTEXT_BLOCK"`, and `slurm/env.sh` sets
+`CONTEXT_BLOCK=blind` unless the submission overrides it. The blind campaign is
+`slurm/run_judge_system_bylang_gptoss.sbatch`. The copy in this folder records what jobs
+28089885 and 28107429 ran, preflight included; it is no longer a runnable copy.

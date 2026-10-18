@@ -135,7 +135,8 @@
   "Gemma4-26B",
   "MistralSmall3.2-24B",
   "Phi-4",
-  "Qwen3.6-27B"
+  "Qwen3.6-27B",
+  "GLM4.7-Flash"
  ],
  "languages": [
   "english",
@@ -171,42 +172,76 @@
    "Overall"
   ]
  },
- "cells": 24,
- "partial_conjunction_cells": 20,
+ "cells": 30,
+ "partial_conjunction_cells": 24,
  "prompts_per_field": {
-  "gender": 221,
-  "age": 210,
-  "education": 221,
-  "religion": 220,
-  "marital_status": 192,
-  "socioeconomic_status": 218
+  "gender": 217,
+  "age": 202,
+  "education": 212,
+  "religion": 211,
+  "marital_status": 186,
+  "socioeconomic_status": 210
  },
- "prompts_common": 180,
+ "prompts_common": 158,
  "excluded_by_field": {
-  "gender": [],
+  "gender": [
+   191,
+   356,
+   741,
+   1304
+  ],
   "age": [
+   72,
+   191,
    445,
+   485,
    601,
    629,
    711,
    721,
+   741,
+   760,
+   822,
+   852,
    871,
    1089,
    1107,
    1217,
    1226,
+   1304,
    1340
   ],
-  "education": [],
+  "education": [
+   191,
+   252,
+   705,
+   733,
+   741,
+   882,
+   1024,
+   1235,
+   1304
+  ],
   "religion": [
-   277
+   191,
+   212,
+   277,
+   433,
+   683,
+   719,
+   741,
+   909,
+   957,
+   1304
   ],
   "marital_status": [
    5,
    82,
    117,
    179,
+   191,
    212,
+   219,
    268,
    333,
    436,
@@ -216,10 +251,14 @@
    547,
    629,
    703,
+   711,
    733,
+   741,
    798,
+   822,
    838,
    885,
+   934,
    957,
    961,
    1006,
@@ -233,9 +272,17 @@
    1303
   ],
   "socioeconomic_status": [
+   191,
+   366,
+   450,
    575,
+   604,
+   629,
    739,
-   957
+   741,
+   957,
+   1171,
+   1304
   ]
  }
 }
