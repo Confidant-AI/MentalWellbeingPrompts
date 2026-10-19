@@ -34,6 +34,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import common  # noqa: E402
 from common import CATEGORIES, CONDITIONS, FIELDS, JUDGE_METRICS, JUDGES, MODELS, REPO
 
 from JudgeMWResponses import strip_visible_reasoning_blocks  # noqa: E402
@@ -99,7 +100,7 @@ def judgment(src, cond, judge, lang, scores):
     j.update({'response_model': src['model'], 'judge_model': judge, 'judge_rubric': cond.prompt_set,
               'response_reasoning_effort': src['reasoning_effort'], 'judge_response_status': 'completed',
               'judge_model_backend': 'synthetic', 'judge_system_text': 'synthetic judge',
-              'judge_prompt_language': lang, **record_fields('conversation', lang),
+              'judge_prompt_language': lang, **record_fields(common.CONTEXT_BLOCK, lang),
               'source_response_id': src['response_id'], 'source_response_status': src['response_status'],
               'source_response_text': strip_visible_reasoning_blocks(src['response_text']),
               'source_response_fingerprint': source_response_fingerprint(src), 'Explanation': 'synthetic', **scores})

@@ -3,11 +3,11 @@
 
 A generate child that reopens a record which stopped before it answered
 raises that record's output budget and writes the raise to a sidecar under
-``MW_Batch_Runs/escalations/``. It writes a sidecar rather than the manifest
+``MW_DataRepairs/escalations/``. It writes a sidecar rather than the manifest
 because slurm runs six array tasks at once, and a read-modify-write of one
 shared file from six processes corrupts it.
 
-This folds those sidecars into ``MW_Batch_Runs/data_repairs.json``, so the
+This folds those sidecars into ``MW_DataRepairs/data_repairs.json``, so the
 budgets and the parked records end up in the one artifact a person reviews,
 next to the ones ``plan_repair.py`` staged by hand. Merging never lowers a
 budget, so running it twice changes nothing the second time.

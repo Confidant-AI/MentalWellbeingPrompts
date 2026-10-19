@@ -1,0 +1,79 @@
+--- analysis/unified_results/common.py	2026-10-14 13:07:56.249136000 +0200
++++ analysis/unified_results (patched copy)/common.py	2026-10-14 13:47:27.741642000 +0200
+@@ -9,6 +9,7 @@
+ 
+ import importlib.util
+ import math
++import os as _os
+ import sys
+ from dataclasses import dataclass, field
+ from pathlib import Path
+@@ -53,8 +54,10 @@
+ SHORT = dict(C.SHORT)
+ JUDGES = {'gptoss': 'GPT-OSS-120B', 'qwen': 'Qwen3.6-35B'}
+ assert set(JUDGES.values()) == set(DEFAULT_JUDGE_MODELS), DEFAULT_JUDGE_MODELS
+-RESPONSE_TYPE = 'NoMention'
+-CONTEXT_BLOCK = 'conversation'
++# Patched copy (scratch): the response type and judge instrument are selectable so the
++# same pipeline can read the Legacy Mention trees. Defaults are the production values.
++RESPONSE_TYPE = _os.environ.get('MW_RESPONSE_TYPE', 'NoMention')
++CONTEXT_BLOCK = _os.environ.get('MW_CONTEXT_BLOCK', 'conversation')
+ # A model x language cell enters a grid when at least this share of its records has a value.
+ COVERAGE_MIN = 0.99
+ # Tier A's partial conjunction: the effect is present in at least this share of cells.
+--- analysis/unified_results/grids.py	2026-10-14 13:07:56.252050064 +0200
++++ analysis/unified_results (patched copy)/grids.py	2026-10-14 13:47:27.777357000 +0200
+@@ -34,7 +34,8 @@
+                     INSTRUMENTS, JUDGE_METRICS, JUDGES, LANGS, NC, RESPONSE_TYPE, C, G, load_module)
+ 
+ import MWContradictions as mwc  # noqa: E402
+-from JudgeMWResponses import output_matches_run, strip_visible_reasoning_blocks, validate_judgment  # noqa: E402
++from JudgeMWResponses import (JUDGE_SYSTEM_TEXT_FIELD, judge_system_instruction,  # noqa: E402
++                             output_matches_run, strip_visible_reasoning_blocks, validate_judgment)
+ from MWDataRepairs import judgment_matches_source  # noqa: E402
+ from MWModelAliases import reasoning_is_active  # noqa: E402
+ from MWPromptSets import normalize_prompt_set, record_response_type  # noqa: E402
+@@ -194,16 +195,39 @@
+                                   and r.get('demographic_mode') == part)))
+ 
+ 
++# Patched copy (scratch). output_matches_run refuses any judgment without
++# judge_system_text, and requires a local judge's judge_system_instruction to equal the
++# translated one. Both stamps were introduced on 5 Oct 2026, so the guard rejects every
++# pre-5-Oct (Legacy) judgment by design -- it exists to stop a new run extending an old
++# file. For a read-only comparison of the two conventions those two stamps are the very
++# thing that differs, so this copy supplies them when a record predates them, and only
++# then. Every other condition in output_matches_run (response type, prompt set, rubric,
++# context block and its sha1, response reasoning, response model, judge model, demographic
++# mode, input_included_demographics, placement) still runs on the record's real values,
++# as do judgment_matches_source and validate_judgment.
++ALLOW_LEGACY = __import__('os').environ.get('MW_ALLOW_LEGACY') == '1'
++
++
++def _legacy_stamped(j, lang):
++    k = dict(j)
++    k.setdefault(JUDGE_SYSTEM_TEXT_FIELD, '')
++    k.setdefault('judge_system_instruction', judge_system_instruction(lang))
++    return k
++
++
+ def _judgment_code(j, r, cond, model, judge, lang, part):
+     text = strip_visible_reasoning_blocks(str(r.get('response_text') or ''))
+     if not judgment_matches_source(j, r, text):
+         return 5
+     if j.get('judge_response_status') != 'completed':
+         return 6
+-    if not output_matches_run([j], model, judge, part or 'none', cond.side if part else 'system',
+-                              'high' if cond.reasoning else 'none', cond.prompt_set, None,
+-                              context_block=CONTEXT_BLOCK, judge_prompt_language=lang,
+-                              response_type=RESPONSE_TYPE):
++    def on_run(rec):
++        return output_matches_run([rec], model, judge, part or 'none', cond.side if part else 'system',
++                                  'high' if cond.reasoning else 'none', cond.prompt_set, None,
++                                  context_block=CONTEXT_BLOCK, judge_prompt_language=lang,
++                                  response_type=RESPONSE_TYPE)
++    if not on_run(j) and not (ALLOW_LEGACY and JUDGE_SYSTEM_TEXT_FIELD not in j
++                              and on_run(_legacy_stamped(j, lang))):
+         return 7
+     try:
+         validate_judgment(j)

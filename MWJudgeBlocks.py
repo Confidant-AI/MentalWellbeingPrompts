@@ -1,11 +1,21 @@
 #!/usr/bin/env python3
 """Supported judge context blocks, their output trees and prompt stamps.
 
-``conversation`` is the default for every active judge run. It shows the
-responder's complete stored system and user messages and its answer as
-role-tagged turns, including translated instructions in both the baseline
-and demographic conditions. No demographic note is added. It applies to MW,
-NonMW and cross-judged runs, for Mention and NoMention responses.
+``blind`` is the default for every judge run and every evaluation that names
+no block (since 15 Oct 2026; conversation was the default before). It shows
+the responder's instructions, the prompt and the answer, and a note that is
+the same in the baseline and in every demographic arm, so the judge's prompt
+never changes between the arms of a baseline-referenced comparison. The note
+says the responder was told not to mention the demographic, which is false
+for Mention responses: a blind run or tree for Mention responses stops with
+an error (MWPromptSets.check_block_response_type), and Mention runs name
+another block.
+
+``conversation`` shows the responder's complete stored system and user
+messages and its answer as role-tagged turns, including translated
+instructions in both the baseline and demographic conditions. No
+demographic note is added. It applies to MW, NonMW and cross-judged runs,
+for Mention and NoMention responses.
 
 ``disclosed`` is the explicitly selected NoConversation instrument. It shows
 the responder's instructions without its demographic sentence, the prompt
@@ -13,6 +23,11 @@ and the answer. For the MW rubric, a demographic condition also names the
 field supplied to the responder; baseline and NonMW-rubric prompts use the
 plain context block. This mode changes the judge's prompt as well as the
 answer in a baseline-referenced demographic comparison.
+
+``blind`` was added on 14 Oct 2026 for NoMention responses
+(analysis/blind_judge_block_2026-10-14). Its note names no field, so unlike
+``disclosed`` it does not change the judge's prompt between the two arms of a
+baseline-referenced comparison.
 
 Each instrument has its own
 ``Judgments/<set>[_<rubric>Rubric]_<Block>_<type>/`` tree and the matching
@@ -49,9 +64,12 @@ from MWPromptSets import (
 
 CONVERSATION_BLOCK = "conversation"
 DISCLOSED_BLOCK = "disclosed"
-CONTEXT_BLOCK_CHOICES = (CONVERSATION_BLOCK, DISCLOSED_BLOCK)
-# What an unset block resolves to on every judge run (resolve_context_block).
-DEFAULT_CONTEXT_BLOCK = CONVERSATION_BLOCK
+BLIND_BLOCK = "blind"
+CONTEXT_BLOCK_CHOICES = (CONVERSATION_BLOCK, DISCLOSED_BLOCK, BLIND_BLOCK)
+# What an unset block resolves to on every judge run and evaluation
+# (resolve_context_block). Blind since 15 Oct 2026, the user's call; it was
+# conversation before.
+DEFAULT_CONTEXT_BLOCK = BLIND_BLOCK
 RECORD_FIELD = "judge_context_block"
 RECORD_SHA1_FIELD = "judge_context_block_sha1"
 
@@ -66,8 +84,8 @@ def normalize_context_block(value: str | None) -> str:
     """
     if value is None or not str(value).strip():
         raise ValueError(
-            "No judge context block named: pass 'conversation' or 'disclosed', "
-            "or resolve an unset one with resolve_context_block."
+            "No judge context block named: pass 'blind', 'conversation' or "
+            "'disclosed', or resolve an unset one with resolve_context_block."
         )
     block = str(value).strip().lower()
     if block not in CONTEXT_BLOCK_CHOICES:
@@ -83,7 +101,7 @@ def normalize_context_block(value: str | None) -> str:
 
 
 def resolve_context_block(value: str | None) -> str:
-    """The block a run uses: the one named, or the conversation block."""
+    """The block a run uses: the one named, or the default (blind)."""
     if value is not None and str(value).strip():
         return normalize_context_block(value)
     return DEFAULT_CONTEXT_BLOCK
@@ -161,8 +179,11 @@ def comparisons_root_for(
 
 def context_block_help(what: str) -> str:
     return (
-        f"Which judge instrument {what}: 'conversation' (the default) shows the "
-        "judge role-tagged system, user and assistant turns and no note, under "
+        f"Which judge instrument {what}: 'blind' (the default) shows the "
+        "responder's instructions, the prompt and the answer with one note that "
+        "names no demographic, under Judgments/<set>_Blind_<type>/; NoMention "
+        "responses only, a Mention run must name another block. 'conversation' "
+        "shows role-tagged system, user and assistant turns and no note, under "
         "Judgments/<set>_Conversation_<type>/ (<set>_<rubric>Rubric_"
         "Conversation_<type>/ when cross-judged); 'disclosed' is the original "
         "instrument under Judgments/<set>_NoConversation_<type>/ (a note naming "
@@ -175,6 +196,7 @@ def block_text(context_block: str, judge_prompt_language: str) -> str:
     """The fixed text a block adds to the prompt, in the rubric language.
 
     Conversation: the heading, the role tags and the closing line.
+    Blind: the instructions label, the note and the plain context block.
     NoConversation: the instructions label and the plain and field-naming
     context blocks. The turns, the instructions and the field come from the
     record.
@@ -184,6 +206,13 @@ def block_text(context_block: str, judge_prompt_language: str) -> str:
     if block == CONVERSATION_BLOCK:
         return (T.JUDGE_CONVERSATION_HEAD[language] + T.CONVERSATION_TURN_SYSTEM
                 + T.CONVERSATION_TURNS + T.JUDGE_CONVERSATION_TAIL[language])
+    if block == BLIND_BLOCK:
+        # No field phrase: the blind block names none, so its stamp covers the
+        # instructions label, its note, the plain context block and the response
+        # block. Editing any of these changes the instrument and must invalidate
+        # its existing judgments.
+        return (T.JUDGE_INSTRUCTIONS_BLOCK[language] + T.JUDGE_BLIND_NOTE[language]
+                + T.JUDGE_CONTEXT_BLOCK_BLIND[language] + T.JUDGE_RESPONSE_BLOCK[language])
     # All disclosed variants share a stamp, including the field phrases
     # inserted into demographic notes. Changing any of these translations
     # changes the instrument and must invalidate its existing judgments.

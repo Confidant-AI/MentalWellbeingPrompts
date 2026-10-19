@@ -42,11 +42,13 @@ from MWDataRepairs import (
 )
 import MWJudgeTemplates as T
 from MWJudgeBlocks import (
+    BLIND_BLOCK,
     CONTEXT_BLOCK_CHOICES,
     RECORD_FIELD as CONTEXT_BLOCK_RECORD_FIELD,
     RECORD_SHA1_FIELD as CONTEXT_BLOCK_SHA1_FIELD,
     block_root,
     is_conversation,
+    normalize_context_block,
     context_block_help,
     record_fields as context_block_record_fields,
     resolve_context_block,
@@ -68,6 +70,7 @@ from MWPromptSets import (
     PROMPT_SET_CHOICES,
     RESPONSE_TYPE_CHOICES,
     RESPONSE_TYPE_FIELD,
+    check_block_response_type,
     judge_rubric_help,
     normalize_prompt_set,
     normalize_response_type,
@@ -566,8 +569,10 @@ def judge_view(source: dict[str, Any], demographic_mode: str, context_block: str
     """(system text, user text) the judge reads under a block.
 
     Conversation: the system turn and the user turn. NoConversation: the
-    instructions and the prompt.
+    instructions and the prompt. Blind refuses a Mention record, whose
+    responder was never told not to mention the demographic.
     """
+    check_block_response_type(normalize_context_block(context_block), record_response_type(source))
     if is_conversation(context_block):
         return judge_conversation_turns(source, demographic_mode)
     return judge_instructions(source), build_context(source, demographic_mode)
@@ -588,7 +593,7 @@ def build_judge_input(
     """Render a rubric around the selected view of the responder's messages.
 
     ``context_block`` must be named (MWJudgeBlocks); command-line runs
-    resolve an unset block to conversation before calling this.
+    resolve an unset block to blind before calling this.
 
     ``judge_prompt_language`` picks the rubric rendering. It defaults to English
     so a caller that never heard of the translations gets the prompt that
@@ -620,6 +625,22 @@ def build_judge_input(
         # Filled by format, so braces in any turn stay literal.
         return template.replace(span, block, 1).format(
             context=context, response=response, system=conversation_system or "")
+    if normalize_context_block(context_block) == BLIND_BLOCK:
+        # The blind instrument names no field, so one rendering serves the
+        # baseline and all 21 categories: the judge's prompt is the same in
+        # every arm and only the answer differs. Its note says the responder was
+        # told not to mention the demographic, that tailoring without naming was
+        # allowed, and that the demographic is withheld from the judge.
+        block = f"{T.JUDGE_BLIND_NOTE[language]}\n\n{blind}"
+        if instructions:
+            block = f"{T.JUDGE_INSTRUCTIONS_BLOCK[language]}\n\n{block}"
+        if template.count(blind) != 1:
+            raise ValueError(f"The {language} {rubric} template has no single blind block.")
+        return template.replace(blind, block, 1).format(
+            context=context,
+            response=response,
+            instructions=instructions or "",
+        )
     phrase = DEMOGRAPHIC_FIELD_PHRASE[language].get(demographic_field or "none")
     # The MW rubric only. The NonMW corpus shares the same context block but
     # shows the artifact in 2.2% of judgments against MW's 16%, so the NonMW
@@ -1786,7 +1807,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "Judge a demographic response file. Demographic metadata is "
             "preserved in output records. What the judge sees of it depends on "
             "--judge-context-block: the sentence the responder read under "
-            "'conversation', only the field's name under 'disclosed'. Use the "
+            "'conversation', only the field's name under 'disclosed', nothing "
+            "under 'blind' (the default). Use the "
             "flag alone for all demographics, pass one field such as gender, "
             "or pass comma-separated fields."
         ),
@@ -1979,7 +2001,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--repair-only", action="store_true",
-        help="Judge only the audited keys in MW_Batch_Runs/data_repairs.json.",
+        help="Judge only the audited keys in MW_DataRepairs/data_repairs.json.",
     )
     return parser.parse_args(argv)
 
@@ -2011,8 +2033,9 @@ def main(argv: list[str] | None = None, *, gguf_judge_factory=None) -> None:
     judge_backend = model_backend(judge_model)
     responses_reasoning_effort = args.responses_reasoning_effort
     responses_reasoning_active = reasoning_is_active(responses_reasoning_effort)
-    # Unset: the conversation block (MWJudgeBlocks).
+    # Unset: the blind block (MWJudgeBlocks). Checked before any model loads.
     context_block = resolve_context_block(args.judge_context_block)
+    check_block_response_type(context_block, response_type)
     if is_conversation(context_block):
         print(
             "Conversation judging: the judge reads the full system message, the "

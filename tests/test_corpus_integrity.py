@@ -21,7 +21,7 @@ defines it rather than a copy of the rule:
   * generate completeness -- `RunMWBatch.is_complete` asked about a run whose
     file is short of its grid or holds a record that stopped before it
     answered. Neither state is a finding on its own, because a campaign in
-    flight is full of both; a recorded `done` retiring such a run is.
+    flight is full of both; the runner measuring such a run as finished is.
   * demographic framing -- `build_demographic_preamble` and
     `translation_cache_key` rebuilt from each response's own stored fields, so
     a response written under an older wording is caught even though nothing in
@@ -217,10 +217,8 @@ def check_generate_completeness(path: Path, records: list[dict], found: Findings
 
     Both are states the corpus passes through legitimately, so neither is a
     finding on its own -- a campaign in flight is full of them. What must
-    never happen is `RunMWBatch` retiring such a run on a recorded exit,
-    because then nothing regenerates the missing cell. So the assertion is
-    made against `is_complete` with a `done` entry, which is exactly the
-    situation that used to lose records.
+    never happen is `RunMWBatch` measuring such a run as finished, because
+    then nothing regenerates the missing cell.
     """
     rel = str(path.relative_to(ROOT))
     try:
@@ -246,7 +244,7 @@ def check_generate_completeness(path: Path, records: list[dict], found: Findings
     missing = expected - stored
     if not missing and not unanswered:
         return
-    if not is_complete(spec, {"status": "done"}):
+    if not is_complete(spec):
         return
     if missing:
         found.retired_while_short.append((rel, len(missing), sorted(missing)[:3]))

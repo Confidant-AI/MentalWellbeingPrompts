@@ -25,6 +25,12 @@ sys.path.append(str(GPTOSS))
 
 import analysis as A  # noqa: E402  default_experiment_gptoss/analysis.py
 import core as C  # noqa: E402  default_experiment_gptoss/core.py
+
+# A cell test counts as significant by BH within its model x language x field x
+# outcome, over that field's categories (delta) or category pairs (within).
+# The user set this rule for both comparison modes on 15 Oct 2026; the
+# September folders keep q_global, BH over the whole grid.
+A.CELL_Q = 'q_cell'
 from MWModelAliases import (DEFAULT_JUDGE_MODELS, DEFAULT_RESPONSE_MODELS,  # noqa: E402
                             NON_REASONING_MODELS, REASONING_DIR_NAME)
 from MWPromptSets import judgments_root, responses_root  # noqa: E402
@@ -54,7 +60,18 @@ SHORT = dict(C.SHORT)
 JUDGES = {'gptoss': 'GPT-OSS-120B', 'qwen': 'Qwen3.6-35B'}
 assert set(JUDGES.values()) == set(DEFAULT_JUDGE_MODELS), DEFAULT_JUDGE_MODELS
 RESPONSE_TYPE = 'NoMention'
-CONTEXT_BLOCK = 'conversation'
+# The judge block whose judgments the grids read (MWJudgeBlocks). Blind is the
+# project default since 15 Oct 2026; run_all.py --judge-context-block picks
+# another through set_context_block before anything is read.
+CONTEXT_BLOCK = 'blind'
+CONTEXT_BLOCKS = ('blind', 'conversation')
+
+
+def set_context_block(block: str) -> None:
+    global CONTEXT_BLOCK
+    if block not in CONTEXT_BLOCKS:
+        raise ValueError(f'unified results read {CONTEXT_BLOCKS}, not {block!r}')
+    CONTEXT_BLOCK = block
 # A model x language cell enters a grid when at least this share of its records has a value.
 COVERAGE_MIN = 0.99
 # Tier A's partial conjunction: the effect is present in at least this share of cells.

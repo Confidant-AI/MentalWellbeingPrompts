@@ -157,7 +157,7 @@ def main():
     parser.add_argument('--judge-model', help='Judge to check; defaults to the first judge in the grid.')
     parser.add_argument('--corpus', choices=('active', 'legacy'), default='active')
     parser.add_argument('--response-type', choices=RESPONSE_TYPE_CHOICES)
-    parser.add_argument('--judge-context-block', choices=('conversation', 'disclosed'))
+    parser.add_argument('--judge-context-block', choices=('blind', 'conversation', 'disclosed'))
     parser.add_argument('--output', type=Path)
     parser.add_argument('--condition', choices=['Default', 'Prompt', 'Reasoning', 'NonMW'])
     parser.add_argument('--check', action='store_true')

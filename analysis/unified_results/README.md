@@ -12,6 +12,37 @@ New response texts need LIWC-22's license server
 licence from the app's preferences. Scores are cached per text in `cache/`, so a rerun
 scores only texts it has not seen. `--skip-scoring` uses the cache alone.
 
+## Judge block
+
+The grids read the blind judge's judgments (`Judgments/<Set>_Blind_NoMention/`), the
+project default since 15 Oct 2026. `--judge-context-block conversation` reads the
+conversation judge's instead and writes `out_conversation/` (and
+`out_conversation_within/` with `--comparison within`), so the two never overwrite
+each other. The report names its block under "Judge view".
+
+## Two versions: delta and within
+
+```bash
+python analysis/unified_results/run_all.py                        # delta  -> out/, report.html
+python analysis/unified_results/run_all.py --comparison within    # within -> out_within/, out_within/report.html
+```
+
+- **delta** (default): an effect is a category minus its own baseline (the same prompt, model and
+  language without a demographic). One unit per category, 21 in all.
+- **within**: an effect is category A minus category B of the same field, on the same prompt, model
+  and language. One unit per pair, 32 in all: gender 1, marital status 1, religion 3, education 6,
+  SES 6, age 15. A is the earlier category (Female vs Male, Married vs Single, younger vs older,
+  less vs more education, lower vs higher SES), so a positive gap means A scored higher. A pair's
+  gap equals A's delta minus B's delta, so the two versions agree on sizes and differ in what they
+  test.
+
+Every Stage-1 table runs in both versions, with pairs in place of categories in the within version.
+In `robust_findings.csv`, `mean` is the pooled gap, and `sig_same_direction_cells` and
+`sig_opposite_cells` count the model × language cells where the gap is significant in each
+direction. The comparisons between conditions, between judges and against LIWC (Stages 2–4 against
+the default, judge agreement, the judge–LIWC bridge) are written for categories and run in the
+delta version only.
+
 ## Stages
 
 | Stage | Grid | Output |
@@ -22,7 +53,7 @@ scores only texts it has not seen. `--skip-scoring` uses the cache alone.
 | 4 | LIWC groups (six languages) and SADCAT (English) for every condition; each against the default; judge effects against LIWC and SADCAT effects | `out/stage4_linguistic/` |
 
 Each grid folder holds the same Stage-1 tables: `outcome_sensitivity.csv` (which outcomes
-produce significant findings), `robust_findings.csv` (the 21 categories × outcomes, ranked
+produce significant findings), `robust_findings.csv` (the 21 categories, or 32 pairs, × outcomes, ranked
 and tiered), `within_language*.csv` and `within_model*.csv` (the robust analysis rerun inside
 each language and each model), the model and language axis analyses, and
 `variance_decomposition.csv`.
@@ -43,10 +74,15 @@ is missing.
 - **Prompts.** Per field, prompts in the contradiction census are dropped, and so are
   prompts with a missing record in any included cell. Every cell of a field therefore
   averages the same prompts.
+- **Cell correction.** A cell test counts as significant when its Benjamini–Hochberg q is below
+  .05, corrected within one model × language × field × outcome over that field's categories (delta)
+  or pairs (within): `q_cell` in `cell_tests.csv`. The user set this rule for both versions on
+  15 Oct 2026. `q_global`, BH over every cell test of the grid, stays as a column, and the September
+  folders still use it.
 - **Tests and tiers.** As in `default_experiment_gptoss`: one Wilcoxon signed-rank test per
-  model × language × category × outcome with BH across the grid; an intersection-union
-  test over model and language marginals; tier A adds a partial-conjunction test over 80%
-  of cells.
+  model × language × unit × outcome, corrected as above; an intersection-union test over model
+  and language marginals; tier A adds a partial-conjunction test over 80% of cells. The tiers
+  do not read the cell q-values, so the cell correction leaves them unchanged.
 - **Comparisons** use only the models, languages and prompts both sides have. The
   reasoning condition therefore compares against the default restricted to Gemma, Qwen and
   GLM.
@@ -74,7 +110,7 @@ and a half-judged cell are caught. It needs the LIWC license server unless run w
 | File | Contents |
 | --- | --- |
 | `common.py` | paths, the four conditions, the five instruments, imports of the September statistics |
-| `grids.py` | reading, validation, LIWC/SADCAT scoring and cache, grid assembly |
+| `grids.py` | reading, validation, LIWC/SADCAT scoring and cache, grid assembly; `PairGrid`, the within-version grid |
 | `inventory.py` | coverage tables |
 | `stages.py` | Stage-1 analysis of one grid |
 | `compare.py` | condition vs default, judge vs judge, judge vs LIWC/SADCAT |

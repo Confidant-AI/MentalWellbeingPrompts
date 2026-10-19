@@ -44,7 +44,7 @@ is stored under `reasoning/`; its requested level is record metadata.
 
 The old repair campaigns describe archived targets. Their inspection helpers
 can read the new Legacy layout, but generation and apply paths reject archived
-targets. Create a current repair plan under `MW_Batch_Runs/` for active data.
+targets. Repairs of active data go in `MW_DataRepairs/data_repairs.json`.
 The removed instructed judge block survives only as a frozen template inside
 the September judge-instructions experiment; it is not a production option.
 

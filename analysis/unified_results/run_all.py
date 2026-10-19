@@ -13,6 +13,23 @@ Stage 4  LIWC groups (six languages) and SADCAT (English) for every condition, e
 A condition x instrument runs when its grid is ready (out/00_inventory/grids.csv);
 the others are reported as pending. LIWC-22 needs its license server for new texts:
 /Applications/LIWC-22.app/Contents/MacOS/LIWC-22-license-server
+
+--comparison picks what an effect is:
+  delta   (default) each category against its own no-demographic baseline;
+          writes out/ and report.html beside this script
+  within  each category against the other categories of its field, pair by pair
+          (Female vs Male, Christianity vs Islam, ...); writes out_within/ with
+          its own report.html. Every Stage-1 table runs on the 32 pairs. The
+          comparisons between conditions, between judges and against LIWC
+          (Stages 2-4 vs default, judge agreement, the bridge) are keyed on
+          categories and run in the delta version only.
+Both versions count a cell test as significant by BH within its model x
+language x field x outcome (q_cell).
+
+--judge-context-block picks whose judgments are read: blind (the project
+default since 15 Oct 2026) or conversation. Conversation results go to
+out_conversation/ and out_conversation_within/, so the two never overwrite
+each other.
 """
 from __future__ import annotations
 
@@ -26,7 +43,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from common import ALTERNATIVES, CONDITIONS, HERE, INSTRUMENTS, JUDGES, LINGUISTIC, REPO
+import common
+from common import ALTERNATIVES, CONDITIONS, CONTEXT_BLOCKS, HERE, INSTRUMENTS, JUDGES, LINGUISTIC, REPO
 import compare
 import grids
 import inventory
@@ -62,7 +80,12 @@ def vs_default_dir(out, ik):
 def parse(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--root', default=str(REPO), help='workspace holding Responses/ and Judgments/')
-    p.add_argument('--out', default=str(HERE / 'out'))
+    p.add_argument('--comparison', choices=['delta', 'within'], default='delta',
+                   help='delta: category minus its baseline; within: category minus category, inside a field')
+    p.add_argument('--judge-context-block', choices=list(CONTEXT_BLOCKS), default='blind',
+                   help='whose judgments to read: blind (default) or conversation')
+    p.add_argument('--out', default=None,
+                   help='output folder (default out/ or out_within/; out_conversation*/ for the conversation block)')
     p.add_argument('--cache', default=str(HERE / 'cache'), help='LIWC and SADCAT scores by text SHA-1')
     p.add_argument('--skip-scoring', action='store_true', help='use cached LIWC/SADCAT scores only')
     p.add_argument('--boot', type=int, default=10000, help='bootstrap draws for pooled CIs')
@@ -72,11 +95,15 @@ def parse(argv):
 
 def main(argv=None):
     args = parse(argv)
-    root, out = Path(args.root).resolve(), Path(args.out).resolve()
+    within = args.comparison == 'within'
+    common.set_context_block(args.judge_context_block)
+    name = 'out' + ('' if args.judge_context_block == 'blind' else f'_{args.judge_context_block}')
+    out = Path(args.out or HERE / (name + ('_within' if within else ''))).resolve()
+    root = Path(args.root).resolve()
     log = Log(out / 'run.log')
     t0 = time.time()
     timings = {}
-    log(f'unified results: root {root}')
+    log(f'unified results: root {root}, comparison {args.comparison}, judge block {args.judge_context_block}')
     cache = grids.Cache(Path(args.cache), log)
     stores = grids.read(root, cache, score=not args.skip_scoring, log=log)
     built = grids.build_all(stores, cache)
@@ -92,14 +119,17 @@ def main(argv=None):
             if not b.ready:
                 continue
             d = grid_dir(out, ck, ik)
-            results[(ck, ik)] = stages.analyze(b.grid, d, n_boot=args.boot, log=log)
+            g = grids.PairGrid(b.grid) if within else b.grid
+            results[(ck, ik)] = stages.analyze(g, d, n_boot=args.boot, log=log)
             save(b.exclusions, d, 'exclusions')
             if b.scale is not None:
                 save(b.scale, d, 'scale')
     timings['stages'] = time.time() - t0 - timings['read']
+    if within:
+        log('within: comparisons between conditions, judges and LIWC run in the delta version only')
 
     # Each alternative condition against the default, per instrument (Stages 2-4).
-    for ik in INSTRUMENTS:
+    for ik in (() if within else INSTRUMENTS):
         ref = results.get(('default', ik))
         rows = []
         for ck in ALTERNATIVES:
@@ -115,7 +145,7 @@ def main(argv=None):
 
     # GPT-OSS against Qwen, per condition (Stage 3).
     rows = []
-    for ck in CONDITIONS:
+    for ck in (() if within else CONDITIONS):
         g, q = results.get((ck, 'gptoss')), results.get((ck, 'qwen'))
         if g is None or q is None:
             continue
@@ -128,7 +158,7 @@ def main(argv=None):
 
     # Judge effects against LIWC and SADCAT effects (Stage 4).
     rows = []
-    for jk in JUDGES:
+    for jk in (() if within else JUDGES):
         for ck in CONDITIONS:
             j = results.get((ck, jk))
             if j is None:
@@ -150,7 +180,9 @@ def main(argv=None):
     timings['comparisons'] = time.time() - t0 - timings['read'] - timings['stages']
 
     commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO, capture_output=True, text=True).stdout.strip()
-    run = {'generated': datetime.now().isoformat(timespec='seconds'), 'root': str(root), 'commit': commit,
+    run = {'generated': datetime.now().isoformat(timespec='seconds'), 'comparison': args.comparison,
+           'judge_context_block': args.judge_context_block,
+           'root': str(root), 'commit': commit,
            'ready': [f'{c}/{i}' for (c, i) in results], 'scoring_errors': cache.errors,
            'newly_scored': dict(cache.scored), 'seconds': {k: round(v, 1) for k, v in timings.items()},
            # The user side shares the default baselines, so only its demographic records count here.

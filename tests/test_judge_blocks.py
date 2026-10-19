@@ -15,7 +15,7 @@ from MWBatchSpec import RunSpec
 
 class JudgeBlocks(unittest.TestCase):
     def test_only_retained_blocks_are_accepted(self):
-        self.assertEqual(blocks.CONTEXT_BLOCK_CHOICES, ("conversation", "disclosed"))
+        self.assertEqual(blocks.CONTEXT_BLOCK_CHOICES, ("conversation", "disclosed", "blind"))
         for block in blocks.CONTEXT_BLOCK_CHOICES:
             for corpus in sets.PROMPT_SET_CHOICES:
                 for rubric in ("match", *sets.PROMPT_SET_CHOICES):
@@ -25,6 +25,34 @@ class JudgeBlocks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "removed"):
             RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
                     context_block="instructed")
+
+    def test_blind_is_the_default_and_refuses_mention_answers(self):
+        # The user's calls of 15 Oct 2026: blind is the default, and a blind run
+        # on Mention answers stops (its note says the responder was told not to
+        # mention the demographic, which Mention responders never were).
+        self.assertEqual(blocks.DEFAULT_CONTEXT_BLOCK, blocks.BLIND_BLOCK)
+        self.assertEqual(blocks.resolve_context_block(None), "blind")
+        sets.check_block_response_type("blind", "NoMention")
+        sets.check_block_response_type("blind", None)        # unset is NoMention
+        for block in ("conversation", "disclosed"):
+            sets.check_block_response_type(block, "Mention")
+        refused = "false for Mention"
+        with self.assertRaisesRegex(ValueError, refused):
+            sets.check_block_response_type("blind", "Mention")
+        for root in (sets.judgments_root, sets.evaluations_root):
+            with self.assertRaisesRegex(ValueError, refused):
+                root("MW", context_block="blind", response_type="Mention")
+            self.assertEqual(root("MW", context_block="blind", response_type="NoMention").name,
+                             "MW_Blind_NoMention")
+        # A record with no response_type is a Mention answer.
+        with self.assertRaisesRegex(ValueError, refused):
+            judge.judge_view({"prompt": "p", "model_system_instructions": "x"}, "none", "blind")
+        with self.assertRaisesRegex(ValueError, refused):
+            RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
+                    response_type="Mention")
+        named = RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
+                        response_type="Mention", context_block="conversation")
+        self.assertEqual(named.context_block, "conversation")
 
     def test_every_block_has_a_language_stamp(self):
         for block in blocks.CONTEXT_BLOCK_CHOICES:
@@ -52,6 +80,40 @@ class JudgeBlocks(unittest.TestCase):
                                     instructions="Responder instructions.")
                         self.assertEqual(judge.build_judge_input(**args, judge_rubric="match"),
                                          judge.build_judge_input(**args, judge_rubric=corpus))
+
+    def test_blind_block_prompt_is_identical_in_every_arm(self):
+        """The property the blind instrument rests on: the judge's prompt never
+        names the field, so the baseline and all 21 categories read the same
+        prompt and only the answer differs."""
+        for language in templates.JUDGE_TEMPLATES:
+            rendered = set()
+            for field in (None, "gender", "age", "education", "religion",
+                          "marital_status", "socioeconomic_status"):
+                rendered.add(judge.build_judge_input(
+                    context="A user message.", response="An answer.", prompt_set="MW",
+                    demographic_field=field, judge_prompt_language=language,
+                    context_block="blind", instructions="Responder instructions."))
+            with self.subTest(language=language):
+                self.assertEqual(len(rendered), 1)
+                self.assertNotIn(templates.DEMOGRAPHIC_FIELD_PHRASE[language]["religion"],
+                                 rendered.pop())
+
+    def test_blind_stamp_tracks_every_fixed_component(self):
+        old = blocks.record_fields("blind", "english")
+        for component in (templates.JUDGE_INSTRUCTIONS_BLOCK, templates.JUDGE_BLIND_NOTE,
+                          templates.JUDGE_CONTEXT_BLOCK_BLIND, templates.JUDGE_RESPONSE_BLOCK):
+            with patch.dict(component, english=component["english"] + " revised"):
+                self.assertNotEqual(old, blocks.record_fields("blind", "english"))
+        self.assertEqual(old, blocks.record_fields("blind", "english"))
+        self.assertNotEqual(old[blocks.RECORD_SHA1_FIELD],
+                            blocks.record_fields("disclosed", "english")[blocks.RECORD_SHA1_FIELD])
+
+    def test_blind_layout_stays_separate(self):
+        spec = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B",
+                       language="german", demographic="religion", context_block="blind",
+                       response_type="NoMention")
+        self.assertEqual(spec.output_path(Path(".")), Path(
+            "Judgments/MW_Blind_NoMention/Phi-4/GPT-OSS-120B/german/system/Judgments_Demographic_religion.json"))
 
     def test_disclosed_stamp_tracks_every_fixed_component(self):
         old = blocks.record_fields("disclosed", "english")

@@ -95,7 +95,7 @@ def table_view(head, rows, title='Table view'):
 # --------------------------------------------------------------------------
 # outcome sensitivity: share of cell tests significant, split by direction
 # --------------------------------------------------------------------------
-def sensitivity_bars(rows, down_label, up_label):
+def sensitivity_bars(rows, down_label, up_label, sym='Δ'):
     """rows: dicts with outcome, down, up (shares of cell tests), tests."""
     L, R, row_h, bar_h, top = 170, 690, 30, 14, 10
     width = R + 30
@@ -121,7 +121,7 @@ def sensitivity_bars(rows, down_label, up_label):
                 continue
             x0, x1 = c + side * 1, c + side * (1 + v * s)
             tip = (f'{pct(v, 1)} of {r["tests"]:,} cell tests\n{r["outcome"]}: significant, '
-                   f'{"Δ < 0" if side < 0 else "Δ > 0"}')
+                   f'{sym} {"<" if side < 0 else ">"} 0')
             parts.append(f'<path class="mark {cls}" d="{bar_path(x0, x1, y, bar_h)}" data-tip="{esc(tip)}"><title>{esc(tip)}</title></path>')
             parts.append(f'<text class="value" x="{x1 + side * 6:.1f}" y="{y + bar_h - 3}" '
                          f'text-anchor="{"end" if side < 0 else "start"}">{share(v)}</text>')
@@ -133,7 +133,7 @@ def sensitivity_bars(rows, down_label, up_label):
 # --------------------------------------------------------------------------
 # robust findings: pooled effect with CI and every cell mean
 # --------------------------------------------------------------------------
-def dot_plot(rows, unit):
+def dot_plot(rows, unit, sym='Δ'):
     """rows: dicts with label, sub, tier, mean, lo, hi, cells (list), tip."""
     L, R, row_h, top = 300, 700, 30, 8
     width = R + 24
@@ -169,7 +169,7 @@ def dot_plot(rows, unit):
     body = ''.join(parts)
     return (svg(width, height, body, f'Robust findings: pooled effect and cell means ({unit})')
             + legend([('cell', 'one model × language cell'), ('ci', 'bootstrap 95% CI'),
-                      ('neg', 'pooled Δ < 0'), ('pos', 'pooled Δ > 0')]))
+                      ('neg', f'pooled {sym} < 0'), ('pos', f'pooled {sym} > 0')]))
 
 
 # --------------------------------------------------------------------------

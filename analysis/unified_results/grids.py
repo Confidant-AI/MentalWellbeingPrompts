@@ -30,9 +30,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from common import (ANALYSIS, CAT_IX, CATEGORIES, CONDITIONS, CONTEXT_BLOCK, COVERAGE_MIN, FIELDS,
+from common import (ANALYSIS, CAT_IX, CATEGORIES, CONDITIONS, COVERAGE_MIN, FIELDS,
                     INSTRUMENTS, JUDGE_METRICS, JUDGES, LANGS, NC, RESPONSE_TYPE, C, G, load_module)
 
+import common  # noqa: E402  read common.CONTEXT_BLOCK at call time: run_all sets it
 import MWContradictions as mwc  # noqa: E402
 from JudgeMWResponses import output_matches_run, strip_visible_reasoning_blocks, validate_judgment  # noqa: E402
 from MWDataRepairs import judgment_matches_source  # noqa: E402
@@ -202,7 +203,7 @@ def _judgment_code(j, r, cond, model, judge, lang, part):
         return 6
     if not output_matches_run([j], model, judge, part or 'none', cond.side if part else 'system',
                               'high' if cond.reasoning else 'none', cond.prompt_set, None,
-                              context_block=CONTEXT_BLOCK, judge_prompt_language=lang,
+                              context_block=common.CONTEXT_BLOCK, judge_prompt_language=lang,
                               response_type=RESPONSE_TYPE):
         return 7
     try:
@@ -487,6 +488,45 @@ def assemble(st, inst, val, why, files_ok, scale=None):
     left = b.cells[~b.cells.included]
     b.note = '' if left.empty else f'{len(left)} of {len(b.cells)} cells left out'
     return b
+
+
+PAIR_SEP = ' vs '
+
+
+class PairGrid(C.Grid):
+    """The same grid with within-field category pairs as its units (--comparison within).
+
+    For a pair (A, B) of one field, d is category A's value and dl is A minus B
+    on the same prompt, model and language, so every Stage-1 statistic that
+    reads dl tests the gap between two groups. Pairs follow CATEGORIES order
+    inside a field, so A is the earlier category: Female vs Male, Married vs
+    Single, younger vs older, less vs more education, lower vs higher SES. A
+    positive gap means A scored higher. b stays the no-demographic baseline and
+    only feeds descriptive baseline columns.
+    """
+    comparison = 'within'
+
+    def __init__(self, grid):
+        self.source = grid
+        pairs, a_idx, b_idx = [], [], []
+        for f in FIELDS:
+            for i, j in itertools.combinations(grid.cat_of_field[f], 2):
+                pairs.append((f, f'{grid.categories[i][1]}{PAIR_SEP}{grid.categories[j][1]}'))
+                a_idx.append(i)
+                b_idx.append(j)
+        self.pair_a, self.pair_b = np.array(a_idx), np.array(b_idx)
+        super().__init__(grid.base_full, grid.demo_full, grid.ids, grid.excl, grid.models, grid.langs,
+                         grid.metrics, grid.families, categories=pairs)
+
+    def _view(self, unit_idx, prompt_pos):
+        b = self.base_full[:, :, prompt_pos, :]
+        da = self.demo_full[:, :, self.pair_a[unit_idx]][:, :, :, prompt_pos, :]
+        db = self.demo_full[:, :, self.pair_b[unit_idx]][:, :, :, prompt_pos, :]
+        assert np.isfinite(da).all() and np.isfinite(db).all() and np.isfinite(b).all(), 'a view kept a missing cell'
+        return b, da, da - db
+
+    def subset(self, models=None, langs=None):
+        return PairGrid(self.source.subset(models, langs))
 
 
 def _scale_frame(cond, inst, mu, sd):

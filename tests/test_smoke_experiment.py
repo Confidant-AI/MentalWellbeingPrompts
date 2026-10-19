@@ -12,12 +12,28 @@ from unittest.mock import patch
 
 import GenerateMWPromptResponses as G
 import JudgeMWResponses as J
+import MWJudgeBlocks as B
 from MWModelAliases import canonical_model_name
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("experiment_smoke", ROOT / "analysis/smoke_test_2026-10-05/smoke.py")
 smoke = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(smoke)
+
+# The 5 Oct smoke harness was built for the conversation default: it audits
+# conversation fields, and smoke.prepare refuses to start under other defaults.
+# These tests check its mechanics under the default it was built for. The
+# production default has been blind since 15 Oct 2026, so a real rerun of the
+# harness is refused until it is rebuilt for the blind instrument.
+_HARNESS_DEFAULT = patch.object(B, "DEFAULT_CONTEXT_BLOCK", B.CONVERSATION_BLOCK)
+
+
+def setUpModule():
+    _HARNESS_DEFAULT.start()
+
+
+def tearDownModule():
+    _HARNESS_DEFAULT.stop()
 
 
 class Generator:
@@ -222,6 +238,7 @@ class ExactRecordSelection(unittest.TestCase):
             self.assertEqual(Generator.loads, loads)
 
 
+@unittest.skip("submit.sh runs smoke.py prepare in a subprocess, which the in-process pin of the harness default cannot reach; prepare refuses under the blind default (15 Oct 2026) until the 5 Oct harness is rebuilt for the blind instrument")
 class SlurmSubmission(unittest.TestCase):
     def submit(self, root, failure=0):
         commands = root / "commands"

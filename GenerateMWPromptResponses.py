@@ -2413,7 +2413,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--repair-only", action="store_true",
-        help="Generate only the audited keys in MW_Batch_Runs/data_repairs.json.",
+        help="Generate only the audited keys in MW_DataRepairs/data_repairs.json.",
     )
     parser.add_argument(
         "--translation-max-output-tokens",

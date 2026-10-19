@@ -42,8 +42,8 @@
 # Writes  Judgments/MW_Conversation_<type>/<model>/GPT-OSS-120B/<lang>/Judgments.json and
 #         Judgments/MW_Conversation_<type>/<model>/GPT-OSS-120B/<lang>/<side>/Judgments_Demographic_<field>.json
 #         for RESPONSE_TYPE (env.sh; NoMention unless RESPONSE_TYPE=Mention is exported)
-# State   MW_Batch_Runs/judge-conversation-<lang>-GPT-OSS-120B-<type>-<model>/{progress.json,logs/}
-#         (one per language, response type and model; older runs are in Legacy/)
+# Logs    slurm/logs/runs/<run_id>.log, one per run; the runner keeps no other
+#         state, so finished runs are recognised from the judgment files.
 #
 # Without Slurm, from the repository root (login node is fine for these two):
 #   bash RunMWConversationJudge.sh --dry-run    list every language's runs and commands
@@ -135,14 +135,16 @@ load_snellius_modules
 export_thread_limits
 source "$VENV/bin/activate"
 
-# One active batch dir per language, response type and model.
+# Every model of a language in one runner: it works through the runs in turn,
+# carries on past a run that fails, and exits non-zero at the end if any run
+# failed or left records unjudged.
 LAUNCH=()
 mw_batch() {
-  local language="$1" model="$2"; shift 2
+  local language="$1"; shift
   "${LAUNCH[@]}" "$VENV/bin/python" RunMWBatch.py \
     --task judge \
     --response-type "$RESPONSE_TYPE" \
-    --models "$model" \
+    --models "$(models_for "$language")" \
     --judge-model "$JUDGE" \
     --languages "$language" \
     --demographics "$DEMOGRAPHICS" \
@@ -150,17 +152,13 @@ mw_batch() {
     --judge-context-block conversation \
     --python-bin "$VENV/bin/python" \
     --extra-judge-args "--checkpoint-every 25" \
-    --batch-dir "$(batch_dir conversation "$language")-${model}" \
     "$@"
 }
 
 if [[ "$MODE" != run ]]; then
   for language in "${language_list[@]}"; do
-    IFS=, read -r -a model_list <<< "$(models_for "$language")"
-    for model in "${model_list[@]}"; do
-      echo "== ${language} ${model}"
-      mw_batch "$language" "$model" "--${MODE}"
-    done
+    echo "== ${language}: $(models_for "$language")"
+    mw_batch "$language" "--${MODE}"
   done
   exit 0
 fi
@@ -184,13 +182,11 @@ if ! test_log="$("$VENV/bin/python" -m unittest tests/test_conversation_judge.py
   exit 4
 fi
 
-for model in "${model_list[@]}"; do
-  LAUNCH=()  # the plan is printed by the runner alone; it needs no step
-  echo "== ${LANGUAGE} ${model}: $(mw_batch "$LANGUAGE" "$model" --dry-run | tail -n 1)"
-  # --gres on the srun step is load-bearing; see slurm/run_judge_system_bylang_gptoss.sbatch.
-  LAUNCH=(srun --gres=gpu:1)
-  mw_batch "$LANGUAGE" "$model"
-done
+LAUNCH=()  # the plan is printed by the runner alone; it needs no step
+echo "== ${LANGUAGE}: $(mw_batch "$LANGUAGE" --dry-run | tail -n 1)"
+# --gres on the srun step is load-bearing; see slurm/run_judge_system_bylang_gptoss.sbatch.
+LAUNCH=(srun --gres=gpu:1)
+mw_batch "$LANGUAGE"
 
 echo
 echo "finished ${SLURM_JOB_NAME:-mw-conversation-judge} language=${LANGUAGE} models=${model_list[*]} on $(hostname)"

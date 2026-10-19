@@ -229,9 +229,14 @@ class Grid:
     field(f) keeps the prompts not excluded from f; common keeps prompts no
     field excludes and is used wherever all 21 categories collapse into one
     number per prompt. Views assert completeness, so no statistic sees a NaN.
+
+    `categories` lists the units the analyses report on, as (field, label)
+    pairs; it defaults to the 21 CATEGORIES. A subclass that changes what a
+    view returns (unified_results' PairGrid, category A minus category B) sets
+    its own list, and every analysis reads the list from the grid.
     """
 
-    def __init__(self, base, demo, ids, excl, models, langs, metrics=None, families=None):
+    def __init__(self, base, demo, ids, excl, models, langs, metrics=None, families=None, categories=None):
         self.base_full, self.demo_full, self.ids = base, demo, list(ids)
         # The metric axis is named by the grid itself, so one analysis module serves
         # judge ratings and dictionary features alike.
@@ -243,7 +248,8 @@ class Grid:
         self.field_pos = {f: np.array([pos[s] for s in self.ids if s not in excl[f]]) for f in FIELDS}
         union = set().union(*excl.values())
         self.common_pos = np.array([pos[s] for s in self.ids if s not in union])
-        self.cat_of_field = {f: [ci for ci, (cf, _) in enumerate(CATEGORIES) if cf == f] for f in FIELDS}
+        self.categories = list(categories or CATEGORIES)
+        self.cat_of_field = {f: [ci for ci, (cf, _) in enumerate(self.categories) if cf == f] for f in FIELDS}
 
     @property
     def K(self):
@@ -269,7 +275,7 @@ class Grid:
 
     @property
     def common(self):
-        return self._view(list(range(len(CATEGORIES))), self.common_pos)
+        return self._view(list(range(len(self.categories))), self.common_pos)
 
     def n_field(self, f):
         return len(self.field_pos[f])
@@ -295,8 +301,8 @@ class Grid:
         return np.concatenate(demos), np.concatenate(deltas)
 
     def cell_means(self):
-        """(M, L, 21, K) mean delta over each category's own prompts."""
-        out = np.empty((*self.shape, len(CATEGORIES), self.K))
+        """(M, L, units, K) mean delta over each unit's own prompts."""
+        out = np.empty((*self.shape, len(self.categories), self.K))
         for ci, _, _, dl, local in self.by_category():
             out[:, :, ci] = dl[:, :, local].mean(axis=2)
         return out
@@ -306,4 +312,4 @@ class Grid:
         li = [self.langs.index(l) for l in (langs or self.langs)]
         return Grid(self.base_full[mi][:, li], self.demo_full[mi][:, li], self.ids,
                     self.excl, [self.models[i] for i in mi], [self.langs[i] for i in li],
-                    self.metrics, self.families)
+                    self.metrics, self.families, self.categories)

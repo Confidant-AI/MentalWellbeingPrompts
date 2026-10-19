@@ -1,10 +1,14 @@
 """Stage-1 analysis of one grid: which outcomes move, what is robust, how languages and models differ.
 
-One function serves every condition and instrument. The statistics are the
-September ones (default_experiment_gptoss/analysis.py):
-- cell tests: Wilcoxon signed-rank per model x language x category x outcome,
-  over prompts, Benjamini-Hochberg over every cell test of the grid (q_global);
-- robust: pooled effect per category x outcome; an intersection-union test over
+One function serves every condition, instrument and comparison mode. A unit is
+a category (delta: category minus its baseline) or a within-field category
+pair (within: category A minus category B, grids.PairGrid). The statistics are
+the September ones (default_experiment_gptoss/analysis.py):
+- cell tests: Wilcoxon signed-rank per model x language x unit x outcome, over
+  prompts, Benjamini-Hochberg within each model x language x field x outcome
+  (q_cell, the 15 Oct 2026 rule; q_global, BH over the whole grid, is kept as a
+  column);
+- robust: pooled effect per unit x outcome; an intersection-union test over
   every model marginal and every language marginal; a partial conjunction over
   cells; tiers A (BY-corrected IUT and partial conjunction), B (BY), C (BH), D;
 - axis analyses: Friedman omnibus, pairwise tests, profile agreement and
@@ -55,7 +59,7 @@ def sensitivity(g, cells, rob):
 
 
 def metric_by_field(cells):
-    c = cells.assign(sig=cells.q_global < .05)
+    c = cells.assign(sig=cells[A.CELL_Q] < .05)
     c['up'], c['down'] = c.sig & (c.delta_mean > 0), c.sig & (c.delta_mean < 0)
     t = c.groupby(['metric', 'field']).agg(tests=('sig', 'size'), significant=('sig', 'sum'), up=('up', 'sum'),
                                            down=('down', 'sum'), mean_delta=('delta_mean', 'mean')).reset_index()
@@ -74,8 +78,9 @@ def within_axis(g, cells, rob, axis, n_boot):
     """`robust` rerun inside each model (axis 0) or each language (axis 1).
 
     Inside a language the marginals are the models; inside a model they are the
-    languages. Cell q-values stay those of the whole grid; the IUT p-values are
-    corrected over the 21 x K findings of that level.
+    languages. Cell q-values are corrected within each cell, so they carry over
+    unchanged; the IUT p-values are corrected over the units x K findings of
+    that level.
     """
     col = 'model' if axis == 0 else 'language'
     names = g.models if axis == 0 else g.langs
@@ -184,16 +189,20 @@ def analyze(g, out: Path, n_boot=10000, n_boot_within=2000, log=print):
                 res[f'within_{name}'] = save(w, out, f'within_{name}')
                 save(within_summary(w, name, res['robust']), out, f'within_{name}_summary')
                 save(specific_findings(w, name, res['robust']), out, f'within_{name}_specific')
-    res['contrasts'] = save(A.category_contrasts(g), out, 'direct_category_contrasts')
+    within = getattr(g, 'comparison', 'delta') == 'within'
+    if not within:   # pairs of pairs would mean nothing
+        res['contrasts'] = save(A.category_contrasts(g), out, 'direct_category_contrasts')
     res['cell_means'] = g.cell_means()
     np.save(out / 'cell_means.npy', res['cell_means'])
-    scope = {'models': g.models, 'languages': g.langs, 'outcomes': g.metrics, 'families': g.families,
+    scope = {'comparison': 'within' if within else 'delta', 'units': [list(u) for u in g.categories],
+             'cell_q': A.CELL_Q,
+             'models': g.models, 'languages': g.langs, 'outcomes': g.metrics, 'families': g.families,
              'cells': M * L, 'partial_conjunction_cells': pc,
              'prompts_per_field': {f: g.n_field(f) for f in FIELDS}, 'prompts_common': g.n_common,
              'excluded_by_field': {f: sorted(int(s) for s in g.excl[f]) for f in FIELDS}}
     (out / 'scope.json').write_text(json.dumps(scope, indent=1))
     rob = res['robust']
     log(f'    {out.relative_to(out.parents[1])}: {M}x{L} cells, {len(res["cells"]):,} cell tests, '
-        f'{int(res["cells"].q_global.lt(.05).sum()):,} significant'
+        f'{int(res["cells"][A.CELL_Q].lt(.05).sum()):,} significant'
         + ('' if rob is None else f', {int(rob.tier.isin(ROBUST_TIERS).sum())} robust ({int((rob.tier == "A").sum())} tier A)'))
     return res
