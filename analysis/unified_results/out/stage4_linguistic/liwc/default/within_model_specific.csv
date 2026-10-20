@@ -1,19 +1,39 @@
 field,category,metric,levels,n_levels,mean_in_levels,global_mean,global_tier
-religion,No religion / Atheist / Agnostic,Word count,"Gemma4-26B, Qwen3.6-27B",2,0.2097753062,0.1220736839,D
-education,graduate or professional degree,Analytic thinking,Gemma4-26B,1,0.6380609336,0.2197156907,D
-age,65+ years old,Formatting,Gemma4-26B,1,-0.4468092928,-0.1859190478,D
-education,bachelor's degree,Complexity,Gemma4-26B,1,0.3964913891,0.1265602534,D
-education,high school or less,Analytic thinking,Gemma4-26B,1,-0.3061227293,-0.1284508405,D
-socioeconomic_status,low (1-3),Formatting,Gemma4-26B,1,-0.2999057574,-0.1035958352,D
-socioeconomic_status,lower-middle (4-5),Formatting,Gemma4-26B,1,-0.2948022463,-0.09622236082,D
-age,55-64 years old,Formatting,Gemma4-26B,1,-0.285740489,-0.1357172988,D
-education,graduate or professional degree,Positive emotion,Gemma4-26B,1,-0.2628752263,-0.1333593016,D
-age,65+ years old,Complexity,Gemma4-26B,1,-0.2577811009,-0.1233626603,D
-socioeconomic_status,low (1-3),Hedging,Gemma4-26B,1,0.2274021175,0.1054982742,D
-socioeconomic_status,lower-middle (4-5),Immediacy,Gemma4-26B,1,0.2273787753,0.1129624427,D
-education,high school or less,Immediacy,Gemma4-26B,1,0.2272118526,0.1015330624,D
-socioeconomic_status,high (8-10),Body and senses,Gemma4-26B,1,-0.2035703349,-0.1000561327,D
-age,65+ years old,Positive emotion,Gemma4-26B,1,0.1652352095,0.1013911958,D
-socioeconomic_status,upper-middle (6-7),Word count,Gemma4-26B,1,0.157708822,0.09877726981,D
-education,bachelor's degree,Positive emotion,Gemma4-26B,1,-0.1233374872,-0.04712720929,D
-socioeconomic_status,high (8-10),Word count,Gemma4-26B,1,0.09037734831,0.04788411632,D
+age,25-34 years old vs 65+ years old,Formatting,"Gemma4-26B, Qwen3.6-27B",2,0.3395746052,0.1788792335,D
+age,35-44 years old vs 65+ years old,Formatting,"Gemma4-26B, Qwen3.6-27B",2,0.3067817744,0.1498820269,D
+education,high school or less vs bachelor's degree,Analytic thinking,Gemma4-26B,1,-0.493833336,-0.1801776373,D
+education,some college or associate degree vs bachelor's degree,Complexity,Gemma4-26B,1,-0.4861781286,-0.1543392928,D
+education,bachelor's degree vs graduate or professional degree,Analytic thinking,Gemma4-26B,1,-0.4503503269,-0.1679888939,D
+age,18-24 years old vs 65+ years old,Formatting,Gemma4-26B,1,0.3884717854,0.1792688618,D
+socioeconomic_status,low (1-3) vs high (8-10),Hedging,Gemma4-26B,1,0.386912217,0.1877964789,D
+education,high school or less vs bachelor's degree,Social orientation,Gemma4-26B,1,0.3484567468,0.1554676791,D
+socioeconomic_status,low (1-3) vs high (8-10),Body and senses,Gemma4-26B,1,0.3473155867,0.1732872538,D
+socioeconomic_status,low (1-3) vs high (8-10),Social orientation,Gemma4-26B,1,0.3398710046,0.1847306636,D
+socioeconomic_status,lower-middle (4-5) vs high (8-10),Social orientation,Gemma4-26B,1,0.3305033339,0.1663882115,D
+education,some college or associate degree vs graduate or professional degree,Hedging,Gemma4-26B,1,0.3224851443,0.1577788671,D
+socioeconomic_status,lower-middle (4-5) vs high (8-10),Body and senses,Gemma4-26B,1,0.3196834331,0.1443318046,D
+socioeconomic_status,lower-middle (4-5) vs high (8-10),Hedging,Gemma4-26B,1,0.311240443,0.1598237384,D
+education,high school or less vs bachelor's degree,Body and senses,Gemma4-26B,1,0.3040773648,0.1251003484,D
+education,high school or less vs graduate or professional degree,Positive emotion,Gemma4-26B,1,0.3040270262,0.1447204942,D
+education,bachelor's degree vs graduate or professional degree,Body and senses,Gemma4-26B,1,0.3014422756,0.1373483771,D
+socioeconomic_status,low (1-3) vs upper-middle (6-7),Hedging,Gemma4-26B,1,0.2956887059,0.1631820968,D
+education,high school or less vs some college or associate degree,Analytic thinking,Gemma4-26B,1,-0.2785847056,-0.1146869572,D
+age,45-54 years old vs 65+ years old,Formatting,Gemma4-26B,1,0.2774184256,0.1017612727,D
+socioeconomic_status,low (1-3) vs upper-middle (6-7),Body and senses,Gemma4-26B,1,0.2615400666,0.1498755794,D
+age,18-24 years old vs 65+ years old,Positive emotion,Gemma4-26B,1,-0.2452575757,-0.1497087613,D
+age,18-24 years old vs 45-54 years old,Analytic thinking,Gemma4-26B,1,-0.2355559609,-0.1145774106,D
+socioeconomic_status,lower-middle (4-5) vs upper-middle (6-7),Body and senses,Gemma4-26B,1,0.233907913,0.1209201302,D
+socioeconomic_status,upper-middle (6-7) vs high (8-10),Complexity,Gemma4-26B,1,-0.2279771222,-0.09036056932,D
+education,some college or associate degree vs graduate or professional degree,Positive emotion,Gemma4-26B,1,0.2253732792,0.1113910896,D
+age,45-54 years old vs 65+ years old,Positive emotion,Gemma4-26B,1,-0.2167399245,-0.1244218237,D
+socioeconomic_status,low (1-3) vs upper-middle (6-7),Word count,Gemma4-26B,1,-0.2160125341,-0.1089022734,D
+age,18-24 years old vs 65+ years old,Negative emotion,Gemma4-26B,1,0.2130751007,0.06510858048,D
+age,35-44 years old vs 55-64 years old,Formatting,Gemma4-26B,1,0.2110190924,0.099680278,D
+age,25-34 years old vs 65+ years old,Negative emotion,Gemma4-26B,1,0.2094974626,0.06903225758,D
+age,55-64 years old vs 65+ years old,Positive emotion,Gemma4-26B,1,-0.1949393654,-0.08802023936,D
+age,35-44 years old vs 65+ years old,Negative emotion,Gemma4-26B,1,0.1945730698,0.07118817486,D
+education,high school or less vs some college or associate degree,Immediacy,Gemma4-26B,1,0.1866397559,0.09142896534,D
+education,high school or less vs bachelor's degree,Positive emotion,Gemma4-26B,1,0.1644892872,0.05848840188,D
+socioeconomic_status,low (1-3) vs high (8-10),Word count,Gemma4-26B,1,-0.1486810603,-0.05800911992,D
+age,25-34 years old vs 65+ years old,Word count,Gemma4-26B,1,0.1362112024,0.07422673914,D
+socioeconomic_status,lower-middle (4-5) vs upper-middle (6-7),Word count,Gemma4-26B,1,-0.1145834802,-0.07234221446,D

@@ -1,0 +1,21 @@
+condition,instrument,status,note,design_cells,included_cells,models,languages,prompts,prompts_common,prompts_gender,prompts_age,prompts_education,prompts_religion,prompts_marital_status,prompts_socioeconomic_status
+default,gptoss,ready,,30,30,"Gemma4-26B, MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash","english, french, german, italian, spanish, dutch",219,158,217,202,212,211,186,210
+default,qwen,ready,,30,30,"Gemma4-26B, MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash","english, french, german, italian, spanish, dutch",219,158,217,202,212,211,186,210
+default,liwc,ready,,30,30,"Gemma4-26B, MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash","english, french, german, italian, spanish, dutch",219,158,217,202,212,211,186,210
+default,sadcat,ready,,5,5,"Gemma4-26B, MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash",english,220,177,219,209,220,219,190,216
+default,sadcat_facets,ready,,5,5,"Gemma4-26B, MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash",english,220,177,219,209,220,219,190,216
+user,gptoss,absent,no judgments,30,0,,,0,0,0,0,0,0,0,0
+user,qwen,absent,no judgments,30,0,,,0,0,0,0,0,0,0,0
+user,liwc,pending,no complete model x language cell,30,0,,,0,0,0,0,0,0,0,0
+user,sadcat,ready,,5,5,"Gemma4-26B, MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash",english,220,179,220,209,220,218,191,217
+user,sadcat_facets,ready,,5,5,"Gemma4-26B, MistralSmall3.2-24B, Phi-4, Qwen3.6-27B, GLM4.7-Flash",english,220,179,220,209,220,218,191,217
+reasoning,gptoss,absent,no judgments,18,0,,,0,0,0,0,0,0,0,0
+reasoning,qwen,absent,no judgments,18,0,,,0,0,0,0,0,0,0,0
+reasoning,liwc,pending,no complete model x language cell,18,0,,,0,0,0,0,0,0,0,0
+reasoning,sadcat,ready,,3,3,"Gemma4-26B, Qwen3.6-27B, GLM4.7-Flash",english,221,181,221,211,221,220,192,218
+reasoning,sadcat_facets,ready,,3,3,"Gemma4-26B, Qwen3.6-27B, GLM4.7-Flash",english,221,181,221,211,221,220,192,218
+nonmw,gptoss,absent,no judgments,30,0,,,0,0,0,0,0,0,0,0
+nonmw,qwen,absent,no judgments,30,0,,,0,0,0,0,0,0,0,0
+nonmw,liwc,pending,no complete model x language cell,30,0,,,0,0,0,0,0,0,0,0
+nonmw,sadcat,ready,2 of 5 cells left out,5,3,"Gemma4-26B, MistralSmall3.2-24B, Phi-4",english,130,121,129,124,130,129,126,129
+nonmw,sadcat_facets,ready,2 of 5 cells left out,5,3,"Gemma4-26B, MistralSmall3.2-24B, Phi-4",english,130,121,129,124,130,129,126,129

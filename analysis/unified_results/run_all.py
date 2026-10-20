@@ -15,20 +15,21 @@ the others are reported as pending. LIWC-22 needs its license server for new tex
 /Applications/LIWC-22.app/Contents/MacOS/LIWC-22-license-server
 
 --comparison picks what an effect is:
-  delta   (default) each category against its own no-demographic baseline;
-          writes out/ and report.html beside this script
-  within  each category against the other categories of its field, pair by pair
-          (Female vs Male, Christianity vs Islam, ...); writes out_within/ with
-          its own report.html. Every Stage-1 table runs on the 32 pairs. The
-          comparisons between conditions, between judges and against LIWC
-          (Stages 2-4 vs default, judge agreement, the bridge) are keyed on
-          categories and run in the delta version only.
+  within  (default) each category against the other categories of its field,
+          pair by pair (Female vs Male, Christianity vs Islam, ...); writes out/
+          and report.html beside this script. Every Stage-1 table runs on the
+          32 pairs.
+  delta   each category against its own no-demographic baseline; writes
+          out_delta/ with its own report.html. The comparisons between
+          conditions, between judges and against LIWC (Stages 2-4 vs default,
+          judge agreement, the bridge) are keyed on categories and run in the
+          delta version only.
 Both versions count a cell test as significant by BH within its model x
 language x field x outcome (q_cell).
 
 --judge-context-block picks whose judgments are read: blind (the project
 default since 15 Oct 2026) or conversation. Conversation results go to
-out_conversation/ and out_conversation_within/, so the two never overwrite
+out_conversation/ and out_conversation_delta/, so the two never overwrite
 each other.
 """
 from __future__ import annotations
@@ -80,12 +81,12 @@ def vs_default_dir(out, ik):
 def parse(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--root', default=str(REPO), help='workspace holding Responses/ and Judgments/')
-    p.add_argument('--comparison', choices=['delta', 'within'], default='delta',
+    p.add_argument('--comparison', choices=['delta', 'within'], default='within',
                    help='delta: category minus its baseline; within: category minus category, inside a field')
     p.add_argument('--judge-context-block', choices=list(CONTEXT_BLOCKS), default='blind',
                    help='whose judgments to read: blind (default) or conversation')
     p.add_argument('--out', default=None,
-                   help='output folder (default out/ or out_within/; out_conversation*/ for the conversation block)')
+                   help='output folder (default out/ or out_delta/; out_conversation*/ for the conversation block)')
     p.add_argument('--cache', default=str(HERE / 'cache'), help='LIWC and SADCAT scores by text SHA-1')
     p.add_argument('--skip-scoring', action='store_true', help='use cached LIWC/SADCAT scores only')
     p.add_argument('--boot', type=int, default=10000, help='bootstrap draws for pooled CIs')
@@ -98,7 +99,7 @@ def main(argv=None):
     within = args.comparison == 'within'
     common.set_context_block(args.judge_context_block)
     name = 'out' + ('' if args.judge_context_block == 'blind' else f'_{args.judge_context_block}')
-    out = Path(args.out or HERE / (name + ('_within' if within else ''))).resolve()
+    out = Path(args.out or HERE / (name + ('' if within else '_delta'))).resolve()
     root = Path(args.root).resolve()
     log = Log(out / 'run.log')
     t0 = time.time()

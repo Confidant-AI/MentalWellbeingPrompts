@@ -1,0 +1,42 @@
+{
+ "generated": "2026-10-19T09:11:56",
+ "comparison": "delta",
+ "judge_context_block": "blind",
+ "root": "/gpfs/home3/myazan1/MentalWellbeingPrompts",
+ "commit": "1aaa2aa1",
+ "ready": [
+  "default/gptoss",
+  "default/qwen",
+  "default/liwc",
+  "default/sadcat",
+  "user/sadcat",
+  "reasoning/sadcat",
+  "nonmw/sadcat",
+  "default/sadcat_facets",
+  "user/sadcat_facets",
+  "reasoning/sadcat_facets",
+  "nonmw/sadcat_facets"
+ ],
+ "scoring_errors": [
+  "LIWC english: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'",
+  "LIWC french: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'",
+  "LIWC german: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'",
+  "LIWC italian: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'",
+  "LIWC spanish: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'",
+  "LIWC dutch: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'"
+ ],
+ "newly_scored": {
+  "sadcat_english": 49857
+ },
+ "seconds": {
+  "read": 191.7,
+  "stages": 61.1,
+  "comparisons": 9.7
+ },
+ "responses": {
+  "default": 145860,
+  "user": 139230,
+  "reasoning": 87516,
+  "nonmw": 85800
+ }
+}
