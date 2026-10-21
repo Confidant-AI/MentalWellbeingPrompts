@@ -277,7 +277,9 @@ def main(argv=None):
     build(root)
     import run_all
     out = root / 'out'
-    run_all.main(['--root', str(root), '--out', str(out), '--cache', str(root / 'cache'), '--boot', '1000']
+    # The planted effects are checked on categories, so the selftest runs the delta version.
+    run_all.main(['--root', str(root), '--out', str(out), '--comparison', 'delta', '--cache', str(root / 'cache'),
+                  '--boot', '1000']
                  + (['--skip-scoring'] if args.skip_scoring else []))
     results = checks(out, liwc=not args.skip_scoring)
     width = max(len(n) for n, _, _ in results)

@@ -17,19 +17,19 @@ scores only texts it has not seen. `--skip-scoring` uses the cache alone.
 The grids read the blind judge's judgments (`Judgments/<Set>_Blind_NoMention/`), the
 project default since 15 Oct 2026. `--judge-context-block conversation` reads the
 conversation judge's instead and writes `out_conversation/` (and
-`out_conversation_within/` with `--comparison within`), so the two never overwrite
+`out_conversation_delta/` with `--comparison delta`), so the two never overwrite
 each other. The report names its block under "Judge view".
 
 ## Two versions: delta and within
 
 ```bash
-python analysis/unified_results/run_all.py                        # delta  -> out/, report.html
-python analysis/unified_results/run_all.py --comparison within    # within -> out_within/, out_within/report.html
+python analysis/unified_results/run_all.py                        # within -> out/, report.html
+python analysis/unified_results/run_all.py --comparison delta     # delta  -> out_delta/, out_delta/report.html
 ```
 
-- **delta** (default): an effect is a category minus its own baseline (the same prompt, model and
+- **delta**: an effect is a category minus its own baseline (the same prompt, model and
   language without a demographic). One unit per category, 21 in all.
-- **within**: an effect is category A minus category B of the same field, on the same prompt, model
+- **within** (default): an effect is category A minus category B of the same field, on the same prompt, model
   and language. One unit per pair, 32 in all: gender 1, marital status 1, religion 3, education 6,
   SES 6, age 15. A is the earlier category (Female vs Male, Married vs Single, younger vs older,
   less vs more education, lower vs higher SES), so a positive gap means A scored higher. A pair's
@@ -45,7 +45,7 @@ delta version only.
 
 ## Stages
 
-| Stage | Grid | Output |
+| Stage | Grid | Output (inside `out/` or `out_delta/`) |
 | --- | --- | --- |
 | 1 | default condition under GPT-OSS-120B | `out/stage1_default/` |
 | 2 | user side, reasoning on, NonMW under GPT-OSS-120B; each against the default | `out/stage2_conditions/` |

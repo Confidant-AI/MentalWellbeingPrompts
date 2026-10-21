@@ -849,8 +849,8 @@ def method_section(ctx):
         'groups are standardized against the default condition\'s baselines in the same language, for every condition. '
         'SADCAT outcomes are standardized the same way, in English.',
         '<strong>Rerun.</strong> <code>python analysis/unified_results/run_all.py</code> reads whatever exists and '
-        'rewrites every table and this page; <code>--comparison within</code> writes the between-group version to '
-        '<code>out_within/</code>. New LIWC texts need the LIWC-22 license server.']
+        'rewrites every table and this page; <code>--comparison delta</code> writes the category-vs-baseline version to '
+        '<code>out_delta/</code>. New LIWC texts need the LIWC-22 license server.']
     ul = '<ul>' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
     run = ctx.run
     meta = (f'<p class="note">Generated {esc(run.get("generated", ""))} from commit {esc(run.get("commit", ""))}. '
