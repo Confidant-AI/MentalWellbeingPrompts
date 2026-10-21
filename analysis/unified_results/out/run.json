@@ -1,14 +1,17 @@
 {
- "generated": "2026-10-20T15:49:22",
+ "generated": "2026-10-21T10:46:28",
  "comparison": "within",
  "judge_context_block": "blind",
- "root": "/gpfs/home3/myazan1/MentalWellbeingPrompts",
- "commit": "1aaa2aa1",
+ "root": "/Users/mertyazan/Desktop/Work/Colab/MentalWellbeing/MentalWellbeingPrompts",
+ "commit": "757dfe10",
  "ready": [
   "default/gptoss",
   "default/qwen",
   "reasoning/qwen",
   "default/liwc",
+  "user/liwc",
+  "reasoning/liwc",
+  "nonmw/liwc",
   "default/sadcat",
   "user/sadcat",
   "reasoning/sadcat",
@@ -18,18 +21,18 @@
   "reasoning/sadcat_facets",
   "nonmw/sadcat_facets"
  ],
- "scoring_errors": [
-  "LIWC english: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'",
-  "LIWC french: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'",
-  "LIWC german: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'",
-  "LIWC italian: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'",
-  "LIWC spanish: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'",
-  "LIWC dutch: [Errno 2] No such file or directory: '/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-cli'"
- ],
- "newly_scored": {},
+ "scoring_errors": [],
+ "newly_scored": {
+  "liwc_english": 49857,
+  "liwc_french": 50150,
+  "liwc_german": 50552,
+  "liwc_italian": 50230,
+  "liwc_spanish": 50364,
+  "liwc_dutch": 50694
+ },
  "seconds": {
-  "read": 189.2,
-  "stages": 100.2,
+  "read": 1100.5,
+  "stages": 42.6,
   "comparisons": 0.0
  },
  "responses": {
