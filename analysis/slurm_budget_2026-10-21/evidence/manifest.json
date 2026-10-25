@@ -1,0 +1,118 @@
+{
+  "accinfo.txt": {
+    "captured_at": "2026-10-21T14:54:53+02:00",
+    "command": [
+      "accinfo"
+    ],
+    "exit_code": 0
+  },
+  "budget_overview.txt": {
+    "captured_at": "2026-10-21T14:55:02+02:00",
+    "command": [
+      "budget-overview",
+      "--overview",
+      "--details",
+      "-p",
+      "gpu_h100",
+      "-j",
+      "28418042_0"
+    ],
+    "exit_code": 0
+  },
+  "dispatch_check.txt": {
+    "captured_at": "2026-10-21T14:55:03+02:00",
+    "command": [
+      "budget-overview",
+      "--dispatch",
+      "--details",
+      "-p",
+      "gpu_h100",
+      "-j",
+      "28418042_0"
+    ],
+    "exit_code": 0
+  },
+  "dispatch_json.txt": {
+    "captured_at": "2026-10-21T14:55:03+02:00",
+    "command": [
+      "budget-overview",
+      "--dispatch",
+      "--json",
+      "-p",
+      "gpu_h100",
+      "-j",
+      "28418042_0"
+    ],
+    "exit_code": 0
+  },
+  "current_job.txt": {
+    "captured_at": "2026-10-21T14:55:04+02:00",
+    "command": [
+      "scontrol",
+      "show",
+      "job",
+      "28418042"
+    ],
+    "exit_code": 0
+  },
+  "queue.txt": {
+    "captured_at": "2026-10-21T14:55:04+02:00",
+    "command": [
+      "squeue",
+      "--array",
+      "-u",
+      "myazan1",
+      "--Format=jobarrayid:22,jobid:14,state:14,numcpus:10,numnodes:10,tres-alloc:65,oversubscribe:16,admin_comment:90"
+    ],
+    "exit_code": 0
+  },
+  "recent_jobs.psv": {
+    "captured_at": "2026-10-21T14:55:04+02:00",
+    "command": [
+      "sacct",
+      "-X",
+      "-u",
+      "myazan1",
+      "-S",
+      "2026-10-15",
+      "-E",
+      "2026-10-22",
+      "-P",
+      "-o",
+      "JobID,JobName%35,Account,Partition,State,Submit,Start,End,Elapsed,Timelimit,AllocTRES%100,ReqTRES%100,AdminComment%160,ExitCode"
+    ],
+    "exit_code": 0
+  },
+  "installed_source_excerpts.txt": {
+    "source": "/usr/hpc/bin/budget-overview",
+    "sha256": "a5116b9312983f2f41a2e7fdf3b5c61d23d8cabad1386a0c66b174daa02b894f"
+  },
+  "gpu_a100.txt": {
+    "captured_at": "2026-10-21T14:56:45+02:00",
+    "command": [
+      "scontrol",
+      "show",
+      "partition",
+      "gpu_a100"
+    ],
+    "exit_code": 0
+  },
+  "gpu_h100.txt": {
+    "captured_at": "2026-10-21T14:56:46+02:00",
+    "command": [
+      "scontrol",
+      "show",
+      "partition",
+      "gpu_h100"
+    ],
+    "exit_code": 0
+  },
+  "reproduction.txt": {
+    "captured_at": "2026-10-21T14:57:11+02:00",
+    "command": [
+      "/usr/bin/python3",
+      "analysis/slurm_budget_2026-10-21/reproduce_budget_estimate.py"
+    ],
+    "exit_code": 0
+  }
+}

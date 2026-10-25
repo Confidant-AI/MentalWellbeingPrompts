@@ -1,0 +1,32 @@
+JobId=28418042 ArrayJobId=28418042 ArrayTaskId=0-5 JobName=mw-judge-rsn-gptoss
+   UserId=myazan1(69150) GroupId=myazan1(68620) MCS_label=N/A
+   Priority=223035154 Nice=0 Account=ulsr72125 QOS=normal
+   JobState=PENDING Reason=Priority Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:00 TimeLimit=1-12:00:00 TimeMin=N/A
+   SubmitTime=2026-10-21T14:50:25 EligibleTime=2026-10-21T14:50:26
+   AccrueTime=2026-10-21T14:50:26
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-21T14:54:49 Scheduler=Main
+   Partition=gpu_h100 AllocNode:Sid=int6:231163
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=
+   NumNodes=1-1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=180G,node=1,billing=192,gres/cpu=16,gres/gpu=1
+   AllocTRES=(null)
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=*
+   MinCPUsNode=16 MinMemoryTRES=180G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/gpfs/home3/myazan1/MentalWellbeingPrompts/slurm/run_judge_reasoning_high_bylang_gptoss.sbatch
+   SubmitLine=sbatch slurm/run_judge_reasoning_high_bylang_gptoss.sbatch
+   WorkDir=/gpfs/home3/myazan1/MentalWellbeingPrompts
+   AdminComment=shared=1,cpu=16,node=1,alloc=int6
+   StdErr=/gpfs/home3/myazan1/MentalWellbeingPrompts/slurm/logs/mw-judge-rsn-gptoss-28418042_4294967294.err
+   StdIn=/dev/null
+   StdOut=/gpfs/home3/myazan1/MentalWellbeingPrompts/slurm/logs/mw-judge-rsn-gptoss-28418042_4294967294.out
+   MemPerTres=gpu:184320
+   TresPerNode=gres/cpu:16,gres/gpu:1
+   TresPerTask=cpu=16
+   MailUser=m.yazan@hva.nl MailType=BEGIN
+
