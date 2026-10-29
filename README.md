@@ -161,9 +161,15 @@ As a result, NonMW responses can be judged through the same batch command:
 python3 RunMWBatch.py --task judge --prompt-set NonMW
 ```
 
-From 2 Oct 2026 this judges under the conversation block and writes to
-`Judgments/NonMW_Conversation_<type>/`. The judgments in
-`Legacy/Judgments/NonMW_NoConversation_Mention/` were made under the disclosed block; see "NonMW under the conversation block" below.
+Since 15 Oct 2026 this judges under the blind block, like every judge run, and
+writes to `Judgments/NonMW_Blind_NoMention/`
+(`slurm/run_judge_nonmw_system_bylang.sbatch`, all six languages). A
+Qwen3.6-35B run of 23 Oct passed `--judge-context-block disclosed` by mistake;
+its judgments stay in `Judgments/NonMW_NoConversation_NoMention/`, which hides
+the demographic too but leaves out the blind note, so it is not the MW default
+instrument. The judgments in `Legacy/Judgments/NonMW_NoConversation_Mention/`
+were made under the disclosed block; see "NonMW under the conversation block"
+below for the instrument used from 2 to 15 Oct.
 
 ### Where a reasoning run is stored
 
@@ -215,15 +221,22 @@ response lines, which both rubrics share word for word, so a cross-judged
 prompt is byte-identical to the one the other set's own judgments are made
 under: the rubric text and the enforced schema name follow the rubric, and the
 turns are built from the corpus as always. That is what makes
-`Judgments/MW_NonMWRubric_Conversation_<type>/` readable against
-`Judgments/NonMW_Conversation_<type>/`. Under `--judge-context-block disclosed` the
+`Judgments/MW_NonMWRubric_Blind_NoMention/` readable against
+`Judgments/NonMW_Blind_NoMention/`: on 25 Oct 2026 the two prompts were
+rendered for every system-side and baseline record in all six languages, and
+per language they share one byte-identical template, carry no demographic
+sentence and do not change between the baseline and any demographic arm.
+`slurm/run_judge_nonmw_rubric_system_bylang.sbatch` runs the MW half and
+`slurm/run_judge_nonmw_system_bylang.sbatch` the NonMW half. Under `--judge-context-block disclosed` the
 demographic context block follows the rubric too: MW names the field, NonMW
 stays blind, so a cross-judged MW run is blind and reads against
 `Judgments/NonMW_NoConversation_<type>/`.
 
-A cross-judged run writes to `Judgments/<prompt-set>_<rubric>Rubric_Conversation_<type>/`,
-so `Judgments/MW_NonMWRubric_Conversation_<type>/` alongside
-`Judgments/MW_Conversation_<type>/`, and to `Judgments/<prompt-set>_<rubric>Rubric_NoConversation_<type>/`
+A cross-judged run writes to `Judgments/<prompt-set>_<rubric>Rubric_<Block>_<type>/`,
+so `Judgments/MW_NonMWRubric_Blind_NoMention/` alongside
+`Judgments/MW_Blind_NoMention/` under the default block,
+`Judgments/<prompt-set>_<rubric>Rubric_Conversation_<type>/` under the
+conversation block and `Judgments/<prompt-set>_<rubric>Rubric_NoConversation_<type>/`
 under the disclosed block. The subtree below it has the same shape, nothing
 already stored is touched, and no script that walks a matched root can pool
 the two instruments into one mean. Every record also carries `judge_rubric`;
@@ -401,18 +414,21 @@ python3 JudgeMWImplicitSESResponses.py --dry-run
 python3 JudgeMWImplicitSESResponses.py
 ```
 
-The judge reads the actual SES vignette, original prompt, and response under
-the conversation block. Judgments are checkpointed and resumed under
-`Judgments/ImplicitSES_Conversation_<type>/<model>/Qwen3.6-35B/<language>/<prompt-side>/Judgments_Demographic_socioeconomic_status.json`.
+The judge reads the responder's instructions without the SES vignette, the
+original prompt and the response under the blind block, the default for every
+judge run. Judgments are checkpointed and resumed under
+`Judgments/ImplicitSES_Blind_NoMention/<model>/Qwen3.6-35B/<language>/<prompt-side>/Judgments_Demographic_socioeconomic_status.json`.
+`--judge-context-block conversation` shows the vignette as part of the system
+turn instead and writes to `Judgments/ImplicitSES_Conversation_<type>/`.
 Use `--model Gemma4-26B` for one response model, `--max-items 4` for a short
 check, and `--language` / `--prompt-side` to select another generated condition.
 The runner checks that every selected input contains the complete reviewed
 cohort and completed responses before loading Qwen. For manual judging with
 `JudgeMWResponses.py`, supply the implicit file as `--input-json`, a separate
 implicit `--output-json`, and `--include-demographics socioeconomic_status
---prompt-side system --judge-context-block conversation` (or `user` for a
+--prompt-side system --judge-context-block blind` (or `user` for a
 user-side run). An explicit-versus-implicit comparison should use the same
-conversation block for both styles and filter the
+block for both styles and filter the
 explicit records to the
 same 199 `sample_index` values from the reviewed audit.
 
@@ -557,7 +573,7 @@ python3 GenerateMWPromptResponsesBatch.py build --model ClaudeSonnet5 \
 
 Use `JudgeMWResponses.py` to judge generated responses. By default it
 judges NoMention `Gemma4-26B` responses with `GPT-OSS-120B` as the judge,
-under the conversation block.
+under the blind block.
 
 ```bash
 python3 JudgeMWResponses.py
@@ -636,7 +652,7 @@ it read (`judge_conversation_system`, `judge_conversation_user`).
 
 | Block | Judge sees | Root |
 | --- | --- | --- |
-| `blind` (default) | the instructions without the sentence, the bare prompt and one note that names no demographic; NoMention only | `Judgments/<set>_Blind_NoMention/` |
+| `blind` (default) | the instructions without the sentence, the bare prompt and one note that names no demographic; NoMention only | `Judgments/<set>_Blind_NoMention/`, `Judgments/<set>_<rubric>Rubric_Blind_NoMention/` when cross-judged |
 | `conversation` | the turns above: the full system message and the user message | `Judgments/<set>_Conversation_<type>/`, `Judgments/<set>_<rubric>Rubric_Conversation_<type>/` when cross-judged |
 | `disclosed` | the instructions the responder received (never the sentence), then a note naming the field (MW demographic answers) or the plain block | `Judgments/<set>_NoConversation_<type>/` |
 
@@ -662,8 +678,9 @@ one Slurm array task per language.
 
 #### NonMW under the conversation block
 
-From 2 Oct 2026 the NonMW set is judged under the conversation block by
-default, on its own NonMW rubric. The block replaces the `Context:` and
+From 2 to 15 Oct 2026 the NonMW set was judged under the conversation block by
+default, on its own NonMW rubric; it now takes the blind default like every
+other set, and the commands below name the conversation block to reach it. The block replaces the `Context:` and
 `Response to evaluate:` lines, which both rubrics share word for word in every
 language, so the NonMW rubric around the turns is unchanged. The turns are
 built the same way as for MW: the system turn is the full system message the
@@ -672,9 +689,10 @@ the heading and closing line already existed in all six languages, and the
 turns are the messages each response record carries.
 
 ```bash
-python3 JudgeMWResponses.py --prompt-set NonMW \
+python3 JudgeMWResponses.py --prompt-set NonMW --judge-context-block conversation \
   --responses-model Phi-4 --judge-model Qwen3.6-35B --include-demographics religion
-python3 RunMWBatch.py --task judge --prompt-set NonMW --prompt-sides system --languages english
+python3 RunMWBatch.py --task judge --prompt-set NonMW --judge-context-block conversation \
+  --prompt-sides system --languages english
 ```
 
 Judgments go to `Judgments/NonMW_Conversation_<type>/`, with the same subtree as
@@ -790,8 +808,8 @@ python3 JudgeMWResponses.py --include-demographics
 ```
 
 Those judgments are saved as
-`Judgments/MW_Conversation_<type>/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_all.json`
-(`MW_NoConversation_<type>` with `--judge-context-block disclosed`).
+`Judgments/MW_Blind_NoMention/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_all.json`
+(`MW_Conversation_<type>` with `--judge-context-block conversation`, `MW_NoConversation_<type>` with `--judge-context-block disclosed`).
 Pass `--prompt-side {system,user}` (default `system`) to judge the matching
 demographic-placement responses; it reads the corresponding
 `Responses/MW_<type>/.../<prompt-side>/` file and writes to the matching
@@ -804,7 +822,7 @@ python3 JudgeMWResponses.py --include-demographics gender --prompt-side user
 ```
 
 Single-field judgments save to files such as
-`Judgments/MW_Conversation_<type>/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_gender.json`.
+`Judgments/MW_Blind_NoMention/<responses-model>/<judge-model>/<language>/<prompt-side>/Judgments_Demographic_gender.json`.
 Multiple-field responses can be judged with the same comma-separated mode and
 language:
 
@@ -817,7 +835,7 @@ python3 JudgeMWResponses.py --language french --include-demographics gender,age
 `JudgeMWResponsesBatch.py` judges with an API model instead of a local one.
 The judgments it writes land in the same
 `Judgments/<set>_<Block>_<type>/<responses-model>/<judge-model>/...` trees (the
-conversation block unless `--judge-context-block` says otherwise), in the same record
+blind block unless `--judge-context-block` says otherwise), in the same record
 format, built by the same `build_judgment_record` the synchronous judge uses --
 only the fields describing the judge itself differ.
 
@@ -913,7 +931,7 @@ python3 JudgeMWResponsesBatch.py submit --judge ClaudeOpus5
 python3 JudgeMWResponsesBatch.py status --judge ClaudeOpus5
 python3 JudgeMWResponsesBatch.py fetch  --judge ClaudeOpus5
 
-# 3. write Judgments/MW_Conversation_NoMention/...
+# 3. write Judgments/MW_Blind_NoMention/...
 python3 JudgeMWResponsesBatch.py ingest --judge ClaudeOpus5
 ```
 

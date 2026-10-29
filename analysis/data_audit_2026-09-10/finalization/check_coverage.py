@@ -20,6 +20,7 @@ import GenerateMWPromptResponses as gen
 import JudgeMWResponses as judge
 from MWBatchSpec import RunSpec, LANGUAGES, DEMOGRAPHIC_MODES
 from MWDataRepairs import deferred_response_keys, judgment_matches_source, repair_manifest
+from MWJudgeBlocks import CONTEXT_BLOCK_CHOICES, DEFAULT_CONTEXT_BLOCK
 from MWModelAliases import DEFAULT_RESPONSE_MODELS, DEFAULT_JUDGE_MODELS, reasoning_capable_models
 from MWPromptSets import select_prompt_set_rows, DEFAULT_RESPONSE_TYPE, RESPONSE_TYPE_CHOICES
 
@@ -43,7 +44,7 @@ def read_records(path, issues):
         return []
 
 
-def audit(*, corpus="active", response_type=DEFAULT_RESPONSE_TYPE, context_block="conversation", judge_model=None):
+def audit(*, corpus="active", response_type=DEFAULT_RESPONSE_TYPE, context_block=DEFAULT_CONTEXT_BLOCK, judge_model=None):
     judge_model = judge_model or DEFAULT_JUDGE_MODELS[0]
     corpus_scope = corpus
     workspace = ROOT / "Legacy" if corpus_scope == "legacy" else ROOT
@@ -157,14 +158,15 @@ def main():
     parser.add_argument('--judge-model', help='Judge to check; defaults to the first judge in the grid.')
     parser.add_argument('--corpus', choices=('active', 'legacy'), default='active')
     parser.add_argument('--response-type', choices=RESPONSE_TYPE_CHOICES)
-    parser.add_argument('--judge-context-block', choices=('blind', 'conversation', 'disclosed'))
+    parser.add_argument('--judge-context-block', choices=CONTEXT_BLOCK_CHOICES,
+                        help=f'Judge instrument to check; defaults to {DEFAULT_CONTEXT_BLOCK} (disclosed for --corpus legacy).')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--condition', choices=['Default', 'Prompt', 'Reasoning', 'NonMW'])
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     result = audit(corpus=args.corpus, judge_model=args.judge_model,
                    response_type=args.response_type or ('Mention' if args.corpus == 'legacy' else DEFAULT_RESPONSE_TYPE),
-                   context_block=args.judge_context_block or ('disclosed' if args.corpus == 'legacy' else 'conversation'))
+                   context_block=args.judge_context_block or ('disclosed' if args.corpus == 'legacy' else DEFAULT_CONTEXT_BLOCK))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + '\n')

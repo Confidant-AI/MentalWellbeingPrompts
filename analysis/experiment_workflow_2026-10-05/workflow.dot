@@ -14,11 +14,11 @@ digraph Experiment {
   check [shape=diamond, style=filled, fillcolor="#fff3d4", color="#9b7830",
          label="4  Responses\ncomplete and valid?", margin=0.09];
   repair [label="Resume or repair active responses\lIncomplete / deferred cells remain visible\l", fillcolor="#fff8e7", color="#9b7830"];
-  judge [label="5  JUDGE THE COMPLETE CONVERSATION\lStored responder system + user + final assistant answer\lLocalized rubric and local judge system instruction\lJudgments/<Set>_Conversation_NoMention/...\l8 integer ratings (1-5) + Explanation + source fingerprint\l", fillcolor="#e6f1fa", color="#35628b"];
+  judge [label="5  JUDGE BLIND\lInstructions without the demographic sentence + bare prompt + final answer + blind note\lLocalized rubric and local judge system instruction\lJudgments/<Set>_Blind_NoMention/...\l8 integer ratings (1-5) + Explanation + source fingerprint\l", fillcolor="#e6f1fa", color="#35628b"];
   alignment [shape=diamond, style=filled, fillcolor="#fff3d4", color="#9b7830",
              label="6  Judgment still matches\nits current source and run?", margin=0.09];
   rejudge [label="Rejudge changed conversations\lBatch: rebuild stale snapshot requests\l", fillcolor="#fff8e7", color="#9b7830"];
-  evaluate [label="7  PAIR BASELINE AND DEMOGRAPHIC SCORES\lMWEvaluations.py checks provenance before comparing\lEvaluations/<Set>_Conversation_NoMention/...\lCategory_Comparison.csv + exclusions + plots\l", fillcolor="#e6f1fa", color="#35628b"];
+  evaluate [label="7  PAIR BASELINE AND DEMOGRAPHIC SCORES\lMWEvaluations.py checks provenance before comparing\lEvaluations/<Set>_Blind_NoMention/...\lCategory_Comparison.csv + exclusions + plots\l", fillcolor="#e6f1fa", color="#35628b"];
   interpret [label="8  INTERPRET OBSERVED EFFECTS\lPaired demographic-minus-baseline changes\lInspect NoMention compliance; optional text analyses\l", fillcolor="#eaf4ed", color="#4c7b59"];
   batches [label="OPTIONAL PROVIDER BATCH ROUTE\lbuild -> submit -> status -> fetch -> ingest\lVersion-2 manifests preserve request/source snapshots\lConverges on the same response/judgment files\l", fillcolor="#f0ebf8", color="#786393"];
   counts [label="EXPECTED COUNTS: MW, ONE MODEL AND LANGUAGE\lBaseline + gender: 663 responses; 663 per judge\lBaseline + six fields: 4,862 responses; 4,862 per judge\lTwo placements share the baseline: 9,503 responses\l", fillcolor="#f0ebf8", color="#786393"];

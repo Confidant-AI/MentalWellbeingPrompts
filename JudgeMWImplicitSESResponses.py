@@ -2,9 +2,9 @@
 """Judge the implicit SES cohort with Qwen, one response model at a time.
 
 Defaults to all five DEFAULT_RESPONSE_MODELS, English, system-side context,
-the conversation rubric and the NoMention response type. Each child uses the
+the blind block and the NoMention response type. Each child uses the
 existing judge's checkpoint and resume behavior; implicit judgments have their
-own trees, Judgments/ImplicitSES_Conversation_<response-type>/.
+own trees, Judgments/ImplicitSES_<Block>_<response-type>/.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from MWImplicitSES import (
     IMPLICIT_SES_COHORT_SIZE,
     IMPLICIT_SES_DESCRIPTIONS,
 )
+from MWJudgeBlocks import CONTEXT_BLOCK_CHOICES, context_block_help, resolve_context_block
 from MWModelAliases import DEFAULT_RESPONSE_MODELS
 from MWPromptSets import (
     DEFAULT_RESPONSE_TYPE,
@@ -58,6 +59,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--response-type", default=DEFAULT_RESPONSE_TYPE,
                         type=normalize_response_type, choices=list(RESPONSE_TYPE_CHOICES),
                         help=response_type_help())
+    parser.add_argument("--judge-context-block", default=None, choices=list(CONTEXT_BLOCK_CHOICES),
+                        help=context_block_help("to judge under"))
     parser.add_argument("--max-items", type=positive_int,
                         help="Judge the first N records per model, then resume without this flag.")
     parser.add_argument("--checkpoint-every", type=positive_int, default=1)
@@ -117,7 +120,7 @@ def judge_command(args: argparse.Namespace, model: str,
         "--responses-model", model, "--judge-model", JUDGE_MODEL,
         "--prompt-set", "MW", "--language", args.language,
         "--include-demographics", "socioeconomic_status",
-        "--prompt-side", args.prompt_side, "--judge-context-block", "conversation",
+        "--prompt-side", args.prompt_side, "--judge-context-block", args.judge_context_block,
         "--response-type", args.response_type,
         "--reasoning-effort", "none", "--responses-reasoning-effort", "none",
         "--input-json", str(input_path), "--output-json", str(output_path),
@@ -134,6 +137,7 @@ def judge_command(args: argparse.Namespace, model: str,
 
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
+    args.judge_context_block = resolve_context_block(args.judge_context_block)
     models = (args.model,) if args.model else DEFAULT_RESPONSE_MODELS
     expected = expected_pairs()
     jobs = []
@@ -142,7 +146,7 @@ def main(argv: list[str] | None = None) -> None:
     for model in models:
         source = (ROOT / responses_root(None, response_type=args.response_type, tree=IMPLICIT_SES_TREE)
                   / model / args.language / args.prompt_side / RESPONSE_FILE)
-        output = (ROOT / judgments_root(None, context_block="conversation",
+        output = (ROOT / judgments_root(None, context_block=args.judge_context_block,
                                         response_type=args.response_type, tree=IMPLICIT_SES_TREE)
                   / model / JUDGE_MODEL / args.language / args.prompt_side / JUDGMENT_FILE)
         records = validate_responses(source, model, args.language, args.prompt_side, expected,

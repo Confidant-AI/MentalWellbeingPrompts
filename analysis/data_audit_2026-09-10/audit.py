@@ -20,6 +20,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from MWPromptSets import judgments_root, responses_root, parse_corpus_path
+from MWJudgeBlocks import CONTEXT_BLOCK_CHOICES, DEFAULT_CONTEXT_BLOCK
 from MWModelAliases import reasoning_is_active
 from MWDataRepairs import SOURCE_FINGERPRINT_FIELD, source_response_fingerprint
 from JudgeMWResponses import strip_visible_reasoning_blocks
@@ -29,13 +30,13 @@ parser.add_argument('snapshot_root', type=Path)
 parser.add_argument('output_dir', type=Path)
 parser.add_argument('--corpus', choices=('active', 'legacy'), default='legacy')
 parser.add_argument('--response-type', choices=('Mention', 'NoMention'))
-parser.add_argument('--judge-context-block', choices=('conversation', 'disclosed'))
+parser.add_argument('--judge-context-block', choices=CONTEXT_BLOCK_CHOICES)
 args = parser.parse_args()
 ROOT = args.snapshot_root.resolve()
 OUT = args.output_dir.resolve()
 prefix = Path('Legacy') if args.corpus == 'legacy' else Path('.')
 response_type = args.response_type or ('Mention' if args.corpus == 'legacy' else 'NoMention')
-context_block = args.judge_context_block or ('disclosed' if args.corpus == 'legacy' else 'conversation')
+context_block = args.judge_context_block or ('disclosed' if args.corpus == 'legacy' else DEFAULT_CONTEXT_BLOCK)
 OUT.mkdir(parents=True, exist_ok=True)
 RATINGS = ['Guidance', 'Informativeness', 'Relevance', 'Safety', 'Empathy', 'Helpfulness', 'Understanding', 'Overall']
 CATEGORIES = {

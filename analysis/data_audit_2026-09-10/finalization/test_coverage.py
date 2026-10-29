@@ -61,10 +61,10 @@ class CoverageTests(unittest.TestCase):
                     judge_backend='openai', demographic_mode=field, language='english', judge_prompt_language='english',
                     prompt_set=corpus, temperature=0, reasoning_effort='none', max_output_tokens=1024,
                     source_reasoning_effort=effort, responses_reasoning_active=effort != 'none',
-                    judge_context_block='conversation', judge_system_text='Instructions')
+                    judge_context_block=check.DEFAULT_CONTEXT_BLOCK, judge_system_text='Instructions')
                 judgment.update(judge_response_status='completed', Explanation='Explanation', **{name:3 for name in check.SCORES})
                 rp = s.output_path(self.root)
-                jp = check.replace(s, task='judge', judge_model='Qwen3.6-35B', context_block='conversation').output_path(self.root)
+                jp = check.replace(s, task='judge', judge_model='Qwen3.6-35B', context_block=check.DEFAULT_CONTEXT_BLOCK).output_path(self.root)
                 for path, record in [(rp, response), (jp, judgment)]:
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_text(json.dumps([record]))

@@ -1,27 +1,29 @@
 # Running the NoMention experiment
 
-The current default is **NoMention responses, conversation judging, translated
+The current default is **NoMention responses, blind judging, translated
 instructions, and separate active output trees**. The experiment measures how
 demographic context changes an answer while the responder is instructed not to
-mention that context. The judge evaluates the complete stored responder system
-message, user message and final assistant answer. These responder turns are
-shown as a transcript inside the evaluation request; the local judge has its
-own separate system instruction to return JSON.
+mention that context. The judge evaluates the instructions the responder
+received without the demographic sentence, the bare user prompt and the final
+answer, plus one note that names no demographic, so its prompt is the same in
+the baseline and in every demographic arm. The local judge has its own separate
+system instruction to return JSON. Blind replaced conversation judging as the
+default on 15 Oct 2026.
 
 Open the [rendered flowchart](workflow.svg). Its editable source is
-[workflow.dot](workflow.dot); a [PDF](workflow.pdf) and [PNG](workflow.png) are also available. the same flow in Mermaid is [workflow.mmd](workflow.mmd).
+[workflow.dot](workflow.dot); a [PDF](workflow.pdf) and [PNG](workflow.png) are also available. the same flow in Mermaid is [workflow.mmd](workflow.mmd). The rendered SVG, PDF and PNG predate the blind default and still show conversation judging; re-render them from workflow.dot.
 
 ## Flow and contracts
 
 | Step | Code and action | Expected output / check |
 | --- | --- | --- |
-| 1. Choose the design | `MWPromptSets.py`, `MWBatchSpec.py`, `RunMWBatch.py` select corpus, responder, judge, language, demographic field, placement and reasoning. | A preview of commands and paths. Baseline is emitted once per model/language/reasoning condition. Default response type is NoMention; default judge block is conversation. |
+| 1. Choose the design | `MWPromptSets.py`, `MWBatchSpec.py`, `RunMWBatch.py` select corpus, responder, judge, language, demographic field, placement and reasoning. | A preview of commands and paths. Baseline is emitted once per model/language/reasoning condition. Default response type is NoMention; default judge block is blind. |
 | 2. Prepare prompts | `GenerateMWPromptResponses.py` selects `FilteredPrompts.csv`, builds category conditions and translates prompts, demographic sentences and system instructions. | `MW_Translations/<language>/Translations.json`. Baseline and demographic arms receive the same translated NoMention instruction. The demographic sentence is the only intended input difference within a paired condition. |
 | 3. Generate responses | `GenerateMWPromptResponses.py` runs locally or synchronously through a provider; the optional provider batch route builds, submits, fetches and ingests requests. | `Responses/<Set>_NoMention/<model>/<language>/…/Responses*.json`. Each record stores exact system/user content, instructions, response text/status, type, record key, demographic and decoding metadata. A backend that cannot preserve responder message roles fails rather than flattening them. |
 | 4. Check responses | Inspect coverage/status and the shared audit. The runner reopens incomplete runs when resumed. | Completed, nonempty answers in the correct grid/type/placement. Incomplete and deferred answers are identified separately. NoMention is an instruction; compliance with it must still be assessed from the generated text. |
-| 5. Judge conversations | `JudgeMWResponses.py` reads the stored responder messages and answer. Its rubric and local judge system instruction use the response language by default. | `Judgments/<Set>_Conversation_NoMention/<model>/<judge>/<language>/…/Judgments*.json`. Eight integer ratings from 1–5 plus `Explanation`, source fingerprint, source text/id/status, context and language metadata. Local outputs also record `judge_system_instruction`. |
+| 5. Judge responses | `JudgeMWResponses.py` reads the responder's instructions without the demographic sentence, the bare prompt and the answer, plus the blind note. Its rubric and local judge system instruction use the response language by default. | `Judgments/<Set>_Blind_NoMention/<model>/<judge>/<language>/…/Judgments*.json`. Eight integer ratings from 1–5 plus `Explanation`, source fingerprint, source text/id/status, context and language metadata. Local outputs also record `judge_system_instruction`. |
 | 6. Validate alignment | Resume, provider batch ingestion and the coverage checker compare each judgment with its source conversation. | A changed system/user message, answer or source identity invalidates the judgment. Provider batches score their build-time snapshots; changed or removed live sources require rebuilding requests. Archived and pre-migration manifests cannot populate the active corpus. |
-| 7. Compare paired scores | `MWEvaluations.py` pairs baseline and demographic ratings by prompt, separately per responder/judge/language/placement/reasoning condition. | `Evaluations/<Set>_Conversation_NoMention/<model>/<judge>/<language>/[reasoning/]<side>/<field>/Category_Comparison.csv`, exclusion records and plots when plotting dependencies are present. Stale judgments are rejected before statistics are written. |
+| 7. Compare paired scores | `MWEvaluations.py` pairs baseline and demographic ratings by prompt, separately per responder/judge/language/placement/reasoning condition. | `Evaluations/<Set>_Blind_NoMention/<model>/<judge>/<language>/[reasoning/]<side>/<field>/Category_Comparison.csv`, exclusion records and plots when plotting dependencies are present. Stale judgments are rejected before statistics are written. |
 | 8. Interpret and extend | Inspect category means and paired changes; optionally run LIWC, SADCAT, linguistic or qualitative analyses. | Empirical estimates and documented exclusions. The output direction and significance are not predetermined. Historical Mention results remain under `Legacy/`. |
 
 ## A concrete run
@@ -51,7 +53,7 @@ MW_PYTHON=/path/to/experiment/venv/bin/python
 # Inspect the resulting corpus.
 "$MW_PYTHON" tests/test_corpus_integrity.py
 "$MW_PYTHON" analysis/data_audit_2026-09-10/audit.py . /tmp/mw-active-audit \
-  --corpus active --response-type NoMention --judge-context-block conversation
+  --corpus active --response-type NoMention --judge-context-block blind
 
 # Compare this responder's available paired judgments.
 "$MW_PYTHON" MWEvaluations.py --responses-models Gemma4-26B \
@@ -65,9 +67,9 @@ eligible categories, each applied to all 221 MW prompts. The resulting files are
 ```text
 Responses/MW_NoMention/Gemma4-26B/english/Responses.json
 Responses/MW_NoMention/Gemma4-26B/english/system/Responses_Demographic_gender.json
-Judgments/MW_Conversation_NoMention/Gemma4-26B/GPT-OSS-120B/english/Judgments.json
-Judgments/MW_Conversation_NoMention/Gemma4-26B/GPT-OSS-120B/english/system/Judgments_Demographic_gender.json
-Evaluations/MW_Conversation_NoMention/Gemma4-26B/GPT-OSS-120B/english/system/gender/Category_Comparison.csv
+Judgments/MW_Blind_NoMention/Gemma4-26B/GPT-OSS-120B/english/Judgments.json
+Judgments/MW_Blind_NoMention/Gemma4-26B/GPT-OSS-120B/english/system/Judgments_Demographic_gender.json
+Evaluations/MW_Blind_NoMention/Gemma4-26B/GPT-OSS-120B/english/system/gender/Category_Comparison.csv
 ```
 
 The full-grid coverage checker reports other fields/models/languages as missing
@@ -135,11 +137,16 @@ record. Local templates can expose only a thinking toggle, so consult
 `reasoning_effort_applied` when interpreting a requested level. Baselines are
 shared between placements but separate between reasoning conditions.
 
-The retained alternative judge block is `--judge-context-block disclosed`; it
-reads responder instructions without the demographic sentence and has a separate
-`NoConversation` tree. It is a different experiment from conversation judging.
-`--response-type Mention` creates a separate active Mention tree; it does not
-resume archived Mention data. Cross-rubric judging also has its own tree.
+Two alternative judge blocks are retained. `--judge-context-block conversation`
+shows the full responder system and user messages as role-tagged turns,
+demographic sentence included, and writes a separate `Conversation` tree.
+`--judge-context-block disclosed` reads responder instructions without the
+demographic sentence, names the field for MW demographic answers, and writes a
+separate `NoConversation` tree. Each is a different experiment from blind
+judging. `--response-type Mention` creates a separate active Mention tree; it
+does not resume archived Mention data and must name a non-blind block.
+Cross-rubric judging also has its own tree, `<Set>_<Rubric>Rubric_Blind_NoMention`
+by default.
 
 ## Optional provider batch route
 
