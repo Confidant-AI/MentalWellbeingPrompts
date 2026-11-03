@@ -15,7 +15,7 @@ from MWBatchSpec import RunSpec
 
 class JudgeBlocks(unittest.TestCase):
     def test_only_retained_blocks_are_accepted(self):
-        self.assertEqual(blocks.CONTEXT_BLOCK_CHOICES, ("conversation", "disclosed", "blind"))
+        self.assertEqual(blocks.CONTEXT_BLOCK_CHOICES, ("conversation", "disclosed", "blind", "neutral_masked"))
         for block in blocks.CONTEXT_BLOCK_CHOICES:
             for corpus in sets.PROMPT_SET_CHOICES:
                 for rubric in ("match", *sets.PROMPT_SET_CHOICES):

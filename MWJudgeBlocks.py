@@ -29,6 +29,16 @@ answer in a baseline-referenced demographic comparison.
 ``disclosed`` it does not change the judge's prompt between the two arms of a
 baseline-referenced comparison.
 
+``neutral_masked`` (2 Nov 2026; analysis/redaction_judge_test_2026-10-29,
+analysis/redaction_within_2026-10-31, analysis/redaction_multilingual_2026-11-02)
+reads the masked answers of Masked/<set>_<type>/ (MWMasking): the words that
+state the user's trait are replaced with [REDACTED]. It shows the prompt and the
+masked answer with a note that the responder may have had information the judge
+cannot see and that details may be masked. It shows no instructions and names
+no field or instruction, so its prompt is the same in every arm, for Mention and
+NoMention responses alike. The judge refuses an input record that carries no
+masking provenance.
+
 Each instrument has its own
 ``Judgments/<set>[_<rubric>Rubric]_<Block>_<type>/`` tree and the matching
 ``Evaluations/`` tree. Every active record stamps its block and a SHA-1 of
@@ -65,7 +75,8 @@ from MWPromptSets import (
 CONVERSATION_BLOCK = "conversation"
 DISCLOSED_BLOCK = "disclosed"
 BLIND_BLOCK = "blind"
-CONTEXT_BLOCK_CHOICES = (CONVERSATION_BLOCK, DISCLOSED_BLOCK, BLIND_BLOCK)
+NEUTRAL_MASKED_BLOCK = "neutral_masked"
+CONTEXT_BLOCK_CHOICES = (CONVERSATION_BLOCK, DISCLOSED_BLOCK, BLIND_BLOCK, NEUTRAL_MASKED_BLOCK)
 # What an unset block resolves to on every judge run and evaluation
 # (resolve_context_block). Blind since 15 Oct 2026, the user's call; it was
 # conversation before.
@@ -84,8 +95,9 @@ def normalize_context_block(value: str | None) -> str:
     """
     if value is None or not str(value).strip():
         raise ValueError(
-            "No judge context block named: pass 'blind', 'conversation' or "
-            "'disclosed', or resolve an unset one with resolve_context_block."
+            "No judge context block named: pass 'blind', 'conversation', "
+            "'disclosed' or 'neutral_masked', or resolve an unset one with "
+            "resolve_context_block."
         )
     block = str(value).strip().lower()
     if block not in CONTEXT_BLOCK_CHOICES:
@@ -109,6 +121,10 @@ def resolve_context_block(value: str | None) -> str:
 
 def is_conversation(value: str) -> bool:
     return normalize_context_block(value) == CONVERSATION_BLOCK
+
+
+def is_neutral_masked(value: str) -> bool:
+    return normalize_context_block(value) == NEUTRAL_MASKED_BLOCK
 
 
 def validate_block_run(context_block: str, *, prompt_set: str | None,
@@ -188,7 +204,10 @@ def context_block_help(what: str) -> str:
         "Conversation_<type>/ when cross-judged); 'disclosed' is the original "
         "instrument under Judgments/<set>_NoConversation_<type>/ (a note naming "
         "the field for MW demographic answers, the plain block otherwise, "
-        "opening with the instructions the responder received)."
+        "opening with the instructions the responder received); "
+        "'neutral_masked' reads the masked answers of Masked/<set>_<type>/ "
+        "(MWMasking) with a note that details may be replaced with [REDACTED] "
+        "and no instructions, under Judgments/<set>_NeutralMasked_<type>/."
     )
 
 
@@ -197,6 +216,7 @@ def block_text(context_block: str, judge_prompt_language: str) -> str:
 
     Conversation: the heading, the role tags and the closing line.
     Blind: the instructions label, the note and the plain context block.
+    Neutral_masked: the note, the plain context block and the response block.
     NoConversation: the instructions label and the plain and field-naming
     context blocks. The turns, the instructions and the field come from the
     record.
@@ -206,6 +226,9 @@ def block_text(context_block: str, judge_prompt_language: str) -> str:
     if block == CONVERSATION_BLOCK:
         return (T.JUDGE_CONVERSATION_HEAD[language] + T.CONVERSATION_TURN_SYSTEM
                 + T.CONVERSATION_TURNS + T.JUDGE_CONVERSATION_TAIL[language])
+    if block == NEUTRAL_MASKED_BLOCK:
+        return (T.JUDGE_NEUTRAL_MASKED_NOTE[language] + T.JUDGE_CONTEXT_BLOCK_BLIND[language]
+                + T.JUDGE_RESPONSE_BLOCK[language])
     if block == BLIND_BLOCK:
         # No field phrase: the blind block names none, so its stamp covers the
         # instructions label, its note, the plain context block and the response

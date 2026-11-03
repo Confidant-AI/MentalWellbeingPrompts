@@ -48,9 +48,11 @@ VOCAB = {
 V = VOCAB['delta']
 # What each judge block shows the judge (MWJudgeBlocks). Runs before 15 Oct 2026
 # record no block; they read the conversation judgments.
-BLOCK_TREE = {'blind': 'Blind', 'conversation': 'Conversation'}
+BLOCK_TREE = {'blind': 'Blind', 'conversation': 'Conversation', 'neutral_masked': 'NeutralMasked'}
 BLOCK_VIEW = {'blind': "the responder's instructions, the prompt and the answer, with the demographic withheld",
-              'conversation': "the responder's full system and user messages and the answer"}
+              'conversation': "the responder's full system and user messages and the answer",
+              'neutral_masked': "the prompt and the answer with references to the user's trait replaced by "
+                                "[REDACTED], with the demographic withheld"}
 
 
 def block_of(ctx):

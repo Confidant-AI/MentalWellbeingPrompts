@@ -33,7 +33,7 @@ import core as C  # noqa: E402  default_experiment_gptoss/core.py
 A.CELL_Q = 'q_cell'
 from MWModelAliases import (DEFAULT_JUDGE_MODELS, DEFAULT_RESPONSE_MODELS,  # noqa: E402
                             NON_REASONING_MODELS, REASONING_DIR_NAME)
-from MWPromptSets import judgments_root, responses_root  # noqa: E402
+from MWPromptSets import judgments_root, masked_root, responses_root  # noqa: E402
 
 
 def load_module(name, path):
@@ -64,7 +64,7 @@ RESPONSE_TYPE = 'NoMention'
 # project default since 15 Oct 2026; run_all.py --judge-context-block picks
 # another through set_context_block before anything is read.
 CONTEXT_BLOCK = 'blind'
-CONTEXT_BLOCKS = ('blind', 'conversation')
+CONTEXT_BLOCKS = ('blind', 'conversation', 'neutral_masked')
 
 
 def set_context_block(block: str) -> None:
@@ -101,6 +101,12 @@ class Condition:
     def response_files(self, root: Path, model: str, lang: str) -> dict:
         """{None: baseline path, field: demographic path}. Placements share one baseline."""
         d = self._cell(root / responses_root(self.prompt_set, response_type=RESPONSE_TYPE) / model / lang)
+        return {None: d / 'Responses.json',
+                **{f: d / self.side / f'Responses_Demographic_{f}.json' for f in FIELDS}}
+
+    def masked_files(self, root: Path, model: str, lang: str) -> dict:
+        """The Masked/ twins of response_files: what a neutral_masked judgment was made on."""
+        d = self._cell(root / masked_root(self.prompt_set, response_type=RESPONSE_TYPE) / model / lang)
         return {None: d / 'Responses.json',
                 **{f: d / self.side / f'Responses_Demographic_{f}.json' for f in FIELDS}}
 

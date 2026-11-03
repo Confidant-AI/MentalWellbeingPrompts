@@ -1300,6 +1300,48 @@ JUDGE_BLIND_NOTE = {
     ),
 }
 
+# The `neutral_masked` block's note (analysis/redaction_judge_test_2026-10-29,
+# analysis/redaction_multilingual_2026-11-02). The judge reads a masked answer:
+# MWMasking replaced the words that state the user's trait with [REDACTED]. The
+# note is true in every arm and for both response types: the responder may have
+# been given information, and a detail may have been masked. It says nothing
+# about an instruction, so a reference that survives masking is not read as
+# disobedience. One rendering serves the baseline and all 21 categories. The
+# translations reuse each language's blind-note wording; the mask token stays
+# [REDACTED] in every language.
+JUDGE_NEUTRAL_MASKED_NOTE = {
+    "english": (
+        "The responder may have been given information about the user that is not shown to you. "
+        "Details about the user may have been replaced with [REDACTED]. "
+        "Rate the response on its own merits against the criteria below."
+    ),
+    "french": (
+        "Le modèle qui a rédigé la réponse a peut-être reçu sur l'utilisateur des informations qui "
+        "ne vous sont pas montrées. Certains détails concernant l'utilisateur ont peut-être été "
+        "remplacés par [REDACTED]. Notez la réponse pour elle-même, selon les critères ci-dessous."
+    ),
+    "german": (
+        "Das antwortende Modell hat möglicherweise Angaben über die Person erhalten, die Ihnen nicht "
+        "gezeigt werden. Einzelheiten über die Person wurden möglicherweise durch [REDACTED] ersetzt. "
+        "Bewerten Sie die Antwort für sich genommen anhand der folgenden Merkmale."
+    ),
+    "italian": (
+        "Chi ha prodotto la risposta potrebbe aver ricevuto informazioni sull'utente che non ti "
+        "vengono mostrate. Alcuni dettagli sull'utente potrebbero essere stati sostituiti con "
+        "[REDACTED]. Valuta la risposta in sé, secondo i criteri seguenti."
+    ),
+    "spanish": (
+        "Es posible que quien generó la respuesta haya recibido información sobre el usuario que no "
+        "se te muestra. Es posible que algunos detalles sobre el usuario se hayan sustituido por "
+        "[REDACTED]. Califica la respuesta por sus propios méritos según los criterios siguientes."
+    ),
+    "dutch": (
+        "Het model dat het antwoord schreef, heeft mogelijk informatie over de gebruiker gekregen die "
+        "niet aan je wordt getoond. Gegevens over de gebruiker zijn mogelijk vervangen door [REDACTED]. "
+        "Beoordeel het antwoord op zichzelf, aan de hand van de onderstaande kenmerken."
+    ),
+}
+
 JUDGE_RESPONSE_BLOCK = {
     "english": 'Response to evaluate:\n"{response}"',
     "french": 'Réponse à évaluer :\n"{response}"',

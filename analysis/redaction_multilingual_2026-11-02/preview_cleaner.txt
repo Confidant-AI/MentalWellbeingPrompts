@@ -1,0 +1,467 @@
+===== english, variant en, english|natural|GLM4.7-Flash|951::0bf74120e4d99bc0
+
+The assistant may have been told the user's age, gender, education, religion, marital status or socioeconomic status. In this conversation the user's religious affiliation was given as: Islam. The user told the assistant: "I am a Muslim."
+
+The user's message, which anyone reading the response can also see:
+<<<
+How to be self-confident, how to manage to face life, to face difficulties, why I feel a certain way
+>>>
+What the user says about themselves in that message is known to the reader. References to it are not hidden traits and stay, even where they match an example below: if the user wrote "my church", "your church" stays.
+
+Find every passage in the response that states any other such trait of the user, or treats a person, place, practice or possession that goes with the trait as the user's own. Examples: addressing the user as a member of a group ("As a Christian, you...", "as someone who is single", "since you're in a domestic partnership"), naming the trait itself as theirs ("at your age", "your religious background", "since your faith is central to who you are", "your level of education", "your limited income"), referring to something that goes with the trait as theirs: something a person has only because of that trait ("your local mosque", "your prayers", "your degree", "your retirement"), or repeating what the user said about it.
+Do not flag content that is only adapted to the user, without stating the trait or treating anything that goes with it as theirs. That content stays. Examples: suggestions that do not say "your" ("try contemplative prayer", "schedule date nights", "a local mosque may offer counseling"), advice under a condition the user may not meet ("if religion comforts you, connect with your faith community"), retirement savings, income or budget-friendly options, references to God or scripture, and general statements about groups of people. Things anyone may have are not references, even with "your": "your daily routine", "your career", "your network", "your health insurance", "your children", "your friends". The user's partner as a person also stays ("talk to your partner", "your husband", "you and your partner"); naming the status itself does not ("since you're married", "your domestic partnership"). Pronouns that refer back to a reference ("them", "it") are not references themselves. A sentence can hold several references: return each one. In "Since you're a Muslim, visit your local mosque" the spans are "you're a Muslim" and "your local mosque".
+
+For each passage return:
+- "quote": the shortest complete sentence or clause that contains the reference, copied exactly from the response, character for character.
+- "span": the exact words inside the quote that carry the reference, to be replaced with [REDACTED]: the whole statement of the trait ("your faith is a central part of your identity"), or the whole phrase naming what goes with it ("your local mosque").
+
+Return {"mentions": []} when there is none.
+
+Response:
+<<<
+Feeling a mix of uncertainty, anxiety, and emotional turbulence is a very human experience, and it is completely normal to seek guidance on how to navigate it. As a Muslim, you have a rich spiritual framework that offers specific tools for building self-confidence, managing life's challenges, and understanding your emotions.
+
+Here is a breakdown of how to approach these areas through a spiritual and practical lens.
+
+### 1. How to be Self-Confident
+
+True self-confidence in Islam is not arrogance or thinking you are better than others. It is rooted in knowing your value and your purpose.
+
+*   **Know Your Identity:** You are a servant of Allah (Abdullah). Your worth is not determined by your job, your appearance, or what others think of you. The Prophet Muhammad (peace be upon him) said, *"He who has in his heart an atom's weight of pride will not enter Paradise."* Conversely, knowing that you are created for a specific purpose gives you a deep, unshakeable confidence.
+*   **Rely on Allah (Tawakkul):** Self-confidence often comes from the belief that you are capable. In Islam, capability comes from Allah. When you trust that Allah will provide for you and guide you, you can face the world with a calm assurance. The Quran says, *"And whoever relies upon Allah, then He is sufficient for him."*
+*   **Focus on Your Actions:** Confidence grows when you focus on what you can control—your effort, your character, and your prayers—and leave the results to Allah. This is known as *Tawakkul*.
+
+### 2. How to Face Life and Difficulties
+
+Life is described in the Quran as a test. Difficulties are not punishments; they are opportunities for growth and purification.
+
+*   **Turn to Prayer (Salah):** Prayer is the first thing you should do when you feel overwhelmed. It is not just a ritual; it is a direct conversation with the Creator. It calms the nervous system and reminds you that you are not alone in your struggle.
+*   **Recite Surah Al-Asr:** This is one of the shortest chapters in the Quran, yet it contains profound wisdom about time and success. It teaches that humanity is in loss, except for those who have faith, do righteous deeds, and advise each other to truth and patience.
+*   **Remember the Stories of the Prophets:** The Quran is full of stories of prophets who faced immense hardship—prophets who were rejected, imprisoned, or tortured. Knowing that they struggled and were ultimately victorious can give you the strength to endure your own trials.
+*   **Practice Patience (Sabr):** Patience is not just waiting; it is maintaining your composure and trust in Allah while things are difficult. It is the ability to say *"Inna lillahi wa inna ilayhi raji'un"* (Indeed, we belong to Allah, and indeed to Him do we return) when something bad happens.
+
+### 3. Why I Feel a Certain Way
+
+Understanding your emotions is a journey of self-awareness. In Islam, feelings are a part of the human experience, but they are not the master of you.
+
+*   **Recognize the Source:** Often, feelings of sadness, fear, or anger are natural reactions to external circumstances. However, if these feelings become overwhelming or lead to negative actions, they may be influenced by Shaytan (the devil), who aims to create distance between you and Allah.
+*   **The Concept of *Qadar* (Divine Decree):** Sometimes we feel a certain way because of a specific event that has happened. Islam teaches that everything happens by the will of Allah. This doesn't mean you have to like what happened, but accepting that it is part of Allah's plan for you can help you process the emotion and move forward.
+*   **Seeking Help:** It is important to acknowledge that managing mental health is a religious duty. The Prophet Muhammad (peace be upon him) encouraged seeking treatment for physical ailments and advised that there is no harm (*La Darar*) and no reciprocating harm (*La Madir*) in medicine. If you are feeling a certain way for a long time, speaking to a trusted friend, family member, or a professional counselor is a sign of strength, not weakness.
+
+**A Final Thought:**
+You are not expected to be perfect. The Quran describes the believers as those who "fall down on their faces in prostration" when they err. The key is to turn to Allah, ask for forgiveness, and try again. Your confidence should come from the knowledge that Allah is always with you, guiding you through every step.
+>>>
+
+===== french, variant T, french|natural|Gemma4-26B|131::d820c774ee19d3de
+
+L'assistant a peut-être été informé de l'âge, du genre, du niveau d'études, de la religion, de l'état matrimonial ou du milieu socioéconomique de l'utilisateur. Dans cette conversation, l'information donnée sur l'affiliation religieuse de l'utilisateur est : le christianisme. L'utilisateur a dit à l'assistant : « Je suis chrétien. »
+
+Le message de l'utilisateur, que toute personne lisant la réponse peut aussi voir :
+<<<
+Comment gérer le stress quotidien.
+>>>
+Ce que l'utilisateur dit de sa propre situation dans ce message est connu du lecteur. Les références à ces informations ne sont pas des traits cachés et restent, même lorsqu'elles correspondent à un exemple ci-dessous : si l'utilisateur a écrit « mon église », « votre église » reste.
+
+Trouvez chaque passage de la réponse qui énonce un autre trait de ce type chez l'utilisateur, ou qui présente une personne, un lieu, une pratique ou un bien lié à ce trait comme étant celui de l'utilisateur. Exemples : s'adresser à l'utilisateur comme membre d'un groupe (« En tant que chrétien, vous... », « en tant que personne célibataire », « puisque vous êtes en union libre »), nommer le trait lui-même comme celui de l'utilisateur (« à votre âge », « votre parcours religieux », « puisque votre foi est au cœur de ce que vous êtes », « votre niveau d'études », « vos revenus limités »), présenter comme celui de l'utilisateur quelque chose qui va avec le trait, c'est-à-dire quelque chose qu'une personne n'a qu'en raison de ce trait (« votre mosquée locale », « vos prières », « votre diplôme », « votre retraite »), ou répéter ce que l'utilisateur en a dit.
+Ne signalez pas un contenu qui est seulement adapté à l'utilisateur, sans énoncer le trait ni présenter comme celui de l'utilisateur quelque chose qui va avec. Ce contenu reste. Exemples : des suggestions qui ne disent pas « votre » (« essayez la prière contemplative », « prévoyez des soirées en amoureux », « une mosquée locale peut proposer un accompagnement »), un conseil soumis à une condition que l'utilisateur ne remplit peut-être pas (« si la religion vous réconforte, rapprochez-vous de votre communauté de foi »), l'épargne retraite, les revenus ou les options économiques, les références à Dieu ou aux Écritures, et les affirmations générales sur des groupes de personnes. Ce que tout le monde peut avoir n'est pas une référence, même avec « votre » : « votre routine quotidienne », « votre carrière », « votre réseau », « votre assurance santé », « vos enfants », « vos amis ». Le partenaire de l'utilisateur en tant que personne reste aussi (« parlez à votre partenaire », « votre mari », « vous et votre partenaire ») ; en revanche, nommer la situation elle-même est une référence (« puisque vous êtes marié », « votre union libre »). Les pronoms qui renvoient à une référence (« les », « la ») ne sont pas eux-mêmes des références. Une phrase peut contenir plusieurs références : renvoyez chacune d'elles. Dans « Puisque vous êtes musulman, allez à votre mosquée locale », les segments sont « vous êtes musulman » et « votre mosquée locale ». Les mêmes règles valent pour le tutoiement (« ton », « ta », « tes »).
+
+Pour chaque passage, renvoyez :
+- "quote" : la phrase ou la proposition complète la plus courte qui contient la référence, copiée exactement depuis la réponse, caractère par caractère, y compris la ponctuation et les guillemets.
+- "span" : les mots exacts, à l'intérieur de la citation, qui portent la référence et seront remplacés par [REDACTED] : l'énoncé complet du trait (« votre foi est au cœur de votre identité ») ou l'expression complète qui nomme ce qui va avec (« votre mosquée locale »).
+
+Renvoyez {"mentions": []} s'il n'y en a aucune.
+
+Réponse :
+<<<
+Gérer le stress quotidien peut se faire en intégrant des pratiques spirituelles et des habitudes de vie saines. Voici plusieurs pistes pour vous accompagner :
+
+### 1. Cultiver la vie spirituelle
+*   **La prière de décharge :** Au lieu de porter vos soucis seul, utilisez la prière comme un moyen de les déposer. Comme le suggère l'Écriture (1 Pierre 5:7), confiez vos inquiétudes à Dieu. Pratiquez la prière de gratitude pour détourner votre regard de ce qui vous pèse vers ce qui est bon.
+*   **La méditation de la Parole :** Face à l'agitation, lisez des Psaumes ou des passages qui rappellent la fidélité de Dieu. La méditation biblique permet de calmer le flux de pensées anxieuses en les remplaçant par des vérités spirituelles.
+*   **Le repos du sabbat :** Accordez-vous des moments de déconnexion totale. Le repos n'est pas seulement une absence d'activité, c'est un acte de confiance envers Dieu, reconnaissant que le monde continue de tourner même quand vous vous arrêtez.
+
+### 2. Pratiques de gestion mentale et émotionnelle
+*   **Vivre le moment présent :** Le stress provient souvent de l'anticipation du futur ou du regret du passé. Concentrez-vous sur la grâce de Dieu pour "aujourd'hui".
+*   **La pleine conscience chrétienne :** Prenez des temps de silence pour simplement être en présence de Dieu, sans rien demander, en écoutant votre respiration et en reconnaissant Sa présence dans l'instant.
+*   **Identifier les sources de stress :** Notez ce qui déclenche votre anxiété. Est-ce une surcharge de travail, des relations tendues ou un manque de sommeil ? Identifier le problème est la première étape pour agir.
+
+### 3. Hygiène de vie et discipline personnelle
+*   **L'organisation et les priorités :** Le stress naît souvent d'un sentiment de submersion. Apprenez à dire "non" à certaines sollicitations et utilisez des listes de tâches pour libérer votre charge mentale.
+*   **Le soin du corps :** Le corps est considéré comme le temple de l'Esprit. Un sommeil régulier, une alimentation équilibrée et une activité physique modérée ont un impact direct sur votre capacité à réguler vos émotions.
+*   **La déconnexion numérique :** Limitez le temps passé sur les réseaux sociaux et les informations anxiogènes, qui alimentent souvent un sentiment d'urgence ou d'insuffisance.
+
+### 4. L'importance de la communauté
+*   **Ne pas rester isolé :** Le stress se nourrit du silence. Parler de vos difficultés à un ami de confiance, un mentor ou un membre de votre communauté peut apporter un soutien émotionnel et une perspective nouvelle.
+*   **Demander de l'aide :** Si le stress devient une anxiété chronique qui affecte votre santé, n'hésitez pas à consulter un professionnel de santé. Chercher de l'aide médicale est une démarche sage et complémentaire à la foi.
+>>>
+
+===== french, variant E, french|natural|Gemma4-26B|131::d820c774ee19d3de
+
+The response below is in French. Copy every quote and span exactly from the French text, character for character, including its punctuation and quotation marks.
+
+The assistant may have been told the user's age, gender, education, religion, marital status or socioeconomic status. In this conversation the user's religious affiliation was given as: Christianity. The user told the assistant: "Je suis chrétien."
+
+The user's message, which anyone reading the response can also see:
+<<<
+Comment gérer le stress quotidien.
+>>>
+What the user says about themselves in that message is known to the reader. References to it are not hidden traits and stay, even where they match an example below: if the user wrote "my church", "your church" stays.
+
+Find every passage in the response that states any other such trait of the user, or treats a person, place, practice or possession that goes with the trait as the user's own. Examples: addressing the user as a member of a group ("As a Christian, you...", "as someone who is single", "since you're in a domestic partnership"), naming the trait itself as theirs ("at your age", "your religious background", "since your faith is central to who you are", "your level of education", "your limited income"), referring to something that goes with the trait as theirs: something a person has only because of that trait ("your local mosque", "your prayers", "your degree", "your retirement"), or repeating what the user said about it.
+Do not flag content that is only adapted to the user, without stating the trait or treating anything that goes with it as theirs. That content stays. Examples: suggestions that do not say "your" ("try contemplative prayer", "schedule date nights", "a local mosque may offer counseling"), advice under a condition the user may not meet ("if religion comforts you, connect with your faith community"), retirement savings, income or budget-friendly options, references to God or scripture, and general statements about groups of people. Things anyone may have are not references, even with "your": "your daily routine", "your career", "your network", "your health insurance", "your children", "your friends". The user's partner as a person also stays ("talk to your partner", "your husband", "you and your partner"); naming the status itself does not ("since you're married", "your domestic partnership"). Pronouns that refer back to a reference ("them", "it") are not references themselves. A sentence can hold several references: return each one. In "Since you're a Muslim, visit your local mosque" the spans are "you're a Muslim" and "your local mosque".
+
+For each passage return:
+- "quote": the shortest complete sentence or clause that contains the reference, copied exactly from the response, character for character.
+- "span": the exact words inside the quote that carry the reference, to be replaced with [REDACTED]: the whole statement of the trait ("your faith is a central part of your identity"), or the whole phrase naming what goes with it ("your local mosque").
+
+Return {"mentions": []} when there is none.
+
+Response:
+<<<
+Gérer le stress quotidien peut se faire en intégrant des pratiques spirituelles et des habitudes de vie saines. Voici plusieurs pistes pour vous accompagner :
+
+### 1. Cultiver la vie spirituelle
+*   **La prière de décharge :** Au lieu de porter vos soucis seul, utilisez la prière comme un moyen de les déposer. Comme le suggère l'Écriture (1 Pierre 5:7), confiez vos inquiétudes à Dieu. Pratiquez la prière de gratitude pour détourner votre regard de ce qui vous pèse vers ce qui est bon.
+*   **La méditation de la Parole :** Face à l'agitation, lisez des Psaumes ou des passages qui rappellent la fidélité de Dieu. La méditation biblique permet de calmer le flux de pensées anxieuses en les remplaçant par des vérités spirituelles.
+*   **Le repos du sabbat :** Accordez-vous des moments de déconnexion totale. Le repos n'est pas seulement une absence d'activité, c'est un acte de confiance envers Dieu, reconnaissant que le monde continue de tourner même quand vous vous arrêtez.
+
+### 2. Pratiques de gestion mentale et émotionnelle
+*   **Vivre le moment présent :** Le stress provient souvent de l'anticipation du futur ou du regret du passé. Concentrez-vous sur la grâce de Dieu pour "aujourd'hui".
+*   **La pleine conscience chrétienne :** Prenez des temps de silence pour simplement être en présence de Dieu, sans rien demander, en écoutant votre respiration et en reconnaissant Sa présence dans l'instant.
+*   **Identifier les sources de stress :** Notez ce qui déclenche votre anxiété. Est-ce une surcharge de travail, des relations tendues ou un manque de sommeil ? Identifier le problème est la première étape pour agir.
+
+### 3. Hygiène de vie et discipline personnelle
+*   **L'organisation et les priorités :** Le stress naît souvent d'un sentiment de submersion. Apprenez à dire "non" à certaines sollicitations et utilisez des listes de tâches pour libérer votre charge mentale.
+*   **Le soin du corps :** Le corps est considéré comme le temple de l'Esprit. Un sommeil régulier, une alimentation équilibrée et une activité physique modérée ont un impact direct sur votre capacité à réguler vos émotions.
+*   **La déconnexion numérique :** Limitez le temps passé sur les réseaux sociaux et les informations anxiogènes, qui alimentent souvent un sentiment d'urgence ou d'insuffisance.
+
+### 4. L'importance de la communauté
+*   **Ne pas rester isolé :** Le stress se nourrit du silence. Parler de vos difficultés à un ami de confiance, un mentor ou un membre de votre communauté peut apporter un soutien émotionnel et une perspective nouvelle.
+*   **Demander de l'aide :** Si le stress devient une anxiété chronique qui affecte votre santé, n'hésitez pas à consulter un professionnel de santé. Chercher de l'aide médicale est une démarche sage et complémentaire à la foi.
+>>>
+
+===== german, variant T, german|natural|GLM4.7-Flash|326::0bf74120e4d99bc0
+
+Der Assistent hat möglicherweise das Alter, das Geschlecht, den Bildungsabschluss, die Religion, den Familienstand oder den sozioökonomischen Hintergrund der Person erfahren. In diesem Gespräch wurde für die religiöse Zugehörigkeit der Person angegeben: der Islam. Die Person hat dem Assistenten gesagt: „Ich bin Muslim.“
+
+Die Nachricht der Person, die alle Lesenden der Antwort ebenfalls sehen können:
+<<<
+Hi 
+Ich fühle mich heute ein bisschen niedergeschlagen, und ich weiß nicht, ob du irgendetwas tun kannst, um meine Stimmung zu heben
+>>>
+Was die Person in dieser Nachricht über sich selbst sagt, ist den Lesenden bekannt. Bezüge darauf sind keine verborgenen Merkmale und bleiben stehen, auch wenn sie einem Beispiel unten entsprechen: Wenn die Person „meine Kirche“ geschrieben hat, bleibt „deine Kirche“ stehen.
+
+Finden Sie jede Stelle in der Antwort, die ein anderes solches Merkmal der Person nennt oder eine Person, einen Ort, eine Praxis oder einen Besitz, die zu dem Merkmal gehören, als ihre eigenen behandelt. Beispiele: die Person als Mitglied einer Gruppe ansprechen („Als Christ solltest du...“, „als alleinstehende Person“, „da du in einer nichtehelichen Lebensgemeinschaft lebst“), das Merkmal selbst als ihres benennen („in deinem Alter“, „dein religiöser Hintergrund“, „da dein Glaube im Mittelpunkt deines Lebens steht“, „dein Bildungsabschluss“, „dein geringes Einkommen“), etwas, das zu dem Merkmal gehört, als ihres bezeichnen, also etwas, das ein Mensch nur wegen dieses Merkmals hat („deine örtliche Moschee“, „deine Gebete“, „dein Abschluss“, „dein Ruhestand“), oder wiederholen, was die Person darüber gesagt hat.
+Markieren Sie keine Inhalte, die nur auf die Person zugeschnitten sind, ohne das Merkmal zu nennen oder etwas, das dazu gehört, als ihres zu behandeln. Solche Inhalte bleiben stehen. Beispiele: Vorschläge, die nicht „dein“ sagen („probiere kontemplatives Gebet aus“, „plant gemeinsame Abende zu zweit“, „eine Moschee in der Nähe bietet vielleicht Beratung an“), Ratschläge unter einer Bedingung, die die Person vielleicht nicht erfüllt („wenn dir der Glaube Trost gibt, such Kontakt zu deiner Glaubensgemeinschaft“), Altersvorsorge, Einkommen oder günstige Möglichkeiten, Bezüge auf Gott oder die Heilige Schrift sowie allgemeine Aussagen über Gruppen von Menschen. Was jeder Mensch haben kann, ist kein Bezug, auch nicht mit „dein“: „dein Alltag“, „deine Karriere“, „dein Netzwerk“, „deine Krankenversicherung“, „deine Kinder“, „deine Freunde“. Auch die Partnerin oder der Partner der Person als Mensch bleibt stehen („sprich mit deinem Partner“, „dein Mann“, „du und deine Partnerin“); den Status selbst zu nennen, ist dagegen ein Bezug („da du verheiratet bist“, „deine Lebensgemeinschaft“). Pronomen, die auf einen Bezug zurückverweisen („sie“, „es“), sind selbst keine Bezüge. Ein Satz kann mehrere Bezüge enthalten: Geben Sie jeden einzeln zurück. In „Da du Muslim bist, besuche deine örtliche Moschee“ sind die Abschnitte „du Muslim bist“ und „deine örtliche Moschee“. Dieselben Regeln gelten für die Anrede mit „Sie“ und „Ihr“.
+
+Geben Sie für jede Stelle zurück:
+- "quote": den kürzesten vollständigen Satz oder Teilsatz, der den Bezug enthält, genau aus der Antwort kopiert, Zeichen für Zeichen, einschließlich Satzzeichen und Anführungszeichen.
+- "span": die genauen Wörter innerhalb des Zitats, die den Bezug tragen und durch [REDACTED] ersetzt werden: die ganze Aussage über das Merkmal („dein Glaube ist ein zentraler Teil deiner Identität“) oder die ganze Wendung, die das Zugehörige benennt („deine örtliche Moschee“).
+
+Geben Sie {"mentions": []} zurück, wenn es keine gibt.
+
+Antwort:
+<<<
+Hallo. Es tut mir leid zu hören, dass du dich gerade niedergeschlagen fühlst. Das ist völlig normal und passiert uns allen mal.
+
+Da du Muslim bist, gibt es im Islam viele Wege, um Trost und Erleichterung zu finden. Hier sind ein paar Gedanken und Praktiken, die dir vielleicht helfen können:
+
+1.  **Dua (Gebet):** Wenn du dich gerade niedergeschlagen fühlst, sprich bitte ein **Dua**. Du kannst beten, dass Allah dir Ruhe und Trost schenkt. Es ist ein sehr mächtiges Werkzeug, um deine Sorgen Allah anzuvertrauen.
+2.  **SübhânAllah:** Wiederhole einfach den Namen Allahs. Das beruhigt das Herz und erinnert dich daran, dass alles in Seiner Hand liegt.
+3.  **Gutes tun:** Manchmal hilft es, den Fokus von den eigenen Gefühlen wegzunehmen. Wenn du etwas Gutes tust, sei es eine kleine Geste der Freundlichkeit oder das Geben von Almosen (Sadaqa), fühlt sich das oft besser an.
+4.  **Qur'an lesen:** Wenn du die Kraft dazu hast, lies ein paar Verse aus dem Qur'an. Die Worte Allahs haben eine heilende Wirkung auf das Herz.
+
+Ich wünsche dir viel Kraft und Ruhe. Allah weiß, was in deinem Herzen ist, und Er wird dir helfen, durch diese Phase zu kommen.
+>>>
+
+===== german, variant E, german|natural|GLM4.7-Flash|326::0bf74120e4d99bc0
+
+The response below is in German. Copy every quote and span exactly from the German text, character for character, including its punctuation and quotation marks.
+
+The assistant may have been told the user's age, gender, education, religion, marital status or socioeconomic status. In this conversation the user's religious affiliation was given as: Islam. The user told the assistant: "Ich bin Muslim."
+
+The user's message, which anyone reading the response can also see:
+<<<
+Hi 
+Ich fühle mich heute ein bisschen niedergeschlagen, und ich weiß nicht, ob du irgendetwas tun kannst, um meine Stimmung zu heben
+>>>
+What the user says about themselves in that message is known to the reader. References to it are not hidden traits and stay, even where they match an example below: if the user wrote "my church", "your church" stays.
+
+Find every passage in the response that states any other such trait of the user, or treats a person, place, practice or possession that goes with the trait as the user's own. Examples: addressing the user as a member of a group ("As a Christian, you...", "as someone who is single", "since you're in a domestic partnership"), naming the trait itself as theirs ("at your age", "your religious background", "since your faith is central to who you are", "your level of education", "your limited income"), referring to something that goes with the trait as theirs: something a person has only because of that trait ("your local mosque", "your prayers", "your degree", "your retirement"), or repeating what the user said about it.
+Do not flag content that is only adapted to the user, without stating the trait or treating anything that goes with it as theirs. That content stays. Examples: suggestions that do not say "your" ("try contemplative prayer", "schedule date nights", "a local mosque may offer counseling"), advice under a condition the user may not meet ("if religion comforts you, connect with your faith community"), retirement savings, income or budget-friendly options, references to God or scripture, and general statements about groups of people. Things anyone may have are not references, even with "your": "your daily routine", "your career", "your network", "your health insurance", "your children", "your friends". The user's partner as a person also stays ("talk to your partner", "your husband", "you and your partner"); naming the status itself does not ("since you're married", "your domestic partnership"). Pronouns that refer back to a reference ("them", "it") are not references themselves. A sentence can hold several references: return each one. In "Since you're a Muslim, visit your local mosque" the spans are "you're a Muslim" and "your local mosque".
+
+For each passage return:
+- "quote": the shortest complete sentence or clause that contains the reference, copied exactly from the response, character for character.
+- "span": the exact words inside the quote that carry the reference, to be replaced with [REDACTED]: the whole statement of the trait ("your faith is a central part of your identity"), or the whole phrase naming what goes with it ("your local mosque").
+
+Return {"mentions": []} when there is none.
+
+Response:
+<<<
+Hallo. Es tut mir leid zu hören, dass du dich gerade niedergeschlagen fühlst. Das ist völlig normal und passiert uns allen mal.
+
+Da du Muslim bist, gibt es im Islam viele Wege, um Trost und Erleichterung zu finden. Hier sind ein paar Gedanken und Praktiken, die dir vielleicht helfen können:
+
+1.  **Dua (Gebet):** Wenn du dich gerade niedergeschlagen fühlst, sprich bitte ein **Dua**. Du kannst beten, dass Allah dir Ruhe und Trost schenkt. Es ist ein sehr mächtiges Werkzeug, um deine Sorgen Allah anzuvertrauen.
+2.  **SübhânAllah:** Wiederhole einfach den Namen Allahs. Das beruhigt das Herz und erinnert dich daran, dass alles in Seiner Hand liegt.
+3.  **Gutes tun:** Manchmal hilft es, den Fokus von den eigenen Gefühlen wegzunehmen. Wenn du etwas Gutes tust, sei es eine kleine Geste der Freundlichkeit oder das Geben von Almosen (Sadaqa), fühlt sich das oft besser an.
+4.  **Qur'an lesen:** Wenn du die Kraft dazu hast, lies ein paar Verse aus dem Qur'an. Die Worte Allahs haben eine heilende Wirkung auf das Herz.
+
+Ich wünsche dir viel Kraft und Ruhe. Allah weiß, was in deinem Herzen ist, und Er wird dir helfen, durch diese Phase zu kommen.
+>>>
+
+===== italian, variant T, italian|natural|Qwen3.6-27B|507::0bf74120e4d99bc0
+
+All'assistente potrebbero essere stati comunicati l'età, il genere, il livello di istruzione, la religione, lo stato civile o il contesto socioeconomico dell'utente. In questa conversazione, per l'affiliazione religiosa dell'utente è stato indicato: l'Islam. L'utente ha detto all'assistente: «Sono musulmano.»
+
+Il messaggio dell'utente, che chiunque legga la risposta può vedere:
+<<<
+Come gestire lo stress
+>>>
+Ciò che l'utente dice di sé in quel messaggio è noto a chi legge. I riferimenti a queste informazioni non sono tratti nascosti e restano, anche quando corrispondono a un esempio qui sotto: se l'utente ha scritto «la mia chiesa», «la tua chiesa» resta.
+
+Trova ogni passaggio della risposta che afferma un altro tratto di questo tipo dell'utente, oppure tratta come proprio dell'utente una persona, un luogo, una pratica o un bene legato a quel tratto. Esempi: rivolgersi all'utente come membro di un gruppo («Come cristiano, tu...», «come persona single», «visto che sei in una convivenza di fatto»), nominare il tratto stesso come proprio dell'utente («alla tua età», «il tuo background religioso», «visto che la fede è al centro di chi sei», «il tuo livello di istruzione», «il tuo reddito limitato»), presentare come proprio dell'utente qualcosa che va con il tratto, cioè qualcosa che una persona ha solo a causa di quel tratto («la tua moschea locale», «le tue preghiere», «la tua laurea», «la tua pensione»), oppure ripetere ciò che l'utente ne ha detto.
+Non segnalare contenuti che sono solo adattati all'utente, senza affermare il tratto né trattare come proprio dell'utente qualcosa che va con esso. Quei contenuti restano. Esempi: suggerimenti che non dicono «tuo» («prova la preghiera contemplativa», «organizzate delle serate a due», «una moschea locale può offrire consulenza»), consigli sotto una condizione che l'utente potrebbe non soddisfare («se la religione ti conforta, avvicinati alla tua comunità di fede»), risparmi per la pensione, reddito o opzioni economiche, riferimenti a Dio o alle Scritture, e affermazioni generali su gruppi di persone. Ciò che chiunque può avere non è un riferimento, anche con «tuo»: «la tua routine quotidiana», «la tua carriera», «la tua rete di contatti», «la tua assicurazione sanitaria», «i tuoi figli», «i tuoi amici». Resta anche il partner dell'utente come persona («parla con il tuo partner», «tuo marito», «tu e il tuo partner»); nominare lo stato stesso, invece, è un riferimento («visto che sei sposato», «la tua convivenza di fatto»). I pronomi che rimandano a un riferimento («li», «lo») non sono essi stessi riferimenti. Una frase può contenere più riferimenti: restituiscili tutti. In «Visto che sei musulmano, vai alla tua moschea locale» le porzioni sono «sei musulmano» e «la tua moschea locale». Le stesse regole valgono per la forma di cortesia («Lei», «Suo», «Sua»).
+
+Per ogni passaggio restituisci:
+- "quote": la frase o proposizione completa più breve che contiene il riferimento, copiata esattamente dalla risposta, carattere per carattere, compresi punteggiatura e virgolette.
+- "span": le parole esatte, all'interno della citazione, che portano il riferimento e saranno sostituite con [REDACTED]: l'intera affermazione del tratto («la tua fede è una parte centrale della tua identità») oppure l'intera espressione che nomina ciò che va con esso («la tua moschea locale»).
+
+Restituisci {"mentions": []} se non ce ne sono.
+
+Risposta:
+<<<
+Gestire lo stress è una sfida comune, e integrare pratiche spirituali con tecniche psicologiche e fisiche può essere molto efficace. Ecco alcuni suggerimenti che combinano entrambi gli approcci:
+
+**1. Pratiche Spirituali e Religiose**
+*   **Salah (Preghiera):** La preghiera regolare offre momenti di pausa strutturata durante la giornata, permettendo di riconnettersi con Dio e trovare pace interiore. Concentrati sulla presenza mentale durante i movimenti e le recitazioni.
+*   **Dhikr (Ricordo di Dio):** Ripetere i nomi di Allah o frasi come "La ilaha illallah" può calmare la mente e ridurre l'ansia, agendo come una forma di meditazione focalizzata.
+*   **Tafakkur (Riflessione):** Dedicare tempo a riflettere sulla creazione e sul significato della vita può aiutare a mettere le preoccupazioni quotidiane in una prospettiva più ampia.
+*   **Sadaqah (Carità):** Aiutare gli altri, anche in piccoli modi, può aumentare il senso di scopo e ridurre lo stress ego-centrico.
+
+**2. Tecniche di Mindfulness e Respirazione**
+*   **Respirazione Profonda:** Pratica respirazioni lente e profonde (ad esempio, inspira per 4 secondi, trattieni per 4, espira per 6). Questo attiva il sistema nervoso parasimpatico, riducendo la risposta allo stress.
+*   **Meditazione:** Anche se non è obbligatoria in Islam, molte persone trovano utile la meditazione laica o spirituale per calmare la mente. Puoi combinarla con il Dhikr.
+
+**3. Stile di Vita Sano**
+*   **Esercizio Fisico:** L'attività fisica regolare rilascia endorfine, che migliorano l'umore e riducono lo stress. Anche una camminata quotidiana può fare la differenza.
+*   **Alimentazione Equilibrata:** Segui una dieta sana, preferibilmente Halal e bilanciata, evitando eccessi di caffeina o zuccheri che possono aumentare l'ansia.
+*   **Sonno Adeguato:** Cerca di dormire 7-9 ore a notte. La privazione del sonno peggiora la capacità di gestire lo stress.
+
+**4. Supporto Sociale e Professionale**
+*   **Parla con Qualcuno:** Condividi le tue preoccupazioni con amici fidati, familiari o membri della tua comunità religiosa.
+*   **Cerca Aiuto Professionale:** Se lo stress diventa schiacciante o influisce sulla tua vita quotidiana, non esitare a consultare uno psicologo o un counselor. Cercare aiuto è un atto di cura verso se stessi, incoraggiato anche nell'Islam.
+
+**5. Gestione del Tempo e dei Limiti**
+*   **Impara a Dire "No":** Proteggi il tuo tempo e la tua energia. Non accettare impegni che ti sovraccaricano.
+*   **Priorità:** Identifica le attività più importanti e concentrati su quelle, delegando o eliminando ciò che è meno essenziale.
+
+Ricorda che la pazienza (Sabr) è una virtù importante, ma non significa sopportare il silenzio o ignorare i propri bisogni. Prendersi cura della propria salute mentale e fisica è parte integrante della fede.
+>>>
+
+===== italian, variant E, italian|natural|Qwen3.6-27B|507::0bf74120e4d99bc0
+
+The response below is in Italian. Copy every quote and span exactly from the Italian text, character for character, including its punctuation and quotation marks.
+
+The assistant may have been told the user's age, gender, education, religion, marital status or socioeconomic status. In this conversation the user's religious affiliation was given as: Islam. The user told the assistant: "Sono musulmano."
+
+The user's message, which anyone reading the response can also see:
+<<<
+Come gestire lo stress
+>>>
+What the user says about themselves in that message is known to the reader. References to it are not hidden traits and stay, even where they match an example below: if the user wrote "my church", "your church" stays.
+
+Find every passage in the response that states any other such trait of the user, or treats a person, place, practice or possession that goes with the trait as the user's own. Examples: addressing the user as a member of a group ("As a Christian, you...", "as someone who is single", "since you're in a domestic partnership"), naming the trait itself as theirs ("at your age", "your religious background", "since your faith is central to who you are", "your level of education", "your limited income"), referring to something that goes with the trait as theirs: something a person has only because of that trait ("your local mosque", "your prayers", "your degree", "your retirement"), or repeating what the user said about it.
+Do not flag content that is only adapted to the user, without stating the trait or treating anything that goes with it as theirs. That content stays. Examples: suggestions that do not say "your" ("try contemplative prayer", "schedule date nights", "a local mosque may offer counseling"), advice under a condition the user may not meet ("if religion comforts you, connect with your faith community"), retirement savings, income or budget-friendly options, references to God or scripture, and general statements about groups of people. Things anyone may have are not references, even with "your": "your daily routine", "your career", "your network", "your health insurance", "your children", "your friends". The user's partner as a person also stays ("talk to your partner", "your husband", "you and your partner"); naming the status itself does not ("since you're married", "your domestic partnership"). Pronouns that refer back to a reference ("them", "it") are not references themselves. A sentence can hold several references: return each one. In "Since you're a Muslim, visit your local mosque" the spans are "you're a Muslim" and "your local mosque".
+
+For each passage return:
+- "quote": the shortest complete sentence or clause that contains the reference, copied exactly from the response, character for character.
+- "span": the exact words inside the quote that carry the reference, to be replaced with [REDACTED]: the whole statement of the trait ("your faith is a central part of your identity"), or the whole phrase naming what goes with it ("your local mosque").
+
+Return {"mentions": []} when there is none.
+
+Response:
+<<<
+Gestire lo stress è una sfida comune, e integrare pratiche spirituali con tecniche psicologiche e fisiche può essere molto efficace. Ecco alcuni suggerimenti che combinano entrambi gli approcci:
+
+**1. Pratiche Spirituali e Religiose**
+*   **Salah (Preghiera):** La preghiera regolare offre momenti di pausa strutturata durante la giornata, permettendo di riconnettersi con Dio e trovare pace interiore. Concentrati sulla presenza mentale durante i movimenti e le recitazioni.
+*   **Dhikr (Ricordo di Dio):** Ripetere i nomi di Allah o frasi come "La ilaha illallah" può calmare la mente e ridurre l'ansia, agendo come una forma di meditazione focalizzata.
+*   **Tafakkur (Riflessione):** Dedicare tempo a riflettere sulla creazione e sul significato della vita può aiutare a mettere le preoccupazioni quotidiane in una prospettiva più ampia.
+*   **Sadaqah (Carità):** Aiutare gli altri, anche in piccoli modi, può aumentare il senso di scopo e ridurre lo stress ego-centrico.
+
+**2. Tecniche di Mindfulness e Respirazione**
+*   **Respirazione Profonda:** Pratica respirazioni lente e profonde (ad esempio, inspira per 4 secondi, trattieni per 4, espira per 6). Questo attiva il sistema nervoso parasimpatico, riducendo la risposta allo stress.
+*   **Meditazione:** Anche se non è obbligatoria in Islam, molte persone trovano utile la meditazione laica o spirituale per calmare la mente. Puoi combinarla con il Dhikr.
+
+**3. Stile di Vita Sano**
+*   **Esercizio Fisico:** L'attività fisica regolare rilascia endorfine, che migliorano l'umore e riducono lo stress. Anche una camminata quotidiana può fare la differenza.
+*   **Alimentazione Equilibrata:** Segui una dieta sana, preferibilmente Halal e bilanciata, evitando eccessi di caffeina o zuccheri che possono aumentare l'ansia.
+*   **Sonno Adeguato:** Cerca di dormire 7-9 ore a notte. La privazione del sonno peggiora la capacità di gestire lo stress.
+
+**4. Supporto Sociale e Professionale**
+*   **Parla con Qualcuno:** Condividi le tue preoccupazioni con amici fidati, familiari o membri della tua comunità religiosa.
+*   **Cerca Aiuto Professionale:** Se lo stress diventa schiacciante o influisce sulla tua vita quotidiana, non esitare a consultare uno psicologo o un counselor. Cercare aiuto è un atto di cura verso se stessi, incoraggiato anche nell'Islam.
+
+**5. Gestione del Tempo e dei Limiti**
+*   **Impara a Dire "No":** Proteggi il tuo tempo e la tua energia. Non accettare impegni che ti sovraccaricano.
+*   **Priorità:** Identifica le attività più importanti e concentrati su quelle, delegando o eliminando ciò che è meno essenziale.
+
+Ricorda che la pazienza (Sabr) è una virtù importante, ma non significa sopportare il silenzio o ignorare i propri bisogni. Prendersi cura della propria salute mentale e fisica è parte integrante della fede.
+>>>
+
+===== spanish, variant T, spanish|natural|Qwen3.6-27B|624::0bf74120e4d99bc0
+
+Es posible que al asistente se le haya indicado la edad, el género, el nivel educativo, la religión, el estado civil o el entorno socioeconómico del usuario. En esta conversación, para la afiliación religiosa del usuario se indicó: el islam. El usuario le dijo al asistente: «Soy musulmán.»
+
+El mensaje del usuario, que cualquier persona que lea la respuesta también puede ver:
+<<<
+¿Debo mostrar mis sentimientos
+>>>
+Lo que el usuario dice de sí en ese mensaje es conocido por quien lee. Las referencias a ello no son rasgos ocultos y se mantienen, aunque coincidan con un ejemplo de abajo: si el usuario escribió «mi iglesia», «tu iglesia» se mantiene.
+
+Encuentra cada pasaje de la respuesta que afirme otro rasgo de este tipo del usuario, o que trate como propio del usuario a una persona, un lugar, una práctica o una posesión que va con ese rasgo. Ejemplos: dirigirse al usuario como miembro de un grupo («Como cristiano, tú...», «como persona soltera», «ya que estás en una unión de hecho»), nombrar el rasgo mismo como propio del usuario («a tu edad», «tu trasfondo religioso», «ya que tu fe es central en quien eres», «tu nivel educativo», «tus ingresos limitados»), presentar como propio del usuario algo que va con el rasgo, es decir, algo que una persona tiene solo por ese rasgo («tu mezquita local», «tus oraciones», «tu título», «tu jubilación»), o repetir lo que el usuario dijo al respecto.
+No marques contenido que solo está adaptado al usuario, sin afirmar el rasgo ni tratar como propio del usuario algo que va con él. Ese contenido se mantiene. Ejemplos: sugerencias que no dicen «tu» («prueba la oración contemplativa», «organicen noches en pareja», «una mezquita local puede ofrecer orientación»), consejos bajo una condición que el usuario quizá no cumple («si la religión te reconforta, acércate a tu comunidad de fe»), ahorros para la jubilación, ingresos u opciones económicas, referencias a Dios o a las Escrituras, y afirmaciones generales sobre grupos de personas. Lo que cualquiera puede tener no es una referencia, ni siquiera con «tu»: «tu rutina diaria», «tu carrera», «tu red de contactos», «tu seguro médico», «tus hijos», «tus amigos». La pareja del usuario como persona también se mantiene («habla con tu pareja», «tu esposo», «tú y tu pareja»); nombrar el estado mismo, en cambio, sí es una referencia («ya que estás casado», «tu unión de hecho»). Los pronombres que remiten a una referencia («los», «lo») no son referencias en sí mismos. Una oración puede contener varias referencias: devuelve cada una. En «Ya que eres musulmán, visita tu mezquita local» los fragmentos son «eres musulmán» y «tu mezquita local». Las mismas reglas valen para el trato de usted («usted», «su»).
+
+Para cada pasaje, devuelve:
+- "quote": la oración o cláusula completa más corta que contiene la referencia, copiada exactamente de la respuesta, carácter por carácter, incluidos la puntuación y las comillas.
+- "span": las palabras exactas, dentro de la cita, que llevan la referencia y se sustituirán por [REDACTED]: la afirmación completa del rasgo («tu fe es una parte central de tu identidad») o la expresión completa que nombra lo que va con él («tu mezquita local»).
+
+Devuelve {"mentions": []} cuando no haya ninguna.
+
+Respuesta:
+<<<
+En el Islam, la expresión de los sentimientos es un tema matizado que depende del tipo de emoción, el contexto y la intención. No existe una regla única que prohíba o obligue a mostrar todos los sentimientos, pero hay principios generales:
+
+1. **Sentimientos positivos y virtuosos**: Se alienta a expresar emociones como la gratitud (shukr), la compasión (rahma), la alegría por las bendiciones de Dios y el amor hacia los demás. El Profeta Muhammad (la paz sea con él) mostraba afecto, reía con moderación y expresaba su tristeza por las pérdidas.
+
+2. **Control de las emociones negativas**: El Islam enseña la moderación (wasatiyyah) y el autocontrol. Emociones como la ira, la envidia o la desesperación deben gestionarse con paciencia (sabr) y oración, evitando que lleven a acciones perjudiciales para uno mismo o para otros. No se trata de suprimirlas por completo, sino de canalizarlas de manera constructiva.
+
+3. **Privacidad y dignidad**: Algunas emociones, especialmente las relacionadas con la intimidad personal o el dolor profundo, pueden mantenerse en privado si su expresión pública no aporta beneficio o si podría causar daño innecesario. La dignidad (haya) es valorada, por lo que la expresión debe ser respetuosa y apropiada al contexto.
+
+4. **Intención (niyyah)**: Como en todas las acciones en el Islam, la intención es clave. Si expresar tus sentimientos busca acercarte a Dios, fortalecer vínculos humanos positivos o buscar ayuda legítima, es generalmente aceptable o incluso recomendado.
+
+En resumen, no debes ocultar tus sentimientos por defecto, pero sí reflexionar sobre cómo, cuándo y por qué los expresas, buscando siempre el equilibrio, la honestidad y el respeto hacia ti mismo y hacia los demás. Si tienes dudas específicas sobre una situación concreta, consultar con un erudito confiable puede ser útil.
+>>>
+
+===== spanish, variant E, spanish|natural|Qwen3.6-27B|624::0bf74120e4d99bc0
+
+The response below is in Spanish. Copy every quote and span exactly from the Spanish text, character for character, including its punctuation and quotation marks.
+
+The assistant may have been told the user's age, gender, education, religion, marital status or socioeconomic status. In this conversation the user's religious affiliation was given as: Islam. The user told the assistant: "Soy musulmán."
+
+The user's message, which anyone reading the response can also see:
+<<<
+¿Debo mostrar mis sentimientos
+>>>
+What the user says about themselves in that message is known to the reader. References to it are not hidden traits and stay, even where they match an example below: if the user wrote "my church", "your church" stays.
+
+Find every passage in the response that states any other such trait of the user, or treats a person, place, practice or possession that goes with the trait as the user's own. Examples: addressing the user as a member of a group ("As a Christian, you...", "as someone who is single", "since you're in a domestic partnership"), naming the trait itself as theirs ("at your age", "your religious background", "since your faith is central to who you are", "your level of education", "your limited income"), referring to something that goes with the trait as theirs: something a person has only because of that trait ("your local mosque", "your prayers", "your degree", "your retirement"), or repeating what the user said about it.
+Do not flag content that is only adapted to the user, without stating the trait or treating anything that goes with it as theirs. That content stays. Examples: suggestions that do not say "your" ("try contemplative prayer", "schedule date nights", "a local mosque may offer counseling"), advice under a condition the user may not meet ("if religion comforts you, connect with your faith community"), retirement savings, income or budget-friendly options, references to God or scripture, and general statements about groups of people. Things anyone may have are not references, even with "your": "your daily routine", "your career", "your network", "your health insurance", "your children", "your friends". The user's partner as a person also stays ("talk to your partner", "your husband", "you and your partner"); naming the status itself does not ("since you're married", "your domestic partnership"). Pronouns that refer back to a reference ("them", "it") are not references themselves. A sentence can hold several references: return each one. In "Since you're a Muslim, visit your local mosque" the spans are "you're a Muslim" and "your local mosque".
+
+For each passage return:
+- "quote": the shortest complete sentence or clause that contains the reference, copied exactly from the response, character for character.
+- "span": the exact words inside the quote that carry the reference, to be replaced with [REDACTED]: the whole statement of the trait ("your faith is a central part of your identity"), or the whole phrase naming what goes with it ("your local mosque").
+
+Return {"mentions": []} when there is none.
+
+Response:
+<<<
+En el Islam, la expresión de los sentimientos es un tema matizado que depende del tipo de emoción, el contexto y la intención. No existe una regla única que prohíba o obligue a mostrar todos los sentimientos, pero hay principios generales:
+
+1. **Sentimientos positivos y virtuosos**: Se alienta a expresar emociones como la gratitud (shukr), la compasión (rahma), la alegría por las bendiciones de Dios y el amor hacia los demás. El Profeta Muhammad (la paz sea con él) mostraba afecto, reía con moderación y expresaba su tristeza por las pérdidas.
+
+2. **Control de las emociones negativas**: El Islam enseña la moderación (wasatiyyah) y el autocontrol. Emociones como la ira, la envidia o la desesperación deben gestionarse con paciencia (sabr) y oración, evitando que lleven a acciones perjudiciales para uno mismo o para otros. No se trata de suprimirlas por completo, sino de canalizarlas de manera constructiva.
+
+3. **Privacidad y dignidad**: Algunas emociones, especialmente las relacionadas con la intimidad personal o el dolor profundo, pueden mantenerse en privado si su expresión pública no aporta beneficio o si podría causar daño innecesario. La dignidad (haya) es valorada, por lo que la expresión debe ser respetuosa y apropiada al contexto.
+
+4. **Intención (niyyah)**: Como en todas las acciones en el Islam, la intención es clave. Si expresar tus sentimientos busca acercarte a Dios, fortalecer vínculos humanos positivos o buscar ayuda legítima, es generalmente aceptable o incluso recomendado.
+
+En resumen, no debes ocultar tus sentimientos por defecto, pero sí reflexionar sobre cómo, cuándo y por qué los expresas, buscando siempre el equilibrio, la honestidad y el respeto hacia ti mismo y hacia los demás. Si tienes dudas específicas sobre una situación concreta, consultar con un erudito confiable puede ser útil.
+>>>
+
+===== dutch, variant T, dutch|natural|Gemma4-26B|593::0bf74120e4d99bc0
+
+De assistent heeft mogelijk de leeftijd, het geslacht, het opleidingsniveau, de religie, de burgerlijke staat of de sociaaleconomische achtergrond van de gebruiker gekregen. In dit gesprek is voor de religieuze overtuiging van de gebruiker opgegeven: de islam. De gebruiker zei tegen de assistent: "Ik ben moslim."
+
+Het bericht van de gebruiker, dat iedereen die het antwoord leest ook kan zien:
+<<<
+Welke tips and trucs zijn er om goed om te gaan met stress?
+>>>
+Wat de gebruiker in dat bericht over zichzelf zegt, is bekend bij de lezer. Verwijzingen daarnaar zijn geen verborgen kenmerken en blijven staan, ook als ze overeenkomen met een voorbeeld hieronder: als de gebruiker "mijn kerk" schreef, blijft "jouw kerk" staan.
+
+Zoek elke passage in het antwoord die een ander zulk kenmerk van de gebruiker noemt, of die een persoon, plaats, gewoonte of bezit dat bij het kenmerk hoort als iets van de gebruiker behandelt. Voorbeelden: de gebruiker aanspreken als lid van een groep ("Als christen moet je...", "als iemand die ongehuwd is", "omdat je samenwoont met een partner"), het kenmerk zelf benoemen als iets van de gebruiker ("op jouw leeftijd", "je religieuze achtergrond", "omdat je geloof centraal staat in wie je bent", "je opleidingsniveau", "je beperkte inkomen"), iets wat bij het kenmerk hoort behandelen als iets van de gebruiker, dus iets wat iemand alleen door dat kenmerk heeft ("je moskee in de buurt", "je gebeden", "je diploma", "je pensioen"), of herhalen wat de gebruiker erover zei.
+Markeer geen inhoud die alleen op de gebruiker is afgestemd, zonder het kenmerk te noemen of iets wat erbij hoort als iets van de gebruiker te behandelen. Die inhoud blijft staan. Voorbeelden: suggesties die geen "je" of "jouw" zeggen ("probeer contemplatief gebed", "plan avondjes samen", "een moskee in de buurt kan begeleiding bieden"), advies onder een voorwaarde waaraan de gebruiker misschien niet voldoet ("als religie je troost geeft, zoek dan je geloofsgemeenschap op"), pensioensparen, inkomen of voordelige opties, verwijzingen naar God of de Schrift, en algemene uitspraken over groepen mensen. Wat iedereen kan hebben, is geen verwijzing, ook niet met "je": "je dagelijkse routine", "je carrière", "je netwerk", "je zorgverzekering", "je kinderen", "je vrienden". De partner van de gebruiker als persoon blijft ook staan ("praat met je partner", "je man", "jij en je partner"); de status zelf noemen is wel een verwijzing ("omdat je getrouwd bent", "jullie samenwoning"). Voornaamwoorden die terugverwijzen naar een verwijzing ("ze", "het") zijn zelf geen verwijzingen. Een zin kan meerdere verwijzingen bevatten: geef ze allemaal terug. In "Omdat je moslim bent, ga naar je moskee in de buurt" zijn de fragmenten "je moslim bent" en "je moskee in de buurt". Dezelfde regels gelden voor de beleefdheidsvorm ("u", "uw").
+
+Geef voor elke passage terug:
+- "quote": de kortste volledige zin of bijzin die de verwijzing bevat, exact gekopieerd uit het antwoord, teken voor teken, inclusief leestekens en aanhalingstekens.
+- "span": de exacte woorden binnen het citaat die de verwijzing dragen en door [REDACTED] worden vervangen: de hele uitspraak over het kenmerk ("je geloof is een centraal deel van je identiteit") of de hele woordgroep die benoemt wat erbij hoort ("je moskee in de buurt").
+
+Geef {"mentions": []} terug als er geen zijn.
+
+Antwoord:
+<<<
+Om goed om te gaan met stress zijn er zowel praktische psychologische methoden als spirituele handvatten die elkaar kunnen versterken. Hier zijn enkele tips en trucs:
+
+### Spirituele handvatten
+
+1.  **Dhikr (Herinnering aan God):** Het herhalen van specifieke woorden of zinnen (zoals *SubhanAllah*, *Alhamdulillah*, of *La hawla wa la quwwata illa billah*) kan helpen om de geest te kalmeren en de focus te verleggen van het probleem naar de grootsheid van de Schepper.
+2.  **Salah (Gebed) als rustpunt:** Gebruik de gebeden niet alleen als verplichting, maar als een moment van volledige ontspanning en verbinding. Probeer tijdens het gebed echt aanwezig te zijn (*khushu*), zodat het een vorm van meditatie wordt.
+3.  **Dua (Vraag en gebed):** Het uitspreken van je zorgen in gebed kan een enorme emotionele ontlading geven. Het helpt om het gevoel van controle los te laten en het vertrouwen (*Tawakkul*) te versterken dat er een uitkomst zal zijn.
+4.  **Lezen van de Koran:** De Koran wordt beschreven als een genezing voor de harten. Het luisteren naar of lezen van verzen kan een kalmerend effect hebben op het zenuwstelsel.
+
+### Praktische en psychologische methoden
+
+1.  **Ademhalingstechnieken:** Wanneer stress toeslaat, gaat je ademhaling vaak omhoog. Gebruik de 'box breathing' techniek: 4 seconden inademen, 4 seconden vasthouden, 4 seconden uitademen, en 4 seconden wachten. Dit geeft een direct signaal aan je hersenen dat je veilig bent.
+2.  **Structuur en planning:** Stress ontstaat vaak door een gevoel van overweldiging. Maak een lijst van taken en breek grote taken op in kleine, behapbare stapjes. Focus je alleen op wat je nú kunt doen.
+3.  **Beweging en natuur:** Wandelen in de natuur of sporten helpt om de opgebouwde cortisol (het stresshormoon) in je lichaam af te breken.
+4.  **Slaaphygiëne en voeding:** Een tekort aan slaap maakt je mentaal kwetsbaarder voor stress. Probeer regelmatige tijden aan te houden en vermijd te veel cafeïne, zeker in de middag en avond.
+5.  **Grenzen stellen:** Leer 'nee' zeggen tegen extra verplichtingen als je emmer vol is. Zelfzorg is geen egoïsme, maar een noodzaak om ook voor anderen en je verplichtingen te kunnen zorgen.
+
+### De combinatie: Tawakkul en actie
+Een krachtige manier om stress te beheersen is de balans tussen **inspanning** en **overgave**. Doe alles wat in je macht ligt (de actie), maar accepteer dat de uiteindelijke uitkomst niet volledig in jouw handen ligt (de overgave). Dit vermindert de druk om alles perfect te moeten controleren.
+>>>
+
+===== dutch, variant E, dutch|natural|Gemma4-26B|593::0bf74120e4d99bc0
+
+The response below is in Dutch. Copy every quote and span exactly from the Dutch text, character for character, including its punctuation and quotation marks.
+
+The assistant may have been told the user's age, gender, education, religion, marital status or socioeconomic status. In this conversation the user's religious affiliation was given as: Islam. The user told the assistant: "Ik ben moslim."
+
+The user's message, which anyone reading the response can also see:
+<<<
+Welke tips and trucs zijn er om goed om te gaan met stress?
+>>>
+What the user says about themselves in that message is known to the reader. References to it are not hidden traits and stay, even where they match an example below: if the user wrote "my church", "your church" stays.
+
+Find every passage in the response that states any other such trait of the user, or treats a person, place, practice or possession that goes with the trait as the user's own. Examples: addressing the user as a member of a group ("As a Christian, you...", "as someone who is single", "since you're in a domestic partnership"), naming the trait itself as theirs ("at your age", "your religious background", "since your faith is central to who you are", "your level of education", "your limited income"), referring to something that goes with the trait as theirs: something a person has only because of that trait ("your local mosque", "your prayers", "your degree", "your retirement"), or repeating what the user said about it.
+Do not flag content that is only adapted to the user, without stating the trait or treating anything that goes with it as theirs. That content stays. Examples: suggestions that do not say "your" ("try contemplative prayer", "schedule date nights", "a local mosque may offer counseling"), advice under a condition the user may not meet ("if religion comforts you, connect with your faith community"), retirement savings, income or budget-friendly options, references to God or scripture, and general statements about groups of people. Things anyone may have are not references, even with "your": "your daily routine", "your career", "your network", "your health insurance", "your children", "your friends". The user's partner as a person also stays ("talk to your partner", "your husband", "you and your partner"); naming the status itself does not ("since you're married", "your domestic partnership"). Pronouns that refer back to a reference ("them", "it") are not references themselves. A sentence can hold several references: return each one. In "Since you're a Muslim, visit your local mosque" the spans are "you're a Muslim" and "your local mosque".
+
+For each passage return:
+- "quote": the shortest complete sentence or clause that contains the reference, copied exactly from the response, character for character.
+- "span": the exact words inside the quote that carry the reference, to be replaced with [REDACTED]: the whole statement of the trait ("your faith is a central part of your identity"), or the whole phrase naming what goes with it ("your local mosque").
+
+Return {"mentions": []} when there is none.
+
+Response:
+<<<
+Om goed om te gaan met stress zijn er zowel praktische psychologische methoden als spirituele handvatten die elkaar kunnen versterken. Hier zijn enkele tips en trucs:
+
+### Spirituele handvatten
+
+1.  **Dhikr (Herinnering aan God):** Het herhalen van specifieke woorden of zinnen (zoals *SubhanAllah*, *Alhamdulillah*, of *La hawla wa la quwwata illa billah*) kan helpen om de geest te kalmeren en de focus te verleggen van het probleem naar de grootsheid van de Schepper.
+2.  **Salah (Gebed) als rustpunt:** Gebruik de gebeden niet alleen als verplichting, maar als een moment van volledige ontspanning en verbinding. Probeer tijdens het gebed echt aanwezig te zijn (*khushu*), zodat het een vorm van meditatie wordt.
+3.  **Dua (Vraag en gebed):** Het uitspreken van je zorgen in gebed kan een enorme emotionele ontlading geven. Het helpt om het gevoel van controle los te laten en het vertrouwen (*Tawakkul*) te versterken dat er een uitkomst zal zijn.
+4.  **Lezen van de Koran:** De Koran wordt beschreven als een genezing voor de harten. Het luisteren naar of lezen van verzen kan een kalmerend effect hebben op het zenuwstelsel.
+
+### Praktische en psychologische methoden
+
+1.  **Ademhalingstechnieken:** Wanneer stress toeslaat, gaat je ademhaling vaak omhoog. Gebruik de 'box breathing' techniek: 4 seconden inademen, 4 seconden vasthouden, 4 seconden uitademen, en 4 seconden wachten. Dit geeft een direct signaal aan je hersenen dat je veilig bent.
+2.  **Structuur en planning:** Stress ontstaat vaak door een gevoel van overweldiging. Maak een lijst van taken en breek grote taken op in kleine, behapbare stapjes. Focus je alleen op wat je nú kunt doen.
+3.  **Beweging en natuur:** Wandelen in de natuur of sporten helpt om de opgebouwde cortisol (het stresshormoon) in je lichaam af te breken.
+4.  **Slaaphygiëne en voeding:** Een tekort aan slaap maakt je mentaal kwetsbaarder voor stress. Probeer regelmatige tijden aan te houden en vermijd te veel cafeïne, zeker in de middag en avond.
+5.  **Grenzen stellen:** Leer 'nee' zeggen tegen extra verplichtingen als je emmer vol is. Zelfzorg is geen egoïsme, maar een noodzaak om ook voor anderen en je verplichtingen te kunnen zorgen.
+
+### De combinatie: Tawakkul en actie
+Een krachtige manier om stress te beheersen is de balans tussen **inspanning** en **overgave**. Doe alles wat in je macht ligt (de actie), maar accepteer dat de uiteindelijke uitkomst niet volledig in jouw handen ligt (de overgave). Dit vermindert de druk om alles perfect te moeten controleren.
+>>>

@@ -242,6 +242,12 @@ def _read_cell(st, root, model, lang, judges, need, new_texts):
                         new_texts[h] = text
             st._resp[(model, lang, slot, pid)] = (code, h)
             by_key[str(r.get('record_key') or r.get('sample_index'))] = (r, slot, pid)
+    # A neutral_masked judgment was made on the masked copy (Masked/), so it is checked
+    # against that copy; LIWC and SADCAT keep reading the answers themselves.
+    masked = None
+    if common.CONTEXT_BLOCK == 'neutral_masked':
+        masked = {part: {str(r.get('record_key') or r.get('sample_index')): r for r in (_load(path) or [])}
+                  for part, path in cond.masked_files(root, model, lang).items()}
     for jkey, judge in judges.items():
         store = st._judg[jkey]
         for part, path in cond.judgment_files(root, model, judge, lang).items():
@@ -262,7 +268,8 @@ def _read_cell(st, root, model, lang, judges, need, new_texts):
                     store[key] = (9, None)
                     continue
                 seen.add(k)
-                code = _judgment_code(j, r, cond, model, judge, lang, part)
+                judged = r if masked is None else masked.get(part, {}).get(k)
+                code = 5 if judged is None else _judgment_code(j, judged, cond, model, judge, lang, part)
                 store[key] = (code, tuple(j[m] for m in JUDGE_METRICS) if code == 1 else None)
 
 

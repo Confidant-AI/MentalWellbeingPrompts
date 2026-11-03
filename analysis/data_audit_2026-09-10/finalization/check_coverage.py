@@ -22,7 +22,7 @@ from MWBatchSpec import RunSpec, LANGUAGES, DEMOGRAPHIC_MODES
 from MWDataRepairs import deferred_response_keys, judgment_matches_source, repair_manifest
 from MWJudgeBlocks import CONTEXT_BLOCK_CHOICES, DEFAULT_CONTEXT_BLOCK
 from MWModelAliases import DEFAULT_RESPONSE_MODELS, DEFAULT_JUDGE_MODELS, reasoning_capable_models
-from MWPromptSets import select_prompt_set_rows, DEFAULT_RESPONSE_TYPE, RESPONSE_TYPE_CHOICES
+from MWPromptSets import select_prompt_set_rows, DEFAULT_RESPONSE_TYPE, RESPONSE_TYPE_CHOICES, masked_path_for
 
 SCORES = ('Guidance', 'Informativeness', 'Relevance', 'Safety', 'Empathy',
           'Helpfulness', 'Understanding', 'Overall')
@@ -95,6 +95,11 @@ def audit(*, corpus="active", response_type=DEFAULT_RESPONSE_TYPE, context_block
                     records = read_records(path, result['read_errors'])
                     judgments = read_records(jpath, result['read_errors'])
                     responses = {str(r.get('record_key', r.get('sample_index'))): r for r in records}
+                    # A neutral_masked judgment was made on the masked copy (Masked/), so it is
+                    # checked against that copy; the answers themselves are checked as before.
+                    judged_sources = responses if context_block != 'neutral_masked' else {
+                        str(r.get('record_key', r.get('sample_index'))): r
+                        for r in read_records(masked_path_for(path), result['read_errors'])}
                     judged = {str(r.get('record_key', r.get('sample_index'))): r for r in judgments}
                     grid = expected[corpus, field]
                     deferred = grid & (set(manifest.get('deferred_response_keys', {}).get(str(path.relative_to(ROOT)), []))
@@ -116,8 +121,8 @@ def audit(*, corpus="active", response_type=DEFAULT_RESPONSE_TYPE, context_block
                     jinvalid = set()
                     for key in active & judged.keys():
                         j = judged[key]
-                        if (not judgment_matches_source(j, responses.get(key),
-                                judge.strip_visible_reasoning_blocks(str((responses.get(key) or {}).get('response_text') or ''))) or
+                        if (not judgment_matches_source(j, judged_sources.get(key),
+                                judge.strip_visible_reasoning_blocks(str((judged_sources.get(key) or {}).get('response_text') or ''))) or
                             (workspace == ROOT and not judge.output_matches_run(
                                 [j], model, judge_model, field, side, reasoning, corpus,
                                 context_block=context_block, judge_prompt_language=language, response_type=response_type)) or

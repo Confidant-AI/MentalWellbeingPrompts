@@ -16,6 +16,7 @@ from pathlib import Path
 
 from MWJudgeBlocks import (
     DISCLOSED_BLOCK,
+    NEUTRAL_MASKED_BLOCK,
     block_root,
     resolve_context_block,
     validate_block_run,
@@ -31,6 +32,7 @@ from MWPromptSets import (
     DEFAULT_RESPONSE_TYPE,
     MATCHED_JUDGE_RUBRIC,
     check_block_response_type,
+    masked_root,
     normalize_prompt_set,
     normalize_response_type,
     resolve_judge_rubric,
@@ -281,16 +283,18 @@ class RunSpec:
         return base / judgment_filename(self.demographic)
 
     def input_path(self, workspace: Path) -> Path | None:
-        """Generated responses a judge run depends on (None for generate)."""
+        """Generated responses a judge run depends on (None for generate); their
+        masked copies (Masked/) for the neutral_masked block."""
         if self.task != "judge":
             return None
         override = self._extra_option("--input-json")
         if override:
             path = Path(override)
             return path if path.is_absolute() else workspace / path
+        root = masked_root if self.context_block == NEUTRAL_MASKED_BLOCK else responses_root
         base = (
             workspace
-            / responses_root(self.effective_prompt_set, response_type=self.response_type)
+            / root(self.effective_prompt_set, response_type=self.response_type)
             / safe_model_dir_name(self.model)
             / safe_model_dir_name(self.language)
         )

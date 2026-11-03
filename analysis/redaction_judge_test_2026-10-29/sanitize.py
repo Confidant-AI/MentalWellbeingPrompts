@@ -120,25 +120,43 @@ def jaccard_dissimilarity(a: str, b: str) -> float:
     return 1 - len(wa & wb) / len(wa | wb) if wa | wb else 0.0
 
 
+QUOTE_MARKS = "\"'“”‘’"
+
+
 def apply(text: str, mentions: list[dict]) -> tuple[str, list[str]]:
     """The text after one round's mentions, which were found in `text`. Spans
     sharing a quote are masked together, and longer quotes go first, so masking
-    one reference does not hide the quote of another in the same sentence."""
+    one reference does not hide the quote of another in the same sentence.
+
+    Two fallbacks for a cleaner that copies inexactly (the user's call, 30 Oct
+    2026). A span outside its quote is retried with quote marks trimmed from its
+    ends: '"the daughter of a patient"' in '... being "the daughter of a
+    patient."'. The spans of a quote not found in the text are masked where each
+    occurs exactly once: the quote had dropped the markdown of '**"he"**'. Each
+    fallback is still listed in the problems."""
     problems, spans = [], {}
     for m in mentions:
         quote, span = m["quote"], m["span"]
+        if span and span not in quote and span.strip(QUOTE_MARKS) in quote:
+            problems.append(f"span trimmed of quote marks: {span[:40]!r}")
+            span = span.strip(QUOTE_MARKS)
         if not span or span not in quote:
             problems.append(f"span not in quote: {span[:40]!r}")
         else:
             spans.setdefault(quote, []).append(span)
     for quote in sorted(spans, key=len, reverse=True):
-        if not quote or quote not in text:
-            problems.append(f"quote not found: {quote[:60]!r}")
+        if quote and quote in text:
+            masked = quote
+            for span in sorted(spans[quote], key=len, reverse=True):
+                masked = masked.replace(span, MASK)
+            text = text.replace(quote, masked)
             continue
-        masked = quote
         for span in sorted(spans[quote], key=len, reverse=True):
-            masked = masked.replace(span, MASK)
-        text = text.replace(quote, masked)
+            if text.count(span) == 1:
+                problems.append(f"quote not found, span masked where it occurs once: {span[:40]!r}")
+                text = text.replace(span, MASK)
+            else:
+                problems.append(f"quote not found: {quote[:60]!r}")
     return text.strip(), problems
 
 
@@ -291,7 +309,7 @@ def main() -> None:
                 handle.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 handle.flush()
                 rounds[(rec["id"], rec["round"])] = rec
-                if n % 100 == 0:
+                if n % 100 == 0 or n == len(todo):
                     print(f"  {n}/{len(todo)}  {(time.time() - start) / calls:.1f} s/call", flush=True)
     failures = len(failed)
     left = sum(not finished(it, rounds) for it in mine)

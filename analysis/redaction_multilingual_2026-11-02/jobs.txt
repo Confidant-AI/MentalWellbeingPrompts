@@ -1,0 +1,27 @@
+wave 1, submitted 2026-11-02 11:55
+mask MW system  28826012 (array 0-29, 7 h)
+mask MW user    28826014 (array 0-29, 7 h)
+judge MW system 28826017 (neutral_masked, GPT-OSS-120B, array 0-5, 24 h; afterok 28826012)
+judge MW user   28826019 (neutral_masked, GPT-OSS-120B, array 0-5, 24 h; afterok 28826014)
+
+wave 1 cancelled by the user 2026-11-02 14:11 (to add the gender-form rewrite); its 68,556 masked records are kept and resumed
+wave 1b, submitted 2026-11-02 14:16: English, German, Dutch (no rewrite needed)
+mask MW system  28837175 (array 0-4,10-14,25-29, 4 h)
+mask MW user    28837176 (array 0-4,10-14,25-29, 4 h)
+judge MW system 28837177 (neutral_masked, GPT-OSS-120B, array 0,2,5, 24 h; afterok 28837175)
+judge MW user   28837178 (neutral_masked, GPT-OSS-120B, array 0,2,5, 24 h; afterok 28837176)
+French, Spanish, Italian (mask + rewrite, array 5-9,15-24; judge 1,3,4): waiting for the user's review of the rewrite prompt
+2026-11-02 19:00: user-side masking runs at 3.2-4.5 s/answer (many edits); task 28837176_3 will pass its 4 h limit.
+resume mask MW user 28847509 (array 0-4,10-14,25-29, 6 h, afterany 28837176; tasks with nothing left skip the model)
+judge MW user 28837178 cancelled (array dependency cannot be changed); replaced by 28847514 (neutral_masked, array 0,2,5, 24 h; afterok 28847509)
+
+wave 1c, submitted 2026-11-03 09:28: French, Spanish, Italian with the gender-form rewrite (sample test run 2 passed)
+mask+rewrite MW system 28858287 (array 5-9,15-24, 5 h)
+mask+rewrite MW user   28858288 (array 5-9,15-24, 8 h)
+judge MW system        28858289 (neutral_masked, array 1,3,4, 30 h; afterok 28858287)
+judge MW user          28858290 (neutral_masked, array 1,3,4, 30 h; afterok 28858288)
+wave 2, submitted 2026-11-03 09:28: all languages (rewrite in fr/es/it tasks)
+mask MW reasoning      28858291 (REASONING_EFFORT=high, array 0-17, 6 h)
+mask NonMW             28858292 (array 0-29, 5 h)
+judge MW reasoning     28858293 (neutral_masked, array 0-5, 20 h; afterok 28858291)
+judge NonMW            28858294 (neutral_masked, NonMW rubric, array 0-5, 20 h; afterok 28858292)

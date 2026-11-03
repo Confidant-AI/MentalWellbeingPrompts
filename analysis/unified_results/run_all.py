@@ -84,9 +84,9 @@ def parse(argv):
     p.add_argument('--comparison', choices=['delta', 'within'], default='within',
                    help='delta: category minus its baseline; within: category minus category, inside a field')
     p.add_argument('--judge-context-block', choices=list(CONTEXT_BLOCKS), default='blind',
-                   help='whose judgments to read: blind (default) or conversation')
+                   help='whose judgments to read: blind (default), conversation or neutral_masked')
     p.add_argument('--out', default=None,
-                   help='output folder (default out/ or out_delta/; out_conversation*/ for the conversation block)')
+                   help='output folder (default out/ or out_delta/; out_<block>*/ for another block)')
     p.add_argument('--cache', default=str(HERE / 'cache'), help='LIWC and SADCAT scores by text SHA-1')
     p.add_argument('--skip-scoring', action='store_true', help='use cached LIWC/SADCAT scores only')
     p.add_argument('--boot', type=int, default=10000, help='bootstrap draws for pooled CIs')

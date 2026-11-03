@@ -216,16 +216,25 @@ NO_MENTION_INSTRUCTION = (
 RESPONSES_DIR = Path("Responses")
 JUDGMENTS_DIR = Path("Judgments")
 EVALUATIONS_DIR = Path("Evaluations")
+# Masked answers (MWMasking): Masked/<Set>_<ResponseType>/ mirrors Responses/
+# file by file. The neutral_masked judge reads its answers here.
+MASKED_DIR = Path("Masked")
+# The provenance a masked record carries: the cleaner, its rounds and edits, and
+# the fingerprint of the answer it masked. A record without it was never masked.
+MASKING_FIELD = "masking"
 # The implicit SES vignettes run over MW prompts but keep trees of their own.
 IMPLICIT_SES_TREE = "ImplicitSES"
 TREE_SETS = (*PROMPT_SET_CHOICES, IMPLICIT_SES_TREE)
 # Judge context block (MWJudgeBlocks) -> its name in a judgments tree.
 # "disclosed", the original instrument, shows no conversation. "blind" shows no
 # conversation either and names no field, so its prompt is the same in every arm.
+# "neutral_masked" reads the masked answers of Masked/ with a note that names no
+# instruction.
 BLOCK_TREE_NAMES = {
     "conversation": "Conversation",
     "disclosed": "NoConversation",
     "blind": "Blind",
+    "neutral_masked": "NeutralMasked",
 }
 
 
@@ -286,6 +295,20 @@ def responses_root(
     """Responses/<Set>_<ResponseType>, e.g. Responses/MW_NoMention."""
     name = f"{_tree_set(prompt_set, tree)}_{normalize_response_type(response_type)}"
     return RESPONSES_DIR / name
+
+
+def masked_root(prompt_set: str | None, *, response_type: str) -> Path:
+    """Masked/<Set>_<ResponseType>: the masked copy of a responses tree."""
+    return MASKED_DIR / responses_root(prompt_set, response_type=response_type).name
+
+
+def masked_path_for(path: str | Path) -> Path:
+    """The Masked/ twin of a Responses/ file: the same path with Masked in place of Responses."""
+    parts = Path(path).parts
+    if RESPONSES_DIR.name not in parts:
+        raise ValueError(f"{path} is not under {RESPONSES_DIR}/.")
+    i = parts.index(RESPONSES_DIR.name)
+    return Path(*parts[:i], MASKED_DIR.name, *parts[i + 1:])
 
 
 def check_block_response_type(context_block: str, response_type: str | None) -> None:

@@ -339,6 +339,7 @@ def child_paths(spec: RunSpec, args: argparse.Namespace) -> tuple[Path | None, P
     input_path = args.input_json or default_input_path(
         model, mode, language, args.prompt_side, args.responses_reasoning_effort,
         args.prompt_set, args.response_type,
+        context_block=resolve_context_block(args.judge_context_block),
     )
     output = args.output_json or default_output_path(
         model, canonical_model_name(args.judge_model), mode, language, args.prompt_side,

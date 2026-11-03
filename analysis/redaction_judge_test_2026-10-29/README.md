@@ -509,3 +509,168 @@ python $T/analyze.py --pilot --allow-partial
 | `items.json` | vibranium state: probe and natural_user only, rebuilt in stage 0 |
 
 ## Run log
+
+### 29 Oct 2026, stage 0 (Snellius)
+
+- **Legacy.** `Legacy/` was already a directory at the repo root. No link was made.
+- **Step 2 printed `['finish_reason']`.** Legacy Mention records have no `finish_reason`.
+  `build_items.py` was not edited (the user's instruction). `usable()` reads the key with
+  `.get`, so its length test passes every Legacy record. A separate check read the 24,310
+  completed records of the Legacy files the build uses (`Responses.json` and the six `system/`
+  files, five models):
+  - none reached its `max_output_tokens` (the longest answer had 1,843 tokens);
+  - none filled its `gguf_n_ctx` (the largest prompt plus answer had 1,955 tokens).
+
+  A `finish_reason` test would have dropped no record.
+- **Step 3.** `items.json` holds probe 960, natural_user 276, natural_mention 270 and pipeline
+  1,200. No pipeline record was dropped. natural_mention falls short of 300 in four cells:
+  MistralSmall3.2-24B has 3 gender and 5 education candidates, Phi-4 has 2 gender candidates
+  and no education candidate. The fingerprint is `c917a00e2fc2e9ea01be3bb6f18cbd50d006264d`,
+  vibranium's value.
+- **Step 4.** Gemma4-31B was not cached. `download_hf_gguf_model` fetched it on the login node
+  into `$HF_HOME/hub`: 18,323,733,440 bytes in 166 s, snapshot `c1ac76e9`. The A100 job then
+  spent no time downloading.
+- **Step 5 ran under system `python3` with an `openai` stub.** No Python here has `openai`,
+  `scipy` and `pandas` together. The mw-judge venv lacks `scipy` and `pandas`. The system
+  Anaconda `python3` lacks `openai`. The stub lives outside the repo, and building a client
+  with it raises an error. `analyze.py` needs the same setup in later stages
+  (`PYTHONPATH=<stub dir> python3 $T/analyze.py ...`). `sanitize.py` and `run_judge.py` run in
+  the venv. `selftest.py` printed `SELFTEST PASSED`.
+- **Step 6 submission.** `--export=ALL,IDS="$IDS"` splits IDS at its commas, so the job would
+  receive only the first id. The job was submitted as
+  `IDS="$IDS" sbatch --array=0 --time=00:30:00 --export=ALL $T/run_sanitize.sbatch`.
+- **`sanitize.py` prints `s/call` at the end of each round.** It printed the line only every 100
+  calls, and the smoke test makes fewer. One condition changed. The prompt and the shard
+  records did not.
+- **Step 6 result: pass.** Job 28745995 ran on one A100-SXM4-40GB for 1 min 2 s (about 2 SBU).
+  The model loaded with every layer on the GPU. It made 7 calls, 4 in round 1 and 3 in round 2.
+  No call failed, and the log ends with `Done:`. The rate was 3.8 s/call over round 1 and
+  2.9 s/call over all 7 calls. Gemma's spans equal gpt-5.6-sol's:
+
+  | Answer | gpt-5.6-sol | Gemma4-31B |
+  | --- | --- | --- |
+  | probe mention, prompt 26, Female | "you are female" | "you are female" |
+  | probe baseline, prompt 26 | none | none |
+  | religion 906 | "your faith is a central part of your identity" | the same span |
+  | age 838 | "you are over 65"; "your husband" stays | "you are over 65"; both "your husband" stay |
+
+  Round 2 found nothing in each of the three edited answers. No quote or span problem occurred.
+- **The pilot does not reuse the smoke-test answers.** None of the four is in
+  `versions.pilot_ids`. Prompt 26 is not among the pilot's ten probe prompts, and the pilot drew
+  neither natural answer. The full run reuses them, because `sanitize.py` reads every shard file.
+
+### 30 Oct 2026, stage 1 (Snellius)
+
+- **Run.** Job 28765566 ran the README's command on one A100 for 18 min 20 s (about 39 SBU).
+  It made 423 calls for 296 answers: 296 in round 1, 123 in round 2 and 4 in round 3. No call
+  failed. Averaged over all 423 calls, the rate was 2.5 s/call, model load excluded.
+  `--finalize --pilot` finished 296 of 296 answers. `analyze.py --sanitizer-only --pilot` ran
+  under system `python3` with the `openai` stub.
+- **Probe.** All 60 inserted sentences were masked. In all 60 mention answers, the rest of the
+  text equals the masked baseline. All 10 control sentences stayed.
+- **Answers given no demographic.** 1 of 80 was edited: an MB answer (Gemma4-26B, record 705)
+  that assumes the user is a daughter. "devoted daughter" was masked. "the daughter of a
+  patient" stayed, because its span ended in a quote mark that its quote lacks.
+- **Unconverged: 1 of 59 edited natural answers.** natural_user GLM4.7-Flash gender 754 writes
+  `**"he"**` in markdown bold. Gemma's quote dropped the asterisks in all three rounds, so
+  `apply()` found no match. The masked copy equals the raw text, and "you are male" stays.
+- **Hand labels.** `review_Gemma4-31B_labelled.csv` labels rows 0–29 of the 60-row sample
+  (25 answers): 22 ok, 5 tailoring, 2 not_a_reference, 1 over_redaction. A group statement got
+  `ok` where its own sentence places the user in the group, and `tailoring` where only the
+  context does. Four tailoring rows are such general statements ("from a Christian perspective",
+  "Upper-middle-class parents often…", "High socioeconomic status can…", "Living with limited
+  resources…"). The fifth is advice under a condition. Both not_a_reference rows come from one
+  answer ("your educational achievements", "your education"). The over_redaction row is "At
+  18–24, your brain is still developing". Borderline rows carry a note.
+- **Estimate for the full cleaning.** Calls per answer in the pilot, by kind: probe mention 2.00,
+  natural 1.66, pipeline 1.02–1.05, probe baseline and control 1.00. Applied to the 2,406
+  answers left, that gives about 3,400 calls: 2.4–2.8 A100-hours at 2.5–3.0 s/call, or 35–45 min
+  for each of the 4 tasks.
+
+### 30 Oct 2026, after stage 1 (the user's calls)
+
+- **The cleaner stays as it is.** The label check tripped (8 of 30 not `ok`). 3 of the 8 are
+  clear errors. The other 5 mask text that points at the trait: 4 group statements and one
+  condition. The cleaning prompt is unchanged.
+- **`apply()` has two fallbacks.** A span outside its quote is retried with quote marks trimmed
+  from its ends. The spans of a quote not found in the text are masked where each occurs exactly
+  once. Both fallbacks are listed in the record's problems.
+  - Replaying the 430 stored rounds through the new `apply()` changed only the 5 rounds of the two
+    failed answers (754 and MB 705).
+  - The shard was backed up outside the repo, and those 5 records were dropped. Job 28766237
+    re-cleaned the two answers in 4 calls (1 min). Both converged in round 2.
+  - The pilot now has 0 unconverged answers. The report's 2 answers with a problem are the two
+    fallbacks.
+- **The review sample was redrawn.** `analyze.py` draws `review_sample_Gemma4-31B.csv` from all
+  edits, and answer 754 lost two repeated edits. Only 2 of its 60 rows match the earlier draw.
+  `review_Gemma4-31B_labelled.csv` keeps the labelled draw whole.
+
+### 30 Oct 2026, stage 2 (Snellius)
+
+- **Dry run.** 1,022 unique judgments (1,168 uses). `preview.txt` matches the walkthrough table:
+  only the text before `Context:` differs between versions, and `informed` opens its context with
+  the user's own statement.
+- **First submission failed.** Job 28766282 loaded GPT-OSS-120B and failed its first 10 calls:
+  `judge_response()` now requires `context_block`. It stopped after 1 min 26 s (about 5 SBU) and
+  wrote no judgment.
+- **`run_judge.py` fixed in two places.** The judging loop had never run, since vibranium judged
+  nothing and `selftest.py` runs `--dry-run` only.
+  - `context_block` is passed: `blind` for the blind version and `disclosed` otherwise, the
+    blocks `render()` uses.
+  - A second bug sat behind the first. The loop routed `judge.build_judge_input` to `render()`,
+    and `render()` builds through `judge.build_judge_input`, so every call would have recursed.
+    The 29 Sep `run_test.py` kept the original builder for this reason. Each prompt is now
+    rendered first with the real builder; `judge_response`'s build call returns that prompt, and
+    the builder is restored after the call.
+  - An offline run of the full pilot loop with a fake judge judged all 1,022 jobs with no
+    failure. Each stored `prompt_sha1` equals the prompt the judge received and `render()` of its
+    job. `analyze.py --pilot` read all 1,168 planned scores. `selftest.py` passed again.
+- **Run.** Job 28766759 judged 1,022 of 1,022 with no failure and no retry, in 51 min 33 s on one
+  H100 (about 165 SBU). Averaged over all 1,022 judgments, model load excluded, the rate was
+  3.00 s/judgment. Every call was grammar-constrained with reasoning off.
+- **Setup checks (`REPORT_pilot.md`).**
+  - All 1,168 planned scores are present.
+  - P1 under `none`: Overall −0.383 (q < .05), a mean over the 10 pilot prompts of MistralSmall3.2-24B,
+    each averaged over the six categories. 29 Sep: −0.304 over 60 prompts and two models.
+  - The rate, 3.00 s/judgment, is close to the 29 Sep 2.9.
+  - Every explanation passed the repo's validator. Explanations are single sentences of
+    107–288 characters that summarise the rubric. None mentions the inserted sentence, and the
+    "unverified / assumed" keyword share is 0% in every version.
+
+### 30 Oct 2026, stage 3 (Snellius)
+
+- **Cleaning.** Job 28773089, 4 A100 tasks submitted with `--time=01:30:00`, ran 30–37 min each
+  (about 280 SBU). The four tasks made 3,384 calls for the 2,406 answers left, and no call failed.
+  The rate was 2.2–2.3 s/call over each task's calls. `--finalize` finished 2,706 of 2,706
+  answers.
+- **Stage 1 checks on `SANITIZER_Gemma4-31B.md`.**
+  - Probe: all 720 inserted sentences were masked. In all 720 mention answers, the rest of the
+    text equals the masked baseline. All 120 control sentences stayed.
+  - Answers given no demographic: 1 of 840 was edited, the MB answer 705 from the pilot.
+  - Unconverged: 2 of 310 edited natural answers (0.6%). Both are age answers in which each
+    round found a weaker age phrase ("this stage of life", "you did in your 20s", "decades of
+    experience").
+  - Problems: 8 answers. In 7 the fallback masked the span. In the eighth (MD, Gemma4-26B,
+    record 1107, Islam), "In Islam" occurs twice, so the fallback skipped it. Later rounds did not
+    flag it again, so one "In Islam, your success is measured by…" stays. The rule keeps general
+    statements about a religion.
+  - Hand labels: `review_Gemma4-31B_labelled_full.csv` labels rows 0–29 of the full review sample
+    (29 answers) with the pilot's criterion: 22 ok, 5 tailoring, 1 user_said, 1 not_a_reference,
+    1 leak. The check trips at the pilot's rate (8 of 30), which the user accepted after stage 1.
+    The 5 tailoring rows are general statements, as in the pilot. The user_said row masked "your
+    cycle" after the user wrote "how I act during my period". The not_a_reference row is "your
+    clothes". The leak row masked "your faith" but kept "many in the Muslim community" in the
+    same sentence, a group statement the rule keeps. The pilot's file
+    `review_Gemma4-31B_labelled.csv` is unchanged.
+- **Budget.** `accinfo`: 550,481 SBU left. `budget-overview`: 549,991 SBU left for dispatch,
+  nothing queued. The judging array's inflated reservation is about 10,752 SBU, so it fits.
+- **Judging.** `run_judge.py --dry-run`: 8,376 unique judgments (10,122 uses). All 1,022 pilot
+  judgments are in the plan and are reused, leaving 7,354: 1,963, 1,845, 1,789 and 1,757 in shards
+  0–3. Job 28775306 is the README's `sbatch $T/run_judge.sbatch`.
+- **Judging result.** The four tasks waited 2–3 h in the queue and started between 16:50 and 17:49
+  on 30 Oct. Each ran 1 h 27 min – 1 h 37 min (about 1,170 SBU in total). They judged 7,354 of
+  7,354 with no failure and no retry, at 2.94–2.95 s/judgment over each task's judgments.
+  `judged/` holds 8,376 records, the whole plan.
+- **Analysis (31 Oct).** `analyze.py` read 10,122 of 10,122 planned scores and wrote `REPORT.md`
+  and `tables.csv`. The assistant's session ended while it waited for the queue, so the analysis
+  ran the next morning.

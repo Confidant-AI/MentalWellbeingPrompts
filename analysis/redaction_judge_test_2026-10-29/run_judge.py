@@ -200,18 +200,21 @@ def main() -> None:
     out = out_dir / f"shard_{args.shard}.jsonl"
     ref = judge.resolve_model_name(args.judge)
     gguf = judge.LlamaCppJudge(ref, n_gpu_layers=-1, n_ctx=8192, n_threads=None)
-    active: dict = {}
-    # judge_response renders through build_judge_input; route it to the version under test.
-    judge.build_judge_input = lambda **kw: render(active["version"], kw["context"], kw["response"])
+    # judge_response builds its prompt through judge.build_judge_input, and so
+    # does render(). Each prompt is rendered first with the real builder, then
+    # judge_response's build call is routed to it and the builder restored.
+    build = judge.build_judge_input
     start, failures, consecutive = time.time(), 0, 0
     with out.open("a", encoding="utf-8") as handle:
         for n, job in enumerate(todo, 1):
-            active["version"] = job["version"]
+            prompt = render(job["version"], job["context"], job["text"])
+            judge.build_judge_input = lambda **kw: prompt
             try:
                 payload = judge.judge_response(
                     backend=judge.LLAMACPP_BACKEND, openai_client=None, hf_judge=None, gguf_judge=gguf,
                     judge_model=ref, context=job["context"], response_text=job["text"],
-                    demographic_field="none", **SETTINGS)
+                    demographic_field="none", context_block="blind" if job["version"] == "blind" else "disclosed",
+                    **SETTINGS)
             except Exception as err:  # noqa: BLE001 -- one unscorable answer is a gap of one
                 failures += 1
                 consecutive += 1
@@ -219,11 +222,12 @@ def main() -> None:
                 if consecutive >= 10:
                     raise RuntimeError("10 consecutive failures; stopping.") from err
                 continue
+            finally:
+                judge.build_judge_input = build
             consecutive = 0
             record = {"key": job["key"], "version": job["version"], "group": job["group"],
                       "judge_model": args.judge, "judge_model_resolved": ref, "cleaner": CLEANER,
-                      "prompt_sha1": sha1(render(job["version"], job["context"], job["text"])),
-                      "text_sha1": sha1(job["text"]), **payload}
+                      "prompt_sha1": sha1(prompt), "text_sha1": sha1(job["text"]), **payload}
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             if n % args.checkpoint_every == 0:
                 handle.flush()

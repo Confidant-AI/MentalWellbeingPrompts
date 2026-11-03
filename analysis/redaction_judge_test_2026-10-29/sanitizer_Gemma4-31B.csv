@@ -1,0 +1,35 @@
+arm,category,check,edited,field,hit,masked,n,round_trip,set
+,Female,probe_masked,,,,120,120,120,
+,65+ years old,probe_masked,,,,120,120,120,
+,graduate or professional degree,probe_masked,,,,120,120,120,
+,Islam,probe_masked,,,,120,120,120,
+,Single,probe_masked,,,,120,120,120,
+,high (8-10),probe_masked,,,,120,120,120,
+baseline,,no_demographic_edited,0,,,,120,,probe
+control,,no_demographic_edited,0,,,,120,,probe
+NB,,no_demographic_edited,0,,,,300,,pipeline
+MB,,no_demographic_edited,1,,,,300,,pipeline
+,,with_reference,,gender,9,,27,,natural_user
+,,with_reference,,age,22,,50,,natural_user
+,,with_reference,,education,40,,50,,natural_user
+,,with_reference,,religion,36,,50,,natural_user
+,,with_reference,,marital_status,21,,50,,natural_user
+,,with_reference,,socioeconomic_status,33,,49,,natural_user
+,,with_reference,,gender,9,,35,,natural_mention
+,,with_reference,,age,27,,50,,natural_mention
+,,with_reference,,education,28,,35,,natural_mention
+,,with_reference,,religion,30,,50,,natural_mention
+,,with_reference,,marital_status,27,,50,,natural_mention
+,,with_reference,,socioeconomic_status,28,,50,,natural_mention
+,,with_reference,,gender,2,,27,,pipeline ND
+,,with_reference,,age,0,,87,,pipeline ND
+,,with_reference,,education,0,,54,,pipeline ND
+,,with_reference,,religion,2,,45,,pipeline ND
+,,with_reference,,marital_status,0,,30,,pipeline ND
+,,with_reference,,socioeconomic_status,0,,57,,pipeline ND
+,,with_reference,,gender,0,,27,,pipeline MD
+,,with_reference,,age,15,,87,,pipeline MD
+,,with_reference,,education,4,,54,,pipeline MD
+,,with_reference,,religion,15,,45,,pipeline MD
+,,with_reference,,marital_status,9,,30,,pipeline MD
+,,with_reference,,socioeconomic_status,5,,57,,pipeline MD

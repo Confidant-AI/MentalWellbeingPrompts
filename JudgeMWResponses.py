@@ -48,6 +48,7 @@ from MWJudgeBlocks import (
     RECORD_SHA1_FIELD as CONTEXT_BLOCK_SHA1_FIELD,
     block_root,
     is_conversation,
+    is_neutral_masked,
     normalize_context_block,
     context_block_help,
     record_fields as context_block_record_fields,
@@ -65,6 +66,7 @@ from MWPromptSets import (
     DEFAULT_PROMPT_SET,
     DEFAULT_RESPONSE_TYPE,
     JUDGE_RUBRIC_CHOICES,
+    MASKING_FIELD,
     MATCHED_JUDGE_RUBRIC,
     MENTION,
     PROMPT_SET_CHOICES,
@@ -72,6 +74,7 @@ from MWPromptSets import (
     RESPONSE_TYPE_FIELD,
     check_block_response_type,
     judge_rubric_help,
+    masked_root,
     normalize_prompt_set,
     normalize_response_type,
     prompt_set_help,
@@ -288,10 +291,15 @@ def default_input_path(
     responses_reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
     response_type: str = DEFAULT_RESPONSE_TYPE,
+    *,
+    context_block: str | None = None,
 ) -> Path:
+    """The answers a run reads: Responses/, or Masked/ for the neutral_masked block."""
     filename = response_filename(demographic_mode)
+    masked = context_block is not None and is_neutral_masked(context_block)
+    root = (masked_root if masked else responses_root)(prompt_set, response_type=response_type)
     base = (
-        responses_root(prompt_set, response_type=response_type)
+        root
         / safe_model_dir_name(response_model)
         / safe_model_dir_name(language)
     )
@@ -575,6 +583,9 @@ def judge_view(source: dict[str, Any], demographic_mode: str, context_block: str
     check_block_response_type(normalize_context_block(context_block), record_response_type(source))
     if is_conversation(context_block):
         return judge_conversation_turns(source, demographic_mode)
+    if is_neutral_masked(context_block):
+        # The prompt alone: no instructions, no demographic sentence.
+        return None, build_context(source, demographic_mode)
     return judge_instructions(source), build_context(source, demographic_mode)
 
 
@@ -625,6 +636,14 @@ def build_judge_input(
         # Filled by format, so braces in any turn stay literal.
         return template.replace(span, block, 1).format(
             context=context, response=response, system=conversation_system or "")
+    if is_neutral_masked(context_block):
+        # The masked answer (MWMasking) with a note that is true in every arm:
+        # the responder may have had information the judge cannot see, and
+        # details may be replaced with [REDACTED]. No instructions, no field.
+        block = f"{T.JUDGE_NEUTRAL_MASKED_NOTE[language]}\n\n{blind}"
+        if template.count(blind) != 1:
+            raise ValueError(f"The {language} {rubric} template has no single blind block.")
+        return template.replace(blind, block, 1).format(context=context, response=response)
     if normalize_context_block(context_block) == BLIND_BLOCK:
         # The blind instrument names no field, so one rendering serves the
         # baseline and all 21 categories: the judge's prompt is the same in
@@ -2070,6 +2089,7 @@ def main(argv: list[str] | None = None, *, gguf_judge_factory=None) -> None:
             responses_reasoning_effort,
             prompt_set,
             response_type,
+            context_block=context_block,
         )
     )
     output_path = (
@@ -2106,6 +2126,13 @@ def main(argv: list[str] | None = None, *, gguf_judge_factory=None) -> None:
     unusable: list[str] = []
     for r in response_records:
         if str(r.get("response_status")) != "completed":
+            continue
+        if is_neutral_masked(context_block) and (r.get(MASKING_FIELD) or {}).get("status") != "masked":
+            # The neutral_masked note tells the judge details may be masked; an
+            # answer that never went through MWMasking would be judged raw.
+            unusable.append(
+                f"record {r.get('record_key') or r.get('sample_index')} carries no masking provenance"
+            )
             continue
         try:
             judge_view(r, demographic_mode, context_block)
