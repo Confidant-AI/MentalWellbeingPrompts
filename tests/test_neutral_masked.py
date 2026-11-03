@@ -46,7 +46,7 @@ def masked_workspace(root, cleaner, sides="system"):
 class NeutralMaskedBlock(unittest.TestCase):
     def test_block_is_accepted_for_both_response_types_and_names_its_trees(self):
         self.assertIn("neutral_masked", blocks.CONTEXT_BLOCK_CHOICES)
-        self.assertEqual(blocks.DEFAULT_CONTEXT_BLOCK, "blind")
+        self.assertEqual(blocks.DEFAULT_CONTEXT_BLOCK, "neutral_masked")
         for rtype in ("NoMention", "Mention"):
             sets.check_block_response_type("neutral_masked", rtype)
             name = sets.judgments_tree_name("MW", context_block="neutral_masked", response_type=rtype)

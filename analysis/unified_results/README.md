@@ -14,11 +14,15 @@ scores only texts it has not seen. `--skip-scoring` uses the cache alone.
 
 ## Judge block
 
-The grids read the blind judge's judgments (`Judgments/<Set>_Blind_NoMention/`), the
-project default since 15 Oct 2026. `--judge-context-block conversation` reads the
-conversation judge's instead and writes `out_conversation/` (and
-`out_conversation_delta/` with `--comparison delta`), so the two never overwrite
-each other. The report names its block under "Judge view".
+The grids read the neutral_masked judge's judgments
+(`Judgments/<Set>_NeutralMasked_NoMention/`), the project default since 3 Nov 2026,
+and check each judgment against the masked answer it read (`Masked/`); LIWC and
+SADCAT keep scoring the answers themselves. `--judge-context-block blind` reads the
+blind judge's instead and writes `out_blind/` (and `out_blind_delta/` with
+`--comparison delta`); `--judge-context-block conversation` writes
+`out_conversation/`. No two blocks overwrite each other. The blind run of
+21 Oct 2026, the default until 3 Nov 2026, is in `out_blind/` (report
+`out_blind/report.html`). The report names its block under "Judge view".
 
 ## Two versions: delta and within
 

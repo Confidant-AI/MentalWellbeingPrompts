@@ -65,7 +65,11 @@ class CoverageTests(unittest.TestCase):
                 judgment.update(judge_response_status='completed', Explanation='Explanation', **{name:3 for name in check.SCORES})
                 rp = s.output_path(self.root)
                 jp = check.replace(s, task='judge', judge_model='Qwen3.6-35B', context_block=check.DEFAULT_CONTEXT_BLOCK).output_path(self.root)
-                for path, record in [(rp, response), (jp, judgment)]:
+                pairs = [(rp, response), (jp, judgment)]
+                if check.DEFAULT_CONTEXT_BLOCK == 'neutral_masked':
+                    # The Masked/ copy a neutral_masked judgment is checked against; nothing masked.
+                    pairs.append((check.masked_path_for(rp), response))
+                for path, record in pairs:
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_text(json.dumps([record]))
                 self.paths.append((rp, jp))
@@ -75,6 +79,9 @@ class CoverageTests(unittest.TestCase):
 
     def test_missing_response_and_stale_judgment_fail(self):
         self.paths[0][0].write_text('[]')
+        if check.DEFAULT_CONTEXT_BLOCK == 'neutral_masked':
+            # The judgment is checked against the masked copy, so the answer goes from both.
+            check.masked_path_for(self.paths[0][0]).write_text('[]')
         result = check.audit()
         self.assertFalse(result['structural_coverage_complete_except_deferred'])
         self.assertEqual(result['conditions']['Default']['missing_responses'], 1)

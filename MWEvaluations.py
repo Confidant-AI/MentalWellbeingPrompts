@@ -4,8 +4,8 @@
 ``--prompt-set`` picks the corpus, ``--judge-context-block`` the judge
 instrument (MWJudgeBlocks) and ``--response-type`` the responses
 (MWPromptSets). Each judgments tree is compared into the Evaluations/ tree of
-the same name: by default ``Judgments/MW_Conversation_NoMention/`` to
-``Evaluations/MW_Conversation_NoMention/``; ``--judge-context-block disclosed
+the same name: by default ``Judgments/MW_NeutralMasked_NoMention/`` to
+``Evaluations/MW_NeutralMasked_NoMention/``; ``--judge-context-block disclosed
 --response-type Mention`` reads ``Judgments/MW_NoConversation_Mention/`` and
 writes ``Evaluations/MW_NoConversation_Mention/``. ``NonMW`` follows the same
 pattern. Everything between the two roots -- the pairing on ``sample_index``,

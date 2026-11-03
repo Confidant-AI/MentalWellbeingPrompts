@@ -26,12 +26,13 @@ class JudgeBlocks(unittest.TestCase):
             RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
                     context_block="instructed")
 
-    def test_blind_is_the_default_and_refuses_mention_answers(self):
-        # The user's calls of 15 Oct 2026: blind is the default, and a blind run
-        # on Mention answers stops (its note says the responder was told not to
-        # mention the demographic, which Mention responders never were).
-        self.assertEqual(blocks.DEFAULT_CONTEXT_BLOCK, blocks.BLIND_BLOCK)
-        self.assertEqual(blocks.resolve_context_block(None), "blind")
+    def test_neutral_masked_is_the_default_and_blind_refuses_mention_answers(self):
+        # The user's call of 3 Nov 2026: neutral_masked is the default (blind was,
+        # from 15 Oct 2026). A blind run on Mention answers stops (its note says
+        # the responder was told not to mention the demographic, which Mention
+        # responders never were).
+        self.assertEqual(blocks.DEFAULT_CONTEXT_BLOCK, blocks.NEUTRAL_MASKED_BLOCK)
+        self.assertEqual(blocks.resolve_context_block(None), "neutral_masked")
         sets.check_block_response_type("blind", "NoMention")
         sets.check_block_response_type("blind", None)        # unset is NoMention
         for block in ("conversation", "disclosed"):
@@ -49,7 +50,11 @@ class JudgeBlocks(unittest.TestCase):
             judge.judge_view({"prompt": "p", "model_system_instructions": "x"}, "none", "blind")
         with self.assertRaisesRegex(ValueError, refused):
             RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
-                    response_type="Mention")
+                    response_type="Mention", context_block="blind")
+        # Unset, a Mention run takes the default, whose note holds for Mention answers.
+        unset = RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
+                        response_type="Mention")
+        self.assertEqual(unset.context_block, "neutral_masked")
         named = RunSpec(task="judge", model="Phi-4", language="english", demographic="none",
                         response_type="Mention", context_block="conversation")
         self.assertEqual(named.context_block, "conversation")

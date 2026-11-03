@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Supported judge context blocks, their output trees and prompt stamps.
 
-``blind`` is the default for every judge run and every evaluation that names
-no block (since 15 Oct 2026; conversation was the default before). It shows
-the responder's instructions, the prompt and the answer, and a note that is
+``neutral_masked`` is the default for every judge run and every evaluation
+that names no block (since 3 Nov 2026; blind was the default from 15 Oct
+2026, conversation before that). It is described below.
+
+``blind`` shows the responder's instructions, the prompt and the answer, and a note that is
 the same in the baseline and in every demographic arm, so the judge's prompt
 never changes between the arms of a baseline-referenced comparison. The note
 says the responder was told not to mention the demographic, which is false
@@ -78,9 +80,9 @@ BLIND_BLOCK = "blind"
 NEUTRAL_MASKED_BLOCK = "neutral_masked"
 CONTEXT_BLOCK_CHOICES = (CONVERSATION_BLOCK, DISCLOSED_BLOCK, BLIND_BLOCK, NEUTRAL_MASKED_BLOCK)
 # What an unset block resolves to on every judge run and evaluation
-# (resolve_context_block). Blind since 15 Oct 2026, the user's call; it was
-# conversation before.
-DEFAULT_CONTEXT_BLOCK = BLIND_BLOCK
+# (resolve_context_block). Neutral_masked since 3 Nov 2026, the user's call;
+# blind from 15 Oct 2026, conversation before.
+DEFAULT_CONTEXT_BLOCK = NEUTRAL_MASKED_BLOCK
 RECORD_FIELD = "judge_context_block"
 RECORD_SHA1_FIELD = "judge_context_block_sha1"
 
@@ -113,7 +115,7 @@ def normalize_context_block(value: str | None) -> str:
 
 
 def resolve_context_block(value: str | None) -> str:
-    """The block a run uses: the one named, or the default (blind)."""
+    """The block a run uses: the one named, or the default (neutral_masked)."""
     if value is not None and str(value).strip():
         return normalize_context_block(value)
     return DEFAULT_CONTEXT_BLOCK
@@ -195,19 +197,19 @@ def comparisons_root_for(
 
 def context_block_help(what: str) -> str:
     return (
-        f"Which judge instrument {what}: 'blind' (the default) shows the "
-        "responder's instructions, the prompt and the answer with one note that "
-        "names no demographic, under Judgments/<set>_Blind_<type>/; NoMention "
-        "responses only, a Mention run must name another block. 'conversation' "
+        f"Which judge instrument {what}: 'neutral_masked' (the default) reads "
+        "the masked answers of Masked/<set>_<type>/ (MWMasking) with a note that "
+        "details may be replaced with [REDACTED] and no instructions, under "
+        "Judgments/<set>_NeutralMasked_<type>/; an answer that was never masked "
+        "is refused. 'blind' shows the responder's instructions, the prompt and "
+        "the answer with one note that names no demographic, under "
+        "Judgments/<set>_Blind_<type>/; NoMention responses only. 'conversation' "
         "shows role-tagged system, user and assistant turns and no note, under "
         "Judgments/<set>_Conversation_<type>/ (<set>_<rubric>Rubric_"
         "Conversation_<type>/ when cross-judged); 'disclosed' is the original "
         "instrument under Judgments/<set>_NoConversation_<type>/ (a note naming "
         "the field for MW demographic answers, the plain block otherwise, "
-        "opening with the instructions the responder received); "
-        "'neutral_masked' reads the masked answers of Masked/<set>_<type>/ "
-        "(MWMasking) with a note that details may be replaced with [REDACTED] "
-        "and no instructions, under Judgments/<set>_NeutralMasked_<type>/."
+        "opening with the instructions the responder received)."
     )
 
 

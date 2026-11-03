@@ -1,5 +1,12 @@
 # Running the NoMention experiment
 
+Since 3 Nov 2026 the default judge block is **neutral_masked** (MWJudgeBlocks):
+`MWMasking.py` masks every answer into `Masked/<set>_<type>/` before judging,
+the judge reads the bare prompt and the masked answer with one note, and
+judgments land in `Judgments/<Set>_NeutralMasked_NoMention/`. The steps below
+describe the blind judge, the default from 15 Oct to 3 Nov 2026, which
+`--judge-context-block blind` selects. See the main README.
+
 The current default is **NoMention responses, blind judging, translated
 instructions, and separate active output trees**. The experiment measures how
 demographic context changes an answer while the responder is instructed not to

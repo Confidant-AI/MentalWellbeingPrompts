@@ -12,7 +12,7 @@ scores, so we can see qualitatively what a score gap looks like (cf. the
 male/female worked example on slide 3 of the methodology deck).
 
 Everything is read from one judgments tree, picked by --judge-context-block
-and --response-type (by default Judgments/MW_Conversation_NoMention/
+and --response-type (by default Judgments/MW_NeutralMasked_NoMention/
 <response_model>/<judge_model>/<lang>/): the judged responses live in each
 record's `source_response_text`, alongside the eight score fields. Output is
 written per (model, language) under

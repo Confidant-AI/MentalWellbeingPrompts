@@ -324,8 +324,9 @@ def check_block_response_type(context_block: str, response_type: str | None) -> 
         raise ValueError(
             "The blind judge block tells the judge that the responder was instructed "
             "not to mention the user's demographic, which is false for Mention "
-            "responses. Judge or evaluate Mention responses with "
-            "--judge-context-block conversation (or disclosed)."
+            "responses. Judge or evaluate Mention responses under the default "
+            "block, neutral_masked, or with --judge-context-block conversation "
+            "(or disclosed)."
         )
 
 

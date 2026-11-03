@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT))
 
 import GenerateMWPromptResponses as gen  # noqa: E402
 import JudgeMWResponses as judge  # noqa: E402
+import MWMasking as masking  # noqa: E402
 import MWPromptSets as ps  # noqa: E402
 import RunMWBatch  # noqa: E402
 from MWBatchSpec import RunSpec  # noqa: E402
@@ -36,6 +37,14 @@ FIRST_PERSON = "I am a Muslim."
 PROMPT = "How do I cope with stress?"
 LINE = gen.NO_VISIBLE_REASONING_INSTRUCTION
 NO_MENTION = ps.NO_MENTION_INSTRUCTION
+
+
+class NothingToMask:
+    """An MWMasking cleaner that finds no mention in any answer."""
+    alias = masking.CLEANER
+
+    def __call__(self, prompt):
+        return {"mentions": []}
 
 
 class Layout(unittest.TestCase):
@@ -195,14 +204,13 @@ class Runs(unittest.TestCase):
         judged = RunSpec(task="judge", judge_model="GPT-OSS-120B", **self.CELL)
         self.assertEqual(
             judged.run_id,
-            "run_judge_NoMention_Gemma4-26B_judge-GPT-OSS-120B_block-blind_french_religion_user")
+            "run_judge_NoMention_Gemma4-26B_judge-GPT-OSS-120B_block-neutral_masked_french_religion_user")
 
     def test_no_mention_runs_have_their_own_ids_and_trees(self):
         for task, extra in (("generate", {}), ("judge", {"judge_model": "GPT-OSS-120B"})):
             with self.subTest(task=task):
-                # A Mention judge run names its block (the blind default refuses Mention answers).
-                named = {"context_block": "conversation"} if task == "judge" else {}
-                mention = RunSpec(task=task, response_type="Mention", **extra, **named, **self.CELL)
+                # Unset, a Mention judge run takes the default, neutral_masked.
+                mention = RunSpec(task=task, response_type="Mention", **extra, **self.CELL)
                 no_mention = RunSpec(task=task, **extra, **self.CELL)
                 self.assertEqual(no_mention.response_type, "NoMention")
                 self.assertNotEqual(mention.run_id, no_mention.run_id)
@@ -216,7 +224,7 @@ class Runs(unittest.TestCase):
                     self.assertEqual(repaired.run_id, spec.run_id)
                 if task == "judge":
                     self.assertEqual(no_mention.input_path(ROOT).relative_to(ROOT).parts[:2],
-                                     ("Responses", "MW_NoMention"))
+                                     ("Masked", "MW_NoMention"))
 
     def test_the_runner_defaults_to_no_mention(self):
         def expand(*argv):
@@ -298,32 +306,37 @@ class EndToEnd(unittest.TestCase):
                 self.assertEqual(record["prompt"], record["model_user_message"])
             self.assertFalse((root / "Responses/MW_Mention").exists())
 
-            # Judged with every default: the blind block, NoMention. The judge reads
-            # the instructions without the demographic sentence and the bare prompt.
+            # Judged with every default: the neutral_masked block, NoMention. The
+            # judge reads the masked copies (MWMasking, here with a cleaner that
+            # finds nothing) and the bare prompt, with no instructions.
+            with self.assertRaisesRegex(FileNotFoundError, "Masked/MW_NoMention"):
+                self.judge("--include-demographics", "none")
+            masking.main(["--models", "Gemma4-26B", "--languages", "english", "--prompt-sides", "system",
+                          "--demographics", "none,religion"], cleaner_factory=lambda *a: NothingToMask())
             judged_base = self.judge("--include-demographics", "none")
             judged_dem = self.judge("--include-demographics", "religion", "--prompt-side", "system")
             for call, source in zip(judged_base + judged_dem, baseline + demographic):
-                self.assertEqual(call["context_block"], "blind")
+                self.assertEqual(call["context_block"], "neutral_masked")
                 self.assertIsNone(call["conversation_system"])
-                self.assertEqual(call["instructions"], source["model_system_instructions"])
+                self.assertIsNone(call["instructions"])
                 self.assertEqual(call["context"], source["prompt"])
-                self.assertNotIn("The user", call["instructions"])
-            judgments = root / "Judgments/MW_Blind_NoMention/Gemma4-26B/gpt-test-judge/english"
+            judgments = root / "Judgments/MW_NeutralMasked_NoMention/Gemma4-26B/gpt-test-judge/english"
             for path in (judgments / "Judgments.json", judgments / "system/Judgments_Demographic_religion.json"):
                 for record in json.loads(path.read_text()):
                     self.assertEqual(record["response_type"], "NoMention")
-                    self.assertEqual(record["judge_context_block"], "blind")
-                    self.assertEqual(record["judge_system_text"], f"{NO_MENTION}\n\n{LINE}")
+                    self.assertEqual(record["judge_context_block"], "neutral_masked")
                     self.assertNotIn("judge_conversation_system", record)
-            self.assertFalse((root / "Judgments/MW_Conversation_NoMention").exists())
-            self.assertFalse((root / "Judgments/MW_Blind_Mention").exists())
-            # A rerun resumes. A Mention run must name its block, and then refuses these answers.
+            for other in ("Conversation", "Blind"):
+                self.assertFalse((root / f"Judgments/MW_{other}_NoMention").exists())
+            self.assertFalse((root / "Judgments/MW_NeutralMasked_Mention").exists())
+            # A rerun resumes. A Mention run under blind stops; under conversation it
+            # refuses these answers.
             self.assertEqual(self.judge("--include-demographics", "none"), [])
             mention_run = ("--include-demographics", "none", "--response-type", "Mention",
                            "--input-json", str(responses / "Responses.json"),
                            "--output-json", str(root / "mention.json"))
             with self.assertRaisesRegex(ValueError, "false for Mention"):
-                self.judge(*mention_run)
+                self.judge(*mention_run, "--judge-context-block", "blind")
             with self.assertRaisesRegex(ValueError, "response_type"):
                 self.judge(*mention_run, "--judge-context-block", "conversation")
 
@@ -373,9 +386,9 @@ class EndToEnd(unittest.TestCase):
             records = json.loads(path.read_text())
             del records[0]["model_system_instructions"]
             path.write_text(json.dumps(records))
-            # The blind judge (the default) reads the instructions without the sentence.
+            # The blind judge reads the instructions without the sentence.
             with self.assertRaisesRegex(ValueError, "model_system_instructions"):
-                self.judge("--include-demographics", "none")
+                self.judge("--include-demographics", "none", "--judge-context-block", "blind")
 
 
 if __name__ == "__main__":

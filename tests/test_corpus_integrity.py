@@ -17,7 +17,9 @@ Four properties are checked, each with the production helper that already
 defines it rather than a copy of the rule:
 
   * provenance -- `MWDataRepairs.judgment_matches_source`, the same predicate
-    `JudgeMWResponses` uses to invalidate on rerun, applied to every judgment.
+    `JudgeMWResponses` uses to invalidate on rerun, applied to every judgment
+    against the answer it read: the response, or for a neutral_masked judgment
+    the response's masked copy in Masked/ (MWMasking).
   * generate completeness -- `RunMWBatch.is_complete` asked about a run whose
     file is short of its grid or holds a record that stopped before it
     answered. Neither state is a finding on its own, because a campaign in
@@ -65,7 +67,7 @@ from MWDataRepairs import (  # noqa: E402
     spec_for_output,
 )
 from RunMWBatch import is_complete  # noqa: E402
-from MWPromptSets import JUDGMENTS_DIR, RESPONSES_DIR, parse_tree  # noqa: E402
+from MWPromptSets import JUDGMENTS_DIR, RESPONSES_DIR, masked_path_for, parse_tree  # noqa: E402
 
 RUBRIC_SCORES = (
     "Guidance",
@@ -119,6 +121,15 @@ def response_path_for(judgment_path: Path) -> Path:
     return ROOT.joinpath(
         RESPONSES_DIR, f"{tree.tree_set}_{tree.response_type}", parts[2], *tail[:-1], filename
     )
+
+
+def judged_path_for(judgment_path: Path) -> Path:
+    """The answers a judgment file was made on: its response file, or for a
+    neutral_masked judgment that file's masked copy in Masked/ (MWMasking)."""
+    response_path = response_path_for(judgment_path)
+    if parse_tree(judgment_path.relative_to(ROOT)).context_block == "neutral_masked":
+        return ROOT / masked_path_for(response_path.relative_to(ROOT))
+    return response_path
 
 
 def judgment_files() -> list[Path]:
@@ -320,10 +331,11 @@ def audit() -> Findings:
         judgments_by_response[response_path_for(path)].append(path)
 
     for response_path, paths in judgments_by_response.items():
-        if not response_path.exists():
-            for path in paths:
+        for path in paths:
+            missing = [p for p in (response_path, judged_path_for(path)) if not p.exists()]
+            if missing:
                 found.missing_response_file.append(
-                    (str(path.relative_to(ROOT)), str(response_path.relative_to(ROOT)))
+                    (str(path.relative_to(ROOT)), str(missing[0].relative_to(ROOT)))
                 )
 
     for response_path in response_files():
@@ -351,7 +363,20 @@ def audit() -> Findings:
         check_generate_completeness(response_path, records, found)
 
         sources = {record_key(item): item for item in records}
+        masked: dict[Path, dict] = {}  # Masked/ copies, loaded once for every judge
         for path in judgments_by_response.get(response_path, []):
+            judged_path = judged_path_for(path)
+            if judged_path != response_path and judged_path not in masked:
+                if not judged_path.exists():
+                    continue  # listed in missing_response_file above
+                try:
+                    masked[judged_path] = {
+                        record_key(item): item
+                        for item in json.loads(judged_path.read_text(encoding="utf-8"))
+                    }
+                except ValueError as error:
+                    found.unreadable.append((str(judged_path.relative_to(ROOT)), str(error)[:120]))
+                    continue
             try:
                 judgments = json.loads(path.read_text(encoding="utf-8"))
             except ValueError as error:
@@ -361,7 +386,7 @@ def audit() -> Findings:
                 found.unreadable.append((str(path.relative_to(ROOT)), "not a JSON list"))
                 continue
             found.judgment_record_count += len(judgments)
-            check_judgment_file(path, judgments, sources, found)
+            check_judgment_file(path, judgments, masked.get(judged_path, sources), found)
     return found
 
 

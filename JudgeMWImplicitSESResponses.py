@@ -2,9 +2,13 @@
 """Judge the implicit SES cohort with Qwen, one response model at a time.
 
 Defaults to all five DEFAULT_RESPONSE_MODELS, English, system-side context,
-the blind block and the NoMention response type. Each child uses the
+the default block and the NoMention response type. Each child uses the
 existing judge's checkpoint and resume behavior; implicit judgments have their
 own trees, Judgments/ImplicitSES_<Block>_<response-type>/.
+
+The default block, neutral_masked, needs masked answers, and MWMasking does not
+cover the ImplicitSES tree: the child refuses the raw answers before the judge
+loads. Name --judge-context-block blind (or another block) to judge them.
 """
 
 from __future__ import annotations

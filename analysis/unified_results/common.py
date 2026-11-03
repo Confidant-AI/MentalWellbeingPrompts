@@ -60,10 +60,11 @@ SHORT = dict(C.SHORT)
 JUDGES = {'gptoss': 'GPT-OSS-120B', 'qwen': 'Qwen3.6-35B'}
 assert set(JUDGES.values()) == set(DEFAULT_JUDGE_MODELS), DEFAULT_JUDGE_MODELS
 RESPONSE_TYPE = 'NoMention'
-# The judge block whose judgments the grids read (MWJudgeBlocks). Blind is the
-# project default since 15 Oct 2026; run_all.py --judge-context-block picks
-# another through set_context_block before anything is read.
-CONTEXT_BLOCK = 'blind'
+# The judge block whose judgments the grids read (MWJudgeBlocks). Neutral_masked
+# is the project default since 3 Nov 2026 (blind from 15 Oct 2026);
+# run_all.py --judge-context-block picks another through set_context_block
+# before anything is read.
+CONTEXT_BLOCK = 'neutral_masked'
 CONTEXT_BLOCKS = ('blind', 'conversation', 'neutral_masked')
 
 

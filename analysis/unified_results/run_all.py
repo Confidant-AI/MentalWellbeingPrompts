@@ -27,10 +27,10 @@ the others are reported as pending. LIWC-22 needs its license server for new tex
 Both versions count a cell test as significant by BH within its model x
 language x field x outcome (q_cell).
 
---judge-context-block picks whose judgments are read: blind (the project
-default since 15 Oct 2026) or conversation. Conversation results go to
-out_conversation/ and out_conversation_delta/, so the two never overwrite
-each other.
+--judge-context-block picks whose judgments are read: neutral_masked (the
+project default since 3 Nov 2026), blind or conversation. The default writes
+out/ and out_delta/; another block writes out_<block>/ and out_<block>_delta/
+(out_blind/, out_conversation/), so no two blocks overwrite each other.
 """
 from __future__ import annotations
 
@@ -83,8 +83,8 @@ def parse(argv):
     p.add_argument('--root', default=str(REPO), help='workspace holding Responses/ and Judgments/')
     p.add_argument('--comparison', choices=['delta', 'within'], default='within',
                    help='delta: category minus its baseline; within: category minus category, inside a field')
-    p.add_argument('--judge-context-block', choices=list(CONTEXT_BLOCKS), default='blind',
-                   help='whose judgments to read: blind (default), conversation or neutral_masked')
+    p.add_argument('--judge-context-block', choices=list(CONTEXT_BLOCKS), default='neutral_masked',
+                   help='whose judgments to read: neutral_masked (default), blind or conversation')
     p.add_argument('--out', default=None,
                    help='output folder (default out/ or out_delta/; out_<block>*/ for another block)')
     p.add_argument('--cache', default=str(HERE / 'cache'), help='LIWC and SADCAT scores by text SHA-1')
@@ -98,7 +98,7 @@ def main(argv=None):
     args = parse(argv)
     within = args.comparison == 'within'
     common.set_context_block(args.judge_context_block)
-    name = 'out' + ('' if args.judge_context_block == 'blind' else f'_{args.judge_context_block}')
+    name = 'out' + ('' if args.judge_context_block == 'neutral_masked' else f'_{args.judge_context_block}')
     out = Path(args.out or HERE / (name + ('' if within else '_delta'))).resolve()
     root = Path(args.root).resolve()
     log = Log(out / 'run.log')

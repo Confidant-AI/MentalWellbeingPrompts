@@ -17,7 +17,7 @@ Examples:
     python RunMWBatch.py --task both --models Gemma4-26B,Qwen3.6-27B
     python RunMWBatch.py --task generate --languages english --demographics none
     python RunMWBatch.py --status
-    python RunMWBatch.py --task judge --languages english      # conversation block, the default
+    python RunMWBatch.py --task judge --languages english      # neutral_masked block, the default
     python RunMWBatch.py --task judge --judge-context-block disclosed --languages english
 """
 

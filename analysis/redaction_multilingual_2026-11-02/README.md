@@ -215,3 +215,7 @@ then `unified_results/run_all.py --judge-context-block neutral_masked --skip-sco
 - **Logs.** On the user's request, the Slurm logs of finished experiments were deleted: the masking
   check (28821603), both rewrite tests (28837393, 28847128) and the within experiment's Mention
   generation logs in `slurm/logs/runs/`.
+- **3 Nov 2026, logs of ended jobs.** On the user's request, the 196 Slurm logs of the cancelled
+  wave 1 masking (28826012, 28826014) and the finished English, German and Dutch masking
+  (28837175, 28837176, 28847509) were deleted. What they showed is recorded above (start lines,
+  counts, no failures). Logs of jobs still queued or running stay.

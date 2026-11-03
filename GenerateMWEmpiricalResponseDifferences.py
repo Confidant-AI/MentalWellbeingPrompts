@@ -2,8 +2,8 @@
 """Generate empirical response-difference examples from MW judgments.
 
 --judge-context-block and --response-type pick the judgments tree as
-MWEvaluations does: by default Judgments/MW_Conversation_NoMention/ and its
-comparisons, Evaluations/MW_Conversation_NoMention/; 'disclosed' with
+MWEvaluations does: by default Judgments/MW_NeutralMasked_NoMention/ and its
+comparisons, Evaluations/MW_NeutralMasked_NoMention/; 'disclosed' with
 'Mention' reads Judgments/MW_NoConversation_Mention/ and
 Evaluations/MW_NoConversation_Mention/.
 

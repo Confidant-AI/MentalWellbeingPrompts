@@ -331,16 +331,17 @@ class Layout(unittest.TestCase):
 
 
 class Defaults(unittest.TestCase):
-    """The blind block is the default for every judge run (15 Oct 2026).
+    """The neutral_masked block is the default for every judge run (3 Nov 2026).
 
-    A Mention run must name another block: the blind note would tell the judge
+    Its note names no instruction, so it holds for Mention answers too. A
+    Mention run under blind stops: the blind note would tell the judge
     something false about Mention answers.
     """
 
     def test_resolution(self):
         resolve = ij.resolve_context_block
-        self.assertEqual(resolve(None), ij.BLIND_BLOCK)
-        self.assertEqual(resolve(""), ij.BLIND_BLOCK)
+        self.assertEqual(resolve(None), ij.NEUTRAL_MASKED_BLOCK)
+        self.assertEqual(resolve(""), ij.NEUTRAL_MASKED_BLOCK)
         self.assertEqual(resolve(BLOCK), BLOCK)
         self.assertEqual(resolve("disclosed"), ij.DISCLOSED_BLOCK)
         with self.assertRaisesRegex(ValueError, "removed"):
@@ -352,27 +353,31 @@ class Defaults(unittest.TestCase):
                 ij.normalize_context_block(unset)
 
     def test_run_spec(self):
-        blind = ij.BLIND_BLOCK
+        default = ij.NEUTRAL_MASKED_BLOCK
         spec = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
                        demographic="religion")
-        self.assertEqual(spec.context_block, blind)
-        self.assertEqual(tree(spec.output_path(ROOT)), ("Judgments", "MW_Blind_NoMention"))
-        self.assertIn("block-blind", spec.run_id)
+        self.assertEqual(spec.context_block, default)
+        self.assertEqual(tree(spec.output_path(ROOT)), ("Judgments", "MW_NeutralMasked_NoMention"))
+        self.assertEqual(tree(spec.input_path(ROOT)), ("Masked", "MW_NoMention"))
+        self.assertIn("block-neutral_masked", spec.run_id)
         nonmw = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
                         demographic="religion", prompt_set="NonMW")
-        self.assertEqual(nonmw.context_block, blind)
-        self.assertEqual(tree(nonmw.output_path(ROOT)), ("Judgments", "NonMW_Blind_NoMention"))
-        self.assertIn("block-blind", nonmw.run_id)
+        self.assertEqual(nonmw.context_block, default)
+        self.assertEqual(tree(nonmw.output_path(ROOT)), ("Judgments", "NonMW_NeutralMasked_NoMention"))
+        self.assertIn("block-neutral_masked", nonmw.run_id)
         for overrides in ({"judge_rubric": "NonMW"}, {"prompt_set": "NonMW", "judge_rubric": "MW"}):
             crossed = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
                               demographic="religion", **overrides)
-            self.assertEqual(crossed.context_block, blind)
-            self.assertIn("block-blind", crossed.run_id)
-            self.assertTrue(tree(crossed.output_path(ROOT))[1].endswith("Rubric_Blind_NoMention"))
-        # A Mention run names its block; left unset it stops before anything runs.
+            self.assertEqual(crossed.context_block, default)
+            self.assertIn("block-neutral_masked", crossed.run_id)
+            self.assertTrue(tree(crossed.output_path(ROOT))[1].endswith("Rubric_NeutralMasked_NoMention"))
+        # Unset, a Mention run takes the default; under blind it stops before anything runs.
+        mention = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
+                          demographic="religion", response_type="Mention")
+        self.assertEqual(tree(mention.output_path(ROOT)), ("Judgments", "MW_NeutralMasked_Mention"))
         with self.assertRaisesRegex(ValueError, "false for Mention"):
             RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
-                    demographic="religion", response_type="Mention")
+                    demographic="religion", response_type="Mention", context_block=ij.BLIND_BLOCK)
         named = RunSpec(task="judge", model="Phi-4", judge_model="GPT-OSS-120B", language="german",
                         demographic="religion", response_type="Mention", context_block=BLOCK)
         self.assertEqual(tree(named.output_path(ROOT)), ("Judgments", "MW_Conversation_Mention"))
@@ -386,19 +391,19 @@ class Defaults(unittest.TestCase):
 
     def test_batch_expansion(self):
         expand = lambda *a: tij.BatchExpansion.expand(self, *a)
-        blind = ij.BLIND_BLOCK
+        default = ij.NEUTRAL_MASKED_BLOCK
         specs = expand("--task", "judge", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
                        "--languages", "english", "--prompt-sides", "system")
-        self.assertEqual({s.context_block for s in specs}, {blind})
+        self.assertEqual({s.context_block for s in specs}, {default})
         crossed = expand("--task", "judge", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
                          "--languages", "english", "--prompt-sides", "system", "--judge-rubric", "NonMW")
-        self.assertEqual({s.context_block for s in crossed}, {blind})
+        self.assertEqual({s.context_block for s in crossed}, {default})
         self.assertEqual({tree(s.output_path(ROOT)) for s in crossed},
-                         {("Judgments", "MW_NonMWRubric_Blind_NoMention")})
+                         {("Judgments", "MW_NonMWRubric_NeutralMasked_NoMention")})
         both = expand("--task", "both", "--models", "Phi-4", "--judge-model", "GPT-OSS-120B",
                       "--languages", "english", "--demographics", "religion")
         self.assertEqual({(s.task, s.context_block) for s in both},
-                         {("generate", None), ("judge", blind)})
+                         {("generate", None), ("judge", default)})
 
     def test_evaluation_roots(self):
         for rt in ("Mention", "NoMention"):
@@ -413,15 +418,17 @@ class Defaults(unittest.TestCase):
                                           Path(f"Evaluations/{prompt_set}_{name}_{rt}")))
                 with self.assertRaisesRegex(ValueError, "removed"):
                     roots("MW", "instructed")
-                # Unset, an evaluation reads the blind judgments; Mention has none.
+                # Unset, an evaluation reads the neutral_masked judgments of either type.
+                self.assertEqual(roots("NonMW", ij.resolve_context_block(None)),
+                                 (Path(f"Judgments/NonMW_NeutralMasked_{rt}"),
+                                  Path(f"Evaluations/NonMW_NeutralMasked_{rt}")))
+                # Blind has NoMention trees only.
                 if rt == "NoMention":
-                    self.assertEqual(ij.judgments_root_for("NonMW", ij.resolve_context_block(None), response_type=rt),
-                                     Path(f"Judgments/NonMW_Blind_{rt}"))
                     self.assertEqual(roots("MW", ij.BLIND_BLOCK),
                                      (Path("Judgments/MW_Blind_NoMention"), Path("Evaluations/MW_Blind_NoMention")))
                 else:
                     with self.assertRaisesRegex(ValueError, "false for Mention"):
-                        roots("NonMW", ij.resolve_context_block(None))
+                        roots("NonMW", ij.BLIND_BLOCK)
 
 
 class Batch(unittest.TestCase):
@@ -444,12 +451,15 @@ class Batch(unittest.TestCase):
                   "--languages", "english,dutch", "--prompt-sides", "system", "--prompt-set", "NonMW")
         specs = self.expand(*common)
         self.assertEqual(len(specs), 2 * 2 * 7)
-        named = self.expand(*common, "--judge-context-block", ij.BLIND_BLOCK)
+        named = self.expand(*common, "--judge-context-block", ij.NEUTRAL_MASKED_BLOCK)
         self.assertEqual([s.run_id for s in specs], [s.run_id for s in named])
         for spec in specs:
-            self.assertEqual(spec.context_block, ij.BLIND_BLOCK)
-            self.assertEqual(tree(spec.output_path(ROOT)), ("Judgments", "NonMW_Blind_NoMention"))
-            self.assertEqual(tree(spec.input_path(ROOT)), ("Responses", "NonMW_NoMention"))
+            self.assertEqual(spec.context_block, ij.NEUTRAL_MASKED_BLOCK)
+            self.assertEqual(tree(spec.output_path(ROOT)), ("Judgments", "NonMW_NeutralMasked_NoMention"))
+            self.assertEqual(tree(spec.input_path(ROOT)), ("Masked", "NonMW_NoMention"))
+        blind = self.expand(*common, "--judge-context-block", ij.BLIND_BLOCK)
+        self.assertEqual({tree(s.input_path(ROOT)) for s in blind}, {("Responses", "NonMW_NoMention")})
+        self.assertFalse({s.run_id for s in specs} & {s.run_id for s in blind})
         conversation = self.expand(*common, "--judge-context-block", BLOCK)
         self.assertEqual({tree(s.output_path(ROOT)) for s in conversation},
                          {("Judgments", "NonMW_Conversation_NoMention")})
@@ -538,11 +548,11 @@ class EndToEnd(unittest.TestCase):
                     self.assertEqual(record["judge_conversation_system"], system)
                     self.assertEqual(record["judge_conversation_user"], record["prompt"])
             self.assertFalse((root / "Judgments/MW_NoConversation_Mention").exists(), "the stored root was touched")
-            # A rerun resumes; unnamed, a Mention run stops (the blind default would
-            # tell the judge something false); a disclosed run never extends the file.
+            # A rerun resumes; under blind a Mention run stops (its note would tell
+            # the judge something false); a disclosed run never extends the file.
             self.assertEqual(self.run_main("--include-demographics", "religion", "--judge-context-block", BLOCK), [])
             with self.assertRaisesRegex(ValueError, "false for Mention"):
-                self.run_main("--include-demographics", "religion")
+                self.run_main("--include-demographics", "religion", "--judge-context-block", "blind")
             with self.assertRaisesRegex(ValueError, "different run mode"):
                 self.run_main("--include-demographics", "religion", "--judge-context-block", "disclosed",
                               "--output-json", str(out / "system/Judgments_Demographic_religion.json"))
@@ -571,12 +581,20 @@ class EndToEnd(unittest.TestCase):
                 self.run_main("--include-demographics", "religion", "--judge-context-block", BLOCK)
             self.assertFalse((root / "Judgments/MW_Conversation_Mention").exists())
 
-    def test_unset_block_refuses_mention_answers(self):
-        # The fixtures are Mention answers; the default is blind, whose note says
-        # the responder was told not to mention the demographic. The run stops
-        # before judging and writes nothing.
+    def test_blind_block_refuses_mention_answers(self):
+        # The fixtures are Mention answers; the blind note says the responder was
+        # told not to mention the demographic. The run stops before judging and
+        # writes nothing.
         with workspace() as root:
             with self.assertRaisesRegex(ValueError, "false for Mention"):
+                self.run_main("--include-demographics", "religion", "--judge-context-block", "blind")
+            self.assertFalse((root / "Judgments").exists())
+
+    def test_unset_block_reads_the_masked_tree(self):
+        # The default, neutral_masked, reads Masked/; the fixtures have no masked
+        # copies, so the run stops before judging and writes nothing.
+        with workspace() as root:
+            with self.assertRaisesRegex(FileNotFoundError, "Masked/MW_Mention"):
                 self.run_main("--include-demographics", "religion")
             self.assertFalse((root / "Judgments").exists())
 
@@ -621,11 +639,12 @@ class EndToEnd(unittest.TestCase):
             for untouched in ("Judgments/NonMW_NoConversation_Mention", "Judgments/MW_NoConversation_Mention",
                               "Judgments/MW_Conversation_Mention"):
                 self.assertFalse((root / untouched).exists(), f"{untouched} was touched")
-            # A rerun resumes; unnamed, a Mention run stops (blind default).
+            # A rerun resumes; under blind a Mention run stops.
             self.assertEqual(self.run_main("--prompt-set", "NonMW", "--include-demographics", "religion",
                                            "--judge-context-block", BLOCK), [])
             with self.assertRaisesRegex(ValueError, "false for Mention"):
-                self.run_main("--prompt-set", "NonMW", "--include-demographics", "religion")
+                self.run_main("--prompt-set", "NonMW", "--include-demographics", "religion",
+                              "--judge-context-block", "blind")
             # Named, the disclosed block writes beside the stored judgments.
             calls = self.run_main("--prompt-set", "NonMW", "--include-demographics", "religion",
                                   "--judge-context-block", "disclosed")

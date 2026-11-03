@@ -93,7 +93,7 @@ class RunSpec:
     extra_args: tuple[str, ...] = ()
     overwrite: bool = False
     # Judge context block (MWJudgeBlocks). Unset, a judge run resolves it
-    # to "blind". A generation run has none and keeps None.
+    # to "neutral_masked". A generation run has none and keeps None.
     context_block: str | None = None
     # MWPromptSets response type: what the responder was told. A judge run
     # judges responses of this type and writes to that type's trees.

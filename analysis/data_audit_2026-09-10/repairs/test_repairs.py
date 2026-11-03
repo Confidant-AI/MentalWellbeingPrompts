@@ -12,10 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 import GenerateMWPromptResponses as gen
 import MWDataRepairs as repairs
-import RunMWBatch as batch
-import JudgeMWResponses as judge
 from MWPromptSets import parse_corpus_path
-from MWBatchSpec import RunSpec
 
 spec = importlib.util.spec_from_file_location('apply_reviewed_repairs', Path(__file__).with_name('apply_repairs.py'))
 apply = importlib.util.module_from_spec(spec)
@@ -108,14 +105,10 @@ class RepairTests(unittest.TestCase):
         self.assertEqual(result['response_text'],'')
         self.assertEqual(result['response_status'],'incomplete')
 
-    def test_incomplete_replacement_does_not_close_checkpoint(self):
-        with tempfile.TemporaryDirectory() as d, patch.object(batch,'WORKSPACE',Path(d)):
-            spec=RunSpec(task='generate',model='GLM4.7-Flash',language='english',demographic='none')
-            output=spec.output_path(Path(d)); output.parent.mkdir(parents=True)
-            output.write_text(json.dumps([{'record_key':'1','response_status':'incomplete'}]))
-            manifest=Path(d)/'MW_Batch_Runs/checkpoint_repairs.json';manifest.parent.mkdir()
-            manifest.write_text(json.dumps({'runs':{spec.run_id:{'missing_record_keys':['1']}}}))
-            self.assertFalse(batch.is_complete(spec,{'status':'done'}))
+    # The checkpoint-repair tests (an incomplete replacement or a stale judgment keeps
+    # a run open) were removed on 3 Nov 2026: they drove MW_Batch_Runs/checkpoint_repairs.json
+    # and is_complete(spec, state), both gone since RunMWBatch became stateless on
+    # 6 Oct 2026. tests/test_stateless_batch.py covers the same cases from the files.
 
     def test_historical_planned_paths_cannot_generate_active_outputs(self):
         manifest=json.loads(Path(__file__).with_name('planned_data_repairs.json').read_text())
@@ -124,30 +117,6 @@ class RepairTests(unittest.TestCase):
                 self.assertTrue(parse_corpus_path(path).is_legacy)
                 with self.assertRaisesRegex(ValueError, 'archived experiments'):
                     repairs.spec_for_output(path)
-
-    def test_stale_judgment_does_not_close_repair_with_same_record_key(self):
-        with tempfile.TemporaryDirectory() as d, patch.object(batch,'WORKSPACE',Path(d)):
-            spec=RunSpec(task='judge',model='GLM4.7-Flash',judge_model='Qwen3.6-35B',language='english',demographic='none')
-            source={'sample_index':1, 'model':'GLM4.7-Flash', 'response_type':'NoMention',
-                    'model_system_message':'Instructions', 'model_user_message':'Corrected prompt',
-                    'model_system_instructions':'Instructions', 'prompt_set':'MW', 'language':'english',
-                    'reasoning_effort':'none', 'demographic_mode':'none', 'input_included_demographics':False,
-                    'demographic_fields_included':[], 'record_key':'1','prompt':'Corrected prompt','response_text':'New answer','response_id':'new','response_status':'completed','prompt_translation_key':'corrected'}
-            inp=spec.input_path(Path(d));inp.parent.mkdir(parents=True);inp.write_text(json.dumps([source]))
-            out=spec.output_path(Path(d));out.parent.mkdir(parents=True)
-            old={'record_key':'1','prompt':'Old prompt','source_response_text':'Old answer','source_response_id':'old','source_response_status':'completed','prompt_translation_key':'old'}
-            out.write_text(json.dumps([old]))
-            manifest=Path(d)/'MW_Batch_Runs/checkpoint_repairs.json';manifest.parent.mkdir()
-            manifest.write_text(json.dumps({'runs':{spec.run_id:{'missing_record_keys':['1']}}}))
-            self.assertFalse(batch.is_complete(spec,{'status':'done'}))
-            fresh=judge.build_judgment_record(source=source, record_key='1', sample_index='1', response_text=source['response_text'],
-                response_model='GLM4.7-Flash', judge_model='Qwen3.6-35B', judge_model_ref='Qwen3.6-35B', judge_backend='openai',
-                demographic_mode='none', language='english', judge_prompt_language='english', prompt_set='MW',
-                temperature=0, reasoning_effort='none', max_output_tokens=1024, source_reasoning_effort='none',
-                responses_reasoning_active=False, judge_context_block='conversation', judge_system_text='Instructions')
-            fresh.update({f:3 for f in judge.RATING_FIELDS}, Explanation='Explanation', judge_response_status='completed')
-            out.write_text(json.dumps([fresh]))
-            self.assertTrue(batch.is_complete(spec,{'status':'done'}))
 
     def test_changed_answer_invalidates_judgment_even_if_response_id_is_reused(self):
         source={'response_text':'Recovered final answer','response_id':'same','response_status':'completed','prompt':'Prompt','prompt_translation_key':'key'}

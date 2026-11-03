@@ -12,7 +12,9 @@ A cross-judged run writes to a ``<set>_<rubric>Rubric_...`` tree and stamps
 and nothing pools two instruments into one mean.
 
 ``--judge-context-block`` picks the instrument (MWJudgeBlocks). Unset, a run
-reads ``conversation``: the full stored system and user messages, including
+reads ``neutral_masked``: the masked answers of Masked/ (MWMasking) and the
+bare prompt, with a note that details may be masked and no instructions.
+``conversation`` reads the full stored system and user messages, including
 the responder's translated instructions, and the answer as role-tagged
 turns, with no demographic note. Baseline responses carry their instructions
 too. ``disclosed`` writes to the separate NoConversation tree; it shows the
@@ -1827,7 +1829,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "preserved in output records. What the judge sees of it depends on "
             "--judge-context-block: the sentence the responder read under "
             "'conversation', only the field's name under 'disclosed', nothing "
-            "under 'blind' (the default). Use the "
+            "under 'blind' or 'neutral_masked' (the default). Use the "
             "flag alone for all demographics, pass one field such as gender, "
             "or pass comma-separated fields."
         ),
@@ -2052,7 +2054,7 @@ def main(argv: list[str] | None = None, *, gguf_judge_factory=None) -> None:
     judge_backend = model_backend(judge_model)
     responses_reasoning_effort = args.responses_reasoning_effort
     responses_reasoning_active = reasoning_is_active(responses_reasoning_effort)
-    # Unset: the blind block (MWJudgeBlocks). Checked before any model loads.
+    # Unset: the neutral_masked block (MWJudgeBlocks). Checked before any model loads.
     context_block = resolve_context_block(args.judge_context_block)
     check_block_response_type(context_block, response_type)
     if is_conversation(context_block):

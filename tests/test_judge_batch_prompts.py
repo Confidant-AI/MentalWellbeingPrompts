@@ -15,7 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import JudgeMWResponsesBatch as batch  # noqa: E402
+import MWJudgeTemplates as T  # noqa: E402
 from GenerateMWPromptResponses import NO_VISIBLE_REASONING_INSTRUCTION as LINE  # noqa: E402
+from MWPromptSets import MASKING_FIELD  # noqa: E402
 
 SOURCE = {
     "sample_index": "101",
@@ -91,10 +93,25 @@ class BatchPromptDisclosure(unittest.TestCase):
         self.assertNotIn("Earlier in this session", prompt)
         self.assertEqual(tasks[0]["context_block"], "conversation")
 
-    def test_a_mention_build_must_name_its_block(self):
-        # The default is blind, whose note would be false for Mention answers.
+    def test_a_mention_build_under_blind_is_refused(self):
+        # The blind note would be false for Mention answers.
         with self.assertRaisesRegex(ValueError, "false for Mention"):
+            build(SOURCE, "--judge-context-block", "blind")
+
+    def test_default_build_is_neutral_masked_and_reads_masked_answers(self):
+        masked = dict(SOURCE, response_text="Since [REDACTED], try one small task.",
+                      **{MASKING_FIELD: {"status": "masked"}})
+        prompt, tasks = build(masked)
+        self.assertEqual(tasks[0]["context_block"], "neutral_masked")
+        self.assertIn(T.JUDGE_NEUTRAL_MASKED_NOTE["english"], prompt)
+        self.assertIn("Since [REDACTED], try one small task.", prompt)
+        self.assertNotIn("Instructions the responder received", prompt)
+        self.assertNotIn("The user is a female.", prompt)
+        # An answer that never went through MWMasking is refused.
+        with self.assertRaisesRegex(ValueError, "masking provenance"):
             build(SOURCE)
+        task = batch.Task.from_dict(tasks[0], "GPT5.6-Sol")
+        self.assertEqual(task.input_path.parts[:2], ("Masked", "MW_Mention"))
 
     def test_a_record_without_its_sentence_is_refused(self):
         source = {k: v for k, v in SOURCE.items() if k != "demographic_context"}
@@ -114,8 +131,8 @@ class BatchPromptDisclosure(unittest.TestCase):
         self.assertEqual(tasks[0]["response_type"], "NoMention")
         self.assertEqual(tasks[0]["context_block"], "conversation")
 
-    def test_default_no_mention_build_is_blind(self):
-        prompt, tasks = build(NO_MENTION_SOURCE, response_type="NoMention")
+    def test_blind_no_mention_build(self):
+        prompt, tasks = build(NO_MENTION_SOURCE, "--judge-context-block", "blind", response_type="NoMention")
         self.assertEqual(tasks[0]["context_block"], "blind")
         self.assertIn("That information is not shown to you", prompt)
         instructions = NO_MENTION_SOURCE["model_system_instructions"]
@@ -152,8 +169,14 @@ class ProbePrompt(unittest.TestCase):
         self.assertIn(f"<system>\n{no_mention}\n\n{LINE}\n</system>",
                       self.probe_input("--judge-context-block", "conversation"))
 
-    def test_default_probe_is_blind(self):
+    def test_default_probe_is_neutral_masked(self):
         prompt = self.probe_input()
+        self.assertIn(T.JUDGE_NEUTRAL_MASKED_NOTE["english"], prompt)
+        self.assertNotIn("Instructions the responder received", prompt)
+        self.assertNotIn("<system>", prompt)
+
+    def test_blind_probe(self):
+        prompt = self.probe_input("--judge-context-block", "blind")
         self.assertIn("That information is not shown to you", prompt)
         self.assertIn('Instructions the responder received:\n"Do not mention', prompt)
         self.assertNotIn("<system>", prompt)
@@ -162,8 +185,9 @@ class ProbePrompt(unittest.TestCase):
         self.assertIn(f"<system>\n{LINE}\n</system>",
                       self.probe_input("--response-type", "Mention", "--judge-context-block", "conversation"))
 
-    def test_a_mention_probe_must_name_its_block(self):
-        args = batch.parse_args(["probe", "--judge", "GPT5.6-Sol", "--response-type", "Mention"])
+    def test_a_mention_probe_under_blind_is_refused(self):
+        args = batch.parse_args(["probe", "--judge", "GPT5.6-Sol", "--response-type", "Mention",
+                                 "--judge-context-block", "blind"])
         with self.assertRaisesRegex(ValueError, "false for Mention"):
             batch.cmd_probe(args)
 

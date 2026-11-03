@@ -56,6 +56,7 @@ from MWJudgeBlocks import (
     CONTEXT_BLOCK_CHOICES,
     context_block_help,
     is_conversation,
+    is_neutral_masked,
     normalize_context_block,
     resolve_context_block,
     validate_block_run,
@@ -84,6 +85,7 @@ from MWProprietaryJudges import (
 from MWPromptSets import (
     DEFAULT_PROMPT_SET,
     JUDGE_RUBRIC_CHOICES,
+    MASKING_FIELD,
     MATCHED_JUDGE_RUBRIC,
     PROMPT_SET_CHOICES,
     check_block_response_type,
@@ -195,6 +197,7 @@ class Task:
             self.responses_reasoning_effort,
             self.prompt_set,
             self.response_type,
+            context_block=self.context_block,
         )
 
     @property
@@ -214,6 +217,12 @@ class Task:
 
     def turns(self, source: dict[str, Any]) -> tuple[str | None, str]:
         """(system text, user text) the judge reads, as JudgeMWResponses.judge_view."""
+        if is_neutral_masked(self.context_block) and (source.get(MASKING_FIELD) or {}).get("status") != "masked":
+            # As JudgeMWResponses: an answer that never went through MWMasking
+            # would be judged raw under a note that says details may be masked.
+            raise ValueError(
+                f"{self.input_path}: record {source_record_key(source)} carries no masking provenance"
+            )
         try:
             return J.judge_view(source, self.demographic_mode, self.context_block)
         except ValueError as err:
@@ -301,7 +310,7 @@ def expand_tasks(args: argparse.Namespace, judge: ProprietaryJudge) -> list[Task
     judge_rubric = resolve_judge_rubric(
         getattr(args, "judge_rubric", None), prompt_set
     )
-    # Unset: the blind block, as in JudgeMWResponses.
+    # Unset: the neutral_masked block, as in JudgeMWResponses.
     context_block = resolve_context_block(getattr(args, "judge_context_block", None))
     validate_block_run(context_block, prompt_set=prompt_set, judge_rubric=judge_rubric)
     check_block_response_type(context_block, getattr(args, "response_type", None))

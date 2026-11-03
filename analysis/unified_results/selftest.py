@@ -166,6 +166,10 @@ def build(root: Path, seed=20261013):
                             status = 'incomplete' if (cond.key, model, lang, part, category, pid) in truncated else 'completed'
                             recs.append(response(cond, model, lang, part, category, pid, text, status))
                     write(rfiles[part], recs)
+                    if common.CONTEXT_BLOCK == 'neutral_masked':
+                        # The Masked/ twin a neutral_masked judgment is checked against; a
+                        # cleaner that found nothing leaves every text as it was.
+                        write(cond.masked_files(root, model, lang)[part], recs)
                     for jk, judge in JUDGES.items():
                         jrecs = []
                         for r in recs:
