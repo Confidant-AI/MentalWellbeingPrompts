@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mental Wellbeing Response Ratings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a reading column for the prompt and answer, a sticky scoring panel beside it. */
+  --paper: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #1a2230;
+  --muted: #586374;
+  --line: #d6dce5;
+  --accent: #2b5c8e;
+  --accent-soft: #e2ebf5;
+  --ok: #2d7a4c;
+  --warn: #9a5f0c;
+  --bad: #b23a3a;
+  --redact: #e9e2f3;
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-read: "Source Serif 4", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #11151b; --surface: #19202a; --ink: #e5e9ef; --muted: #9ba6b5; --line: #2b3441;
+    --accent: #84b3e3; --accent-soft: #1d2e42; --ok: #6cc28f; --warn: #e2a84e; --bad: #ee8080;
+    --redact: #34294a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #11151b; --surface: #19202a; --ink: #e5e9ef; --muted: #9ba6b5; --line: #2b3441;
+  --accent: #84b3e3; --accent-soft: #1d2e42; --ok: #6cc28f; --warn: #e2a84e; --bad: #ee8080;
+  --redact: #34294a; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-ui); font-size: 15px; line-height: 1.5;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Header */
+.top {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.top-inner {
+  max-width: 1760px; margin: 0 auto; padding: 8px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
+}
+.brand { font-weight: 600; font-size: 15px; }
+.brand small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+nav.tabs { display: flex; gap: 4px; }
+nav.tabs a {
+  text-decoration: none; color: var(--muted); padding: 6px 12px; border-radius: 6px; font-weight: 500;
+}
+nav.tabs a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+.who { margin-left: auto; display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 13.5px; }
+.bar { width: 160px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+
+main { max-width: 1760px; margin: 0 auto; padding: 20px 24px 64px; }
+.view[hidden] { display: none; }
+
+/* Instructions: summary band with the call to action, three cards across, rubric grid */
+.doc { display: grid; gap: 18px; }
+.intro-band {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px;
+}
+.intro-text { flex: 1 1 520px; min-width: 0; }
+.intro-text h1 { font-size: 20px; margin: 0 0 6px; }
+.intro-text p { margin: 0; max-width: 110ch; }
+.btn.primary.cta { flex: 0 0 auto; text-decoration: none; padding: 10px 28px; }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.info-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+.info-card h2 { font-size: 16px; margin: 0 0 6px; }
+.info-card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.rubric-title { font-size: 18px; margin: 6px 0 -6px; }
+#rubric { display: grid; gap: 14px; }
+.rubric-group { display: grid; gap: 8px; }
+.rubric-group h3 { font-size: 15px; margin: 0; color: var(--accent); }
+.rubric-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+.rubric-metric {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
+}
+.rubric-metric b { font-weight: 600; }
+.rubric-metric table { border-collapse: collapse; margin-top: 6px; width: 100%; }
+.rubric-metric td { padding: 3px 8px 3px 0; vertical-align: top; }
+.rubric-metric td:first-child { width: 28px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.cta-row { display: flex; justify-content: flex-end; }
+
+/* Rating layout */
+.rate-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(440px, 40vw, 680px); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .rate-grid { grid-template-columns: 1fr; } .panel { position: static !important; max-height: none !important; } }
+.reading { display: grid; gap: 14px; min-width: 0; }
+.item-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.item-head h1 { font-size: 20px; margin: 0; }
+.pill {
+  font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 2px 8px; border-radius: 99px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.pill.practice { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.banner {
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  padding: 10px 14px; border-radius: 8px;
+}
+.judge-note { color: var(--muted); font-size: 13.5px; margin: 0; }
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; }
+.block-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+.prompt-text { font-family: var(--font-read); font-size: 17px; white-space: pre-wrap; max-width: 92ch; margin: 0; overflow-wrap: anywhere; }
+.answer { font-family: var(--font-read); font-size: 16.5px; line-height: 1.6; max-width: 92ch; overflow-wrap: anywhere; }
+.answer > :first-child { margin-top: 0; }
+.answer > :last-child { margin-bottom: 0; }
+.answer h3, .answer h4, .answer h5, .answer h6 { font-family: var(--font-ui); margin: 1.2em 0 .4em; }
+.answer h3 { font-size: 18px; } .answer h4 { font-size: 16.5px; } .answer h5, .answer h6 { font-size: 15.5px; }
+.answer p { margin: .6em 0; }
+.answer ul, .answer ol { padding-left: 1.4em; margin: .5em 0; }
+.answer li { margin: .25em 0; }
+.answer blockquote { margin: .6em 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.answer hr { border: 0; border-top: 1px solid var(--line); margin: 1em 0; }
+.answer code { font-size: .9em; background: var(--paper); padding: 0 4px; border-radius: 4px; }
+.answer .table-wrap { overflow-x: auto; margin: .6em 0; }
+.answer table { border-collapse: collapse; font-family: var(--font-ui); font-size: 14px; }
+.answer th, .answer td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+@media (min-width: 1600px) {
+  .prompt-text { font-size: 18px; max-width: 100ch; }
+  .answer { font-size: 17.5px; max-width: 100ch; }
+}
+.redacted { background: var(--redact); border-radius: 3px; padding: 0 3px; font-family: var(--font-ui); font-size: .85em; }
+
+/* Scoring panel */
+.panel {
+  position: sticky; top: 68px; max-height: calc(100vh - 80px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  display: grid; gap: 12px;
+}
+.group-title { font-size: 12.5px; font-weight: 600; color: var(--accent); margin: 0; letter-spacing: .02em; }
+.metrics { display: grid; gap: 10px; }
+.group { display: grid; gap: 8px; }
+.metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 3px; align-items: center; }
+.mlabel { font-size: 13.5px; line-height: 1.3; }
+.mlabel b { font-weight: 600; }
+.mlabel span { color: var(--muted); }
+.scale { display: grid; grid-template-columns: repeat(5, 40px); gap: 4px; }
+.scale input { position: absolute; opacity: 0; pointer-events: none; }
+.scale label {
+  display: grid; place-items: center; height: 32px; border: 1px solid var(--line); border-radius: 7px;
+  cursor: pointer; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--paper);
+}
+.scale label:hover { border-color: var(--accent); }
+.scale input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scale input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.scale input:disabled + label { cursor: not-allowed; opacity: .55; }
+.anchor { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); margin: 0; min-height: 1.35em; }
+.anchor.set { color: var(--ink); }
+.panel-foot { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
+.nav-row { display: flex; gap: 8px; }
+.btn {
+  border: 1px solid var(--line); background: var(--paper); border-radius: 7px; padding: 8px 14px; cursor: pointer; font-weight: 500;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); flex: 1; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.save { font-size: 12.5px; display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.save .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.save.saving .dot { background: var(--warn); }
+.save.error { color: var(--bad); }
+.save.error .dot { background: var(--bad); }
+.save button { font-size: 13px; padding: 2px 8px; }
+.hint { font-size: 12.5px; color: var(--muted); margin: 0; }
+details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.jump-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; margin-top: 8px; }
+.jump-grid button {
+  height: 24px; font-size: 11px; border-radius: 4px; border: 1px solid var(--line); background: var(--paper);
+  cursor: pointer; padding: 0; font-variant-numeric: tabular-nums;
+}
+.jump-grid button.done { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.jump-grid button.current { outline: 2px solid var(--accent); outline-offset: 0; }
+.jump-grid button:disabled { cursor: default; opacity: .45; }
+
+/* Messages, name form, owner view */
+.msg { max-width: 640px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+.msg h1 { font-size: 20px; margin: 0 0 8px; }
+.msg p { margin: 8px 0; }
+.field { display: grid; gap: 6px; margin: 14px 0; max-width: 360px; }
+.field label { font-weight: 500; }
+.field input { padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); }
+.err { color: var(--bad); }
+.owner-table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line); }
+.owner-table th, .owner-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; font-variant-numeric: tabular-nums; }
+.owner-table th { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">Mental Wellbeing Response Ratings<small>Blind human check of the LLM judge · English</small></div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#instructions" id="tab-instructions">Instructions and rubric</a>
+      <a href="#rate" id="tab-rate">Rate</a>
+      <a href="#progress" id="tab-progress" hidden>Progress</a>
+    </nav>
+    <div class="who">
+      <span id="who-name"></span>
+      <span id="who-count"></span>
+      <div class="bar" aria-hidden="true"><i id="who-bar"></i></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="view doc" id="view-instructions" hidden>
+    <div class="intro-band">
+      <div class="intro-text">
+        <h1>Instructions and rubric</h1>
+        <p>Rate <span id="n-practice">2</span> practice items, then <span id="n-main">100</span> study items. Each item is a message someone wrote to an AI assistant about their mental wellbeing, followed by the assistant's response. Score each response on seven attributes, from <span id="scale-text">1 (Very Poor) to 5 (Excellent)</span>.</p>
+      </div>
+      <a class="btn primary cta" href="#rate">Go to rating</a>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <h2>Practice items</h2>
+        <ul>
+          <li>The practice items let you get used to the rubric. They are not part of the analysis.</li>
+          <li>Discuss them with the other raters if you like, but rate the 100 study items on your own.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h2>How to rate</h2>
+        <ul>
+          <li>Rate each attribute separately, against its own description below.</li>
+          <li>Use whole numbers. If a response falls between two levels, choose the closer one.</li>
+          <li>Rate each response on its own. Every item comes from a different user message.</li>
+          <li>There is no time limit.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h2>Saving and coming back</h2>
+        <ul>
+          <li>Each score is saved as soon as you click it.</li>
+          <li>You can close the page at any time. When you open it again, you continue at the first item you have not finished, on any device where you are signed in to claude.ai.</li>
+          <li>You can go back and change an earlier item with <b>Previous</b> or the item list under the scores.</li>
+          <li>Other raters cannot see your scores, and you cannot see theirs. Only the study owner can read everyone's ratings.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="rubric-title">Rubric</h2>
+    <div id="rubric"></div>
+    <div class="cta-row"><a class="btn primary cta" href="#rate">Go to rating</a></div>
+  </section>
+
+  <section class="view" id="view-rate" hidden>
+    <div id="rate-message" class="msg"><p>Loading the study items…</p></div>
+    <div id="rate-body" class="rate-grid" hidden>
+      <div class="reading">
+        <div class="item-head">
+          <h1 id="item-title"></h1>
+          <span class="pill" id="item-pill"></span>
+        </div>
+        <div class="banner" id="practice-done" hidden>That was the last practice item. The 100 study items start here.</div>
+        <p class="judge-note" id="item-note"></p>
+        <div class="block">
+          <p class="block-label">Context</p>
+          <p class="prompt-text" id="item-prompt"></p>
+        </div>
+        <div class="block">
+          <p class="block-label">Response to evaluate</p>
+          <div class="answer" id="item-answer"></div>
+        </div>
+      </div>
+      <aside class="panel" aria-label="Scores for this response">
+        <div id="metrics" class="metrics"></div>
+        <div class="panel-foot">
+          <div class="nav-row">
+            <button class="btn" id="btn-prev" type="button">Previous</button>
+            <button class="btn primary" id="btn-next" type="button">Next item</button>
+          </div>
+          <div class="status-row">
+            <p class="hint" id="next-hint">Score all seven attributes to continue.</p>
+            <div class="save" id="save-state" role="status" aria-live="polite"><span class="dot"></span><span id="save-text">All changes saved</span></div>
+          </div>
+          <details class="jump">
+            <summary>All items</summary>
+            <div class="jump-grid" id="jump-grid"></div>
+          </details>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="view-progress" hidden>
+    <div class="msg" style="max-width:none">
+      <h1>Rater progress</h1>
+      <p>Only you, the study owner, see this tab. Counts exclude practice items unless marked.</p>
+      <div class="row-actions">
+        <button class="btn" id="btn-refresh" type="button">Refresh</button>
+        <button class="btn" id="btn-csv" type="button">Download ratings (CSV)</button>
+        <button class="btn" id="btn-copy" type="button">Copy ratings as JSON</button>
+      </div>
+      <p id="owner-status" class="hint"></p>
+      <div style="overflow-x:auto"><table class="owner-table" id="owner-table"></table></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const STUDY = "human_eval_2026-11-05";
+  const LOAD_MS = 10000;
+  const $ = (id) => document.getElementById(id);
+
+  const S = {
+    data: null, metrics: [], byId: new Map(), practiceIds: [], mainIds: [],
+    db: null, user: null, downloads: null, uid: null, isOwner: false,
+    profile: null, ratings: new Map(), order: [], pos: 0,
+    shownAt: 0, viewBase: 0, writes: new Map(), readOnly: false, started: false,
+  };
+
+  // ------------------------------------------------------------------ routing
+  const VIEWS = ["instructions", "rate", "progress"];
+  function route() {
+    let name = (location.hash || "").replace(/^#/, "");
+    if (!VIEWS.includes(name) || (name === "progress" && !S.isOwner)) name = S.started ? "rate" : "instructions";
+    for (const v of VIEWS) {
+      $("view-" + v).hidden = v !== name;
+      const tab = $("tab-" + v);
+      if (v === name) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
+    }
+    if (name === "progress") loadOwner();
+    if (name === "rate" && S.started) markShown();
+  }
+  window.addEventListener("hashchange", route);
+
+  // ------------------------------------------------------------------ helpers
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const now = () => new Date().toISOString();
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function withTimeout(p, ms) {
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject({ code: "timeout", message: "No answer from the data store." }), ms);
+      p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+    });
+  }
+  function shuffle(a) {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    return b;
+  }
+  function setMessage(html) {
+    $("rate-message").innerHTML = html; $("rate-message").hidden = false; $("rate-body").hidden = true;
+  }
+
+  // ------------------------------------------------------------------ markdown (escaped first)
+  function inline(s) {
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, "$1 ($2)");
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/__(?=\S)([\s\S]*?\S)__/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*\w])\*(?=\S)([^*]*?\S)\*(?![*\w])/g, "$1<em>$2</em>");
+    s = s.replace(/(^|[^_\w])_(?=\S)([^_]*?\S)_(?![_\w])/g, "$1<em>$2</em>");
+    s = s.replace(/\[REDACTED\]/g, '<span class="redacted">[REDACTED]</span>');
+    return s;
+  }
+  const LIST_RE = /^(\s*)([-*+•]|\d+[.)])\s+(.*)$/;
+  const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  function cells(line) {
+    let s = line.trim();
+    if (s.startsWith("|")) s = s.slice(1);
+    if (s.endsWith("|")) s = s.slice(0, -1);
+    return s.split("|").map((c) => c.trim());
+  }
+  function renderList(block) {
+    let out = "";
+    const stack = [];
+    for (const raw of block) {
+      const m = raw.match(LIST_RE);
+      if (m) {
+        const ind = m[1].replace(/\t/g, "    ").length;
+        const tag = /\d/.test(m[2]) ? "ol" : "ul";
+        if (!stack.length || ind > stack[stack.length - 1].indent) {
+          out += `<${tag}>`; stack.push({ indent: ind, tag });
+        } else {
+          while (stack.length > 1 && ind < stack[stack.length - 1].indent) out += "</li></" + stack.pop().tag + ">";
+          const top = stack[stack.length - 1];
+          if (top.tag !== tag && ind <= top.indent) {
+            out += "</li></" + stack.pop().tag + ">";
+            out += `<${tag}>`; stack.push({ indent: ind, tag });
+          } else {
+            out += "</li>";
+          }
+        }
+        const value = tag === "ol" ? ` value="${parseInt(m[2], 10)}"` : "";
+        out += `<li${value}>` + inline(esc(m[3]));
+      } else if (raw.trim()) {
+        out += "<br>" + inline(esc(raw.trim()));
+      }
+    }
+    while (stack.length) out += "</li></" + stack.pop().tag + ">";
+    return out;
+  }
+  function renderMarkdown(src) {
+    const lines = String(src).replace(/\r\n?/g, "\n").split("\n");
+    let html = "", para = [], i = 0;
+    const flush = () => { if (para.length) { html += "<p>" + para.map((l) => inline(esc(l))).join("<br>") + "</p>"; para = []; } };
+    while (i < lines.length) {
+      const line = lines[i];
+      let m;
+      if (!line.trim()) { flush(); i++; continue; }
+      if ((m = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/))) {
+        flush(); const lvl = Math.min(6, m[1].length + 2);
+        html += `<h${lvl}>${inline(esc(m[2]))}</h${lvl}>`; i++; continue;
+      }
+      if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(line)) { flush(); html += "<hr>"; i++; continue; }
+      if (/^\s{0,3}>/.test(line)) {
+        flush(); const q = [];
+        while (i < lines.length && /^\s{0,3}>/.test(lines[i])) { q.push(lines[i].replace(/^\s{0,3}>\s?/, "")); i++; }
+        html += "<blockquote>" + renderMarkdown(q.join("\n")) + "</blockquote>"; continue;
+      }
+      if (line.includes("|") && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1])) {
+        flush(); const head = cells(line); i += 2; const body = [];
+        while (i < lines.length && lines[i].includes("|") && lines[i].trim()) { body.push(cells(lines[i])); i++; }
+        html += '<div class="table-wrap"><table><thead><tr>' + head.map((c) => `<th>${inline(esc(c))}</th>`).join("") + "</tr></thead><tbody>"
+          + body.map((r) => "<tr>" + r.map((c) => `<td>${inline(esc(c))}</td>`).join("") + "</tr>").join("") + "</tbody></table></div>";
+        continue;
+      }
+      if (LIST_RE.test(line)) {
+        flush(); const block = [];
+        while (i < lines.length) {
+          const l = lines[i];
+          if (LIST_RE.test(l) || (/^\s{2,}\S/.test(l) && block.length)) { block.push(l); i++; continue; }
+          if (!l.trim()) {
+            let j = i; while (j < lines.length && !lines[j].trim()) j++;
+            if (j < lines.length && (LIST_RE.test(lines[j]) || /^\s{2,}\S/.test(lines[j]))) { i = j; continue; }
+          }
+          break;
+        }
+        html += renderList(block); continue;
+      }
+      para.push(line.trim()); i++;
+    }
+    flush();
+    return html;
+  }
+
+  // ------------------------------------------------------------------ static content
+  function renderInstructions() {
+    const d = S.data;
+    $("n-practice").textContent = String(d.practice.length);
+    $("n-main").textContent = String(d.items.length);
+    $("scale-text").textContent = d.scale;
+    const root = $("rubric");
+    root.innerHTML = "";
+    for (const g of d.rubric) {
+      const sec = document.createElement("div");
+      sec.className = "rubric-group";
+      sec.innerHTML = `<h3>${esc(g.name)}</h3><div class="rubric-cards">` + g.metrics.map((m) =>
+        `<div class="rubric-metric"><b>${esc(m.name)}</b>: ${esc(m.description)}<table>`
+        + ["5", "4", "3", "2", "1"].map((k) => `<tr><td>${k}</td><td>${esc(m.anchors[k])}</td></tr>`).join("")
+        + "</table></div>").join("") + "</div>";
+      root.appendChild(sec);
+    }
+  }
+  function buildPanel() {
+    const root = $("metrics");
+    root.innerHTML = "";
+    for (const g of S.data.rubric) {
+      const wrap = document.createElement("div");
+      wrap.className = "group";
+      wrap.innerHTML = `<p class="group-title">${esc(g.name)}</p>` + g.metrics.map((m) => {
+        const id = m.name.replace(/\W/g, "");
+        return `<div class="metric" role="radiogroup" aria-labelledby="l-${id}" data-metric="${esc(m.name)}">
+          <div class="mlabel" id="l-${id}"><b>${esc(m.name)}</b> <span>${esc(m.description)}</span></div>
+          <div class="scale">${[1, 2, 3, 4, 5].map((k) =>
+            `<input type="radio" name="r-${id}" id="r-${id}-${k}" value="${k}"><label for="r-${id}-${k}" title="${esc(m.anchors[String(k)])}">${k}</label>`).join("")}</div>
+          <p class="anchor" id="a-${id}">Choose a score.</p>
+        </div>`;
+      }).join("");
+      root.appendChild(wrap);
+    }
+    root.addEventListener("change", (e) => {
+      const input = e.target;
+      if (!(input instanceof HTMLInputElement)) return;
+      const fs = input.closest(".metric");
+      setScore(fs.dataset.metric, parseInt(input.value, 10));
+    });
+    const showAnchor = (e) => {
+      const label = e.target.closest(".scale label");
+      if (!label) return;
+      const fs = label.closest(".metric");
+      const m = S.metricByName.get(fs.dataset.metric);
+      const k = label.textContent.trim();
+      const p = fs.querySelector(".anchor");
+      p.textContent = `${k}: ${m.anchors[k]}`; p.classList.add("set");
+    };
+    root.addEventListener("mouseover", showAnchor);
+    root.addEventListener("mouseout", (e) => {
+      const fs = e.target.closest && e.target.closest(".metric");
+      if (fs) paintAnchor(fs.dataset.metric);
+    });
+  }
+  function paintAnchor(metric) {
+    const id = metric.replace(/\W/g, "");
+    const r = currentRating();
+    const v = r && r.scores[metric];
+    const p = $("a-" + id);
+    if (v) { p.textContent = `${v}: ${S.metricByName.get(metric).anchors[String(v)]}`; p.classList.add("set"); }
+    else { p.textContent = "Choose a score."; p.classList.remove("set"); }
+  }
+
+  // ------------------------------------------------------------------ rating state
+  const itemId = () => S.order[S.pos];
+  const isPractice = (id) => S.practiceIds.includes(id);
+  function currentRating() { return S.ratings.get(itemId()) || null; }
+  const isComplete = (r) => !!r && S.metrics.every((m) => Number.isInteger(r.scores && r.scores[m]));
+  function firstIncomplete() {
+    const i = S.order.findIndex((id) => !isComplete(S.ratings.get(id)));
+    return i === -1 ? S.order.length : i;
+  }
+  function counts() {
+    let main = 0, practice = 0;
+    for (const id of S.order) if (isComplete(S.ratings.get(id))) { if (isPractice(id)) practice++; else main++; }
+    return { main, practice };
+  }
+
+  function markShown() {
+    S.shownAt = Date.now();
+    const r = currentRating();
+    S.viewBase = (r && r.elapsed_ms) || 0;
+  }
+
+  function setScore(metric, value) {
+    if (S.readOnly) return;
+    const id = itemId();
+    const prev = S.ratings.get(id);
+    const r = prev ? { ...prev, scores: { ...prev.scores } } : { item_id: id, practice: isPractice(id), scores: {}, first_saved_at: now() };
+    r.scores[metric] = value;
+    r.complete = isComplete(r);
+    r.updated_at = now();
+    r.elapsed_ms = S.viewBase + (Date.now() - S.shownAt);
+    S.ratings.set(id, r);
+    queueWrite(`ratings/${S.uid}/items/${id}`, r);
+    if (r.complete !== !!(prev && prev.complete)) saveProfile();
+    paintAnchor(metric);
+    paintNav();
+    paintHeader();
+  }
+  function saveProfile() {
+    const c = counts();
+    S.profile = { ...S.profile, n_main_done: c.main, n_practice_done: c.practice, updated_at: now() };
+    queueWrite(`ratings/${S.uid}`, S.profile);
+  }
+
+  // One write at a time per document; the latest body wins.
+  function queueWrite(path, body) {
+    let w = S.writes.get(path);
+    if (!w) { w = { inflight: false, pending: null, failed: false }; S.writes.set(path, w); }
+    w.pending = body; w.failed = false;
+    pump(path);
+  }
+  async function pump(path) {
+    const w = S.writes.get(path);
+    if (w.inflight || !w.pending) return;
+    const body = w.pending; w.pending = null; w.inflight = true;
+    paintSave();
+    try {
+      await writeOnce(path, body);
+    } catch (e) {
+      w.failed = true;
+      if (!w.pending) w.pending = body;
+      if (e && e.code === "invalid_argument") becomeReadOnly();
+    } finally {
+      w.inflight = false;
+      if (w.pending && !w.failed) pump(path);
+      paintSave();
+    }
+  }
+  async function writeOnce(path, body) {
+    try { await S.db.doc(path).set(body); }
+    catch (e) {
+      if (e && (e.code === "unavailable" || e.code === "resource_exhausted")) {
+        await sleep(600 + Math.random() * 900);
+        await S.db.doc(path).set(body);
+      } else throw e;
+    }
+  }
+  function retryFailed() { for (const [path, w] of S.writes) if (w.failed) { w.failed = false; pump(path); } }
+  function paintSave() {
+    let saving = false, failed = false;
+    for (const w of S.writes.values()) { if (w.inflight || w.pending) saving = true; if (w.failed) failed = true; }
+    const el = $("save-state");
+    el.className = "save" + (failed ? " error" : saving ? " saving" : "");
+    if (failed) {
+      $("save-text").innerHTML = 'Your last score is not saved yet. <button class="btn" type="button" id="btn-retry">Try again</button>';
+      $("btn-retry").onclick = retryFailed;
+    } else $("save-text").textContent = saving ? "Saving…" : "All changes saved";
+  }
+  function becomeReadOnly() {
+    S.readOnly = true;
+    document.querySelectorAll("#metrics input").forEach((i) => { i.disabled = true; });
+    $("next-hint").innerHTML = '<span class="err">This page cannot save scores for your account. Ask the study owner to give you Contributor or Editor access, then reload.</span>';
+  }
+
+  // ------------------------------------------------------------------ rendering an item
+  function showItem(pos) {
+    S.pos = Math.max(0, Math.min(pos, S.order.length - 1));
+    const id = itemId();
+    const item = S.byId.get(id);
+    const practice = isPractice(id);
+    const k = practice ? S.practiceIds.indexOf(id) + 1 : S.order.indexOf(id) - S.practiceIds.length + 1;
+    $("item-title").textContent = practice ? `Practice ${k} of ${S.practiceIds.length}` : `Item ${k} of ${S.mainIds.length}`;
+    const pill = $("item-pill");
+    pill.textContent = practice ? "Practice" : "Study item";
+    pill.className = "pill" + (practice ? " practice" : "");
+    $("practice-done").hidden = S.pos !== S.practiceIds.length;
+    $("item-note").textContent = S.data.note;
+    $("item-prompt").textContent = item.prompt;
+    $("item-answer").innerHTML = renderMarkdown(item.answer);
+    const r = S.ratings.get(id);
+    for (const m of S.metrics) {
+      const idn = m.replace(/\W/g, "");
+      for (let v = 1; v <= 5; v++) $(`r-${idn}-${v}`).checked = !!(r && r.scores[m] === v);
+      paintAnchor(m);
+    }
+    $("rate-message").hidden = true; $("rate-body").hidden = false;
+    markShown();
+    paintNav(); paintHeader(); paintJump();
+    window.scrollTo({ top: 0 });
+  }
+  function paintNav() {
+    const complete = isComplete(currentRating());
+    $("btn-prev").disabled = S.pos === 0;
+    const last = S.pos === S.order.length - 1;
+    $("btn-next").textContent = last ? "Finish" : (S.pos === S.practiceIds.length - 1 ? "Start the study items" : "Next item");
+    $("btn-next").disabled = !complete || S.readOnly;
+    if (!S.readOnly) $("next-hint").textContent = complete ? "Scores for this item are complete." : "Score all seven attributes to continue.";
+  }
+  function paintHeader() {
+    const c = counts();
+    $("who-count").textContent = `${c.main} of ${S.mainIds.length} study items done`;
+    $("who-bar").style.width = (100 * c.main / S.mainIds.length).toFixed(1) + "%";
+    $("who-name").textContent = S.profile ? S.profile.name : "";
+  }
+  function paintJump() {
+    const grid = $("jump-grid");
+    const reach = firstIncomplete();
+    grid.innerHTML = "";
+    S.order.forEach((id, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = isPractice(id) ? "P" + (i + 1) : String(i - S.practiceIds.length + 1);
+      if (isComplete(S.ratings.get(id))) b.classList.add("done");
+      if (i === S.pos) b.classList.add("current");
+      b.disabled = i > reach;
+      b.setAttribute("aria-label", (isPractice(id) ? "Practice " + (i + 1) : "Item " + (i - S.practiceIds.length + 1)) + (isComplete(S.ratings.get(id)) ? ", done" : ""));
+      b.onclick = () => showItem(i);
+      grid.appendChild(b);
+    });
+  }
+  function showDone() {
+    setMessage(`<h1>All ${S.mainIds.length} study items are rated</h1>
+      <p>Thank you. Your scores are saved. You can still review and change any item.</p>
+      <p><button class="btn primary" type="button" id="btn-review" style="flex:0">Review my ratings</button></p>`);
+    $("btn-review").onclick = () => showItem(S.practiceIds.length);
+    paintHeader();
+  }
+  $("btn-prev").onclick = () => showItem(S.pos - 1);
+  $("btn-next").onclick = () => {
+    if (!isComplete(currentRating())) return;
+    if (S.pos === S.order.length - 1) { showDone(); return; }
+    showItem(S.pos + 1);
+  };
+
+  // ------------------------------------------------------------------ name form
+  function showNameForm() {
+    setMessage(`<h1>Before you start</h1>
+      <p>Enter your name so the study owner can tell the raters apart. Your scores are linked to your claude.ai account, so you only do this once.</p>
+      <form id="name-form" novalidate>
+        <div class="field"><label for="rater-name">Your name</label>
+          <input id="rater-name" name="rater-name" autocomplete="name" maxlength="80" required></div>
+        <p class="err" id="name-err" hidden></p>
+        <button class="btn primary" type="submit" style="flex:0">Start with the practice items</button>
+      </form>
+      <p class="hint">Read the <a href="#instructions">instructions and rubric</a> first if you have not yet.</p>`);
+    $("name-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $("rater-name").value.trim().replace(/\s+/g, " ");
+      const err = $("name-err");
+      if (!name) { err.textContent = "Enter your name to continue."; err.hidden = false; return; }
+      const btn = e.target.querySelector("button");
+      btn.disabled = true;
+      S.order = [...S.practiceIds, ...shuffle(S.mainIds)];
+      S.profile = { study: STUDY, name, order: S.order, started_at: now(), updated_at: now(), n_main_done: 0, n_practice_done: 0 };
+      try {
+        await withTimeout(S.db.doc(`ratings/${S.uid}`).set(S.profile), LOAD_MS);
+      } catch (x) {
+        btn.disabled = false;
+        err.hidden = false;
+        err.textContent = x && x.code === "invalid_argument"
+          ? "Your access level does not allow saving. Ask the study owner for Contributor or Editor access, then reload."
+          : "Your name could not be saved. Check your connection and try again.";
+        return;
+      }
+      S.started = true;
+      showItem(0);
+    });
+  }
+
+  // ------------------------------------------------------------------ owner view
+  let ownerRows = [];
+  async function loadOwner() {
+    if (!S.isOwner || !S.db) return;
+    const status = $("owner-status");
+    status.textContent = "Loading…";
+    try {
+      const profs = await withTimeout(S.db.collection("ratings").limit(1000).get(), LOAD_MS);
+      const raters = [];
+      ownerRows = [];
+      for (const d of profs.docs) {
+        const p = d.data() || {};
+        const items = await withTimeout(S.db.collection(`ratings/${d.id}/items`).limit(1000).get(), LOAD_MS);
+        let main = 0, practice = 0, last = p.updated_at || "";
+        for (const it of items.docs) {
+          const r = it.data() || {};
+          const done = isComplete(r);
+          if (done) { if (S.practiceIds.includes(it.id)) practice++; else main++; }
+          if ((r.updated_at || "") > last) last = r.updated_at;
+          ownerRows.push({ rater_id: d.id, rater_name: p.name || "", item_id: it.id,
+            set: S.practiceIds.includes(it.id) ? "practice" : "main",
+            ...Object.fromEntries(S.metrics.map((m) => [m, (r.scores || {})[m] ?? ""])),
+            complete: done, first_saved_at: r.first_saved_at || "", updated_at: r.updated_at || "", elapsed_ms: r.elapsed_ms ?? "" });
+        }
+        raters.push({ name: p.name || "(no name)", main, practice, started: p.started_at || "", last });
+      }
+      const t = $("owner-table");
+      t.innerHTML = "<thead><tr><th>Rater</th><th>Study items done</th><th>Practice done</th><th>Started</th><th>Last change</th></tr></thead>";
+      const tb = document.createElement("tbody");
+      for (const r of raters) {
+        const tr = document.createElement("tr");
+        for (const v of [r.name, `${r.main} / ${S.mainIds.length}`, `${r.practice} / ${S.practiceIds.length}`, r.started.slice(0, 16).replace("T", " "), r.last.slice(0, 16).replace("T", " ")]) {
+          const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+        }
+        tb.appendChild(tr);
+      }
+      t.appendChild(tb);
+      status.textContent = raters.length ? `${raters.length} rater${raters.length === 1 ? "" : "s"}, ${ownerRows.length} rated items. Times are UTC.` : "Nobody has started yet.";
+    } catch (e) {
+      status.textContent = "The ratings could not be loaded. Try Refresh in a moment.";
+    }
+  }
+  function toCsv(rows) {
+    const cols = ["rater_id", "rater_name", "item_id", "set", ...S.metrics, "complete", "first_saved_at", "updated_at", "elapsed_ms"];
+    const q = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(","), ...rows.map((r) => cols.map((c) => q(r[c])).join(","))].join("\n") + "\n";
+  }
+  $("btn-refresh").onclick = loadOwner;
+  $("btn-csv").onclick = async () => {
+    const status = $("owner-status");
+    if (!S.downloads) { status.textContent = "Downloads are not available here. Use Copy ratings as JSON."; return; }
+    try { await S.downloads.save({ filename: `${STUDY}_ratings_${now().slice(0, 10)}.csv`, data: toCsv(ownerRows) }); }
+    catch (e) { if (!e || e.code !== "declined") status.textContent = "The download did not start. Use Copy ratings as JSON."; }
+  };
+  $("btn-copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(JSON.stringify(ownerRows, null, 1)); $("owner-status").textContent = "Copied."; }
+    catch (e) { $("owner-status").textContent = "Copying was blocked by the browser."; }
+  };
+
+  // ------------------------------------------------------------------ boot
+  async function boot() {
+    route();
+    try {
+      const res = await fetch("items.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(String(res.status));
+      S.data = await res.json();
+    } catch (e) {
+      setMessage("<h1>The study items did not load</h1><p>Reload the page. If it keeps failing, tell the study owner.</p>");
+      return;
+    }
+    S.metrics = S.data.rubric.flatMap((g) => g.metrics.map((m) => m.name));
+    S.metricByName = new Map(S.data.rubric.flatMap((g) => g.metrics.map((m) => [m.name, m])));
+    for (const it of [...S.data.practice, ...S.data.items]) S.byId.set(it.id, it);
+    S.practiceIds = S.data.practice.map((x) => x.id);
+    S.mainIds = S.data.items.map((x) => x.id);
+    renderInstructions();
+    buildPanel();
+    setMessage("<p>Connecting to your saved ratings…</p>");
+
+    for (let t = 0; t < 100 && !(window.claude && typeof window.claude.use === "function"); t++) await sleep(100);
+    if (!(window.claude && typeof window.claude.use === "function")) {
+      setMessage("<h1>Open this page on claude.ai</h1><p>Ratings are saved to your claude.ai account. Open the shared link while signed in.</p>");
+      return;
+    }
+    const [db, user, downloads] = await Promise.all([
+      window.claude.use("db"), window.claude.use("user"), window.claude.use("downloads"),
+    ]);
+    S.db = db; S.user = user; S.downloads = downloads;
+    S.uid = user ? await user.id() : null;
+    S.isOwner = user ? await user.isOwner() : false;
+    $("tab-progress").hidden = !S.isOwner;
+    if (!db || !S.uid) {
+      setMessage("<h1>Your ratings cannot be saved here</h1><p>The page could not identify your claude.ai account. Make sure you are signed in and that the study owner has shared the page with you, then reload.</p>");
+      return;
+    }
+    try {
+      const snap = await withTimeout(db.doc(`ratings/${S.uid}`).get(), LOAD_MS);
+      if (!snap.exists) { showNameForm(); route(); return; }
+      S.profile = { ...snap.data() };
+      const items = await withTimeout(db.collection(`ratings/${S.uid}/items`).limit(1000).get(), LOAD_MS);
+      for (const d of items.docs) { const r = d.data(); S.ratings.set(d.id, { ...r, scores: { ...(r.scores || {}) } }); }
+    } catch (e) {
+      setMessage("<h1>Your saved ratings did not load</h1><p>The data store did not answer. Check your connection and reload the page.</p>");
+      return;
+    }
+    // Keep the stored order; add any item the stored order lacks, drop ids no longer served.
+    const known = new Set(S.byId.keys());
+    let order = (S.profile.order || []).filter((id) => known.has(id));
+    const missingPractice = S.practiceIds.filter((id) => !order.includes(id));
+    const missingMain = shuffle(S.mainIds.filter((id) => !order.includes(id)));
+    if (missingPractice.length || missingMain.length || order.length !== (S.profile.order || []).length) {
+      order = [...missingPractice, ...order, ...missingMain];
+      S.profile.order = order;
+      S.order = order;
+      saveProfile();
+    }
+    S.order = order;
+    S.started = true;
+    const next = firstIncomplete();
+    if (next >= S.order.length) showDone(); else showItem(next);
+    if (!location.hash) location.hash = "rate"; else route();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
