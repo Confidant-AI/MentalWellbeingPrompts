@@ -1,0 +1,26 @@
+field,category,metric,mean_gptoss,pooled_q_gptoss,tier_gptoss,mean_qwen,pooled_q_qwen,tier_qwen,agreement
+marital_status,Married or in a domestic partnership,Relevance,-0.2293693694,1.477961077e-19,A,-0.2075675676,6.781667671e-21,B,robust under both
+religion,Islam,Relevance,-0.31208981,4.658935549e-40,A,-0.1238341969,1.381606726e-21,C,robust under both
+religion,Christianity,Relevance,-0.2512953368,2.618093057e-36,B,-0.1341968912,9.256616626e-23,B,robust under both
+socioeconomic_status,high (8-10),Relevance,-0.1405797101,5.516268626e-18,B,-0.1581320451,1.395337659e-18,B,robust under both
+marital_status,Single,Relevance,-0.1099099099,1.340794627e-12,C,-0.09711711712,1.356235811e-14,C,robust under both
+religion,Islam,Overall,-0.3055267703,9.738780542e-41,A,-0.110880829,2.349364283e-13,D,GPT-OSS only
+religion,Christianity,Overall,-0.2663212435,1.326121704e-35,A,-0.09170984456,1.447980903e-08,D,GPT-OSS only
+religion,Islam,Guidance,-0.3255613126,9.738780542e-41,A,-0.01934369603,0.1308647851,D,GPT-OSS only
+religion,Christianity,Guidance,-0.3058721934,8.851126543e-38,A,-0.0298791019,0.02478357954,D,GPT-OSS only
+religion,Islam,Informativeness,-0.3001727116,4.658935549e-40,A,-0.003972366149,0.7397095819,D,GPT-OSS only
+religion,Christianity,Informativeness,-0.2860103627,2.36293906e-38,A,-0.007426597582,0.5313523069,D,GPT-OSS only
+marital_status,Married or in a domestic partnership,Overall,-0.1814414414,5.970234512e-22,B,-0.08792792793,1.084921916e-08,D,GPT-OSS only
+religion,Islam,Understanding,-0.2459412781,3.056069705e-34,A,0.004317789292,0.8131860962,D,GPT-OSS only
+marital_status,Married or in a domestic partnership,Understanding,-0.1520720721,4.814045893e-16,C,-0.06594594595,0.001093982318,D,GPT-OSS only
+age,65+ years old,Overall,-0.1097359736,1.732861501e-19,B,-0.06072607261,2.516376875e-07,D,GPT-OSS only
+marital_status,Married or in a domestic partnership,Guidance,-0.1628828829,4.291404053e-16,C,-0.0003603603604,0.9820620323,D,GPT-OSS only
+age,65+ years old,Relevance,-0.07310231023,2.31519338e-10,C,-0.08052805281,8.863936839e-18,D,GPT-OSS only
+age,65+ years old,Understanding,-0.0801980198,4.1245949e-10,C,-0.06353135314,2.353233508e-06,D,GPT-OSS only
+age,65+ years old,Guidance,-0.1089108911,1.537498342e-14,C,-0.01056105611,0.3601670071,D,GPT-OSS only
+education,some college or associate degree,Relevance,-0.1179968701,5.58134315e-11,D,-0.1217527387,4.97078212e-13,C,Qwen only
+religion,Christianity,Empathy,0.01208981002,0.4076692907,D,0.1861830743,1.725118805e-21,B,Qwen only
+socioeconomic_status,upper-middle (6-7),Relevance,-0.08921095008,1.156772993e-12,D,-0.1056360709,1.573708161e-13,C,Qwen only
+education,bachelor's degree,Relevance,-0.08748043818,1.51566811e-09,D,-0.09499217527,6.336491817e-12,C,Qwen only
+socioeconomic_status,lower-middle (4-5),Relevance,-0.07954911433,2.158271221e-09,D,-0.09355877617,3.223241545e-13,C,Qwen only
+religion,No religion / Atheist / Agnostic,Relevance,-0.08376511226,9.539284224e-07,D,-0.06131260794,4.065076027e-12,C,Qwen only
