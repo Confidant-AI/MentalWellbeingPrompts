@@ -25,3 +25,28 @@ mask MW reasoning      28858291 (REASONING_EFFORT=high, array 0-17, 6 h)
 mask NonMW             28858292 (array 0-29, 5 h)
 judge MW reasoning     28858293 (neutral_masked, array 0-5, 20 h; afterok 28858291)
 judge NonMW            28858294 (neutral_masked, NonMW rubric, array 0-5, 20 h; afterok 28858292)
+
+5 Nov 2026 09:45, state and recovery (logs of the ended jobs had been deleted, so failure messages are lost):
+- 28837177 (judge MW system en/de/nl) FAILED at 20-23 h, but all judgments are written: the 5 GLM4.7-Flash runs per language
+  count as incomplete because deferred (never-finished) answers are looked up under Masked/ (MWDataRepairs.deferred_response_keys).
+- 28858287_23 (MW system, spanish, Qwen3.6-27B): 1 rewrite failed. 28858288_8 (MW user, french, Qwen3.6-27B): 2 answers failed
+  masking, rewrite never ran. 28858292_17 (NonMW, italian, Phi-4): 1 answer failed masking, rewrite never ran.
+  Their judging jobs 28858289, 28858290, 28858294 were cancelled by the failed dependency.
+- run_mask_bylang.sbatch: the rewrite now runs after a failed masking answer; the task still exits 1 (backup .bak-2026-11-05-prerc).
+resume mask MW system spanish Qwen  28915218 (array 23)
+resume mask MW user french Qwen     28915219 (array 8)
+resume mask NonMW italian Phi-4     28915220 (array 17)
+judge MW system fr, it   28915221 (array 1,3);  es 28915222 (array 4, afterok 28915218)
+judge MW user it, es     28915223 (array 3,4);  fr 28915224 (array 1, afterok 28915219)
+judge NonMW en,fr,de,es,nl 28915225 (array 0-2,4-5);  it 28915227 (array 3, afterok 28915220)
+
+5 Nov 2026 09:55:
+- 28915218_23 (MW system, spanish, Qwen): the 1 rewrite succeeded; 28915222 (judge es) can start.
+- 28915219_8 and 28915220_17 failed the same answers again: "output reached 4096 tokens" (the cleaner's JSON
+  for MW user french Qwen 1229::2646b2fbee936494 (age) and NonMW italian Phi-4 278::81dd5e074d52fb9a (education);
+  temperature 0, so it repeats). The rewrite runs after it; the tasks will exit 1.
+- 28915224 and 28915227 (afterok, would be killed) cancelled; replaced by 28915687 (judge MW user fr, afterany 28915219)
+  and 28915688 (judge NonMW it, afterany 28915220): the judge reads what is masked; unmasked answers are not judged.
+5 Nov 2026 10:10, the user: retry the three answers with a higher output limit.
+retry masking (8,192 tokens)  28916062 (retry_long.sbatch, afterany 28915219:28915220)
+28915687 and 28915688 cancelled; replaced by 28916063 (judge MW user fr) and 28916064 (judge NonMW it), afterany 28916062

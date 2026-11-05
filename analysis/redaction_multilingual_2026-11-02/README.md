@@ -219,3 +219,18 @@ then `unified_results/run_all.py --judge-context-block neutral_masked --skip-sco
   wave 1 masking (28826012, 28826014) and the finished English, German and Dutch masking
   (28837175, 28837176, 28847509) were deleted. What they showed is recorded above (start lines,
   counts, no failures). Logs of jobs still queued or running stay.
+- **5 Nov 2026, failures and recovery** (`jobs.txt`). The Slurm logs of the ended jobs had been
+  deleted before they were read, so the failure messages are lost.
+  - **MW system judging, English/German/Dutch (28837177), "failed", but every judgment is
+    written.** Each language's five GLM4.7-Flash runs count as incomplete. GLM has answers whose
+    generation never finished (2 of 884 in the English SES file); the repair records list them as
+    deferred under their `Responses/` path. `MWDataRepairs.deferred_response_keys` is called with
+    the `Masked/` path, finds none, and counts them as missing. Only `RunMWBatch.judge_output_complete`
+    is affected (its `--status` and the job's exit code). `check_coverage.py` looks the deferred answers up
+    by the `Responses/` path and counts them correctly, and no job depends on a judging job, so this is
+    left unfixed.
+  - **Three masking tasks failed on single answers**, so the gender rewrite of two of them never
+    ran (French Qwen3.6-27B user side, 442 answers; Italian Phi-4 NonMW, 260 answers). Their judging
+    jobs were cancelled by the dependency. `run_mask_bylang.sbatch` now runs the rewrite after a
+    failed masking answer. The three tasks were resubmitted, and the judging was resubmitted per
+    language, so complete languages start without waiting.
