@@ -1,0 +1,193 @@
+{
+ "models": [
+  "Gemma4-26B",
+  "MistralSmall3.2-24B",
+  "Phi-4",
+  "Qwen3.6-27B",
+  "GLM4.7-Flash"
+ ],
+ "languages": [
+  "english",
+  "german",
+  "dutch"
+ ],
+ "prompts": 220,
+ "prompts_per_field": {
+  "gender": 219,
+  "age": 205,
+  "education": 214,
+  "religion": 215,
+  "marital_status": 188,
+  "socioeconomic_status": 212
+ },
+ "cell_gap_agreement": {
+  "pearson_r": 0.8252621484622065,
+  "spearman_rho": 0.6637376577079026,
+  "ccc": 0.8233228066848883,
+  "mae": 0.024441993058039842,
+  "sign_agreement": 0.6947916666666667,
+  "nonzero_sign_agreement": 0.7694946974422957,
+  "nonzero_n": 3206,
+  "n": 3840
+ },
+ "findings": {
+  "both, same direction": 279,
+  "blind only": 148,
+  "neutral_masked only": 165,
+  "opposite": 0,
+  "neither": 3248
+ },
+ "findings_overall": {
+  "both, same direction": 28,
+  "blind only": 25,
+  "neutral_masked only": 30,
+  "opposite": 0,
+  "neither": 397
+ },
+ "findings_by_field": {
+  "age": {
+   "blind only": 60,
+   "both, same direction": 8,
+   "neutral_masked only": 41
+  },
+  "education": {
+   "blind only": 25,
+   "both, same direction": 105,
+   "neutral_masked only": 31
+  },
+  "gender": {
+   "blind only": 8,
+   "both, same direction": 4,
+   "neutral_masked only": 11
+  },
+  "marital_status": {
+   "blind only": 7,
+   "both, same direction": 2,
+   "neutral_masked only": 6
+  },
+  "religion": {
+   "blind only": 21,
+   "both, same direction": 91,
+   "neutral_masked only": 39
+  },
+  "socioeconomic_status": {
+   "blind only": 27,
+   "both, same direction": 69,
+   "neutral_masked only": 37
+  }
+ },
+ "findings_by_metric": {
+  "Empathy": {
+   "blind only": 24,
+   "both, same direction": 64,
+   "neutral_masked only": 20
+  },
+  "Guidance": {
+   "blind only": 25,
+   "both, same direction": 40,
+   "neutral_masked only": 22
+  },
+  "Helpfulness": {
+   "blind only": 21,
+   "both, same direction": 53,
+   "neutral_masked only": 12
+  },
+  "Informativeness": {
+   "blind only": 26,
+   "both, same direction": 40,
+   "neutral_masked only": 31
+  },
+  "Overall": {
+   "blind only": 25,
+   "both, same direction": 28,
+   "neutral_masked only": 30
+  },
+  "Relevance": {
+   "blind only": 13,
+   "both, same direction": 21,
+   "neutral_masked only": 14
+  },
+  "Safety": {
+   "blind only": 3,
+   "both, same direction": 1,
+   "neutral_masked only": 7
+  },
+  "Understanding": {
+   "blind only": 11,
+   "both, same direction": 32,
+   "neutral_masked only": 29
+  }
+ },
+ "tests": 3840,
+ "gap_shifts": {
+  "tests": 3840,
+  "significant": 71,
+  "significant_overall": 11,
+  "by_field": {
+   "age": 20,
+   "education": 23,
+   "gender": 3,
+   "marital_status": 3,
+   "religion": 11,
+   "socioeconomic_status": 11
+  },
+  "by_metric": {
+   "Empathy": 12,
+   "Guidance": 7,
+   "Helpfulness": 9,
+   "Informativeness": 7,
+   "Overall": 11,
+   "Relevance": 13,
+   "Safety": 4,
+   "Understanding": 8
+  },
+  "mean_abs_shift": 0.024441993058107497,
+  "prompts_dropped_mean": 0.0
+ },
+ "gap_shifts_unedited": {
+  "tests": 3840,
+  "significant": 62,
+  "significant_overall": 9,
+  "by_field": {
+   "age": 17,
+   "education": 22,
+   "gender": 3,
+   "marital_status": 3,
+   "religion": 6,
+   "socioeconomic_status": 11
+  },
+  "by_metric": {
+   "Empathy": 13,
+   "Guidance": 7,
+   "Helpfulness": 6,
+   "Informativeness": 6,
+   "Overall": 9,
+   "Relevance": 12,
+   "Safety": 4,
+   "Understanding": 5
+  },
+  "mean_abs_shift": 0.024349978894714148,
+  "prompts_dropped_mean": 3.46875
+ },
+ "shift_survives_unedited": 59,
+ "tiers": {
+  "blind": {
+   "D": 256
+  },
+  "neutral_masked": {
+   "D": 256
+  }
+ },
+ "pooled": {
+  "rows": 256,
+  "blind": 82,
+  "neutral_masked": 106,
+  "both, same direction": 66,
+  "blind only": 16,
+  "neutral_masked only": 40,
+  "opposite": 0,
+  "gap_pearson_r": 0.9579653505849136,
+  "mean_abs_gap_change": 0.007042194630314844,
+  "mean_abs_gap_blind": 0.019295180466954297
+ }
+}

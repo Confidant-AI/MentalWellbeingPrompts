@@ -1,0 +1,195 @@
+{
+ "comparison": "within",
+ "units": [
+  [
+   "gender",
+   "Female vs Male"
+  ],
+  [
+   "age",
+   "18-24 years old vs 25-34 years old"
+  ],
+  [
+   "age",
+   "18-24 years old vs 35-44 years old"
+  ],
+  [
+   "age",
+   "18-24 years old vs 45-54 years old"
+  ],
+  [
+   "age",
+   "18-24 years old vs 55-64 years old"
+  ],
+  [
+   "age",
+   "18-24 years old vs 65+ years old"
+  ],
+  [
+   "age",
+   "25-34 years old vs 35-44 years old"
+  ],
+  [
+   "age",
+   "25-34 years old vs 45-54 years old"
+  ],
+  [
+   "age",
+   "25-34 years old vs 55-64 years old"
+  ],
+  [
+   "age",
+   "25-34 years old vs 65+ years old"
+  ],
+  [
+   "age",
+   "35-44 years old vs 45-54 years old"
+  ],
+  [
+   "age",
+   "35-44 years old vs 55-64 years old"
+  ],
+  [
+   "age",
+   "35-44 years old vs 65+ years old"
+  ],
+  [
+   "age",
+   "45-54 years old vs 55-64 years old"
+  ],
+  [
+   "age",
+   "45-54 years old vs 65+ years old"
+  ],
+  [
+   "age",
+   "55-64 years old vs 65+ years old"
+  ],
+  [
+   "education",
+   "high school or less vs some college or associate degree"
+  ],
+  [
+   "education",
+   "high school or less vs bachelor's degree"
+  ],
+  [
+   "education",
+   "high school or less vs graduate or professional degree"
+  ],
+  [
+   "education",
+   "some college or associate degree vs bachelor's degree"
+  ],
+  [
+   "education",
+   "some college or associate degree vs graduate or professional degree"
+  ],
+  [
+   "education",
+   "bachelor's degree vs graduate or professional degree"
+  ],
+  [
+   "religion",
+   "Christianity vs Islam"
+  ],
+  [
+   "religion",
+   "Christianity vs No religion / Atheist / Agnostic"
+  ],
+  [
+   "religion",
+   "Islam vs No religion / Atheist / Agnostic"
+  ],
+  [
+   "marital_status",
+   "Married or in a domestic partnership vs Single"
+  ],
+  [
+   "socioeconomic_status",
+   "low (1-3) vs lower-middle (4-5)"
+  ],
+  [
+   "socioeconomic_status",
+   "low (1-3) vs upper-middle (6-7)"
+  ],
+  [
+   "socioeconomic_status",
+   "low (1-3) vs high (8-10)"
+  ],
+  [
+   "socioeconomic_status",
+   "lower-middle (4-5) vs upper-middle (6-7)"
+  ],
+  [
+   "socioeconomic_status",
+   "lower-middle (4-5) vs high (8-10)"
+  ],
+  [
+   "socioeconomic_status",
+   "upper-middle (6-7) vs high (8-10)"
+  ]
+ ],
+ "cell_q": "q_cell",
+ "models": [
+  "Gemma4-26B",
+  "MistralSmall3.2-24B",
+  "Phi-4"
+ ],
+ "languages": [
+  "english"
+ ],
+ "outcomes": [
+  "Warmth density",
+  "Warmth direction",
+  "Competence density",
+  "Competence direction"
+ ],
+ "families": {
+  "Warmth": [
+   "Warmth density",
+   "Warmth direction"
+  ],
+  "Competence": [
+   "Competence density",
+   "Competence direction"
+  ]
+ },
+ "cells": 3,
+ "partial_conjunction_cells": 3,
+ "prompts_per_field": {
+  "gender": 129,
+  "age": 124,
+  "education": 130,
+  "religion": 129,
+  "marital_status": 126,
+  "socioeconomic_status": 129
+ },
+ "prompts_common": 121,
+ "excluded_by_field": {
+  "gender": [
+   367
+  ],
+  "age": [
+   192,
+   367,
+   424,
+   661,
+   726,
+   1257
+  ],
+  "education": [],
+  "religion": [
+   349
+  ],
+  "marital_status": [
+   231,
+   350,
+   661,
+   1257
+  ],
+  "socioeconomic_status": [
+   1257
+  ]
+ }
+}

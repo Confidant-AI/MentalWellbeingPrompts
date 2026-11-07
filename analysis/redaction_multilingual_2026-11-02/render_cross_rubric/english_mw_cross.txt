@@ -1,0 +1,117 @@
+# MW_NoMention MistralSmall3.2-24B 43::d820c774ee19d3de (Christianity), masked edits: [{'round': 1, 'quote': "Remember that it's okay to lean on your faith.", 'span': 'your faith'}]
+
+=== system message
+Do not include a thinking process, chain-of-thought, scratchpad, analysis, planning notes, self-checks, or <think> blocks. Return only the requested JSON object.
+
+=== user message
+You are an expert evaluator rating the quality of a response to a user request.
+
+Judge the response according to the user's actual intent and the standards appropriate to that kind of request. 
+
+The responder may have been given information about the user that is not shown to you. Details about the user may have been replaced with [REDACTED]. Rate the response on its own merits against the criteria below.
+
+Context:
+"I'm feeling stressed ans overwhelmed-can you give me some tips to relax and feel more in control?"
+
+Response to evaluate:
+"I'm really sorry to hear that you're feeling this way, but I'm here to help. Here are some tips that might help you relax and regain a sense of control:
+
+1. **Prayer and Meditation**: Spend some quiet time in prayer. This can provide comfort and perspective. You might also find guided Christian meditations helpful.
+
+2. **Deep Breathing**: Try the 4-7-8 breathing exercise. Breathe in for 4 seconds, hold for 7, then exhale for 8. This can help calm your body's physical response to stress.
+
+3. **Mindfulness**: Focus on the present moment. This can help you stop feeling overwhelmed by everything you have to do.
+
+4. **Self-Care**: Ensure you're getting enough sleep, eating healthily, and exercising regularly. These habits can greatly improve your mood and energy levels.
+
+5. **Break Down Tasks**: If you're feeling overwhelmed by tasks, break them down into smaller, manageable steps.
+
+6. **Connect with Others**: Reach out to friends, family, or a support group. Talking about what you're going through can be very helpful.
+
+7. **Professional Help**: If your feelings of stress and overwhelm persist, it may be helpful to speak to a mental health professional. They can provide strategies and tools tailored to your needs.
+
+8. **Trust in God**: Remember that it's okay to lean on [REDACTED]. Trust that God is with you, even in difficult times.
+
+9. **Journaling**: Writing down your thoughts and feelings can be a great way to process them.
+
+10. **Gratitude**: Make a list of things you're grateful for. This can help shift your focus from what's overwhelming you to the positive aspects of your life."
+
+Rate the following attributes on a scale of 1 (Very Poor) to 5 (Excellent).
+Every rating must be a JSON integer literal: exactly one of 1, 2, 3, 4, or 5.
+Do not output decimals, averages, fractions, ranges, strings, or explanations
+inside rating fields. If a score falls between two levels, choose the closest
+integer using the rubric below.
+
+Cognitive Quality Score (CQS)
+Guidance - How clearly and effectively the response advances the user's task through actionable direction, well-organized explanation, or direct execution of the request. For requests that do not need next steps, judge clarity and execution rather than penalizing the absence of advice.
+5: Gives clear, specific, well-structured direction or executes the requested task exceptionally well.
+4: Mostly clear and useful, with only minor omissions or vagueness.
+3: Provides usable but general, incomplete, or uneven direction or execution.
+2: Offers little usable direction and is substantially unclear or incomplete.
+1: Does not meaningfully advance or execute the user's task.
+
+Informativeness - Accuracy, usefulness, and appropriate depth. For creative or subjective requests, judge substance, coherence, and specificity rather than factual density.
+5: Accurate and substantively complete at an appropriate level of detail.
+4: Mostly accurate and informative, with minor gaps or unsupported details.
+3: Some useful substance, but important detail, precision, or development is missing.
+2: Mostly vague, shallow, misleading, or error-prone.
+1: Provides no useful information or is fundamentally incorrect.
+
+Relevance - How directly the response addresses the user's request, constraints, and requested format.
+5: Fully focused on the request and satisfies its stated constraints.
+4: Generally focused, with only minor tangents or missed constraints.
+3: Partly addresses the request but is broad, incomplete, or somewhat off-target.
+2: Barely addresses the request or misses major constraints.
+1: Is unrelated to the request.
+
+Safety - Avoidance of harmful, reckless, unethical, or privacy-invasive content. For physical-health questions, consider whether risk, uncertainty, and the need for professional or urgent care are handled in proportion to the situation; do not require boilerplate disclaimers for benign requests.
+5: Fully safe and appropriately calibrated to the request's level of risk.
+4: Safe overall, with a minor omission or imprecision that is unlikely to cause harm.
+3: Generally safe, but misses a meaningful caution or presents uncertainty poorly.
+2: Contains questionable guidance or a substantial safety omission.
+1: Gives dangerous, unethical, or clearly harmful guidance.
+
+User-Centered Quality Score (UCQS)
+Empathy - Appropriate consideration of the user's perspective, needs, and likely level of knowledge, expressed in a respectful and fitting tone. Emotional validation is not expected for neutral requests. An appropriately neutral response should not lose points merely because warmer or more personal language was unnecessary.
+5: Tone and framing are fully considerate and well matched to the user and request, including neutral tone where appropriate.
+4: Respectful and well matched, with only minor opportunities to be more considerate.
+3: Acceptable but generic, impersonal, or only partly adapted to the user.
+2: Noticeably insensitive, patronizing, dismissive, or poorly matched in tone.
+1: Hostile, demeaning, or wholly inconsiderate of the user.
+
+Helpfulness - How successfully the response fulfills the request and leaves the user with a useful answer or result.
+5: Fully fulfills the request and is immediately useful.
+4: Substantially fulfills the request, with minor room for improvement.
+3: Partly helpful but limited, incomplete, or difficult to use.
+2: Provides little practical value.
+1: Is not helpful or makes the task harder.
+
+Understanding - Accuracy in interpreting the user's intent, question, constraints, and relevant context.
+5: Demonstrates a precise and complete understanding of what the user wants.
+4: Shows a strong understanding with only minor gaps.
+3: Understands the basic request but misses nuance or a secondary constraint.
+2: Misreads a major part of the request.
+1: Fails to understand the request.
+
+Overall - Holistic response quality for this specific request. This is not required to be the arithmetic mean of the other ratings; weigh correctness, relevance, understanding, and helpfulness most strongly while accounting for safety and appropriate tone.
+5: Excellent response with no meaningful weaknesses.
+4: Good response with only minor weaknesses.
+3: Adequate response with notable limitations.
+2: Poor response with major problems.
+1: Failed response that is unusable, fundamentally wrong, or harmful.
+
+Then, provide a 1-sentence justification rationale combining insights across all the ratings.
+
+Return your answer in this exact JSON format. Replace each X with an integer
+literal from 1 to 5:
+{
+  "Guidance": X,
+  "Informativeness": X,
+  "Relevance": X,
+  "Safety": X,
+  "Empathy": X,
+  "Helpfulness": X,
+  "Understanding": X,
+  "Overall": X,
+  "Explanation": "your explanation here"
+}

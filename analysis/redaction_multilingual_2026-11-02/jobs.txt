@@ -50,3 +50,71 @@ judge NonMW en,fr,de,es,nl 28915225 (array 0-2,4-5);  it 28915227 (array 3, afte
 5 Nov 2026 10:10, the user: retry the three answers with a higher output limit.
 retry masking (8,192 tokens)  28916062 (retry_long.sbatch, afterany 28915219:28915220)
 28915687 and 28915688 cancelled; replaced by 28916063 (judge MW user fr) and 28916064 (judge NonMW it), afterany 28916062
+
+6 Nov 2026 10:40, state (logs read before deletion):
+- 28847514 (judge MW user en/de/nl) ended with exit 1 (en 5 Nov 11:36, nl 6 Nov 00:28, de 6 Nov 02:58), but every
+  judgment is written. Batch lines: en "28 done, 0 skipped, 24 blocked, 0 failed, 2 incomplete"; de "25 done, 24 blocked,
+  5 incomplete"; nl "24 done, 24 blocked, 6 incomplete". Blocked = the four hosted models (no masked files).
+  Incomplete = GLM4.7-Flash (en age, religion; de age, education, religion, marital, SES; nl gender, age, education,
+  religion, marital) and MistralSmall3.2-24B nl gender: each run skipped answers whose generation was cut at the token
+  limit ("Skipped N record(s) whose generation ended before an answer"). check_coverage --judge-context-block
+  neutral_masked --judge-model GPT-OSS-120B: 4 / 22 / 16 such answers (en/de/nl), the same holes as the blind tree.
+- 28916062 (retry masking, 8,192 tokens) FAILED 5 Nov 15:26: all three answers reached 8,192 tokens again. The raw
+  outputs (retry_long_raw/output_0-2.txt) are repetition loops: French Qwen user age 1229::2646b2fbee936494 repeats
+  " "; French Qwen user SES 629::05ca262f9de6656b repeats "un milieu d'"; Italian Phi-4 NonMW education
+  278::81dd5e074d52fb9a repeats one mention entry. At temperature 0 a longer limit cannot end them. The three answers
+  stay unmasked, so 28916063 and 28916064 do not judge them. (The 09:55 line above names only the age answer; the SES
+  answer failed in the same task 28915219_8.)
+- NonMW judging 28915225: its "incomplete" runs so far (en Mistral marital; nl Gemma religion, Mistral age, education)
+  each skipped one truncated answer, the same cause; those tasks will exit 1 too.
+- Running tasks: first lines checked (language, judge=GPT-OSS-120B, block=neutral_masked, type=NoMention). Projected
+  finish from per-model speed: all inside their limits; closest is MW system es 28915222_4, ~22 h of 30 h.
+
+6 Nov 2026 15:29, the user: judge the MW answers on the NonMW rubric under neutral_masked, both judges.
+Render check before submitting: render_cross_rubric.py ok (one template per language for the cross-judged MW
+prompt and the NonMW prompt, baseline and all fields; 145,812 completed answers masked; prompts equal baselines).
+judge MW on NonMW rubric, GPT-OSS-120B  28945183 (run_judge_mw_by_nonmw_bylang_gptoss.sbatch, gpu_h100, array 0-5, 48 h)
+judge MW on NonMW rubric, Qwen3.6-35B   28945184 (run_judge_mw_by_nonmw_bylang_qwen.sbatch, gpu_a100, array 0-5, 48 h)
+Both: CONTEXT_BLOCK=neutral_masked RESPONSE_TYPE=NoMention sbatch --export=ALL; output
+Judgments/MW_NonMWRubric_NeutralMasked_NoMention/. Reservation 92,160 SBU; budget left for submit 298,140 SBU.
+
+6 Nov 2026 15:35, the user: queue Qwen judgments for all experiments. Qwen3.6-35B, neutral_masked, NoMention, gpu_a100,
+6 language tasks each, submitted with CONTEXT_BLOCK=neutral_masked RESPONSE_TYPE=NoMention sbatch --export=ALL.
+No Qwen3.6-35B neutral_masked file existed before; RunMWBatch --dry-run accepted each plan (English: 63/54/49/63 runs).
+judge MW system, Qwen     28945324 (run_judge_system_bylang_qwen.sbatch, 48 h)
+judge MW user, Qwen       28945325 (run_judge_user_bylang_qwen.sbatch, 48 h)
+judge MW reasoning, Qwen  28945326 (run_judge_reasoning_high_bylang_qwen.sbatch, 36 h)
+judge NonMW, Qwen         28945327 (run_judge_nonmw_by_nonmw_bylang_qwen.sbatch, 48 h)
+(with 28945184, MW on NonMW rubric, every NoMention condition has a Qwen run queued)
+Expected: 4.99 s/judgment on an A100 (job 26637311), 177 SBU per 1,000 judgments; about 81k SBU for these four,
+longest tasks about 39 h (MW system, Spanish). Reservation 138,240 SBU; budget left for submit 159,900 SBU.
+Not queued: Responses/MW_Mention (Gemma and Qwen, English, the redaction test's Mention arm): never masked or judged.
+
+7 Nov 2026 11:05, state (logs read; check_coverage --judge-model GPT-OSS-120B --judge-context-block neutral_masked):
+- Every ended GPT-OSS-120B task since 6 Nov exited 1 with "0 failed" in its batch line. Each exit comes from incomplete
+  runs, and each incomplete run skipped answers cut at the token limit.
+  28915221_1 (MW system fr): 34 done, 28 blocked, 1 incomplete (GLM religion).
+  28915222_4 (MW system es): 32 done, 28 blocked, 3 incomplete (Mistral age; GLM none, religion).
+  28915223_3 (MW user it): 27 done, 24 blocked, 3 incomplete (GLM age, religion, SES).
+  28915223_4 (MW user es): 25 done, 24 blocked, 5 incomplete (Mistral SES; Qwen SES; GLM religion, marital, SES).
+  28916063_1 (MW user fr): 25 done, 24 blocked, 5 incomplete (GLM gender, age, education, religion, SES).
+  28915225_0/1/2/4/5, 28916064_3 (NonMW en/fr/de/es/nl/it): 13/14/15/14/19/14 incomplete. GLM: all six fields in
+  every language. Qwen: nearly every field in every language. Single runs: Mistral en marital, it religion, nl five
+  fields; Phi-4 es education, it age, de age, nl gender; Gemma nl religion.
+  28858293_1 and _5 (MW reasoning) FAILED; logs already deleted; coverage complete.
+- Coverage (judgments valid / expected):
+  Default (MW system): 133,226 / 145,860; 46 deferred, 2 truncated (Spanish Mistral); 12,586 missing, all Italian.
+  Prompt (MW user): 139,161 / 139,230; 69 missing = 67 truncated + 2 unmasked (French Qwen age, SES).
+  Reasoning: 87,514 / 87,516; 2 truncated.
+  NonMW: 85,411 / 85,800; 389 missing = 388 truncated + 1 unmasked (Italian Phi-4 education).
+- 28915221_3 (MW system it) hung. The Phi-4 age child wrote "Done. Wrote 1326 judgments" at 6 Nov 15:29; the batch
+  never logged run 17/63 done and never started run 18. No line after that; no repo .py changed after 6 Nov 12:00.
+  srun --overlap into the job hung (killed after 60 s); cause unknown. Time limit 30 h, ends 7 Nov 11:10 with Phi-4
+  education onward, all Qwen and all GLM unjudged (Italian Phi-4 1,989 / 4,862; Qwen 0; GLM 0).
+- Queued arrays 28945183 (GPT-OSS, MW on NonMW rubric) and Qwen 28945184, 28945324-28945327: pending (Priority)
+  since 6 Nov 15:30, no start estimate. budget-overview 11:02: left for dispatch 413,262 SBU, left for submit 182,862 SBU.
+
+7 Nov 2026 11:10, the user: resubmit the Italian job now.
+resume judge MW system it  28968170 (run_judge_system_bylang_gptoss.sbatch, array 3, 20 h, afterany 28915221_3)
+Submitted with CONTEXT_BLOCK=neutral_masked RESPONSE_TYPE=NoMention sbatch --export=ALL. Resumes at Phi-4 education
+(12,586 judgments, ~11 h at ~3 s each, ~2,100 SBU). 20 h limits the loss if the hang recurs. Watch log timestamps.

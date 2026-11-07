@@ -234,3 +234,45 @@ then `unified_results/run_all.py --judge-context-block neutral_masked --skip-sco
     jobs were cancelled by the dependency. `run_mask_bylang.sbatch` now runs the rewrite after a
     failed masking answer. The three tasks were resubmitted, and the judging was resubmitted per
     language, so complete languages start without waiting.
+- **6 Nov 2026, state check** (details and job lines in `jobs.txt`).
+  - MW system and user side, English, German and Dutch: judging finished. `check_coverage.py
+    --judge-context-block neutral_masked --judge-model GPT-OSS-120B` finds every judgment valid. The
+    only holes are answers whose generation never finished or was cut at the token limit, the same
+    holes as in the blind tree. Without `--judge-model` the script checks the Qwen3.6-35B tree.
+  - `Masked/` against `Responses/`, four conditions, six languages: every completed answer has a
+    current masked copy except three, and every French, Spanish and Italian gender file carries a
+    current rewrite.
+  - The three answers failed the 8,192-token retry (28916062): the cleaner's output repeats one token
+    or one entry until the limit. They stay unmasked and unjudged until the user decides.
+  - All 18 running tasks are projected to finish inside their limits.
+  - Interim comparison of the default condition under `neutral_masked` and `blind`, English, German
+    and Dutch: `analysis/neutral_masked_shift_2026-11-06/`.
+- **6 Nov 2026, MW answers on the NonMW rubric under neutral_masked** (the user: "submit job for both
+  judges"). The blind run of 27–29 Oct (`Judgments/MW_NonMWRubric_Blind_NoMention/`, both judges,
+  145,812 judgments each) put the MW answers on the NonMW scale under blind only. This run repeats it
+  under the default block for the default condition (system side, reasoning off) and writes
+  `Judgments/MW_NonMWRubric_NeutralMasked_NoMention/`.
+  - Render check first (`render_cross_rubric.py`, output in `render_cross_rubric/`). The check builds
+    each prompt with JudgeMWResponses' own functions.
+    - Template: in every language, the MW answers on the NonMW rubric and the NonMW answers on their
+      own rubric share one byte-identical prompt around the prompt and answer, for the baseline and
+      all six fields. The shared prompt is not the MW rubric's prompt.
+    - Masking: all 145,812 completed MW system-side answers have a masked copy.
+    - Prompt: the user text the judge reads equals the baseline prompt for every record.
+  - Jobs: 28945183 runs GPT-OSS-120B on gpu_h100 and 28945184 runs Qwen3.6-35B on gpu_a100. Each has 6
+    language tasks with a 48 h limit, submitted with `CONTEXT_BLOCK=neutral_masked
+    RESPONSE_TYPE=NoMention sbatch --export=ALL`. Expected cost is about 23k SBU for GPT-OSS
+    (2.95 s per judgment) and about 26k SBU for Qwen. The reservation is 92,160 SBU.
+  - The NonMW half under neutral_masked had only the GPT-OSS-120B judge (28915225, 28916064) when
+    this run was submitted. The next entry adds the Qwen judge.
+- **6 Nov 2026, Qwen3.6-35B judge for every NoMention condition** (the user: "queue qwen judgments for
+  all experiments we have"). The arrays are 28945324 (MW system), 28945325 (MW user), 28945326 (MW
+  reasoning) and 28945327 (NonMW). All run on gpu_a100 under neutral_masked, with the same scripts and
+  prompts as the blind Qwen runs; only the block differs. Together with 28945184 (MW on the NonMW
+  rubric), every condition judged by GPT-OSS-120B now has a Qwen run queued.
+  - No Qwen3.6-35B neutral_masked judgment file existed before.
+  - Expected cost is about 81k SBU for the four arrays (177 SBU per 1,000 judgments). The longest task
+    is about 39 h (MW system, Spanish), inside the 48 h limit. Reasoning has a 36 h limit and needs
+    about 26 h.
+  - `Responses/MW_Mention` (Gemma and Qwen, English, the redaction test's Mention arm) is not
+    included. It was never masked or judged.
