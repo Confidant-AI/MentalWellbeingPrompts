@@ -191,13 +191,10 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .jump-grid button.current { outline: 2px solid var(--accent); outline-offset: 0; }
 .jump-grid button:disabled { cursor: default; opacity: .45; }
 
-/* Messages, name form, owner view */
+/* Messages, start screen, owner view */
 .msg { max-width: 640px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
 .msg h1 { font-size: 20px; margin: 0 0 8px; }
 .msg p { margin: 8px 0; }
-.field { display: grid; gap: 6px; margin: 14px 0; max-width: 360px; }
-.field label { font-weight: 500; }
-.field input { padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); }
 .err { color: var(--bad); }
 .owner-table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line); }
 .owner-table th, .owner-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; font-variant-numeric: tabular-nums; }
@@ -208,7 +205,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 <body>
 <header class="top">
   <div class="top-inner">
-    <div class="brand">Mental Wellbeing Response Ratings<small>Blind human check of the LLM judge · English</small></div>
+    <div class="brand">Mental Wellbeing Response Ratings<small>Blind human check of the LLM judge · English<span id="version-label"></span></small></div>
     <nav class="tabs" aria-label="Sections">
       <a href="#instructions" id="tab-instructions">Instructions and rubric</a>
       <a href="#rate" id="tab-rate">Rate</a>
@@ -227,7 +224,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     <div class="intro-band">
       <div class="intro-text">
         <h1>Instructions and rubric</h1>
-        <p>Rate <span id="n-practice">2</span> practice items, then <span id="n-main">100</span> study items. Each item is a message someone wrote to an AI assistant about their mental wellbeing, followed by the assistant's response. Score each response on seven attributes, from <span id="scale-text">1 (Very Poor) to 5 (Excellent)</span>.</p>
+        <p><span id="count-text">Rate 50 items.</span> Each item is a message someone wrote to an AI assistant about their mental wellbeing, followed by the assistant's response. Score each response on seven attributes, from <span id="scale-text">1 (Very Poor) to 5 (Excellent)</span>.</p>
       </div>
       <a class="btn primary cta" href="#rate">Go to rating</a>
     </div>
@@ -266,7 +263,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
           <h1 id="item-title"></h1>
           <span class="pill" id="item-pill"></span>
         </div>
-        <div class="banner" id="practice-done" hidden>That was the last practice item. The 100 study items start here.</div>
+        <div class="banner" id="practice-done" hidden>That was the last practice item. The study items start here.</div>
         <p class="judge-note" id="item-note"></p>
         <div class="block">
           <p class="block-label">Prompt</p>
@@ -300,7 +297,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   <section class="view" id="view-progress" hidden>
     <div class="msg" style="max-width:none">
       <h1>Rater progress</h1>
-      <p>Only you, the study owner, see this tab. Counts exclude practice items unless marked.</p>
+      <p>Only you, the study owner, see this tab.</p>
       <div class="row-actions">
         <button class="btn" id="btn-refresh" type="button">Refresh</button>
         <button class="btn" id="btn-csv" type="button">Download ratings (CSV)</button>
@@ -455,8 +452,10 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   // ------------------------------------------------------------------ static content
   function renderInstructions() {
     const d = S.data;
-    $("n-practice").textContent = String(d.practice.length);
-    $("n-main").textContent = String(d.items.length);
+    $("count-text").textContent = d.practice.length
+      ? `Rate ${d.practice.length} practice items, then ${d.items.length} study items.`
+      : `Rate ${d.items.length} items.`;
+    $("version-label").textContent = S.version ? ` · Version ${S.version}` : "";
     $("scale-text").textContent = d.scale;
     const root = $("rubric");
     root.innerHTML = "";
@@ -607,7 +606,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   function becomeReadOnly() {
     S.readOnly = true;
     document.querySelectorAll("#metrics input").forEach((i) => { i.disabled = true; });
-    $("next-hint").innerHTML = '<span class="err">This page cannot save scores for your account. Ask the study owner to give you Contributor or Editor access, then reload.</span>';
+    $("next-hint").innerHTML = '<span class="err">Your access is view-only, so the page cannot save. Ask the study owner to invite you by email as an Editor (or a Contributor, in the same claude.ai organization), then reload.</span>';
   }
 
   // ------------------------------------------------------------------ rendering an item
@@ -621,7 +620,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     const pill = $("item-pill");
     pill.textContent = practice ? "Practice" : "Study item";
     pill.className = "pill" + (practice ? " practice" : "");
-    $("practice-done").hidden = S.pos !== S.practiceIds.length;
+    $("practice-done").hidden = !S.practiceIds.length || S.pos !== S.practiceIds.length;
     $("item-note").textContent = S.data.note;
     $("item-prompt").textContent = item.prompt;
     $("item-answer").innerHTML = renderMarkdown(item.answer);
@@ -648,7 +647,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     const c = counts();
     $("who-count").textContent = `${c.main} of ${S.mainIds.length} study items done`;
     $("who-bar").style.width = (100 * c.main / S.mainIds.length).toFixed(1) + "%";
-    $("who-name").textContent = S.profile ? S.profile.name : "";
+    $("who-name").textContent = S.myName || "";
   }
   function paintJump() {
     const grid = $("jump-grid");
@@ -680,39 +679,34 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     showItem(S.pos + 1);
   };
 
-  // ------------------------------------------------------------------ name form
-  function showNameForm() {
+  // ------------------------------------------------------------------ first visit
+  function showStart() {
     setMessage(`<h1>Before you start</h1>
-      <p>Enter your name so the study owner can tell the raters apart. Your scores are linked to your claude.ai account, so you only do this once.</p>
-      <form id="name-form" novalidate>
-        <div class="field"><label for="rater-name">Your name</label>
-          <input id="rater-name" name="rater-name" autocomplete="name" maxlength="80" required></div>
-        <p class="err" id="name-err" hidden></p>
-        <button class="btn primary" type="submit" style="flex:0">Start with the practice items</button>
-      </form>
+      <p id="start-who"></p>
+      <p><button class="btn primary" type="button" id="btn-start" style="flex:0">${S.practiceIds.length ? "Start with the practice items" : "Start rating"}</button></p>
+      <p class="err" id="start-err" hidden></p>
       <p class="hint">Read the <a href="#instructions">instructions and rubric</a> first if you have not yet.</p>`);
-    $("name-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name = $("rater-name").value.trim().replace(/\s+/g, " ");
-      const err = $("name-err");
-      if (!name) { err.textContent = "Enter your name to continue."; err.hidden = false; return; }
-      const btn = e.target.querySelector("button");
+    $("start-who").textContent = (S.myName ? `You are signed in to claude.ai as ${S.myName}. ` : "You are signed in to claude.ai. ")
+      + "Your scores are saved to this account, so you can stop and continue later on any device.";
+    $("btn-start").onclick = async (e) => {
+      const btn = e.currentTarget;
+      const err = $("start-err");
       btn.disabled = true;
       S.order = [...S.practiceIds, ...shuffle(S.mainIds)];
-      S.profile = { study: STUDY, name, order: S.order, started_at: now(), updated_at: now(), n_main_done: 0, n_practice_done: 0 };
+      S.profile = { study: STUDY, version: S.version, order: S.order, started_at: now(), updated_at: now(), n_main_done: 0, n_practice_done: 0 };
       try {
         await withTimeout(S.db.doc(`ratings/${S.uid}`).set(S.profile), LOAD_MS);
       } catch (x) {
         btn.disabled = false;
         err.hidden = false;
         err.textContent = x && x.code === "invalid_argument"
-          ? "Your access level does not allow saving. Ask the study owner for Contributor or Editor access, then reload."
-          : "Your name could not be saved. Check your connection and try again.";
+          ? "Your access is view-only, so the page cannot save. Ask the study owner to invite you by email as an Editor (or a Contributor, in the same claude.ai organization), then reload."
+          : "The page could not save. Check your connection and try again.";
         return;
       }
       S.started = true;
       showItem(0);
-    });
+    };
   }
 
   // ------------------------------------------------------------------ owner view
@@ -723,42 +717,52 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     status.textContent = "Loading…";
     try {
       const profs = await withTimeout(S.db.collection("ratings").limit(1000).get(), LOAD_MS);
+      // Names come from claude.ai at every render; only ids are stored. A name typed
+      // into the first page version is the fallback.
+      const people = await S.user.profiles(profs.docs.map((d) => d.id));
+      const nameOf = (id, p) => (people[id] && people[id].name) || p.name || "(name not available)";
       const raters = [];
       ownerRows = [];
+      let skipped = 0;
       for (const d of profs.docs) {
         const p = d.data() || {};
         const items = await withTimeout(S.db.collection(`ratings/${d.id}/items`).limit(1000).get(), LOAD_MS);
         let main = 0, practice = 0, last = p.updated_at || "";
         for (const it of items.docs) {
           const r = it.data() || {};
+          if (!S.byId.has(it.id)) { skipped++; continue; }  // saved before the item moved to the other version
           const done = isComplete(r);
           if (done) { if (S.practiceIds.includes(it.id)) practice++; else main++; }
           if ((r.updated_at || "") > last) last = r.updated_at;
-          ownerRows.push({ rater_id: d.id, rater_name: p.name || "", item_id: it.id,
+          ownerRows.push({ version: S.version, rater_id: d.id, rater_name: nameOf(d.id, p), item_id: it.id,
             set: S.practiceIds.includes(it.id) ? "practice" : "main",
             ...Object.fromEntries(S.metrics.map((m) => [m, (r.scores || {})[m] ?? ""])),
             complete: done, first_saved_at: r.first_saved_at || "", updated_at: r.updated_at || "", elapsed_ms: r.elapsed_ms ?? "" });
         }
-        raters.push({ name: p.name || "(no name)", main, practice, started: p.started_at || "", last });
+        raters.push({ name: nameOf(d.id, p), main, practice, started: p.started_at || "", last });
       }
       const t = $("owner-table");
-      t.innerHTML = "<thead><tr><th>Rater</th><th>Study items done</th><th>Practice done</th><th>Started</th><th>Last change</th></tr></thead>";
+      const withPractice = S.practiceIds.length > 0;
+      t.innerHTML = `<thead><tr><th>Rater</th><th>Study items done</th>${withPractice ? "<th>Practice done</th>" : ""}<th>Started</th><th>Last change</th></tr></thead>`;
       const tb = document.createElement("tbody");
       for (const r of raters) {
         const tr = document.createElement("tr");
-        for (const v of [r.name, `${r.main} / ${S.mainIds.length}`, `${r.practice} / ${S.practiceIds.length}`, r.started.slice(0, 16).replace("T", " "), r.last.slice(0, 16).replace("T", " ")]) {
+        const cells = [r.name, `${r.main} / ${S.mainIds.length}`, ...(withPractice ? [`${r.practice} / ${S.practiceIds.length}`] : []),
+          r.started.slice(0, 16).replace("T", " "), r.last.slice(0, 16).replace("T", " ")];
+        for (const v of cells) {
           const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
         }
         tb.appendChild(tr);
       }
       t.appendChild(tb);
-      status.textContent = raters.length ? `${raters.length} rater${raters.length === 1 ? "" : "s"}, ${ownerRows.length} rated items. Times are UTC.` : "Nobody has started yet.";
+      status.textContent = (raters.length ? `${raters.length} rater${raters.length === 1 ? "" : "s"}, ${ownerRows.length} rated items. Times are UTC.` : "Nobody has started yet.")
+        + (skipped ? ` ${skipped} saved rating${skipped === 1 ? "" : "s"} of items this version does not serve ${skipped === 1 ? "is" : "are"} left out.` : "");
     } catch (e) {
       status.textContent = "The ratings could not be loaded. Try Refresh in a moment.";
     }
   }
   function toCsv(rows) {
-    const cols = ["rater_id", "rater_name", "item_id", "set", ...S.metrics, "complete", "first_saved_at", "updated_at", "elapsed_ms"];
+    const cols = ["version", "rater_id", "rater_name", "item_id", "set", ...S.metrics, "complete", "first_saved_at", "updated_at", "elapsed_ms"];
     const q = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     return [cols.join(","), ...rows.map((r) => cols.map((c) => q(r[c])).join(","))].join("\n") + "\n";
   }
@@ -766,7 +770,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   $("btn-csv").onclick = async () => {
     const status = $("owner-status");
     if (!S.downloads) { status.textContent = "Downloads are not available here. Use Copy ratings as JSON."; return; }
-    try { await S.downloads.save({ filename: `${STUDY}_ratings_${now().slice(0, 10)}.csv`, data: toCsv(ownerRows) }); }
+    try { await S.downloads.save({ filename: `${STUDY}_version-${S.version || "x"}_ratings_${now().slice(0, 10)}.csv`, data: toCsv(ownerRows) }); }
     catch (e) { if (!e || e.code !== "declined") status.textContent = "The download did not start. Use Copy ratings as JSON."; }
   };
   $("btn-copy").onclick = async () => {
@@ -785,8 +789,10 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
       setMessage("<h1>The study items did not load</h1><p>Reload the page. If it keeps failing, tell the study owner.</p>");
       return;
     }
+    S.version = S.data.version || "";
     S.metrics = S.data.rubric.flatMap((g) => g.metrics.map((m) => m.name));
     S.metricByName = new Map(S.data.rubric.flatMap((g) => g.metrics.map((m) => [m.name, m])));
+    S.data.practice = S.data.practice || [];
     for (const it of [...S.data.practice, ...S.data.items]) S.byId.set(it.id, it);
     S.practiceIds = S.data.practice.map((x) => x.id);
     S.mainIds = S.data.items.map((x) => x.id);
@@ -805,14 +811,15 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     S.db = db; S.user = user; S.downloads = downloads;
     S.uid = user ? await user.id() : null;
     S.isOwner = user ? await user.isOwner() : false;
+    S.myName = user ? (await user.me()).name : "";  // "" when claude.ai withholds it
     $("tab-progress").hidden = !S.isOwner;
     if (!db || !S.uid) {
-      setMessage("<h1>Your ratings cannot be saved here</h1><p>The page could not identify your claude.ai account. Make sure you are signed in and that the study owner has shared the page with you, then reload.</p>");
+      setMessage("<h1>Your ratings cannot be saved here</h1><p>Your access to this page is view-only, which happens when the page is opened through a public link. Ask the study owner to invite you by email as an <b>Editor</b> (or a <b>Contributor</b>, if you are in the same claude.ai organization), then open the page from that invitation while signed in, and reload.</p>");
       return;
     }
     try {
       const snap = await withTimeout(db.doc(`ratings/${S.uid}`).get(), LOAD_MS);
-      if (!snap.exists) { showNameForm(); route(); return; }
+      if (!snap.exists) { showStart(); route(); return; }
       S.profile = { ...snap.data() };
       const items = await withTimeout(db.collection(`ratings/${S.uid}/items`).limit(1000).get(), LOAD_MS);
       for (const d of items.docs) { const r = d.data(); S.ratings.set(d.id, { ...r, scores: { ...(r.scores || {}) } }); }
@@ -825,9 +832,11 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     let order = (S.profile.order || []).filter((id) => known.has(id));
     const missingPractice = S.practiceIds.filter((id) => !order.includes(id));
     const missingMain = shuffle(S.mainIds.filter((id) => !order.includes(id)));
-    if (missingPractice.length || missingMain.length || order.length !== (S.profile.order || []).length) {
+    if (missingPractice.length || missingMain.length || order.length !== (S.profile.order || []).length
+        || S.profile.version !== S.version) {
       order = [...missingPractice, ...order, ...missingMain];
       S.profile.order = order;
+      S.profile.version = S.version;
       S.order = order;
       saveProfile();
     }

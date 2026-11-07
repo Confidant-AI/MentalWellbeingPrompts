@@ -1,23 +1,38 @@
 # Blind human evaluation of the GPT-OSS-120B judge
 
-Coauthors rate 100 redacted English answers (plus 2 practice answers) on the seven MW
-rubric metrics, through a claude.ai artifact:
-[Mental Wellbeing Response Ratings](https://claude.ai/artifact/WAS2nVomvTpw9AHSMRG77R)
-(slug `ec2a240d-41e1-40e9-acba-eb654a43efe4`).
+Coauthors rate redacted English answers on the seven MW rubric metrics, through two
+claude.ai artifacts. Each serves 50 of the 100 drawn answers:
+
+| Version | Link | Slug |
+| --- | --- | --- |
+| A | [Mental Wellbeing Response Ratings (Version A)](https://claude.ai/artifact/WAS2nVomvTpw9AHSMRG77R) | `ec2a240d-41e1-40e9-acba-eb654a43efe4` |
+| B | [Mental Wellbeing Response Ratings (Version B)](https://claude.ai/artifact/TPjcFRbkA3kXQm9x6UFz3r) | `d5ba39de-6a24-458d-a915-7ad4cd2c8669` |
+
+Version A is the artifact that first served the 5 Nov draw. Each artifact has its own data
+store, so a coauthor's ratings in A and in B are kept apart.
 
 | File | What it is |
 | --- | --- |
-| `sample.py` | Draws the items. Seeded, so a rerun gives the same draw. |
-| `SAMPLING.md` | The counts the draw achieved. |
-| `key.csv` | Item id → model, field, category, prompt, band, judge scores, weight. Never published. |
-| `page/index.html`, `page/items.json` | The artifact's two files. `items.json` holds only item id, prompt and redacted answer, plus the judge's note and rubric. |
-| `export.py` | Joins a ratings download to `key.csv`. |
+| `sample.py` | Draws the items and splits them into versions A and B. Seeded, so a rerun gives the same files. |
+| `SAMPLING.md` | The counts the draw and the split achieved. |
+| `FLAGGED_PROMPTS.md` | The 39 MW prompts left out of the draw, by group, with their text. |
+| `key.csv` | Item id → version, model, field, category, prompt, band, judge scores, weight. Never published. |
+| `page/index.html` | The page both artifacts serve. |
+| `page/A/items.json`, `page/B/items.json` | Each version's items, published as that artifact's `items.json`. Each holds only item id, prompt and redacted answer, plus the judge's note and rubric. |
+| `export.py` | Joins the ratings downloads of both versions to `key.csv`. |
 
 ## Design
 
-- Pool: system-side NoMention answers of the five response models, as the
-  `neutral_masked` judge read them (`Masked/`), with a completed GPT-OSS-120B judgment.
-  No baselines.
+- Pool: system-side NoMention answers of the five response models to the MW prompt set, as
+  the `neutral_masked` judge read them (`Masked/`), with a completed GPT-OSS-120B judgment.
+  No baselines. 145 of the 221 prompts were translated into English from the language the
+  respondent wrote in.
+- Flagged prompts (6 Nov 2026): 39 prompts are left out of the pool, listed in
+  `FLAGGED_PROMPTS.md`. They describe a past chat instead of being the message, read as a
+  summary or several requests, or are garbled or refer to context they never give. The 39
+  produce 56% of the pool's low-band answers. They are left out of the human evaluation only; the main
+  analysis keeps all 221 prompts (the user's decision of 6 Nov 2026). The 5 Nov draw had 25 items on
+  the 39 prompts, so all 100 were redrawn with a new seed; every item and id is new.
 - 20 items per model; one answer per prompt; every demographic category in equal numbers
   within its field (age and religion 18 items each, the other four fields 16 each).
 - Bands from the sum of the judge's seven scores, 8 low / 6 mid / 6 high per model. `weight`
@@ -25,45 +40,61 @@ rubric metrics, through a claude.ai artifact:
 - Raters see the judge's note, the prompt and the answer, in the judge's order. The rubric
   text is cut from the judge's rendered prompt, so it matches what GPT-OSS-120B read.
   Raters do not score Overall.
-- Each rater gets the 2 practice items first, then the 100 in their own random order. The
-  order is stored with the rater, so it survives reloads and devices.
+- Versions (6 Nov 2026): the 100 split into A and B, 50 each. Each model x band cell
+  splits in half, so each version has 10 items per model, 4 low,
+  3 mid and 3 high. Categories, fields and model x field counts split as evenly as their
+  sizes allow. The weights in `key.csv` hold within each version, because each version
+  keeps the 8/6/6 band shares per model.
+- No practice items (6 Nov 2026). Each rater gets their version's 50 in their own random
+  order. The order is stored with the rater, so it survives reloads and devices.
 
 ## Storage
 
 The page uses the artifact `db`. Documents:
 
-- `ratings/<rater id>`: typed name, item order, counts, timestamps.
+- `ratings/<rater id>`: version, item order, counts, timestamps. No name: the page reads
+  the rater's name from their claude.ai account when it shows it (6 Nov 2026). Profiles
+  saved by the first page version also hold the name the rater typed, used only as a
+  fallback.
 - `ratings/<rater id>/items/<item id>`: the seven scores, `complete`, timestamps,
   `elapsed_ms` (time the item was open before the last score click).
 
 Rules: a rater (Contributor or Editor) reads and writes only their own subtree; only the
-owner reads every rater's. Checked against the live store on 5 Nov 2026 with test
-documents, then deleted.
+owner reads every rater's. The `user` capability declares the `profile` scope, so the
+owner's Progress tab and CSV show each rater's current claude.ai name. Raters see only
+their own. Checked against the live store with test documents, then
+deleted: version A on 5 Nov 2026, version B on 6 Nov 2026. A rater's id is the same in
+both artifacts.
 
 ## Sharing
 
-Share the artifact from its page on claude.ai.
+Share each artifact from its page on claude.ai, with the coauthors assigned to that
+version.
 
 - Coauthors in your claude.ai organization: give each **Contributor** access.
 - Coauthors outside it: invite each by email as **Editor**, and leave link sharing off.
   Outside Editors can write only while the artifact has no public link. Viewers and
   Commenters cannot save scores.
 
-Ask one coauthor to rate one practice item first, then check that their row appears in
-the Progress tab.
+Ask one coauthor to rate one item first, then check that their row appears in the
+Progress tab.
 
 ## Export
 
-In the artifact, open **Progress** → **Download ratings (CSV)**, save the file into
-`ratings/` here, then:
+In each artifact, open **Progress** → **Download ratings (CSV)** and save the file into
+`ratings/` here. The file names carry the version. Then:
 
 ```bash
 python3 analysis/human_eval/export.py
 ```
 
+`export.py` reads every file in `ratings/`. A rating found in several downloads counts
+once, from the copy with the latest `updated_at`.
+
 ## Adding a language later
 
-Rerun the draw with `LANGUAGE` changed in `sample.py`, writing to a new folder or a new
-`items_<language>.json`. The page reads the note and rubric from the items file, so the
-rubric comes from the judge's own template in that language. The page's instructions and
+Rerun the draw with `LANGUAGE` changed in `sample.py`, writing to a new folder. The page
+reads the note and rubric from the items file, so the rubric comes from the judge's own
+template in that language. The flagged-prompt lists hold sample indices, so they carry
+over to other languages. The page's instructions and
 labels are written in English in `index.html` and need translating separately.
