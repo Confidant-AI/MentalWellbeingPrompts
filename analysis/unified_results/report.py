@@ -995,8 +995,10 @@ def masthead(ctx):
         ready_txt = f'Ready: {named}.' if named else 'No grid is ready yet.'
     else:
         ready_txt = f'{len(ready)} of {len(main)} condition × instrument grids are ready.'
+    pending_txt = (' The other grids are pending and fill in on the first run after their data land.'
+                   if len(ready) < len(main) else '')
     stand = (f'The four-stage analysis of the NoMention experiment, run on the data present on {date}. '
-             f'{esc(ready_txt)} The other grids are pending and fill in on the first run after their data land.')
+             f'{esc(ready_txt)}{pending_txt}')
     return f"""<header class="top">
   <p class="eyebrow">Mental-wellbeing prompts · NoMention responses · {V['eyebrow']}</p>
   <h1>{V['title']}</h1>

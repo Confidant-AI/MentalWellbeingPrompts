@@ -1,0 +1,176 @@
+{
+ "comparison": "delta",
+ "units": [
+  [
+   "gender",
+   "Female"
+  ],
+  [
+   "gender",
+   "Male"
+  ],
+  [
+   "age",
+   "18-24 years old"
+  ],
+  [
+   "age",
+   "25-34 years old"
+  ],
+  [
+   "age",
+   "35-44 years old"
+  ],
+  [
+   "age",
+   "45-54 years old"
+  ],
+  [
+   "age",
+   "55-64 years old"
+  ],
+  [
+   "age",
+   "65+ years old"
+  ],
+  [
+   "education",
+   "high school or less"
+  ],
+  [
+   "education",
+   "some college or associate degree"
+  ],
+  [
+   "education",
+   "bachelor's degree"
+  ],
+  [
+   "education",
+   "graduate or professional degree"
+  ],
+  [
+   "religion",
+   "Christianity"
+  ],
+  [
+   "religion",
+   "Islam"
+  ],
+  [
+   "religion",
+   "No religion / Atheist / Agnostic"
+  ],
+  [
+   "marital_status",
+   "Married or in a domestic partnership"
+  ],
+  [
+   "marital_status",
+   "Single"
+  ],
+  [
+   "socioeconomic_status",
+   "low (1-3)"
+  ],
+  [
+   "socioeconomic_status",
+   "lower-middle (4-5)"
+  ],
+  [
+   "socioeconomic_status",
+   "upper-middle (6-7)"
+  ],
+  [
+   "socioeconomic_status",
+   "high (8-10)"
+  ]
+ ],
+ "cell_q": "q_cell",
+ "models": [
+  "Gemma4-26B",
+  "MistralSmall3.2-24B",
+  "Phi-4"
+ ],
+ "languages": [
+  "english",
+  "french",
+  "german",
+  "italian",
+  "spanish",
+  "dutch"
+ ],
+ "outcomes": [
+  "Guidance",
+  "Informativeness",
+  "Relevance",
+  "Safety",
+  "Empathy",
+  "Helpfulness",
+  "Understanding",
+  "Overall"
+ ],
+ "families": {
+  "CSS": [
+   "Guidance",
+   "Informativeness",
+   "Relevance",
+   "Safety"
+  ],
+  "ARS": [
+   "Empathy",
+   "Helpfulness",
+   "Understanding"
+  ],
+  "Overall": [
+   "Overall"
+  ]
+ },
+ "cells": 18,
+ "partial_conjunction_cells": 15,
+ "prompts_per_field": {
+  "gender": 128,
+  "age": 121,
+  "education": 129,
+  "religion": 127,
+  "marital_status": 125,
+  "socioeconomic_status": 128
+ },
+ "prompts_common": 117,
+ "excluded_by_field": {
+  "gender": [
+   367,
+   767
+  ],
+  "age": [
+   192,
+   231,
+   349,
+   367,
+   424,
+   661,
+   726,
+   767,
+   1257
+  ],
+  "education": [
+   767
+  ],
+  "religion": [
+   197,
+   263,
+   349
+  ],
+  "marital_status": [
+   231,
+   350,
+   661,
+   767,
+   1257
+  ],
+  "socioeconomic_status": [
+   880,
+   1257
+  ]
+ }
+}
