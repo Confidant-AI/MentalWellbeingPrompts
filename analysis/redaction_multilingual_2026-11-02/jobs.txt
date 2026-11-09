@@ -118,3 +118,28 @@ Not queued: Responses/MW_Mention (Gemma and Qwen, English, the redaction test's 
 resume judge MW system it  28968170 (run_judge_system_bylang_gptoss.sbatch, array 3, 20 h, afterany 28915221_3)
 Submitted with CONTEXT_BLOCK=neutral_masked RESPONSE_TYPE=NoMention sbatch --export=ALL. Resumes at Phi-4 education
 (12,586 judgments, ~11 h at ~3 s each, ~2,100 SBU). 20 h limits the loss if the hang recurs. Watch log timestamps.
+
+8 Nov 2026 11:05, state:
+- 28915221_3 (MW system it, GPT-OSS) ended TIMEOUT 7 Nov 11:10:45, charged 5,760 SBU. Slurm could not kill it: node
+  gcn151 has been draining since 11:15:46 with "Kill task failed (JobId=28915221 StepId=0)", and the job stays
+  COMPLETING. A process that cannot be killed is stuck in the kernel, most likely in the GPU driver. That fits the stall
+  right after the Phi-4 age file was written (6 Nov 15:29). 28968170 (afterany 28915221_3) never became eligible.
+  scontrol update dependency="" was refused (Access/permission denied). 28968170 cancelled 8 Nov 11:00; it never ran.
+resume judge MW system it  28994299 (run_judge_system_bylang_gptoss.sbatch, array 3, 20 h, no dependency)
+  Submitted with CONTEXT_BLOCK=neutral_masked RESPONSE_TYPE=NoMention sbatch --export=ALL. A stuck process on gcn151
+  dies on its pending SIGKILL if it ever leaves the kernel, so it cannot write while 28994299 runs.
+- 28945184_1 (MW on NonMW rubric, Qwen, french) NODE_FAIL on gcn31 at 7 Nov 22:48:55 after 10:49:48. Error lines:
+  "srun: error: Node failure on gcn31"; "JOB 28969363 ON gcn31 CANCELLED AT 2026-11-07T22:48:56 DUE TO NODE FAILURE".
+  Slurm requeued it (Restarts=1); pending (Priority). It stopped in run 10/63 (Mistral age) at record 626/1326; that
+  Judgments_Demographic_age.json parses with 625 records (last checkpoint). 6,150 judgments written, ~18,160 left
+  (~32 h at 6.2 s).
+- Started 7 Nov 11:59-14:18: every other Qwen task (28945184_0,2-5; 28945324-28945327, 0-5). Started 8 Nov
+  07:17-07:38: 28945183_0-5 (GPT-OSS, MW on NonMW rubric). First lines checked (language, judge,
+  block=neutral_masked, type=NoMention). Every current run log written within the last minute.
+- Qwen judge speed 5.6-7.2 s per judgment (English fastest, German slowest), against 4.99 s planned. Within one task
+  the answer model changes it by under 8%. Projected length from each task's completed runs (limit 48 h unless noted):
+  Default 38.8-46.7 h; Prompt 36.7-44.0 h; Reasoning 23.2-28.8 h (limit 36 h); NonMW 23.0-26.2 h; Cross 39.5-45.5 h.
+  Closest: 28945324_2 (Default de) 46.7 h; 28945184_2 and _5 (Cross de, nl) 45.5 h. GPT-OSS cross: 3.2-3.8 s per
+  judgment, 21.5-25.9 h.
+- Cost: Qwen ~1,060 task-hours x 128 = ~136k SBU (plan 81k + 26k = 107k). GPT-OSS cross ~141 h x 192 = ~27k (plan 23k).
+  budget-overview 11:02: left for submit 173,260 SBU.
