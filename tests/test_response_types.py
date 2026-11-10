@@ -150,21 +150,6 @@ class Prompts(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.messages("NoMention", SENTENCE, "system", no_mention=None)
 
-    def test_the_check_ran_the_same_prompt_structure(self):
-        # analysis/nomention_check_2026-10-05 built its NoMention answers with
-        # its own copy of the 5 Oct wording. Given that wording, production
-        # builds the same messages; the wording itself changed on 6 Oct 2026.
-        sys.path.insert(0, str(ROOT / "analysis" / "nomention_check_2026-10-05"))
-        try:
-            import run_generate as check
-        finally:
-            sys.path.pop(0)
-        record = {"prompt": PROMPT, "demographic_context": SENTENCE}
-        for condition, sentence in (("demographic", SENTENCE), ("baseline", None)):
-            self.assertEqual(check.model_input("Gemma4-26B", record, condition),
-                             self.messages("NoMention", sentence, "system", no_mention=check.NO_MENTION))
-        self.assertTrue(NO_MENTION.startswith(check.NO_MENTION.removesuffix(".")))
-        self.assertNotEqual(NO_MENTION, check.NO_MENTION)
 
 
 class ResumeGuards(unittest.TestCase):

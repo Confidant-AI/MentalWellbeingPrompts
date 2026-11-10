@@ -327,7 +327,7 @@ def child_paths(spec: RunSpec, args: argparse.Namespace) -> tuple[Path | None, P
         output = args.output_json or default_output_path(
             canonical_model_name(args.model), normalize_demographic_mode(args.include_demographics),
             normalize_language(args.language), args.prompt_side, args.reasoning_effort,
-            args.prompt_set, args.ses_style, args.response_type,
+            args.prompt_set, args.response_type,
         )
         return None, workspace_path(output)
     from JudgeMWResponses import default_input_path, default_output_path, normalize_demographic_mode, normalize_language
@@ -365,8 +365,6 @@ def generation_keys(args: argparse.Namespace) -> set[str]:
     stat = path.stat()
     all_rows = planning_rows(path, stat.st_mtime_ns, stat.st_size)
     selected = generator.select_prompt_rows(all_rows, args.prompt_set, args.prompt_category, path)
-    if args.ses_style == "implicit":
-        selected = generator.select_implicit_ses_rows(selected)
     mode = generator.normalize_demographic_mode(args.include_demographics)
     fields = generator.demographic_fields_for_mode(mode)
     combinations = []
@@ -456,7 +454,7 @@ def generate_output_complete(spec: RunSpec, args: argparse.Namespace | None = No
                 records, args.model, mode, args.prompt_side, args.reasoning_effort,
                 args.prompt_set, args.response_type):
             return False
-        if any((r.get("ses_style") == "implicit_2019") != (args.ses_style == "implicit") for r in records):
+        if any(r.get("ses_style") == "implicit_2019" for r in records):
             return False
         if args.repair_only:
             # The generator also reopens unanswered selected records, even

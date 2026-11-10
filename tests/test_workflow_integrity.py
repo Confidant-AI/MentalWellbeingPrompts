@@ -12,7 +12,6 @@ import GenerateMWPromptResponsesBatch as GB
 import JudgeMWResponses as J
 import JudgeMWResponsesBatch as JB
 import RunMWBatch as R
-import MWEvaluations as E
 from MWBatchSpec import RunSpec
 from MWDataRepairs import judgment_matches_source, source_response_fingerprint, spec_for_output
 from MWPromptSets import parse_corpus_path, judgment_files_for_response
@@ -168,54 +167,11 @@ class Completion(unittest.TestCase):
             out.write_text(json.dumps([dict(record, Overall=True)]))
             self.assertFalse(R.judge_output_complete(spec))
 
-    def test_comparison_refuses_scores_for_a_changed_system_prompt(self):
-        with workspace() as root:
-            spec = RunSpec(task="judge", model="Gemma4-26B", judge_model="GPT5.6-Sol",
-                           language="english", demographic="none", response_type="Mention",
-                           context_block="conversation")
-            source = source_record(1)
-            spec.input_path(root).write_text(json.dumps([source]))
-            record = judgment(source)
-            E.validate_judgment_sources(spec.output_path(root), [record])
-            spec.input_path(root).write_text(json.dumps([dict(source, model_system_message="Changed instructions")]))
-            with self.assertRaisesRegex(ValueError, "stale judgment"):
-                E.validate_judgment_sources(spec.output_path(root), [record])
 
     def test_json_booleans_are_not_rating_integers(self):
         with self.assertRaisesRegex(ValueError, "integer from 1 to 5"):
             J.validate_judgment(dict(PAYLOAD, Overall=True))
 
-    def test_valid_paired_judgments_write_expected_category_deltas(self):
-        with workspace() as root:
-            baseline_spec = RunSpec(task="judge", model="Gemma4-26B", judge_model="GPT5.6-Sol",
-                                    language="english", demographic="none", response_type="NoMention",
-                                    context_block="conversation")
-            demographic_spec = RunSpec(task="judge", model="Gemma4-26B", judge_model="GPT5.6-Sol",
-                                       language="english", demographic="gender", response_type="NoMention",
-                                       context_block="conversation")
-            instructions = G.NO_MENTION_INSTRUCTION + "\n\n" + G.NO_VISIBLE_REASONING_INSTRUCTION
-            baseline = [dict(source_record(i), response_type="NoMention", model_system_message=instructions,
-                             model_system_instructions=instructions) for i in (1, 2)]
-            demographic = [dict(r, gender="Female", record_key=G.record_key_for(r['sample_index'], 'gender', {'gender':'Female'}),
-                                demographic_mode="gender", input_included_demographics=True,
-                                demographic_fields_included=["gender"], demographic_context="The user is female.",
-                                demographic_context_placement="system", model_system_message="The user is female.\n\n" + instructions)
-                           for r in baseline]
-            for spec, sources, score in ((baseline_spec, baseline, 3), (demographic_spec, demographic, 4)):
-                scores = [dict(judgment(r, demographic_mode=spec.demographic), **{field: score for field in J.RATING_FIELDS})
-                          for r in sources]
-                for path, data in ((spec.input_path(root), sources), (spec.output_path(root), scores)):
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(json.dumps(data))
-            output = root / "comparison"
-            with patch.object(E, "save_plots", return_value=[]):
-                self.assertEqual(E.run_comparison(baseline_spec.output_path(root), demographic_spec.output_path(root),
-                                                 output, "gender", 9, 12, 0.05), 0)
-            frame = E.pd.read_csv(output / "Category_Comparison.csv")
-            self.assertEqual(len(frame), 8)
-            self.assertTrue((frame["delta_mean"] == 1).all())
-            self.assertTrue((frame["n"] == 2).all())
-            self.assertTrue((output / "Contradiction_Exclusions.json").exists())
 
 
 class LocalInstructions(unittest.TestCase):

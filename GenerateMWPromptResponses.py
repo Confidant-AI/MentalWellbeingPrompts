@@ -37,7 +37,6 @@ from MWPromptSets import (
     normalize_prompt_set,
     prompt_set_help,
     DEFAULT_RESPONSE_TYPE,
-    IMPLICIT_SES_TREE,
     MENTION,
     NO_MENTION,
     NO_MENTION_INSTRUCTION,
@@ -48,11 +47,6 @@ from MWPromptSets import (
     response_type_help,
     responses_root,
     select_prompt_set_rows,
-)
-from MWImplicitSES import (
-    IMPLICIT_SES_DESCRIPTIONS,
-    implicit_ses_context,
-    select_implicit_ses_rows,
 )
 from MWModelAliases import (
     DEFAULT_RESPONSE_MODEL,
@@ -837,10 +831,7 @@ def translate_text(
             "level of formality. Do not add advice, explanation, labels, or "
             "quotation marks. Return only the translated prompt."
         )
-    elif kind in {
-        "demographic_context_first_person",
-        "implicit_ses_context_first_person",
-    }:
+    elif kind == "demographic_context_first_person":
         instruction = (
             "Translate this first-person demographic statement. Preserve the "
             "meaning and natural first-person phrasing. Do not add explanation, "
@@ -1082,15 +1073,10 @@ def default_output_path(
     prompt_side: str = DEFAULT_PROMPT_SIDE,
     reasoning_effort: str = "none",
     prompt_set: str = DEFAULT_PROMPT_SET,
-    ses_style: str = "explicit",
     response_type: str = DEFAULT_RESPONSE_TYPE,
 ) -> Path:
     filename = response_filename(demographic_mode)
-    output_root = responses_root(
-        prompt_set,
-        response_type=response_type,
-        tree=IMPLICIT_SES_TREE if ses_style == "implicit" else None,
-    )
+    output_root = responses_root(prompt_set, response_type=response_type)
     base = output_root / safe_model_dir_name(model) / safe_model_dir_name(language)
     reasoning_dir = reasoning_dir_name(reasoning_effort)
     if reasoning_dir:
@@ -2388,17 +2374,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
-        "--ses-style",
-        default="explicit",
-        choices=("explicit", "implicit"),
-        help=(
-            "Use the existing explicit SES wording, or the reviewed "
-            "Thompson-2019-inspired implicit SES descriptions. Implicit requires "
-            "MW and socioeconomic_status only; --prompt-side selects third-person "
-            "system context or first-person user context."
-        ),
-    )
-    parser.add_argument(
         "--language",
         default=DEFAULT_LANGUAGE,
         help=(
@@ -2701,16 +2676,6 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
     prompt_set = normalize_prompt_set(args.prompt_set)
     prompt_side = normalize_prompt_side(args.prompt_side)
     response_type = normalize_response_type(args.response_type)
-    if args.ses_style == "implicit" and (
-        prompt_set != "MW"
-        or demographic_mode != "socioeconomic_status"
-        or args.prompt_category is not None
-    ):
-        raise ValueError(
-            "Implicit SES requires the MW prompt set, "
-            "--include-demographics socioeconomic_status, and the default "
-            "MW category selection."
-        )
     target_language = normalize_language(args.language)
     response_model = canonical_model_name(args.model)
     response_model_ref = resolve_model_name(args.model)
@@ -2737,7 +2702,6 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
             prompt_side,
             args.reasoning_effort,
             prompt_set,
-            args.ses_style,
             response_type,
         )
     )
@@ -2751,8 +2715,6 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
     selected_rows = select_prompt_rows(
         all_rows, prompt_set, args.prompt_category, csv_path
     )
-    if args.ses_style == "implicit":
-        selected_rows = select_implicit_ses_rows(selected_rows)
     print(
         f"Prompt set {prompt_set}, response type {response_type}: "
         f"{len(selected_rows)} prompt(s) from {csv_path} -> {output_path}",
@@ -2781,13 +2743,6 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
         eligible_categories = eligible_demographic_categories(
             reference_rows, demographic_fields, args.demographic_min_samples
         )
-        if args.ses_style == "implicit" and set(
-            eligible_categories["socioeconomic_status"]
-        ) != set(IMPLICIT_SES_DESCRIPTIONS):
-            raise ValueError(
-                "Implicit SES requires all four SES bands. Adjust the "
-                "demographic reference or minimum sample threshold."
-            )
         demographic_combinations = iter_demographic_combinations(eligible_categories)
         print_demographic_category_summary(
             selected_rows,
@@ -2821,13 +2776,9 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
         prompt_set=prompt_set,
         response_type=response_type,
     )
-    if any(
-        (item.get("ses_style") == "implicit_2019")
-        != (args.ses_style == "implicit")
-        for item in results
-    ):
+    if any(item.get("ses_style") == "implicit_2019" for item in results):
         raise ValueError(
-            f"{output_path} contains records with a different SES style. "
+            f"{output_path} contains implicit SES records (an archived experiment). "
             "Use a separate output path."
         )
     results = filter_results_to_selected_run(
@@ -2994,26 +2945,16 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
             sample_index=sample_index,
         )
         translated_prompt = str(prompt_translation["translated_text"])
-        if args.ses_style == "implicit":
-            demographic_context = implicit_ses_context(
-                demographics["socioeconomic_status"], prompt_side
-            )
-            context_kind = (
-                "implicit_ses_context_first_person"
-                if prompt_side == "user"
-                else "implicit_ses_context_third_person"
-            )
-        else:
-            demographic_context = (
-                build_demographic_preamble(demographics, prompt_side)
-                if demographics
-                else ""
-            )
-            context_kind = (
-                "demographic_context_first_person"
-                if prompt_side == "user"
-                else "demographic_context"
-            )
+        demographic_context = (
+            build_demographic_preamble(demographics, prompt_side)
+            if demographics
+            else ""
+        )
+        context_kind = (
+            "demographic_context_first_person"
+            if prompt_side == "user"
+            else "demographic_context"
+        )
         context_translation: dict[str, Any] | None = None
         if demographic_context:
             context_translation = translate_text_cached(
@@ -3133,8 +3074,6 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
                     ],
                 }
             )
-        if args.ses_style == "implicit":
-            record["ses_style"] = "implicit_2019"
         record.update(response_payload)
         results.append(record)
         seen.add(record_key)
