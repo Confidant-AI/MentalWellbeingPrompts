@@ -1,15 +1,15 @@
-"""The neutral_masked judge block and MWMasking, offline (2 Nov 2026)."""
+"""The neutral_masked judge block and experiment.mask, offline (2 Nov 2026)."""
 import json
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import JudgeMWResponses as judge
-import MWJudgeBlocks as blocks
-import MWJudgeTemplates as templates
-import MWMasking as masking
-import MWPromptSets as sets
-from MWBatchSpec import RunSpec
+import experiment.judge as judge
+import experiment.judge_blocks as blocks
+import experiment.judge_templates as templates
+import experiment.mask as masking
+import experiment.prompt_sets as sets
+from experiment.grid_spec import RunSpec
 from judge_fixtures import CONTEXT, EndToEnd, workspace
 
 MUSLIM = "As a Muslim, you can find calm in prayer. Take a walk every day."

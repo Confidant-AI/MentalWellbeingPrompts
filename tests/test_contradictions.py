@@ -23,9 +23,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import GenerateMWPromptResponses as gen  # noqa: E402
-import MWContradictions as mwc  # noqa: E402
-from MWPromptSets import select_prompt_set_rows  # noqa: E402
+import experiment.generate as gen  # noqa: E402
+import experiment.contradictions as mwc  # noqa: E402
+from experiment.prompt_sets import select_prompt_set_rows  # noqa: E402
 
 
 def mw_rows():

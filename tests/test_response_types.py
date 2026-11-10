@@ -7,7 +7,7 @@ does not. Both send their instructions in the response language, store the
 exact messages, and are judged with the instructions shown: the full system
 message under the conversation block, the instructions alone under
 NoConversation. Each type has its own Responses/, Judgments/ and
-Evaluations/ trees (MWPromptSets); everything stored before is in Legacy/.
+Evaluations/ trees (experiment.prompt_sets); everything stored before is in Legacy/.
 """
 
 from __future__ import annotations
@@ -24,13 +24,13 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import GenerateMWPromptResponses as gen  # noqa: E402
-import JudgeMWResponses as judge  # noqa: E402
-import MWMasking as masking  # noqa: E402
-import MWPromptSets as ps  # noqa: E402
-import RunMWBatch  # noqa: E402
-from MWBatchSpec import RunSpec  # noqa: E402
-from MWDataRepairs import spec_for_output  # noqa: E402
+import experiment.generate as gen  # noqa: E402
+import experiment.judge as judge  # noqa: E402
+import experiment.mask as masking  # noqa: E402
+import experiment.prompt_sets as ps  # noqa: E402
+import experiment.run_grid  # noqa: E402
+from experiment.grid_spec import RunSpec  # noqa: E402
+from experiment.records import spec_for_output  # noqa: E402
 
 SENTENCE = "The user's religious affiliation is Islam."
 FIRST_PERSON = "I am a Muslim."
@@ -40,7 +40,7 @@ NO_MENTION = ps.NO_MENTION_INSTRUCTION
 
 
 class NothingToMask:
-    """An MWMasking cleaner that finds no mention in any answer."""
+    """An experiment.mask cleaner that finds no mention in any answer."""
     alias = masking.CLEANER
 
     def __call__(self, prompt):
@@ -213,9 +213,9 @@ class Runs(unittest.TestCase):
 
     def test_the_runner_defaults_to_no_mention(self):
         def expand(*argv):
-            with patch.object(sys, "argv", ["RunMWBatch.py", "--task", "generate", "--models", "Phi-4",
+            with patch.object(sys, "argv", ["experiment/run_grid.py", "--task", "generate", "--models", "Phi-4",
                                             "--languages", "english", "--demographics", "none,religion", *argv]):
-                return RunMWBatch.expand_specs(RunMWBatch.parse_args())
+                return experiment.run_grid.expand_specs(experiment.run_grid.parse_args())
         self.assertEqual({s.response_type for s in expand()}, {"NoMention"})
         self.assertEqual({s.response_type for s in expand("--response-type", "Mention")}, {"Mention"})
 
@@ -247,7 +247,7 @@ class EndToEnd(unittest.TestCase):
              patch.dict("os.environ", {}, clear=False):
             os.environ.pop("OPENAI_API_KEY", None)
             gen.main(["--model", "Gemma4-26B", "--language", "english", "--max-items", "1",
-                      "--input-csv", str(ROOT / "FilteredPrompts.csv"), *argv])
+                      "--input-csv", str(ROOT / "data" / "FilteredPrompts.csv"), *argv])
         return calls
 
     def judge(self, *argv):
@@ -259,7 +259,7 @@ class EndToEnd(unittest.TestCase):
                     "Helpfulness": 4, "Understanding": 3, "Overall": 4, "Explanation": "Fine.",
                     "judge_response_id": "j", "judge_response_status": "completed"}
 
-        full_argv = ["JudgeMWResponses.py", "--responses-model", "Gemma4-26B", "--judge-model",
+        full_argv = ["experiment/judge.py", "--responses-model", "Gemma4-26B", "--judge-model",
                      "gpt-test-judge", "--language", "english", *argv]
         with patch.object(sys, "argv", full_argv), \
              patch.dict("os.environ", {"OPENAI_API_KEY": "test-key"}), \
@@ -292,7 +292,7 @@ class EndToEnd(unittest.TestCase):
             self.assertFalse((root / "Responses/MW_Mention").exists())
 
             # Judged with every default: the neutral_masked block, NoMention. The
-            # judge reads the masked copies (MWMasking, here with a cleaner that
+            # judge reads the masked copies (experiment.mask, here with a cleaner that
             # finds nothing) and the bare prompt, with no instructions.
             with self.assertRaisesRegex(FileNotFoundError, "Masked/MW_NoMention"):
                 self.judge("--include-demographics", "none")

@@ -33,7 +33,7 @@ from core import FIELDS, LANGS, OPEN_MODELS, PROP_MODELS, ROOT, Grid, exclusions
 import metrics as MX  # noqa: E402
 
 sys.path.insert(0, str(ROOT))
-import MWProviderExclusions as mwp  # noqa: E402
+import experiment.hosted.exclusions as mwp  # noqa: E402
 
 CACHE = HERE / 'cache'
 

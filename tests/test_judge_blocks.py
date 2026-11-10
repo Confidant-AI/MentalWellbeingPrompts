@@ -4,13 +4,13 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-import JudgeMWResponses as judge
-import JudgeMWResponsesBatch as batch
-import MWJudgeBlocks as blocks
-import MWPromptSets as sets
-import MWJudgeTemplates as templates
-import RunMWBatch as runner
-from MWBatchSpec import RunSpec
+import experiment.judge as judge
+import experiment.hosted.judge_batch as batch
+import experiment.judge_blocks as blocks
+import experiment.prompt_sets as sets
+import experiment.judge_templates as templates
+import experiment.run_grid as runner
+from experiment.grid_spec import RunSpec
 
 
 class JudgeBlocks(unittest.TestCase):
@@ -171,7 +171,7 @@ class JudgeBlocks(unittest.TestCase):
 
     def test_named_block_applies_to_judging_when_running_both_stages(self):
         for block in blocks.CONTEXT_BLOCK_CHOICES:
-            with patch.object(sys, "argv", ["RunMWBatch.py", "--task", "both", "--models", "Phi-4",
+            with patch.object(sys, "argv", ["experiment/run_grid.py", "--task", "both", "--models", "Phi-4",
                                            "--judge-model", "GPT-OSS-120B", "--languages", "english",
                                            "--demographics", "none", "--judge-context-block", block]):
                 specs = runner.expand_specs(runner.parse_args())
@@ -183,7 +183,7 @@ class JudgeBlocks(unittest.TestCase):
 
     def test_generation_alone_refuses_either_judge_block(self):
         for block in blocks.CONTEXT_BLOCK_CHOICES:
-            with patch.object(sys, "argv", ["RunMWBatch.py", "--task", "generate",
+            with patch.object(sys, "argv", ["experiment/run_grid.py", "--task", "generate",
                                            "--judge-context-block", block]):
                 with self.assertRaisesRegex(ValueError, "needs --task judge or --task both"):
                     runner.expand_specs(runner.parse_args())

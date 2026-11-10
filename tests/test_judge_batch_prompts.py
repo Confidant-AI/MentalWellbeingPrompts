@@ -14,10 +14,10 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import JudgeMWResponsesBatch as batch  # noqa: E402
-import MWJudgeTemplates as T  # noqa: E402
-from GenerateMWPromptResponses import NO_VISIBLE_REASONING_INSTRUCTION as LINE  # noqa: E402
-from MWPromptSets import MASKING_FIELD  # noqa: E402
+import experiment.hosted.judge_batch as batch  # noqa: E402
+import experiment.judge_templates as T  # noqa: E402
+from experiment.generate import NO_VISIBLE_REASONING_INSTRUCTION as LINE  # noqa: E402
+from experiment.prompt_sets import MASKING_FIELD  # noqa: E402
 
 SOURCE = {
     "sample_index": "101",
@@ -107,7 +107,7 @@ class BatchPromptDisclosure(unittest.TestCase):
         self.assertIn("Since [REDACTED], try one small task.", prompt)
         self.assertNotIn("Instructions the responder received", prompt)
         self.assertNotIn("The user is a female.", prompt)
-        # An answer that never went through MWMasking is refused.
+        # An answer that never went through experiment.mask is refused.
         with self.assertRaisesRegex(ValueError, "masking provenance"):
             build(SOURCE)
         task = batch.Task.from_dict(tasks[0], "GPT5.6-Sol")
@@ -165,7 +165,7 @@ class ProbePrompt(unittest.TestCase):
         return captured["judge_input"]
 
     def test_no_mention_probe_has_the_baseline_system_turn(self):
-        from MWPromptSets import NO_MENTION_INSTRUCTION as no_mention
+        from experiment.prompt_sets import NO_MENTION_INSTRUCTION as no_mention
         self.assertIn(f"<system>\n{no_mention}\n\n{LINE}\n</system>",
                       self.probe_input("--judge-context-block", "conversation"))
 

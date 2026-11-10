@@ -22,7 +22,7 @@ from core import (ARS, CATEGORIES, CSS, FIELDS, LANGS, METRICS, OPEN_MODELS, PRO
                   UNCHANGED_WORDING, Grid, agreement, bh, by, exclusions, one_sample, sign, signed_rank)
 
 sys.path.insert(0, str(ROOT))
-import MWProviderExclusions as mwp  # noqa: E402
+import experiment.hosted.exclusions as mwp  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / 'cache'

@@ -34,11 +34,11 @@ from common import (ANALYSIS, CAT_IX, CATEGORIES, CONDITIONS, COVERAGE_MIN, FIEL
                     INSTRUMENTS, JUDGE_METRICS, JUDGES, LANGS, NC, RESPONSE_TYPE, C, G, load_module)
 
 import common  # noqa: E402  read common.CONTEXT_BLOCK at call time: run_all sets it
-import MWContradictions as mwc  # noqa: E402
-from JudgeMWResponses import output_matches_run, strip_visible_reasoning_blocks, validate_judgment  # noqa: E402
-from MWDataRepairs import judgment_matches_source  # noqa: E402
-from MWModelAliases import reasoning_is_active  # noqa: E402
-from MWPromptSets import normalize_prompt_set, record_response_type  # noqa: E402
+import experiment.contradictions as mwc  # noqa: E402
+from experiment.judge import output_matches_run, strip_visible_reasoning_blocks, validate_judgment  # noqa: E402
+from experiment.records import judgment_matches_source  # noqa: E402
+from experiment.model_aliases import reasoning_is_active  # noqa: E402
+from experiment.prompt_sets import normalize_prompt_set, record_response_type  # noqa: E402
 
 ling = load_module('ling_score', ANALYSIS / 'default_experiment_linguistic' / 'score.py')
 liwc_score = load_module('liwc_score', ANALYSIS / 'default_experiment_liwc' / 'score.py')

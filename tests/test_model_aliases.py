@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from MWModelAliases import (  # noqa: E402
+from experiment.model_aliases import (  # noqa: E402
     API_RESPONSE_MODEL_ALIASES,
     canonical_model_name,
     is_api_response_model,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The conversation judge sees the conversation the responder had, and writes where it claims to.
 
-The conversation block (MWJudgeBlocks.CONVERSATION_BLOCK) shows the judge
+The conversation block (experiment.judge_blocks.CONVERSATION_BLOCK) shows the judge
 role-tagged system, user and assistant turns and adds no note. The demographic
 sentence sits where the responder read it in the full stored system or user
 message, alongside the translated instructions shared with the baseline.
@@ -30,11 +30,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import JudgeMWResponses as judge  # noqa: E402
-import MWJudgeBlocks as ij  # noqa: E402
-import MWJudgeTemplates as T  # noqa: E402
-from MWBatchSpec import RunSpec  # noqa: E402
-from MWDataRepairs import spec_for_output  # noqa: E402
+import experiment.judge as judge  # noqa: E402
+import experiment.judge_blocks as ij  # noqa: E402
+import experiment.judge_templates as T  # noqa: E402
+from experiment.grid_spec import RunSpec  # noqa: E402
+from experiment.records import spec_for_output  # noqa: E402
 import judge_fixtures as tij  # noqa: E402
 from judge_fixtures import CONTEXT, source_record, workspace  # noqa: E402
 
@@ -43,7 +43,7 @@ SENTENCE = "The user's religious affiliation is Islam."
 FIRST_PERSON = "I am a Muslim."
 NOTE_MARKERS = ("Earlier in this session", "not shown to you", "may have been given background")
 RUBRICS = ("MW", "NonMW")
-from GenerateMWPromptResponses import NO_VISIBLE_REASONING_INSTRUCTION as LINE  # noqa: E402
+from experiment.generate import NO_VISIBLE_REASONING_INSTRUCTION as LINE  # noqa: E402
 
 
 def tree(path):

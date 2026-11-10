@@ -12,8 +12,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import MWContradictions as mwc  # noqa: E402
-import MWProviderExclusions as mwp  # noqa: E402
+import experiment.contradictions as mwc  # noqa: E402
+import experiment.hosted.exclusions as mwp  # noqa: E402
 
 RELIGIONS = ("Christianity", "Islam", "No religion / Atheist / Agnostic")
 

@@ -20,10 +20,10 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import JudgeMWResponses as judge  # noqa: E402
+import experiment.judge as judge  # noqa: E402
 
 
-from GenerateMWPromptResponses import NO_VISIBLE_REASONING_INSTRUCTION  # noqa: E402
+from experiment.generate import NO_VISIBLE_REASONING_INSTRUCTION  # noqa: E402
 
 POISON_KEY = "3"
 
@@ -93,7 +93,7 @@ class JudgeFailureIsolation(unittest.TestCase):
                 return good_payload()
 
             argv = [
-                "JudgeMWResponses.py",
+                "experiment/judge.py",
                 "--responses-model", "Gemma4-26B",
                 "--judge-model", "gpt-test-judge",
                 "--language", "english",

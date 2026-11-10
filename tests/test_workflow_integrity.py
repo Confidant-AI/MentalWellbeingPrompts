@@ -7,14 +7,14 @@ from argparse import Namespace
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-import GenerateMWPromptResponses as G
-import GenerateMWPromptResponsesBatch as GB
-import JudgeMWResponses as J
-import JudgeMWResponsesBatch as JB
-import RunMWBatch as R
-from MWBatchSpec import RunSpec
-from MWDataRepairs import judgment_matches_source, source_response_fingerprint, spec_for_output
-from MWPromptSets import parse_corpus_path, judgment_files_for_response
+import experiment.generate as G
+import experiment.hosted.generate_batch as GB
+import experiment.judge as J
+import experiment.hosted.judge_batch as JB
+import experiment.run_grid as R
+from experiment.grid_spec import RunSpec
+from experiment.records import judgment_matches_source, source_response_fingerprint, spec_for_output
+from experiment.prompt_sets import parse_corpus_path, judgment_files_for_response
 from judge_fixtures import PAYLOAD, source_record, workspace
 
 

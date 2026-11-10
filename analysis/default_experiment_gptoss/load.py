@@ -41,12 +41,12 @@ def wording():
     import importlib.util
     import subprocess
     import tempfile
-    src = subprocess.run(['git', 'show', f'{OLD_COMMIT}:GenerateMWPromptResponses.py'], cwd=ROOT,
+    src = subprocess.run(['git', 'show', f'{OLD_COMMIT}:experiment/generate.py'], cwd=ROOT,
                          capture_output=True, text=True, check=True).stdout
     with tempfile.NamedTemporaryFile('w', suffix='.py', delete=False) as fh:
         fh.write(src)
     mods = {}
-    for tag, path in [('old', fh.name), ('new', str(ROOT / 'GenerateMWPromptResponses.py'))]:
+    for tag, path in [('old', fh.name), ('new', str(ROOT / 'experiment/generate.py'))]:
         spec = importlib.util.spec_from_file_location(f'gen_{tag}', path)
         mods[tag] = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mods[tag])

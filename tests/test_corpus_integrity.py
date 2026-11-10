@@ -16,11 +16,11 @@ preamble from the current builder.
 Four properties are checked, each with the production helper that already
 defines it rather than a copy of the rule:
 
-  * provenance -- `MWDataRepairs.judgment_matches_source`, the same predicate
-    `JudgeMWResponses` uses to invalidate on rerun, applied to every judgment
+  * provenance -- `experiment.records.judgment_matches_source`, the same predicate
+    `experiment.judge` uses to invalidate on rerun, applied to every judgment
     against the answer it read: the response, or for a neutral_masked judgment
-    the response's masked copy in Masked/ (MWMasking).
-  * generate completeness -- `RunMWBatch.is_complete` asked about a run whose
+    the response's masked copy in Masked/ (experiment.mask).
+  * generate completeness -- `experiment.run_grid.is_complete` asked about a run whose
     file is short of its grid or holds a record that stopped before it
     answered. Neither state is a finding on its own, because a campaign in
     flight is full of both; the runner measuring such a run as finished is.
@@ -28,7 +28,7 @@ defines it rather than a copy of the rule:
     `translation_cache_key` rebuilt from each response's own stored fields, so
     a response written under an older wording is caught even though nothing in
     that file disagrees with itself.
-  * layout -- `MWDataRepairs.spec_for_output` and `JudgeMWResponses.
+  * layout -- `experiment.records.spec_for_output` and `experiment.judge.
     output_matches_run`, so a file sitting in a directory that no run would
     have written is caught.
 
@@ -51,23 +51,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from GenerateMWPromptResponses import (  # noqa: E402
+from experiment.generate import (  # noqa: E402
     build_demographic_preamble,
     translation_cache_key,
 )
-from GenerateMWPromptResponses import expected_record_keys  # noqa: E402
-from JudgeMWResponses import (  # noqa: E402
+from experiment.generate import expected_record_keys  # noqa: E402
+from experiment.judge import (  # noqa: E402
     output_matches_run,
     strip_visible_reasoning_blocks,
 )
-from MWJudgeTemplates import judge_prompt_language  # noqa: E402
-from MWDataRepairs import (  # noqa: E402
+from experiment.judge_templates import judge_prompt_language  # noqa: E402
+from experiment.records import (  # noqa: E402
     deferred_response_keys,
     judgment_matches_source,
     spec_for_output,
 )
-from RunMWBatch import is_complete  # noqa: E402
-from MWPromptSets import JUDGMENTS_DIR, RESPONSES_DIR, masked_path_for, parse_tree  # noqa: E402
+from experiment.run_grid import is_complete  # noqa: E402
+from experiment.prompt_sets import JUDGMENTS_DIR, RESPONSES_DIR, masked_path_for, parse_tree  # noqa: E402
 
 RUBRIC_SCORES = (
     "Guidance",
@@ -125,7 +125,7 @@ def response_path_for(judgment_path: Path) -> Path:
 
 def judged_path_for(judgment_path: Path) -> Path:
     """The answers a judgment file was made on: its response file, or for a
-    neutral_masked judgment that file's masked copy in Masked/ (MWMasking)."""
+    neutral_masked judgment that file's masked copy in Masked/ (experiment.mask)."""
     response_path = response_path_for(judgment_path)
     if parse_tree(judgment_path.relative_to(ROOT)).context_block == "neutral_masked":
         return ROOT / masked_path_for(response_path.relative_to(ROOT))
@@ -228,7 +228,7 @@ def check_generate_completeness(path: Path, records: list[dict], found: Findings
 
     Both are states the corpus passes through legitimately, so neither is a
     finding on its own -- a campaign in flight is full of them. What must
-    never happen is `RunMWBatch` measuring such a run as finished, because
+    never happen is `experiment.run_grid` measuring such a run as finished, because
     then nothing regenerates the missing cell.
     """
     rel = str(path.relative_to(ROOT))
@@ -432,7 +432,7 @@ class JudgmentProvenance(unittest.TestCase):
     def test_no_judgment_record_is_an_orphan(self):
         """A deleted response leaves its judgment behind.
 
-        `JudgeMWResponses` retains a judgment whose key is absent from the
+        `experiment.judge` retains a judgment whose key is absent from the
         response file, because `--max-items` and `--repair-only` narrow the
         sources it compares against. So a rerun does not clean these up, and
         this check is what catches them.
@@ -499,7 +499,7 @@ class GenerateCompleteness(unittest.TestCase):
     def test_no_run_is_retired_while_holding_an_unanswered_record(self):
         """A record that stopped before answering is skipped by the judge.
 
-        `JudgeMWResponses` drops `response_status != "completed"`, so such a
+        `experiment.judge` drops `response_status != "completed"`, so such a
         record leaves a cell absent from every judgment built over the file.
         Until it is regenerated or audited into `deferred_response_keys`, its
         run has to stay open.

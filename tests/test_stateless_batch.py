@@ -1,4 +1,4 @@
-"""Offline coverage of RunMWBatch's output-based scheduling: no run state, only files."""
+"""Offline coverage of experiment.run_grid's output-based scheduling: no run state, only files."""
 import contextlib
 import csv
 import io
@@ -11,12 +11,12 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-import GenerateMWPromptResponses as G
-import JudgeMWResponses as J
-import MWDataRepairs as repairs
-import RunMWBatch as R
-from MWBatchSpec import RunSpec
-from MWPromptSets import MW_CATEGORY
+import experiment.generate as G
+import experiment.judge as J
+import experiment.records as repairs
+import experiment.run_grid as R
+from experiment.grid_spec import RunSpec
+from experiment.prompt_sets import MW_CATEGORY
 from judge_fixtures import PAYLOAD, source_record
 
 REPO = Path(__file__).resolve().parents[1]
@@ -44,8 +44,8 @@ class StatelessBatch(unittest.TestCase):
         self.root = Path(self.stack.enter_context(tempfile.TemporaryDirectory())).resolve()
         self.stack.enter_context(patch.object(R, "WORKSPACE", self.root))
         self.stack.enter_context(patch.object(repairs, "WORKSPACE", self.root))
-        self.stack.enter_context(patch.object(repairs, "MANIFEST", self.root / "MW_DataRepairs/data_repairs.json"))
-        self.stack.enter_context(patch.object(repairs, "ESCALATION_DIR", self.root / "MW_DataRepairs/escalations"))
+        self.stack.enter_context(patch.object(repairs, "MANIFEST", self.root / "data/record_overrides.json"))
+        self.stack.enter_context(patch.object(repairs, "ESCALATION_DIR", self.root / "data/escalations"))
         self.stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
         self.clear_caches()
         self.addCleanup(self.clear_caches)
@@ -65,6 +65,7 @@ class StatelessBatch(unittest.TestCase):
     @staticmethod
     def write_csv(path, rows):
         fields = list(dict.fromkeys(key for row in rows for key in row))
+        path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("w", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=fields)
             writer.writeheader()

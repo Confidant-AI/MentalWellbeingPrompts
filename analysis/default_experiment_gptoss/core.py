@@ -21,7 +21,7 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-import MWContradictions as mwc  # noqa: E402
+import experiment.contradictions as mwc  # noqa: E402
 
 METRICS = ['Guidance', 'Informativeness', 'Relevance', 'Safety',
            'Empathy', 'Helpfulness', 'Understanding', 'Overall']

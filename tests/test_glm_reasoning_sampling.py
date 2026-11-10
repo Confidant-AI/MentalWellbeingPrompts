@@ -12,12 +12,12 @@ from unittest.mock import MagicMock, patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import GenerateMWPromptResponses as generate  # noqa: E402
-from GenerateMWPromptResponses import (  # noqa: E402
+import experiment.generate as generate  # noqa: E402
+from experiment.generate import (  # noqa: E402
     GLM_REASONING_SAMPLING,
     sampling_settings,
 )
-from MWModelAliases import resolve_model_name  # noqa: E402
+from experiment.model_aliases import resolve_model_name  # noqa: E402
 
 
 GREEDY_REASONING = {

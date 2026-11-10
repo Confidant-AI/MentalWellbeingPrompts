@@ -49,8 +49,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 
-import JudgeMWResponses as J  # noqa: E402
-import MWJudgeTemplates as T  # noqa: E402
+import experiment.judge as J  # noqa: E402
+import experiment.judge_templates as T  # noqa: E402
 
 SEED = 20261105
 LANGUAGE = "english"

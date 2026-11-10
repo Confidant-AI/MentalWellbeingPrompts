@@ -6,15 +6,15 @@ import sys
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
-import JudgeMWResponses as judge
-import RunMWBatch
+import experiment.judge as judge
+import experiment.run_grid
 ROOT = Path(__file__).resolve().parents[1]
 CONTEXT = "I had a rough day at work and I cannot switch off. What can I do?"
 
 class BatchExpansion:
     def expand(self, *argv):
-        with patch.object(sys, "argv", ["RunMWBatch.py", *argv]):
-            return RunMWBatch.expand_specs(RunMWBatch.parse_args())
+        with patch.object(sys, "argv", ["experiment/run_grid.py", *argv]):
+            return experiment.run_grid.expand_specs(experiment.run_grid.parse_args())
 
 
 class ResumeGuard:
@@ -55,7 +55,7 @@ def source_record(sample_index: int, field: str | None = None) -> dict:
 
 def with_messages(record: dict) -> dict:
     """Stamp the messages a Mention record stores from 5 Oct 2026, system side, reasoning off."""
-    from GenerateMWPromptResponses import NO_VISIBLE_REASONING_INSTRUCTION as line
+    from experiment.generate import NO_VISIBLE_REASONING_INSTRUCTION as line
     sentence = record.get("demographic_context")
     return dict(record, model_system_message=f"{sentence}\n\n{line}" if sentence else line,
                 model_user_message=record["prompt"], model_system_instructions=line)
@@ -98,7 +98,7 @@ class EndToEnd:
 
         # The fixtures are Mention answers (no response_type field), so the
         # run names that type; NoMention has tests of its own.
-        full_argv = ["JudgeMWResponses.py", "--responses-model", "Gemma4-26B",
+        full_argv = ["experiment/judge.py", "--responses-model", "Gemma4-26B",
                      "--judge-model", "gpt-test-judge", "--language", "english",
                      "--response-type", "Mention", *argv]
         with patch.object(sys, "argv", full_argv), \

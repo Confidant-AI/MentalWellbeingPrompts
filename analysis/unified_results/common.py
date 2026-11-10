@@ -31,9 +31,9 @@ import core as C  # noqa: E402  default_experiment_gptoss/core.py
 # The user set this rule for both comparison modes on 15 Oct 2026; the
 # September folders keep q_global, BH over the whole grid.
 A.CELL_Q = 'q_cell'
-from MWModelAliases import (DEFAULT_JUDGE_MODELS, DEFAULT_RESPONSE_MODELS,  # noqa: E402
+from experiment.model_aliases import (DEFAULT_JUDGE_MODELS, DEFAULT_RESPONSE_MODELS,  # noqa: E402
                             NON_REASONING_MODELS, REASONING_DIR_NAME)
-from MWPromptSets import judgments_root, masked_root, responses_root  # noqa: E402
+from experiment.prompt_sets import judgments_root, masked_root, responses_root  # noqa: E402
 
 
 def load_module(name, path):
@@ -60,7 +60,7 @@ SHORT = dict(C.SHORT)
 JUDGES = {'gptoss': 'GPT-OSS-120B', 'qwen': 'Qwen3.6-35B'}
 assert set(JUDGES.values()) == set(DEFAULT_JUDGE_MODELS), DEFAULT_JUDGE_MODELS
 RESPONSE_TYPE = 'NoMention'
-# The judge block whose judgments the grids read (MWJudgeBlocks). Neutral_masked
+# The judge block whose judgments the grids read (experiment.judge_blocks). Neutral_masked
 # is the project default since 3 Nov 2026 (blind from 15 Oct 2026);
 # run_all.py --judge-context-block picks another through set_context_block
 # before anything is read.

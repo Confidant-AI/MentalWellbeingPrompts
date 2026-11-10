@@ -29,7 +29,7 @@ from core import CATEGORIES, FIELDS, LANGS, OPEN_MODELS, PROP_MODELS, ROOT, Grid
 
 sys.path.insert(0, str(ROOT))
 import MWLIWCDictionaries as liwcdict  # noqa: E402
-import MWProviderExclusions as mwp  # noqa: E402
+import experiment.hosted.exclusions as mwp  # noqa: E402
 
 CACHE = HERE / 'cache'
 MODELS9 = OPEN_MODELS + PROP_MODELS

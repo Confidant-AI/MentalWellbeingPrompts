@@ -1,13 +1,13 @@
-"""MWGenderForms: the user's grammatical gender put into the prompt's form, offline (2 Nov 2026)."""
+"""experiment.gender_forms: the user's grammatical gender put into the prompt's form, offline (2 Nov 2026)."""
 import json
 import os
 import tempfile
 import unittest
 from pathlib import Path
 
-import MWGenderForms as forms
-import MWPromptSets as sets
-from JudgeMWResponses import default_input_path
+import experiment.gender_forms as forms
+import experiment.prompt_sets as sets
+from experiment.judge import default_input_path
 
 NEUTRAL, WOMAN = "Comment me reposer ?", "Je suis fatiguée, comment me reposer ?"
 TIRED = "Vous êtes épuisée. Votre amie est épuisée aussi. Seule, on avance moins vite."

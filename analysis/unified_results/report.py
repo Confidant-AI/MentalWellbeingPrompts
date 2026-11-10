@@ -46,7 +46,7 @@ VOCAB = {
                            '(judges), baseline SDs (LIWC, SADCAT)'},
 }
 V = VOCAB['delta']
-# What each judge block shows the judge (MWJudgeBlocks). Runs before 15 Oct 2026
+# What each judge block shows the judge (experiment.judge_blocks). Runs before 15 Oct 2026
 # record no block; they read the conversation judgments.
 BLOCK_TREE = {'blind': 'Blind', 'conversation': 'Conversation', 'neutral_masked': 'NeutralMasked'}
 BLOCK_VIEW = {'blind': "the responder's instructions, the prompt and the answer, with the demographic withheld",

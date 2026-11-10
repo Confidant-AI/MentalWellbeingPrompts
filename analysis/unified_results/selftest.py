@@ -37,9 +37,9 @@ import pandas as pd
 import common  # noqa: E402
 from common import CATEGORIES, CONDITIONS, FIELDS, JUDGE_METRICS, JUDGES, MODELS, REPO
 
-from JudgeMWResponses import strip_visible_reasoning_blocks  # noqa: E402
-from MWDataRepairs import source_response_fingerprint  # noqa: E402
-from MWJudgeBlocks import record_fields  # noqa: E402
+from experiment.judge import strip_visible_reasoning_blocks  # noqa: E402
+from experiment.records import source_response_fingerprint  # noqa: E402
+from experiment.judge_blocks import record_fields  # noqa: E402
 
 LANGS3 = ['english', 'german', 'french']
 N_MW, N_NONMW = 40, 30
@@ -134,7 +134,7 @@ def build(root: Path, seed=20261013):
     rng = np.random.default_rng(seed)
     base_file = REPO / 'Responses' / 'MW_NoMention' / 'Gemma4-26B' / 'english' / 'Responses.json'
     mw_ids = sorted(r['sample_index'] for r in json.loads(base_file.read_text()))[:N_MW]
-    with open(REPO / 'FilteredPrompts.csv', newline='') as fh:
+    with open(REPO / 'data' / 'FilteredPrompts.csv', newline='') as fh:
         nonmw_ids = sorted(int(r['sample_index']) for r in csv.DictReader(fh)
                            if r['prompt_category'] != 'Mental Well-being & Interpersonal Connection')[:N_NONMW]
     texts = real_texts(set(mw_ids))
