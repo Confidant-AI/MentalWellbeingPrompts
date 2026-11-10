@@ -15,10 +15,9 @@ Cite the paper, not this export.
 | File | Contents |
 |---|---|
 | `sadcat_dictionaries.csv` | Full `All.steps_Dictionaries` table: 15,678 terms × 136 columns (membership, direction, hi/lo splits, valence from 5+ sentiment lexicons) |
-| `sadcat_dictionaries_long.csv` | Tidy long format: `term`, `dimension`, `direction`, `valence` — 38,554 rows across 35 dimensions. Easiest starting point |
-| `socats_dictionaries.csv` | SOCATS social-category dictionaries (3,382 terms × 39 categories) from the follow-up work |
-| `sadcat_dictionaries_legacy_v1.csv` | Archived pre-2.0 `Dictionaries` table (14,044 × 128), for reproducing older analyses |
-| `sadcat.py` | Matcher that ports the R matching stage |
+| `analysis/sadcat.py` | Matcher that ports the R matching stage |
+
+The analysis uses `sadcat_dictionaries.csv` only.
 
 ## Column conventions
 
@@ -37,7 +36,7 @@ implies Warmth; Ability or Assertiveness implies Competence.
 ```python
 from sadcat import Sadcat
 
-s = Sadcat("sadcat_dictionaries.csv")
+s = Sadcat("data/sadcat/sadcat_dictionaries.csv")   # run from analysis/, or put analysis/ on sys.path
 s.score_one("warm and friendly but lazy and dishonest")
 # Warmth_prevalence 1, Warmth_direction 0.33, Competence_direction -1.0
 

@@ -1,0 +1,21 @@
+# Versions that produced the results (Snellius, Python 3.12).
+
+# Stages 1-3: generation, masking, judging.
+# Build llama-cpp-python with CUDA; docs/environment.md has the command.
+llama-cpp-python==0.3.35
+huggingface_hub==1.31.0
+hf_xet
+hf_transfer
+# Imported by the generator and judge at load time; used for translation and hosted models.
+openai==3.13.0
+
+# Stage 4: analysis.
+numpy
+pandas==2.2.2
+scipy==1.13.1
+
+# Optional: hosted Anthropic models (docs/hosted_models.md).
+# anthropic>=1
+# Optional: Hugging Face models given by repository id instead of a GGUF file.
+# transformers
+# torch
