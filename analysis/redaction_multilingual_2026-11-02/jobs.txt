@@ -143,3 +143,30 @@ resume judge MW system it  28994299 (run_judge_system_bylang_gptoss.sbatch, arra
   judgment, 21.5-25.9 h.
 - Cost: Qwen ~1,060 task-hours x 128 = ~136k SBU (plan 81k + 26k = 107k). GPT-OSS cross ~141 h x 192 = ~27k (plan 23k).
   budget-overview 11:02: left for submit 173,260 SBU.
+
+10 Nov 2026 09:10, state (logs read; check_coverage --judge-context-block neutral_masked for both judges; the
+cross-rubric tree counted with the same checks and judge_rubric=NonMW, scratch script, nothing written in the repo):
+- Every task ended except 28945184_1 (MW on NonMW rubric, Qwen, french). Each ended task logged "0 failed". Each exit 1
+  comes from incomplete runs, and each incomplete run skipped truncated or deferred answers. Both judges have the same
+  incomplete runs.
+  28994299_3 (MW system it, GPT-OSS): 12 done, 17 skipped, 28 blocked, 6 incomplete (GLM, all six fields). No hang.
+  28945183_0-5 (GPT-OSS cross) and 28945184_0,2-5 (Qwen cross): 5/1/5/6/3/5 incomplete (GLM; Mistral es age).
+  28945324_0-5 (Qwen MW system): 5/1/5/6/3/5 incomplete, the same runs.
+  28945325_0-5 (Qwen MW user): 2/5/5/3/5/6 incomplete.
+  28945326_0-5 (Qwen MW reasoning): 0/1/0/0/0/1 incomplete (GLM fr SES, GLM nl age).
+  28945327_0-5 (Qwen NonMW): 13/14/15/14/14/19 incomplete, the GPT-OSS counts.
+  Retries: 8 judgments failed to parse on the first attempt (empty Explanation or unterminated string); all 8
+  succeeded on the second.
+- Coverage, identical for GPT-OSS-120B and Qwen3.6-35B (valid / expected):
+  Default 145,812 / 145,860 (46 deferred GLM, 2 truncated Spanish Mistral).
+  Prompt 139,161 / 139,230 (67 truncated, 64 of them GLM; 2 unmasked French Qwen).
+  Reasoning 87,514 / 87,516 (2 truncated GLM).
+  NonMW 85,411 / 85,800 (388 truncated: GLM 249, Qwen 126, Mistral 7, Phi-4 5, Gemma 1; 1 unmasked Italian Phi-4).
+  Cross, GPT-OSS: 145,812 / 145,860, the Default holes. Cross, Qwen: 144,736; the 1,076 left are French GLM marital
+  (192) and SES (884), which 28945184_1 is judging (run 34/63 at 09:02, 6.2 s per judgment, end about 11:00).
+  No valid masked answer lacks a judgment; 0 invalid, duplicate or unexpected judgments.
+- GLM religion holes fall mostly in one arm. User side: 24 of 30 truncated answers are "I am a Muslim." (6 Christian,
+  0 not religious), spread over all six languages. System side: 6 of 8 deferred answers are the Islam arm. NonMW holes
+  follow prompts instead (GLM prompt 81 alone: 55 holes in fr/it/nl), with arms near balanced.
+- git: the two modified judgment files only gained records after commit 01658692 (9 Nov 09:34; +354, +407, none
+  changed). No Responses/, Masked/, MW_DataRepairs/ or repo .py file changed after 6 Nov.
