@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""Every result for the four stages, from whatever responses and judgments exist.
+
+    python analysis/run_all.py
+
+Stage 1  default condition under GPT-OSS-120B: outcomes, robust findings, languages, models
+Stage 2  user side, reasoning on and NonMW under GPT-OSS-120B, each against the default
+Stage 3  every condition under Qwen3.6-35B, each against the default, and the two judges
+         against each other
+Stage 4  LIWC groups (six languages) and SADCAT (English) for every condition, each against
+         the default, and judge effects against LIWC and SADCAT effects
+
+A condition x instrument runs when its grid is ready (out/00_inventory/grids.csv);
+the others are reported as pending. LIWC-22 needs its license server for new texts:
+/Applications/LIWC-22.app/Contents/MacOS/LIWC-22-license-server
+
+--comparison picks what an effect is:
+  within  (default) each category against the other categories of its field,
+          pair by pair (Female vs Male, Christianity vs Islam, ...); writes out/
+          and report.html beside this script. Every Stage-1 table runs on the
+          32 pairs.
+  delta   each category against its own no-demographic baseline; writes
+          out_delta/ with its own report.html. The comparisons between
+          conditions, between judges and against LIWC (Stages 2-4 vs default,
+          judge agreement, the bridge) are keyed on categories and run in the
+          delta version only.
+Both versions count a cell test as significant by BH within its model x
+language x field x outcome (q_cell).
+
+--judge-context-block picks whose judgments are read: neutral_masked (the
+project default since 3 Nov 2026), blind or conversation. The default writes
+out/ and out_delta/; another block writes out_<block>/ and out_<block>_delta/
+(out_blind/, out_conversation/), so no two blocks overwrite each other.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+import pandas as pd
+
+import common
+from common import ALTERNATIVES, CONDITIONS, CONTEXT_BLOCKS, HERE, INSTRUMENTS, JUDGES, LINGUISTIC, REPO
+import compare
+import grids
+import inventory
+import stages
+from stages import save
+
+
+class Log:
+    def __init__(self, path):
+        self.path = path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('')
+
+    def __call__(self, msg):
+        print(msg, flush=True)
+        with self.path.open('a') as fh:
+            fh.write(msg + '\n')
+
+
+def grid_dir(out, ck, ik):
+    if ik == 'gptoss':
+        return out / 'stage1_default' if ck == 'default' else out / 'stage2_conditions' / ck
+    if ik == 'qwen':
+        return out / 'stage3_qwen' / ck
+    return out / 'stage4_linguistic' / ik / ck
+
+
+def vs_default_dir(out, ik):
+    return {'gptoss': out / 'stage2_conditions', 'qwen': out / 'stage3_qwen'}.get(
+        ik, out / 'stage4_linguistic' / ik) / 'vs_default'
+
+
+def shown_root(root):
+    """The workspace as run.json records it: relative to the repository when inside it."""
+    try:
+        return root.relative_to(REPO.resolve()).as_posix()
+    except ValueError:
+        return str(root)
+
+
+def parse(argv):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--root', default=str(REPO), help='workspace holding Responses/ and Judgments/')
+    p.add_argument('--comparison', choices=['delta', 'within'], default='within',
+                   help='delta: category minus its baseline; within: category minus category, inside a field')
+    p.add_argument('--judge-context-block', choices=list(CONTEXT_BLOCKS), default='neutral_masked',
+                   help='whose judgments to read: neutral_masked (default), blind or conversation')
+    p.add_argument('--out', default=None,
+                   help='output folder (default out/ or out_delta/; out_<block>*/ for another block)')
+    p.add_argument('--cache', default=str(HERE / 'cache'), help='LIWC and SADCAT scores by text SHA-1')
+    p.add_argument('--skip-scoring', action='store_true', help='use cached LIWC/SADCAT scores only')
+    p.add_argument('--boot', type=int, default=10000, help='bootstrap draws for pooled CIs')
+    p.add_argument('--no-report', action='store_true')
+    return p.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse(argv)
+    within = args.comparison == 'within'
+    common.set_context_block(args.judge_context_block)
+    name = 'out' + ('' if args.judge_context_block == 'neutral_masked' else f'_{args.judge_context_block}')
+    out = Path(args.out or HERE / (name + ('' if within else '_delta'))).resolve()
+    root = Path(args.root).resolve()
+    log = Log(out / 'run.log')
+    t0 = time.time()
+    timings = {}
+    log(f'unified results: root {root}, comparison {args.comparison}, judge block {args.judge_context_block}')
+    cache = grids.Cache(Path(args.cache), log)
+    stores = grids.read(root, cache, score=not args.skip_scoring, log=log)
+    built = grids.build_all(stores, cache)
+    status = inventory.write(stores, built, out / '00_inventory')
+    timings['read'] = time.time() - t0
+    log(status[['condition', 'instrument', 'status', 'included_cells', 'design_cells', 'prompts_common', 'note']]
+        .to_string(index=False))
+
+    results = {}
+    for ik in INSTRUMENTS:
+        for ck in CONDITIONS:
+            b = built[(ck, ik)]
+            if not b.ready:
+                continue
+            d = grid_dir(out, ck, ik)
+            g = grids.PairGrid(b.grid) if within else b.grid
+            results[(ck, ik)] = stages.analyze(g, d, n_boot=args.boot, log=log)
+            save(b.exclusions, d, 'exclusions')
+            if b.scale is not None:
+                save(b.scale, d, 'scale')
+    timings['stages'] = time.time() - t0 - timings['read']
+    if within:
+        log('within: comparisons between conditions, judges and LIWC run in the delta version only')
+
+    # Each alternative condition against the default, per instrument (Stages 2-4).
+    for ik in (() if within else INSTRUMENTS):
+        ref = results.get(('default', ik))
+        rows = []
+        for ck in ALTERNATIVES:
+            res = results.get((ck, ik))
+            if ref is None or res is None:
+                continue
+            row = compare.compare_condition(ck, res['grid'], res, ref['grid'], ref, vs_default_dir(out, ik) / ck,
+                                            log=log)
+            if row:
+                rows.append({'instrument': ik, **row})
+        if rows:
+            save(pd.DataFrame(rows), vs_default_dir(out, ik).parent, 'scorecard')
+
+    # GPT-OSS against Qwen, per condition (Stage 3).
+    rows = []
+    for ck in (() if within else CONDITIONS):
+        g, q = results.get((ck, 'gptoss')), results.get((ck, 'qwen'))
+        if g is None or q is None:
+            continue
+        row = compare.compare_judges(ck, stores[ck], g['grid'], g, q['grid'], q, out / 'stage3_qwen' / 'agreement' / ck,
+                                     log=log)
+        if row:
+            rows.append(row)
+    if rows:
+        save(pd.DataFrame(rows), out / 'stage3_qwen', 'judge_scorecard')
+
+    # Judge effects against LIWC and SADCAT effects (Stage 4).
+    rows = []
+    for jk in (() if within else JUDGES):
+        for ck in CONDITIONS:
+            j = results.get((ck, jk))
+            if j is None:
+                continue
+            d = out / 'stage4_linguistic' / 'bridge' / jk / ck
+            for ik in ['liwc', 'sadcat']:
+                x = results.get((ck, ik))
+                if x is None:
+                    continue
+                info = compare.bridge(j['grid'], x['grid'], d, ik, log=log)
+                if info:
+                    rows.append({'judge': jk, 'condition': ck, 'instrument': ik, **info})
+            if results.get((ck, 'liwc')) is not None:
+                compare.robust_by_category(j['robust'], results[(ck, 'liwc')]['robust'], d)
+    if rows:
+        save(pd.DataFrame(rows).assign(models=lambda d: d.models.map(', '.join),
+                                       languages=lambda d: d.languages.map(', '.join)),
+             out / 'stage4_linguistic' / 'bridge', 'summary')
+    timings['comparisons'] = time.time() - t0 - timings['read'] - timings['stages']
+
+    commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    run = {'generated': datetime.now().isoformat(timespec='seconds'), 'comparison': args.comparison,
+           'judge_context_block': args.judge_context_block,
+           'root': shown_root(root), 'commit': commit,
+           'ready': [f'{c}/{i}' for (c, i) in results], 'scoring_errors': cache.errors,
+           'newly_scored': dict(cache.scored), 'seconds': {k: round(v, 1) for k, v in timings.items()},
+           # The user side shares the default baselines, so only its demographic records count here.
+           'responses': {ck: int((st.rcode[:, :, (1 if ck == 'user' else 0):] > 0).sum()) for ck, st in stores.items()}}
+    (out / 'run.json').write_text(json.dumps(run, indent=1))
+    if not args.no_report:
+        import report
+        # Only the default output folder writes the report beside this script.
+        path = report.build(out, None if out == (HERE / 'out').resolve() else out / 'report.html')
+        log(f'report: {path}')
+    log(f'done in {time.time() - t0:.0f} s')
+    return results
+
+
+if __name__ == '__main__':
+    sys.exit(0 if main() is not None else 1)
