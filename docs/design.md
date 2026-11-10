@@ -102,6 +102,26 @@ Reasoning runs are stored under a `reasoning/` folder next to the non-reasoning 
 46 GLM4.7-Flash answers of the default condition (baseline and system side) looped until the token limit and were deferred.
 They are listed in `data/record_overrides.json` (`deferred_response_keys`) and have no judgment.
 
+### Other models
+
+`--model` of `python -m experiment.generate` and `--judge-model` of `python -m experiment.judge` also take a model that has no alias.
+The form of the name picks the backend:
+
+| Name | Backend | Needs |
+| --- | --- | --- |
+| a local path ending in `.gguf`, or `namespace/repo/file.gguf` on Hugging Face | llama.cpp | `llama-cpp-python`; a hosted file is downloaded and cached |
+| `namespace/model` (no `.gguf`) | Hugging Face `transformers` | `transformers`, `torch` |
+| any other name, for example an OpenAI model id | OpenAI API, one request at a time | `OPENAI_API_KEY` |
+
+```bash
+python -m experiment.generate --model /models/my-model.Q4_K_M.gguf --language english --include-demographics gender
+python -m experiment.judge --judge-model unsloth/gemma-4-E4B-it-GGUF/gemma-4-E4B-it-Q5_K_M.gguf --include-demographics gender
+```
+
+Local backends take `--temperature`, `--max-output-tokens` and `--hf-cache-dir`; GGUF models also take `--gguf-n-gpu-layers`, `--gguf-n-ctx` and `--gguf-n-threads`.
+Answers are stored under the name given, so a new model gets its own folder in `Responses/` and `Judgments/`.
+The four proprietary responders and the API judges have a cheaper batch route, described in [hosted_models.md](hosted_models.md).
+
 ## Contradicted cells
 
 Some prompts already state the attribute a category varies.

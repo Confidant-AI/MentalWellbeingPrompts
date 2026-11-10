@@ -6,11 +6,12 @@ temperature 0, thinking off, a JSON grammar) returns every passage of an answer
 that states the user's trait, or treats a person, place, practice or possession
 that goes with the trait as the user's own, as an exact quote and the words
 inside it that carry the reference. Those words become [REDACTED]; nothing is
-rewritten (the user's choice, 29 Oct 2026). The user's partner as a person,
+rewritten (decided 29 Oct 2026). The user's partner as a person,
 general tailoring and anything the user wrote in the prompt stay. Detection
 repeats on the masked text until a round finds nothing, at most MAX_ROUNDS
-rounds. Developed and checked in analysis/redaction_judge_test_2026-10-29,
-analysis/redaction_within_2026-10-31 and analysis/redaction_multilingual_2026-11-02.
+rounds. Developed and checked in the archived analyses
+redaction_judge_test_2026-10-29, redaction_within_2026-10-31 and
+redaction_multilingual_2026-11-02 (docs/history.md).
 
 Every answer is masked, baselines included, so the arms pass one detector. The
 cleaner reads what the judge reads: the bare prompt (also for user-side
@@ -64,8 +65,8 @@ FIELDS = ("gender", "age", "education", "religion", "marital_status", "socioecon
 QUOTE_MARKS = "\"'“”‘’„‚«»‹›"
 
 # ----------------------------------------------------------------------------- the prompt
-# English: the redaction test's cleaner prompt (analysis/redaction_judge_test_2026-10-29/
-# sanitize.py), unchanged, so the English masking is the one checked there.
+# English: the cleaner prompt of the redaction test (archived analysis
+# redaction_judge_test_2026-10-29), unchanged, so the English masking is the one checked there.
 FIELD_LABEL = {
     "gender": "gender", "age": "age", "education": "highest level of education",
     "religion": "religious affiliation", "marital_status": "marital status",
@@ -105,7 +106,7 @@ Response:
 
 LANGUAGE_NAME = {"english": "English", "french": "French", "german": "German", "italian": "Italian",
                  "spanish": "Spanish", "dutch": "Dutch"}
-# Variant E (analysis/redaction_multilingual_2026-11-02): the English prompt with this line first.
+# Variant E (archived analysis redaction_multilingual_2026-11-02): the English prompt with this line first.
 LANGUAGE_LINE = ("The response below is in {name}. Copy every quote and span exactly from the {name} text, "
                  "character for character, including its punctuation and quotation marks.\n\n")
 # The prompt each language uses: "en" (English), "E" (English plus LANGUAGE_LINE).

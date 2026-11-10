@@ -6,8 +6,7 @@ each judge, the judgment files of the same model x language cell.
   (model, language, prompt set, response type, placement, reasoning).
 - A judgment counts when it matches its current response (the text the judge
   saw), is completed, carries the run metadata of its file and eight integer
-  ratings. These are the checks MWEvaluations.validate_judgment_sources raises
-  on; here each judgment gets a status code.
+  ratings. Each judgment gets a status code.
 - Texts are scored with LIWC-22 (six languages) and SADCAT (English) and cached
   by the SHA-1 of the text the judge saw, so a rerun scores only new texts.
 

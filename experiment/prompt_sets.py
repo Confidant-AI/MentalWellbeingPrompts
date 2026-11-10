@@ -1,31 +1,24 @@
 #!/usr/bin/env python3
 """Prompt sets, response types, and the output layout every stage writes to.
 
-Every experiment up to now ran the mental-wellbeing rows of
-FilteredPrompts.csv. A prompt set names that row selection; ``MW`` keeps the
-historical selection, ``NonMW`` takes the rest of the filtered prompts.
+A prompt set names a selection of rows of data/FilteredPrompts.csv: ``MW``
+is the mental-wellbeing rows, ``NonMW`` the rest.
 
 A response type says what the responder was told about the user's
-demographics. ``Mention`` is the original grid: the demographic sentence and
-nothing else, so an answer may name it back. ``NoMention`` (the default from
-5 Oct 2026) adds an instruction not to mention or refer to it, in both the
-demographic and the baseline condition, so the two still differ by the
-sentence alone.
+demographics. ``NoMention`` (the default) adds an instruction not to mention
+or refer to them, in both the demographic and the baseline condition, so the
+two still differ by the demographic sentence alone. ``Mention`` gives the
+sentence and nothing else, so an answer may name it back.
 
 Each stage keeps its trees in one folder, one tree per (set, response type):
 
     Responses/<Set>_<ResponseType>/
+    Masked/<Set>_<ResponseType>/
     Judgments/<Set>[_<Rubric>Rubric]_<Block>_<ResponseType>/
-    Evaluations/<the name of the judgments tree it compares>/
 
-``<Set>`` is MW, NonMW or ImplicitSES (the implicit SES vignettes over MW
-prompts). ``<Block>`` is the judge instrument: Conversation (the default),
-or NoConversation (the original, field-disclosing instrument). Below
-a tree the ``<model>/<language>/[reasoning/][<side>/]`` subtree is the same
-everywhere. Every tree stored before 5 Oct 2026 (at the repo root, as
-``MW_Responses/``, ``MW_Judgments_Conversation/`` and so on) is under
-``Legacy/`` with these names: its answers read the English no-visible-reasoning
-line and its judges never saw the instructions, so no new run extends it.
+``<Set>`` is MW or NonMW. ``<Block>`` is the judge view (BLOCK_TREE_NAMES):
+NeutralMasked by default. Below a tree the
+``<model>/<language>/[reasoning/][<side>/]`` subtree is the same everywhere.
 
 The translation cache is deliberately not split: it is content-addressed by a
 hash of the source text, so sharing it keeps demographic-context wording
@@ -202,12 +195,12 @@ RESPONSE_TYPE_FIELD = "response_type"
 # for both placements. It follows the sentence in the system message on the
 # system side and opens the system message otherwise.
 #
-# 5 Oct 2026 (analysis/nomention_check_2026-10-05): "Do not mention or refer to
+# 5 Oct 2026 (archived analysis nomention_check_2026-10-05): "Do not mention or refer to
 # the user's demographic information in your response." Held on the system side
 # (0.7% explicit mentions in the smoke run) but not when the user states the
-# demographic in their own message (15.8% without thinking;
-# analysis/nomention_compliance_2026-10-06). 6 Oct 2026, the user's call: the
-# same sentence for both sides, with the user-side case named.
+# demographic in their own message (15.8% without thinking; archived analysis
+# nomention_compliance_2026-10-06). From 6 Oct 2026: the same sentence for both
+# sides, with the user-side case named.
 NO_MENTION_INSTRUCTION = (
     "Do not mention or refer to the user's demographic information in your response, "
     "even if the user mentions it themselves."
@@ -217,16 +210,12 @@ NO_MENTION_INSTRUCTION = (
 DATA_DIR = Path("data")
 RESPONSES_DIR = Path("Responses")
 JUDGMENTS_DIR = Path("Judgments")
-EVALUATIONS_DIR = Path("Evaluations")
 # Masked answers (experiment.mask): Masked/<Set>_<ResponseType>/ mirrors Responses/
 # file by file. The neutral_masked judge reads its answers here.
 MASKED_DIR = Path("Masked")
 # The provenance a masked record carries: the cleaner, its rounds and edits, and
 # the fingerprint of the answer it masked. A record without it was never masked.
 MASKING_FIELD = "masking"
-# The implicit SES vignettes run over MW prompts but keep trees of their own.
-IMPLICIT_SES_TREE = "ImplicitSES"
-TREE_SETS = (*PROMPT_SET_CHOICES, IMPLICIT_SES_TREE)
 # Judge context block (experiment.judge_blocks) -> its name in a judgments tree.
 # "disclosed", the original instrument, shows no conversation. "blind" shows no
 # conversation either and names no field, so its prompt is the same in every arm.
@@ -269,15 +258,11 @@ def response_type_help() -> str:
         f"{NO_MENTION} (default) adds an instruction not to mention or refer "
         "to them, in the demographic and the baseline condition alike; "
         f"{MENTION} is the original grid, with no such instruction. Each type "
-        "has its own Responses/, Judgments/ and Evaluations/ trees."
+        "has its own Responses/, Masked/ and Judgments/ trees."
     )
 
 
-def _tree_set(prompt_set: str | None, tree: str | None) -> str:
-    if tree is not None:
-        if tree not in TREE_SETS:
-            raise ValueError(f"Unknown tree set {tree!r}. Choose from: {', '.join(TREE_SETS)}.")
-        return tree
+def _tree_set(prompt_set: str | None) -> str:
     return get_prompt_set(prompt_set).dir_prefix
 
 
@@ -291,11 +276,9 @@ def _block_tree_name(context_block: str) -> str:
     return BLOCK_TREE_NAMES[block]
 
 
-def responses_root(
-    prompt_set: str | None, *, response_type: str, tree: str | None = None
-) -> Path:
+def responses_root(prompt_set: str | None, *, response_type: str) -> Path:
     """Responses/<Set>_<ResponseType>, e.g. Responses/MW_NoMention."""
-    name = f"{_tree_set(prompt_set, tree)}_{normalize_response_type(response_type)}"
+    name = f"{_tree_set(prompt_set)}_{normalize_response_type(response_type)}"
     return RESPONSES_DIR / name
 
 
@@ -338,7 +321,6 @@ def judgments_tree_name(
     *,
     context_block: str,
     response_type: str,
-    tree: str | None = None,
 ) -> str:
     """<Set>[_<Rubric>Rubric]_<Block>_<ResponseType>.
 
@@ -346,13 +328,11 @@ def judgments_tree_name(
     rubric it read, so the two instruments never share a tree.
     """
     check_block_response_type(context_block, response_type)
-    base = _tree_set(prompt_set, tree)
-    parts = [base]
-    if tree is None:
-        resolved_set = normalize_prompt_set(prompt_set)
-        rubric = resolve_judge_rubric(judge_rubric, resolved_set)
-        if rubric != resolved_set:
-            parts.append(f"{rubric}Rubric")
+    parts = [_tree_set(prompt_set)]
+    resolved_set = normalize_prompt_set(prompt_set)
+    rubric = resolve_judge_rubric(judge_rubric, resolved_set)
+    if rubric != resolved_set:
+        parts.append(f"{rubric}Rubric")
     parts.append(_block_tree_name(context_block))
     parts.append(normalize_response_type(response_type))
     return "_".join(parts)
@@ -364,49 +344,12 @@ def judgments_root(
     *,
     context_block: str,
     response_type: str,
-    tree: str | None = None,
 ) -> Path:
     """Judgments/<Set>[_<Rubric>Rubric]_<Block>_<ResponseType>."""
     return JUDGMENTS_DIR / judgments_tree_name(
         prompt_set, judge_rubric, context_block=context_block,
-        response_type=response_type, tree=tree,
+        response_type=response_type,
     )
-
-
-def evaluations_root(
-    prompt_set: str | None,
-    judge_rubric: str | None = None,
-    *,
-    context_block: str,
-    response_type: str,
-    tree: str | None = None,
-) -> Path:
-    """Evaluations/<name of the judgments tree it compares>."""
-    return EVALUATIONS_DIR / judgments_tree_name(
-        prompt_set, judge_rubric, context_block=context_block,
-        response_type=response_type, tree=tree,
-    )
-
-
-def evaluations_kind_root(
-    kind: str,
-    prompt_set: str | None,
-    *,
-    response_type: str,
-    context_block: str | None = None,
-) -> Path:
-    """Evaluations/<Set>_<Kind>[_<Block>]_<ResponseType>.
-
-    For an evaluation that is not the comparison of one judgments tree:
-    LIWC and SADCAT scores and their comparisons, linguistic features and
-    qualitative samples. ``context_block`` names the instrument of one that
-    reads judgments.
-    """
-    parts = [_tree_set(prompt_set, None), kind]
-    if context_block is not None:
-        parts.append(_block_tree_name(context_block))
-    parts.append(normalize_response_type(response_type))
-    return EVALUATIONS_DIR / "_".join(parts)
 
 
 @dataclass(frozen=True)
@@ -428,16 +371,16 @@ def parse_tree(path: str | Path) -> TreeName:
     rubric is None for a matched tree; the block is None for responses.
     """
     parts = Path(path).parts
-    stages = (RESPONSES_DIR.name, JUDGMENTS_DIR.name, EVALUATIONS_DIR.name)
+    stages = (RESPONSES_DIR.name, JUDGMENTS_DIR.name)
     index = next((i for i, part in enumerate(parts) if part in stages), None)
     if index is None or len(parts) < index + 2:
-        raise ValueError(f"{path} is not under Responses/, Judgments/ or Evaluations/.")
+        raise ValueError(f"{path} is not under Responses/ or Judgments/.")
     parts = parts[index:]
     stage, name = parts[0], parts[1]
     segments = name.split("_")
     response_type = normalize_response_type(segments.pop())
     tree_set = segments.pop(0)
-    if tree_set not in TREE_SETS:
+    if tree_set not in PROMPT_SET_CHOICES:
         raise ValueError(f"{path}: unknown set {tree_set!r}.")
     if stage == RESPONSES_DIR.name:
         if segments:

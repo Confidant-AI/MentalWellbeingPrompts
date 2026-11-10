@@ -6,7 +6,7 @@ llama-cpp-python==0.3.35
 huggingface_hub==1.31.0
 hf_xet
 hf_transfer
-# Imported by the generator and judge at load time; used for translation and hosted models.
+# Translation of an uncached language and OpenAI models; imported only when a client is created.
 openai==3.13.0
 
 # Stage 4: analysis.

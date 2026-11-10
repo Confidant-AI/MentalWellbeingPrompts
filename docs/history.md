@@ -23,11 +23,14 @@ Everything removed on 10 Nov 2026 is still in git: `git checkout pre-restructure
 | 5 Nov | Human evaluation sample drawn (`analysis/human_eval/`). |
 | 10 Nov | Judging under `neutral_masked` finished for both judges in all four conditions. Repository restructured into this layout. |
 
+Code comments cite earlier analyses by folder name, for example "archived analysis `redaction_judge_test_2026-10-29`".
+Each is a folder under `analysis/` at that tag.
+
 ## Archived on 10 Nov 2026
 
 | What | Why |
 | --- | --- |
-| 35 dated folders under `analysis/` | finished experiments, audits and repairs |
+| 41 folders under `analysis/` | finished experiments, audits and repairs; the few files the current analysis still uses moved into `analysis/` and `experiment/` first |
 | `Judgments/` trees of the `blind`, `conversation` and `disclosed` blocks | earlier judge views |
 | `Evaluations/` and its ten scripts | per-cell comparisons, replaced by `analysis/run_all.py` |
 | `Responses/MW_Mention/` | the Mention arm of the redaction test |
@@ -53,10 +56,10 @@ Everything removed on 10 Nov 2026 is still in git: `git checkout pre-restructure
 | `MWContradictions.py` | `experiment/contradictions.py` |
 | `MergeMWEscalations.py` | `experiment/merge_escalations.py` |
 | `analysis/data_audit_2026-09-10/finalization/check_coverage.py` | `experiment/check_coverage.py` |
-| `GenerateMWPromptResponsesBatch.py` | `experiment/hosted/generate_batch.py` |
-| `JudgeMWResponsesBatch.py` | `experiment/hosted/judge_batch.py` |
-| `MWProprietaryJudges.py` | `experiment/hosted/judges.py` |
-| `MWProviderExclusions.py` | `experiment/hosted/exclusions.py` |
+| `GenerateMWPromptResponsesBatch.py` | `experiment/api_generate.py` |
+| `JudgeMWResponsesBatch.py` | `experiment/api_judge.py` |
+| `MWProprietaryJudges.py` | `experiment/api_models.py` |
+| `MWProviderExclusions.py` | archived; its one row is in [hosted_models.md](hosted_models.md) |
 | `MWLIWCDictionaries.py` | `analysis/liwc_dictionaries.py` |
 | `analysis/unified_results/` | `analysis/` |
 | `analysis/default_experiment_gptoss/core.py`, `analysis.py` | `analysis/stats.py` |

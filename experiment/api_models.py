@@ -13,7 +13,7 @@ per token, which changes two things:
 
 This module owns the per-model knowledge for both: which wire id an alias maps
 to, how that model's reasoning is switched off, and how a request/result is
-shaped for its provider. experiment/hosted/judge_batch.py owns the file and path logic
+shaped for its provider. experiment/api_judge.py owns the file and path logic
 and calls in here for anything provider-specific.
 
 Judge aliases live in this provider registry rather than the local-inference

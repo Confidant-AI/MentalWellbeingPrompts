@@ -821,8 +821,7 @@ def method_section(ctx):
         '<strong>Data.</strong> Responses come from <code>Responses/&lt;Set&gt;_NoMention</code>; judgments from '
         f'<code>Judgments/&lt;Set&gt;_{BLOCK_TREE[block_of(ctx)]}_NoMention</code>, the {block_of(ctx)} judge '
         f'({BLOCK_VIEW[block_of(ctx)]}). A judgment counts only if it matches its current response '
-        'text and record, is completed, carries its file\'s run metadata and holds eight integer ratings. These are the '
-        'checks <code>MWEvaluations</code> applies before it compares scores.',
+        'text and record, is completed, carries its file\'s run metadata and holds eight integer ratings.',
         ('<strong>Pairing.</strong> Δ is a response\'s value minus the baseline value of the same prompt, model and '
          'language. The user-side condition shares the default baselines. The reasoning condition has its own.'
          if V['noun'] == 'category' else
@@ -865,7 +864,7 @@ def method_section(ctx):
 # --------------------------------------------------------------------------
 EXTRA_CSS = """
 <style>
-/* Layout: the September report shell (rail + one reading column); charts sit in scroll boxes. */
+/* Layout: rail + one reading column; charts sit in scroll boxes. */
 :root{
   --pos:#2a78d6; --neg:#e34948; --pos-ink:#1c5cab; --neg-ink:#b4302f; --heat-mid:#f0efec; --seq:#256abf;
   --cat1:#2a78d6; --cat2:#eb6834; --cat3:#1baf7a; --ready:#0b7a3b; --pend:#9a6400; --absent:#8A93A1;

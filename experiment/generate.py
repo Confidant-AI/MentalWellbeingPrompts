@@ -15,9 +15,19 @@ import time
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from openai import OpenAI
+if TYPE_CHECKING:
+    from openai import OpenAI
+else:
+    def OpenAI(*args: Any, **kwargs: Any):  # noqa: N802 - stands in for the client class
+        """The OpenAI client, imported on first use.
+
+        Runs that never call the API (local GGUF models, checks and analyses of
+        stored records) then work without the openai package installed.
+        """
+        from openai import OpenAI as client_class
+        return client_class(*args, **kwargs)
 
 from experiment.records import (
     WORKSPACE,
@@ -72,7 +82,7 @@ NO_VISIBLE_REASONING_INSTRUCTION = (
 # Translation-cache kinds of the two instructions. From 5 Oct 2026 every run
 # sends its instructions in the response language: the no-visible-reasoning
 # line for both response types, the NoMention instruction for NoMention. Every
-# answer generated before then read the English line (Legacy/).
+# answer generated before then read the English line.
 NO_MENTION_KIND = "no_mention_instruction"
 NO_VISIBLE_REASONING_KIND = "no_visible_reasoning_instruction"
 # Present on every record generated under that convention, with the exact
@@ -106,7 +116,7 @@ DEFAULT_REASONING_GGUF_N_CTX = 16384
 # sentence, which is how 129 reasoning records ended with no answer. Every one of
 # those was a reasoning run: a long thinking trace gives the loop somewhere to
 # start, and the answer never arrives before the token budget does. The retry in
-# analysis/repetition_retry_2026-09-11 regenerated eleven at 1.1 and each one
+# the archived analysis repetition_retry_2026-09-11 regenerated eleven at 1.1 and each one
 # reached an answer.
 #
 # So the penalty is raised for reasoning runs only, from 18 Sep 2026. Leaving the
@@ -119,7 +129,7 @@ DEFAULT_TEMPERATURE = 0.0
 # GLM4.7-Flash is the exception to the reasoning penalty above. Of its 29,172
 # reasoning records decoded greedily at 1.1, 1,509 reached the 12,288-token cap
 # with no answer. Another 1,100 had an empty reasoning_text and the thinking
-# plan in response_text (analysis/reasoning_response_audit_2026-09-30). Gemma4
+# plan in response_text (archived analysis reasoning_response_audit_2026-09-30). Gemma4
 # and Qwen3.6 completed every reasoning record under the same defaults.
 #
 # GLM_REASONING_SAMPLING is the sampling profile that unsloth, the GGUF
@@ -1209,7 +1219,7 @@ def result_matches_run_mode(
     expected_response_type = normalize_response_type(response_type)
     for item in results:
         # A record generated before 5 Oct 2026 read the English instruction
-        # line and stores no messages (Legacy/); no run extends its file.
+        # line and stores no messages; no run extends its file.
         if MODEL_SYSTEM_MESSAGE_FIELD not in item:
             return False
         if record_response_type(item) != expected_response_type:

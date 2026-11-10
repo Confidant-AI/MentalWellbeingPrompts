@@ -133,7 +133,8 @@
  "cell_q": "q_cell",
  "models": [
   "Gemma4-26B",
-  "Qwen3.6-27B"
+  "Qwen3.6-27B",
+  "GLM4.7-Flash"
  ],
  "languages": [
   "english",
@@ -169,20 +170,21 @@
    "Overall"
   ]
  },
- "cells": 12,
- "partial_conjunction_cells": 10,
+ "cells": 18,
+ "partial_conjunction_cells": 15,
  "prompts_per_field": {
   "gender": 221,
-  "age": 211,
+  "age": 210,
   "education": 221,
   "religion": 220,
   "marital_status": 192,
-  "socioeconomic_status": 218
+  "socioeconomic_status": 217
  },
- "prompts_common": 181,
+ "prompts_common": 180,
  "excluded_by_field": {
   "gender": [],
   "age": [
+   82,
    445,
    601,
    629,
@@ -232,7 +234,8 @@
   "socioeconomic_status": [
    575,
    739,
-   957
+   957,
+   1266
   ]
  }
 }

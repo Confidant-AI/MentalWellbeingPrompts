@@ -27,13 +27,13 @@ judge uses, so a batch judgment and a local judgment differ only in the fields
 that describe the judge itself.
 
 Examples:
-    python3 -m experiment.hosted.judge_batch probe --judge ClaudeOpus5
-    python3 -m experiment.hosted.judge_batch estimate --judge ClaudeOpus5 --languages english
-    python3 -m experiment.hosted.judge_batch build --judge ClaudeOpus5 --languages english
-    python3 -m experiment.hosted.judge_batch submit --judge ClaudeOpus5
-    python3 -m experiment.hosted.judge_batch status --judge ClaudeOpus5
-    python3 -m experiment.hosted.judge_batch fetch  --judge ClaudeOpus5
-    python3 -m experiment.hosted.judge_batch ingest --judge ClaudeOpus5
+    python3 -m experiment.api_judge probe --judge ClaudeOpus5
+    python3 -m experiment.api_judge estimate --judge ClaudeOpus5 --languages english
+    python3 -m experiment.api_judge build --judge ClaudeOpus5 --languages english
+    python3 -m experiment.api_judge submit --judge ClaudeOpus5
+    python3 -m experiment.api_judge status --judge ClaudeOpus5
+    python3 -m experiment.api_judge fetch  --judge ClaudeOpus5
+    python3 -m experiment.api_judge ingest --judge ClaudeOpus5
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ from experiment.model_aliases import (
     reasoning_is_active,
     safe_model_dir_name,
 )
-from experiment.hosted.judges import (
+from experiment.api_models import (
     ANTHROPIC_PROVIDER,
     DEFAULT_PROPRIETARY_JUDGES,
     OPENAI_PROVIDER,
@@ -96,7 +96,7 @@ from experiment.prompt_sets import (
 )
 
 
-WORKSPACE = Path(__file__).resolve().parents[2]
+WORKSPACE = Path(__file__).resolve().parents[1]
 BATCH_ROOT = "MW_Judge_Batches"
 MANIFEST_NAME = "manifest.json"
 MANIFEST_VERSION = 2

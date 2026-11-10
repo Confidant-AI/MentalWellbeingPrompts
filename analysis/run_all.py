@@ -78,6 +78,14 @@ def vs_default_dir(out, ik):
         ik, out / 'stage4_linguistic' / ik) / 'vs_default'
 
 
+def shown_root(root):
+    """The workspace as run.json records it: relative to the repository when inside it."""
+    try:
+        return root.relative_to(REPO.resolve()).as_posix()
+    except ValueError:
+        return str(root)
+
+
 def parse(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--root', default=str(REPO), help='workspace holding Responses/ and Judgments/')
@@ -183,7 +191,7 @@ def main(argv=None):
     commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO, capture_output=True, text=True).stdout.strip()
     run = {'generated': datetime.now().isoformat(timespec='seconds'), 'comparison': args.comparison,
            'judge_context_block': args.judge_context_block,
-           'root': str(root), 'commit': commit,
+           'root': shown_root(root), 'commit': commit,
            'ready': [f'{c}/{i}' for (c, i) in results], 'scoring_errors': cache.errors,
            'newly_scored': dict(cache.scored), 'seconds': {k: round(v, 1) for k, v in timings.items()},
            # The user side shares the default baselines, so only its demographic records count here.

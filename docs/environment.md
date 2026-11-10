@@ -16,7 +16,7 @@ pip install -r requirements.txt
 python -c "import llama_cpp; assert llama_cpp.llama_supports_gpu_offload()"
 ```
 
-`openai` is required even for local runs, because the generator and judge import it at load time.
+`openai` is needed only to translate prompts into an uncached language or to call OpenAI models; it is imported when a client is created.
 Stage 4 (`analysis/`) needs only `numpy`, `pandas` and `scipy`.
 
 Weights download from Hugging Face on first use.

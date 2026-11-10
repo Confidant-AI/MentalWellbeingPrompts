@@ -5,8 +5,8 @@ running) with each language's own dictionary (liwc_dictionaries.py); native
 columns are renamed to one canonical set. SADCAT scores English texts with
 the dictionaries in data/sadcat/.
 
-Collected on 10 Nov 2026 from analysis/default_experiment_linguistic/score.py
-and analysis/default_experiment_liwc/score.py (archived in Legacy/2026-11-10/).
+Collected on 10 Nov 2026 from score.py of the archived analyses
+default_experiment_linguistic and default_experiment_liwc (docs/history.md).
 """
 from __future__ import annotations
 

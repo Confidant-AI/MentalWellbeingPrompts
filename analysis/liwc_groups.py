@@ -13,9 +13,9 @@ members and signs follow the recipe:
   Positive / Negative   emotion words (Cohn et al., 2004)
   Everyday life, Body and senses   LIWC-22 lifestyle, physical and perception families
 
-Religion words are left out (the user's call: they rise for religious users, as
-expected). Two proposed definitions failed the member checks and were changed with
-the user's approval (REJECTED holds them; validate.py reports both): certainty words
+Religion words are left out (they rise for religious users, as expected). Two
+proposed definitions failed the member checks and were changed (REJECTED holds
+them): certainty words
 rose and fell with tentative words, so Tentative - Certitude cancelled, and death
 words moved against the other body and perception words. SIX groups use only features all six dictionaries measure; ENGLISH
 adds LIWC-22 categories for the same construct.
@@ -72,7 +72,7 @@ ENGLISH = {
                         ('visual', 1), ('auditory', 1), ('feeling', 1), ('motion', 1), ('space', 1)],
 }
 
-# The proposed definitions that failed the member checks, kept so validate.py can report them.
+# The proposed definitions that failed the member checks, kept for the record.
 REJECTED = {
     'six': {'Hedging': [('Tentative', 1), ('Certitude', -1)],
             'Body and senses': SIX['Body and senses'][:3] + [('Death', 1)] + SIX['Body and senses'][3:]},

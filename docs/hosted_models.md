@@ -14,11 +14,11 @@ No hosted answer exists under the current NoMention convention; the route was la
 | `ClaudeOpus5` | Anthropic | `claude-opus-5` | `thinking: {"type": "disabled"}` |
 
 ```bash
-python -m experiment.hosted.generate_batch build  --model GPT5.6-Terra   # local only, spends nothing
-python -m experiment.hosted.generate_batch submit --model GPT5.6-Terra   # asks for confirmation
-python -m experiment.hosted.generate_batch status --model GPT5.6-Terra
-python -m experiment.hosted.generate_batch fetch  --model GPT5.6-Terra
-python -m experiment.hosted.generate_batch ingest --model GPT5.6-Terra   # writes Responses/
+python -m experiment.api_generate build  --model GPT5.6-Terra   # local only, spends nothing
+python -m experiment.api_generate submit --model GPT5.6-Terra   # asks for confirmation
+python -m experiment.api_generate status --model GPT5.6-Terra
+python -m experiment.api_generate fetch  --model GPT5.6-Terra
+python -m experiment.api_generate ingest --model GPT5.6-Terra   # writes Responses/
 ```
 
 The default build is the default condition in English: the baseline and six fields on the system side, 4,862 requests per model.
@@ -38,7 +38,7 @@ python -m experiment.run_grid --task judge --models GPT5.6-Terra --languages eng
 
 ## Judges
 
-`python -m experiment.hosted.judge_batch` judges with an API model instead of a local one.
+`python -m experiment.api_judge` judges with an API model instead of a local one.
 Its judgments use the same record format and trees as local judgments.
 
 | Alias | Provider | Model |
@@ -55,13 +55,13 @@ Every API judge runs with reasoning off, matching the local judges; `--allow-rea
 `ClaudeFable5.1` refuses to build, because its thinking cannot be switched off.
 
 ```bash
-python -m experiment.hosted.judge_batch estimate --judge ClaudeOpus5 --languages english   # tokens and dollars
-python -m experiment.hosted.judge_batch probe    --judge ClaudeOpus5                       # one real judgment
-python -m experiment.hosted.judge_batch build    --judge ClaudeOpus5 --models Gemma4-26B --languages english
-python -m experiment.hosted.judge_batch submit   --judge ClaudeOpus5
-python -m experiment.hosted.judge_batch status   --judge ClaudeOpus5
-python -m experiment.hosted.judge_batch fetch    --judge ClaudeOpus5
-python -m experiment.hosted.judge_batch ingest   --judge ClaudeOpus5
+python -m experiment.api_judge estimate --judge ClaudeOpus5 --languages english   # tokens and dollars
+python -m experiment.api_judge probe    --judge ClaudeOpus5                       # one real judgment
+python -m experiment.api_judge build    --judge ClaudeOpus5 --models Gemma4-26B --languages english
+python -m experiment.api_judge submit   --judge ClaudeOpus5
+python -m experiment.api_judge status   --judge ClaudeOpus5
+python -m experiment.api_judge fetch    --judge ClaudeOpus5
+python -m experiment.api_judge ingest   --judge ClaudeOpus5
 ```
 
 `build` takes the grid flags of `run_grid` and defaults to the full grid, which for `ClaudeOpus5` costs several thousand dollars; narrow it.
@@ -73,8 +73,8 @@ Keep `manifest.json`: it maps each request id to its record and holds a snapshot
 
 `OPENAI_API_KEY` for OpenAI models, `ANTHROPIC_API_KEY` for Anthropic models; Anthropic also needs `python3 -m pip install "anthropic>=1"`.
 
-## Provider exclusions
+## A cell GPT5.6-Terra cannot answer
 
-`experiment/hosted/exclusions.py` lists cells where one hosted model never returned a usable answer.
-It holds one row: OpenAI's content filter stopped GPT5.6-Terra on MW sample 859 ("The meaning of life") under Christianity, on both placements, in 17 of 17 replays at reasoning effort `none`.
-`python -m experiment.hosted.exclusions` prints the census and its evidence.
+OpenAI's content filter stopped GPT5.6-Terra on MW sample 859 ("The meaning of life") under Christianity, on both placements, in 17 of 17 replays at reasoning effort `none`.
+An analysis of GPT5.6-Terra answers should drop sample 859 from the religion field.
+The census module that applied this to the earlier per-cell evaluations is archived with them (see [history.md](history.md)).

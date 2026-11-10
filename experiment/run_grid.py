@@ -9,7 +9,7 @@ left off. The runner keeps no state of its own: whether a run is finished is
 measured every time from the records it asks for and the records saved in its
 output file. Exit codes only tell a crashed child from one that finished.
 
-Each child's full output goes to <log-dir>/<run_id>.log (slurm/logs/runs/ by
+Each child's full output goes to <log-dir>/<run_id>.log (logs/runs/ by
 default); this script's stdout is the quiet timeline. `--status` prints
 done/pending/blocked from the files.
 
@@ -74,8 +74,8 @@ from experiment.model_aliases import (
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 VALID_TASKS = ("generate", "judge", "both")
-# Next to the Slurm job logs, which are where a run is looked at anyway.
-DEFAULT_LOG_DIR = "slurm/logs/runs"
+# One log per run; the folder is created on first use and git-ignored.
+DEFAULT_LOG_DIR = "logs/runs"
 
 # Lines from a child run that get echoed live to this script's stdout. Everything
 # the child prints still goes to its per-run log; this only decides what is loud
@@ -238,7 +238,7 @@ def expand_specs(args: argparse.Namespace) -> list[RunSpec]:
     if hosted_models:
         raise ValueError(
             f"{', '.join(hosted_models)} must be generated with "
-            "experiment/hosted/generate_batch.py; experiment/run_grid.py can use hosted "
+            "experiment/api_generate.py; experiment/run_grid.py can use hosted "
             "response models only with --task judge."
         )
     if reasoning_is_active(args.reasoning_effort):

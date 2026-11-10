@@ -8,7 +8,7 @@ Every comparison runs on the models, languages and prompts both sides share.
 - GPT-OSS vs Qwen: rating agreement on identical responses, then the same
   effect-level measures.
 - Judge vs LIWC and SADCAT: correlations of cell-mean effects across model x
-  language x category cells (the September bridge) and of response-level deltas
+  language x category cells and of response-level deltas
   within cells.
 """
 from __future__ import annotations

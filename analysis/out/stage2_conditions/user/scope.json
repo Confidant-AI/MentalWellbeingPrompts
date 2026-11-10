@@ -140,7 +140,10 @@
  ],
  "languages": [
   "english",
+  "french",
   "german",
+  "italian",
+  "spanish",
   "dutch"
  ],
  "outcomes": [
@@ -169,24 +172,28 @@
    "Overall"
   ]
  },
- "cells": 15,
- "partial_conjunction_cells": 12,
+ "cells": 30,
+ "partial_conjunction_cells": 24,
  "prompts_per_field": {
-  "gender": 218,
-  "age": 206,
-  "education": 215,
-  "religion": 204,
-  "marital_status": 186,
-  "socioeconomic_status": 212
+  "gender": 216,
+  "age": 201,
+  "education": 213,
+  "religion": 193,
+  "marital_status": 185,
+  "socioeconomic_status": 206
  },
- "prompts_common": 154,
+ "prompts_common": 141,
  "excluded_by_field": {
   "gender": [
    72,
+   191,
    487,
+   711,
    741
   ],
   "age": [
+   153,
+   191,
    220,
    445,
    512,
@@ -201,24 +208,36 @@
    1089,
    1107,
    1217,
+   1229,
+   1244,
+   1304,
    1340
   ],
   "education": [
    26,
    72,
+   191,
    347,
    733,
    741,
-   760
+   760,
+   1304
   ],
   "religion": [
    5,
+   94,
    117,
+   191,
    216,
    220,
+   225,
+   251,
    266,
    277,
    497,
+   583,
+   648,
+   692,
    741,
    756,
    802,
@@ -227,7 +246,11 @@
    929,
    934,
    1016,
+   1194,
+   1205,
+   1211,
    1226,
+   1235,
    1304
   ],
   "marital_status": [
@@ -235,6 +258,7 @@
    82,
    117,
    179,
+   191,
    212,
    268,
    333,
@@ -269,13 +293,19 @@
   ],
   "socioeconomic_status": [
    72,
+   153,
+   191,
+   205,
    575,
+   593,
+   629,
    705,
    739,
    741,
    957,
    1177,
    1194,
+   1226,
    1304
   ]
  }

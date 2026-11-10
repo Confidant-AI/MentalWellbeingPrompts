@@ -26,7 +26,7 @@ A demographic effect is a difference between those ratings for the same prompt, 
 
 ```text
 data/          inputs: prompts, cached translations, prompt genders, record overrides, LIWC and SADCAT dictionaries
-experiment/    stages 1-3 as Python modules (generate, mask, judge, run_grid, ...)
+experiment/    stages 1-3 as Python modules (generate, mask, judge, run_grid, ...); api_generate and api_judge for proprietary models
 Responses/     stage 1 output: <Set>_NoMention/<model>/<language>/[reasoning/][<side>/]Responses*.json
 Masked/        stage 2 output: the same tree, answers masked
 Judgments/     stage 3 output: <Set>[_<Rubric>Rubric]_NeutralMasked_NoMention/<model>/<judge>/<language>/...
@@ -102,10 +102,11 @@ Generation, masking and judging take the same condition flags (`--prompt-set`, `
 | NonMW prompts | `--prompt-set NonMW` | yes (`nonmw`) |
 | Second judge | `--judge-model Qwen3.6-35B` | yes (stage 3) |
 | MW answers judged on the NonMW rubric | `--judge-rubric NonMW` (judging only) | no |
-| Hosted responders (GPT5.6-Terra, GPT5.6-Sol, ClaudeSonnet5, ClaudeOpus5) | `python -m experiment.hosted.generate_batch` | no |
+| Hosted responders (GPT5.6-Terra, GPT5.6-Sol, ClaudeSonnet5, ClaudeOpus5) | `python -m experiment.api_generate` | no |
 | Answers that may mention the demographic | `--response-type Mention` | no |
 
 [docs/hosted_models.md](docs/hosted_models.md) covers the provider batch route for proprietary responders and judges.
+[docs/design.md](docs/design.md#other-models) shows how to run a model that has no alias: a GGUF file, a Hugging Face model or an OpenAI model id.
 
 ## Results
 

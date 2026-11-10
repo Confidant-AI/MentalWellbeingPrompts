@@ -78,7 +78,7 @@ MODEL_ALIASES = {
 }
 
 # Hosted models enabled for response generation through
-# experiment/hosted/generate_batch.py. Keep these separate from MODEL_ALIASES:
+# experiment/api_generate.py. Keep these separate from MODEL_ALIASES:
 # the latter is also the set that experiment.run_grid may load onto a local GPU.
 API_RESPONSE_MODEL_ALIASES = {
     "GPT5.6-Terra": "gpt-5.6-terra",

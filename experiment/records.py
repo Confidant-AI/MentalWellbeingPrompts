@@ -2,8 +2,7 @@
 
 The manifest (data/record_overrides.json) records reviewed language
 overrides, deferred loop cases, and larger output budgets for confirmed
-cutoffs. Unlisted records keep defaults. The manifest of the runs before
-5 Oct 2026 is in Legacy/MW_Batch_Runs/.
+cutoffs. Unlisted records keep defaults.
 """
 from __future__ import annotations
 

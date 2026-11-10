@@ -20,8 +20,8 @@ turns, with no demographic note. Baseline responses carry their instructions
 too. ``disclosed`` writes to the separate NoConversation tree; it shows the
 instructions without the demographic sentence, then the prompt and answer,
 and names the demographic field for MW-rubric demographic conditions.
-Pre-5 Oct 2026 judgments in Legacy/ omitted responder instructions and are
-never extended by active runs.
+Judgments made before 5 Oct 2026 (archived) omitted responder instructions; no
+run extends them.
 Every record stamps ``judge_context_block`` and the SHA-1 of the block's
 fixed text (experiment.judge_blocks).
 """
@@ -35,9 +35,20 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from openai import OpenAI
+if TYPE_CHECKING:
+    from openai import OpenAI
+else:
+    def OpenAI(*args: Any, **kwargs: Any):  # noqa: N802 - stands in for the client class
+        """The OpenAI client, imported on first use.
+
+        Runs that never call the API (local GGUF models, checks and analyses of
+        stored records) then work without the openai package installed.
+        """
+        from openai import OpenAI as client_class
+        return client_class(*args, **kwargs)
+
 from experiment.records import (
     SOURCE_FINGERPRINT_FIELD, judgment_matches_source, repair_record_keys,
     source_response_fingerprint,
@@ -519,7 +530,7 @@ def conversation_turns(
     for a system-side answer, the head of the user message for a user-side
     one. The instructions every responder shared, the no-visible-reasoning line
     among them, are left out on both sides, so a baseline has no system turn.
-    Every Legacy/ conversation judgment read this view; the judge now reads
+    Every conversation judgment made before 5 Oct 2026 read this view; the judge now reads
     judge_conversation_turns, the full messages.
     """
     sentence = demographic_context if (demographic_context or "").strip() else None
@@ -534,7 +545,7 @@ def judge_conversation_turns(
     """The (system, user) turns the conversation judge reads for one record.
 
     The full system message the responder received and its exact user
-    message, for either response type (the user's call, 5 Oct 2026): the
+    message, for either response type (from 5 Oct 2026): the
     instructions, in the response language, change what a good answer looks
     like, so the judge is shown them. A baseline therefore has a system turn
     too (none only when a reasoning run left nothing to say), and still
@@ -551,7 +562,7 @@ def judge_conversation_turns(
     if MODEL_SYSTEM_MESSAGE_FIELD not in source or not str(source.get("model_user_message") or "").strip():
         raise ValueError(
             f"record {key} carries no model_system_message/model_user_message: it was "
-            "generated before the 5 Oct 2026 prompt convention (Legacy/)."
+            "generated before the 5 Oct 2026 prompt convention."
         )
     system = source[MODEL_SYSTEM_MESSAGE_FIELD]
     return (system if str(system or "").strip() else None), source["model_user_message"]
@@ -569,7 +580,7 @@ def judge_instructions(source: dict[str, Any]) -> str | None:
         key = source.get("record_key") or source.get("sample_index")
         raise ValueError(
             f"record {key} carries no model_system_instructions: it was generated "
-            "before the 5 Oct 2026 prompt convention (Legacy/)."
+            "before the 5 Oct 2026 prompt convention."
         )
     instructions = source["model_system_instructions"]
     return instructions if str(instructions or "").strip() else None
@@ -1738,7 +1749,7 @@ def output_matches_run(
     expected_block = context_block_record_fields(context_block, judge_prompt_language)
     for item in records:
         # A judgment made before 5 Oct 2026 read the sentence-only view and
-        # stamps no judge_system_text (Legacy/); no run extends its file.
+        # stamps no judge_system_text; no run extends its file.
         if JUDGE_SYSTEM_TEXT_FIELD not in item:
             return False
         if record_response_type(item) != expected_response_type:

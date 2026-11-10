@@ -63,7 +63,7 @@ A judgment record copies the identifying fields of its source record and adds:
 No stage keeps state outside its output files.
 `python -m experiment.run_grid` compares the records a run asks for with the records in its output file, every time it starts; rerunning a command resumes it.
 `--status` reports each run as `done`, `pending` or `blocked` (input missing), and `--dry-run` lists runs and child commands; both are read-only.
-Each child's full output is appended to `slurm/logs/runs/<run_id>.log` (`--log-dir`).
+Each child's full output is appended to `logs/runs/<run_id>.log` (`--log-dir` changes the folder).
 The runner exits 1 when a run failed or left records unanswered, and 130 when interrupted.
 
 Guards refuse to extend a file written under another prompt set, response type, placement, reasoning condition, judge block or rubric.

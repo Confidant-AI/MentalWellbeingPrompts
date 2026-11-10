@@ -9,7 +9,7 @@ shared file from six processes corrupts it.
 
 This folds those sidecars into ``data/record_overrides.json``, so the
 budgets and the parked records end up in the one artifact a person reviews,
-next to the ones ``plan_repair.py`` staged by hand. Merging never lowers a
+next to any entered by hand. Merging never lowers a
 budget, so running it twice changes nothing the second time.
 
     python -m experiment.merge_escalations            # show what would move

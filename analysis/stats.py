@@ -10,8 +10,8 @@ language x category x outcome, Wilcoxon signed-rank on per-prompt
 differences) counts as significant when its Benjamini-Hochberg q, corrected
 within one model x language x field x outcome, is below .05 (CELL_Q).
 
-Collected on 10 Nov 2026 from analysis/default_experiment_gptoss/core.py and
-analysis.py (archived in Legacy/2026-11-10/), keeping every formula as it was.
+Collected on 10 Nov 2026 from core.py and analysis.py of the archived analysis
+default_experiment_gptoss (docs/history.md), keeping every formula as it was.
 """
 from __future__ import annotations
 
@@ -196,7 +196,7 @@ class Grid:
 
 
 def cell_tests(g):
-    """One row per model x language x category x metric (the Category_Comparison layer)."""
+    """One row per model x language x category x metric: the cell tests."""
     rows = []
     for f in FIELDS:
         b, d, dl, cat_idx = g.field(f)

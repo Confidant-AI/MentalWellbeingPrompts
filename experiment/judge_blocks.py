@@ -27,12 +27,12 @@ plain context block. This mode changes the judge's prompt as well as the
 answer in a baseline-referenced demographic comparison.
 
 ``blind`` was added on 14 Oct 2026 for NoMention responses
-(analysis/blind_judge_block_2026-10-14). Its note names no field, so unlike
+(archived analysis blind_judge_block_2026-10-14). Its note names no field, so unlike
 ``disclosed`` it does not change the judge's prompt between the two arms of a
 baseline-referenced comparison.
 
-``neutral_masked`` (2 Nov 2026; analysis/redaction_judge_test_2026-10-29,
-analysis/redaction_within_2026-10-31, analysis/redaction_multilingual_2026-11-02)
+``neutral_masked`` (2 Nov 2026; archived analyses redaction_judge_test_2026-10-29,
+redaction_within_2026-10-31 and redaction_multilingual_2026-11-02)
 reads the masked answers of Masked/<set>_<type>/ (experiment.mask): the words that
 state the user's trait are replaced with [REDACTED]. It shows the prompt and the
 masked answer with a note that the responder may have had information the judge
@@ -42,16 +42,14 @@ NoMention responses alike. The judge refuses an input record that carries no
 masking provenance.
 
 Each instrument has its own
-``Judgments/<set>[_<rubric>Rubric]_<Block>_<type>/`` tree and the matching
-``Evaluations/`` tree. Every active record stamps its block and a SHA-1 of
+``Judgments/<set>[_<rubric>Rubric]_<Block>_<type>/`` tree. Every record stamps its block and a SHA-1 of
 that block's fixed text in the judge language. Source messages are tracked
 separately by experiment.records's source-response fingerprint.
 
-This module replaces MWInstructedJudge. The experimental ``instructed`` mode
-was removed from production on 5 Oct 2026; its frozen translations remain
-in analysis/judge_instructions_2026-09-29. Pre-migration judgments in Legacy/
-read older views that omitted responder instructions and are never extended
-by active runs. Library functions take the block as a required argument, so a
+An experimental ``instructed`` mode was removed on 5 Oct 2026 (archived
+analysis judge_instructions_2026-09-29). Judgments made before that date are
+archived: they read older views that omitted responder instructions, and no
+run extends them. Library functions take the block as a required argument, so a
 caller that names none fails instead of silently reading or writing the other
 tree; command-line entry points resolve an unset block with
 resolve_context_block.
@@ -66,7 +64,6 @@ from pathlib import Path
 import experiment.judge_templates as T
 from experiment.prompt_sets import (
     DEFAULT_PROMPT_SET,
-    evaluations_root,
     judgments_root,
     normalize_prompt_set,
     parse_tree,
@@ -80,7 +77,7 @@ BLIND_BLOCK = "blind"
 NEUTRAL_MASKED_BLOCK = "neutral_masked"
 CONTEXT_BLOCK_CHOICES = (CONVERSATION_BLOCK, DISCLOSED_BLOCK, BLIND_BLOCK, NEUTRAL_MASKED_BLOCK)
 # What an unset block resolves to on every judge run and evaluation
-# (resolve_context_block). Neutral_masked since 3 Nov 2026, the user's call;
+# (resolve_context_block). Neutral_masked since 3 Nov 2026;
 # blind from 15 Oct 2026, conversation before.
 DEFAULT_CONTEXT_BLOCK = NEUTRAL_MASKED_BLOCK
 RECORD_FIELD = "judge_context_block"
@@ -184,17 +181,6 @@ def judgments_root_for(
     return block_root(normalize_context_block(context_block), prompt_set, response_type=response_type)
 
 
-def comparisons_root_for(
-    prompt_set: str | None, context_block: str, *, response_type: str
-) -> Path:
-    """Where MWEvaluations writes for a block: one Evaluations/ tree per judgments tree."""
-    return evaluations_root(
-        prompt_set,
-        context_block=normalize_context_block(context_block),
-        response_type=response_type,
-    )
-
-
 def context_block_help(what: str) -> str:
     return (
         f"Which judge instrument {what}: 'neutral_masked' (the default) reads "
@@ -253,7 +239,7 @@ def block_sha1(context_block: str, judge_prompt_language: str) -> str:
 def record_fields(context_block: str, judge_prompt_language: str) -> dict[str, str]:
     """What every record stamps: its block and the SHA-1 of the block's fixed text.
 
-    The NoConversation records made before 5 Oct 2026 (Legacy/) stamped
+    The NoConversation records made before 5 Oct 2026 (archived) stamped
     nothing; that block had no text of its own then.
     """
     block = normalize_context_block(context_block)

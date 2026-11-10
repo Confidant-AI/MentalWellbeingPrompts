@@ -42,7 +42,7 @@ from experiment.model_aliases import (
     api_response_model_aliases,
     reasoning_is_active,
 )
-from experiment.hosted.judges import (
+from experiment.api_models import (
     ANTHROPIC_PROVIDER,
     OPENAI_PROVIDER,
     ProprietaryJudge,
@@ -58,7 +58,7 @@ from experiment.prompt_sets import (
 )
 
 
-WORKSPACE = Path(__file__).resolve().parents[2]
+WORKSPACE = Path(__file__).resolve().parents[1]
 BATCH_ROOT = "MW_Response_Batches"
 MANIFEST_NAME = "manifest.json"
 MANIFEST_VERSION = 2

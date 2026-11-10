@@ -80,6 +80,7 @@ def main(argv=None) -> int:
     if extra is not None and not extra.merge(ct[['model', 'language']].drop_duplicates()).empty:
         raise SystemExit('--extra repeats a cell of the main block')
     t = tally(ct, extra)
+    args.out.mkdir(parents=True, exist_ok=True)
     t.to_csv(args.out / 'tally.csv', index=False)
 
     sig = ct[ct.q_cell < .05]

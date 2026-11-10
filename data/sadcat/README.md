@@ -34,9 +34,11 @@ implies Warmth; Ability or Assertiveness implies Competence.
 ## Usage
 
 ```python
+import sys
+sys.path.insert(0, "analysis")          # sadcat.py lives in analysis/; run from the repository root
 from sadcat import Sadcat
 
-s = Sadcat("data/sadcat/sadcat_dictionaries.csv")   # run from analysis/, or put analysis/ on sys.path
+s = Sadcat("data/sadcat/sadcat_dictionaries.csv")
 s.score_one("warm and friendly but lazy and dishonest")
 # Warmth_prevalence 1, Warmth_direction 0.33, Competence_direction -1.0
 

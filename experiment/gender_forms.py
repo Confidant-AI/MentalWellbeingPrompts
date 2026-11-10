@@ -5,13 +5,13 @@ French, Spanish and Italian mark gender on the adjectives, participles, nouns an
 determiners that describe the person addressed ("vous êtes épuisée", "estás
 cansada", "sei sola"). In the NoMention gender field the Female arm's answers
 carry feminine forms for the user in 14-28% more answers than the Male arm's
-(analysis/gender_forms_2026-11-02), so a judge that sees no demographic still
+(archived analysis gender_forms_2026-11-02), so a judge that sees no demographic still
 reads the arm from the grammar. Masking those words would remove content
 ("Vous n'êtes pas [REDACTED]") in one arm only, so the words are rewritten.
 English, German and Dutch mark the user's gender only with words that name it,
 and experiment.mask masks those.
 
-The form follows the prompt (the user's rule, 2 Nov 2026). When the user's own
+The form follows the prompt (rule set on 2 Nov 2026). When the user's own
 message shows their gender ("je suis épuisée", "como madre", a period or a
 pregnancy), the answer follows it; otherwise the answer takes the masculine
 form, the default these languages use for a person of unknown gender. A
