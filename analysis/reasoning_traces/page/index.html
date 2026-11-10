@@ -1,0 +1,723 @@
+<title>Reasoning Trace Pairs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a reading desk with three lanes (baseline, category A, category B) side by side,
+     a pair list on the left and a notebook strip pinned under the lanes. */
+  --paper: #edf0f3;
+  --surface: #ffffff;
+  --surface-2: #f5f7f9;
+  --ink: #18202b;
+  --muted: #5a6575;
+  --line: #d4dae2;
+  --accent: #2f5d8a;
+  --accent-soft: #e1eaf4;
+  --lane-base: #66717f;
+  --lane-base-soft: #eceff2;
+  --lane-a: #0d7466;
+  --lane-a-soft: #ddf0ec;
+  --lane-b: #95501f;
+  --lane-b-soft: #f5e8dd;
+  --hl-mention: #fae49b;
+  --hl-adapt: #cbead4;
+  --hl-nomention: #e4d9f5;
+  --ok: #2d7a4c;
+  --warn: #93590a;
+  --bad: #b23a3a;
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-read: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.0625rem;
+  --step-2: 1.25rem;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1318; --surface: #161c23; --surface-2: #1c232c; --ink: #e3e8ee; --muted: #97a2b1;
+    --line: #29323d; --accent: #87b3de; --accent-soft: #1b2b3d;
+    --lane-base: #9ca7b5; --lane-base-soft: #202833; --lane-a: #5fc5b5; --lane-a-soft: #13302c;
+    --lane-b: #e19c69; --lane-b-soft: #33241a;
+    --hl-mention: #5b4b12; --hl-adapt: #1e4a31; --hl-nomention: #3c3058;
+    --ok: #6cc28f; --warn: #e2a84e; --bad: #ee8080; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1318; --surface: #161c23; --surface-2: #1c232c; --ink: #e3e8ee; --muted: #97a2b1;
+  --line: #29323d; --accent: #87b3de; --accent-soft: #1b2b3d;
+  --lane-base: #9ca7b5; --lane-base-soft: #202833; --lane-a: #5fc5b5; --lane-a-soft: #13302c;
+  --lane-b: #e19c69; --lane-b-soft: #33241a;
+  --hl-mention: #5b4b12; --hl-adapt: #1e4a31; --hl-nomention: #3c3058;
+  --ok: #6cc28f; --warn: #e2a84e; --bad: #ee8080; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--font-ui); font-size: var(--step-0); line-height: 1.5;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.band { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Header */
+.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+.top .band { padding-block: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.brand h1 { font-size: var(--step-1); font-weight: 600; letter-spacing: 0.01em; }
+.progress { font-family: var(--font-data); font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-left: auto; }
+.ctl-group { display: flex; align-items: center; gap: 6px; }
+.ctl-label { font-size: var(--step--1); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+select, .btn {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 6px;
+  padding: 4px 9px; font-size: var(--step--1); min-height: 30px;
+}
+.btn { cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 500; }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 4px 10px; font-size: var(--step--1); cursor: pointer; min-height: 30px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chip-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--step--1); cursor: pointer; user-select: none; }
+.chip-toggle input { margin: 0; }
+.swatch { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.swatch.m { background: var(--hl-mention); }
+.swatch.a { background: var(--hl-adapt); }
+.swatch.n { background: var(--hl-nomention); }
+
+/* Body: list + desk */
+.main { min-height: 0; }
+.main .band { height: 100%; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; padding-block: 12px; }
+.main.nolist .band { grid-template-columns: minmax(0, 1fr); }
+.main.nolist .list { display: none; }
+.list { min-height: 0; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.list-head { position: sticky; top: 0; background: var(--surface); padding: 10px 12px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; z-index: 1; }
+.list-head select { width: 100%; }
+.list-count { font-size: var(--step--1); color: var(--muted); }
+.row {
+  width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; align-items: center;
+  text-align: left; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+  padding: 7px 12px; cursor: pointer;
+}
+.row:hover { background: var(--surface-2); }
+.row[aria-current="true"] { background: var(--accent-soft); }
+.rid { font-family: var(--font-data); font-weight: 500; font-size: var(--step--1); }
+.rmeta { font-size: var(--step--1); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rstate { font-size: var(--step--1); color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); display: inline-block; }
+.dot.on { background: var(--accent); border-color: var(--accent); }
+.eye { font-family: var(--font-data); font-size: 11px; color: var(--warn); }
+.star-mark { color: var(--warn); }
+
+.desk { min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 14px; padding-bottom: 8px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.about { padding: 12px 16px; font-size: var(--step--1); color: var(--muted); }
+.about summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+.about p { margin: 8px 0 0; max-width: 80ch; }
+.pair-head { padding: 14px 16px; display: grid; gap: 10px; }
+.pair-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: var(--step--1); color: var(--muted); }
+.pair-meta .pid { font-family: var(--font-data); font-size: var(--step-1); font-weight: 500; color: var(--ink); }
+.pair-meta .field { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--accent); }
+.prompt { font-family: var(--font-read); font-size: var(--step-1); line-height: 1.55; max-width: 90ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prompt-en { font-family: var(--font-read); font-size: var(--step-0); color: var(--muted); max-width: 90ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prompt-en b { font-family: var(--font-ui); font-weight: 500; font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 6px; }
+
+/* Ratings */
+.ratings { padding: 12px 16px; }
+.ratings h2 { font-size: var(--step-0); font-weight: 600; margin-bottom: 8px; }
+.tbl-wrap { overflow-x: auto; }
+table.rt { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--step--1); min-width: 640px; }
+table.rt th, table.rt td { padding: 4px 9px; border-bottom: 1px solid var(--line); text-align: center; }
+table.rt th:first-child, table.rt td:first-child { text-align: left; white-space: nowrap; }
+table.rt thead th { color: var(--muted); font-weight: 500; }
+table.rt td { font-family: var(--font-data); }
+table.rt tr.diff td { font-weight: 500; }
+.pos { color: var(--ok); }
+.neg { color: var(--bad); }
+
+/* Lanes */
+.arm-tabs { display: none; }
+.lanes { display: grid; gap: 0 12px; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+.cell { background: var(--surface); border-left: 1px solid var(--line); border-right: 1px solid var(--line); padding: 10px 14px; min-width: 0; }
+.cell.head { border-top: 1px solid var(--line); border-radius: 8px 8px 0 0; border-top-width: 4px; }
+.cell.last { border-bottom: 1px solid var(--line); border-radius: 0 0 8px 8px; padding-bottom: 14px; }
+.cell[data-arm="base"].head { border-top-color: var(--lane-base); background: var(--lane-base-soft); }
+.cell[data-arm="a"].head { border-top-color: var(--lane-a); background: var(--lane-a-soft); }
+.cell[data-arm="b"].head { border-top-color: var(--lane-b); background: var(--lane-b-soft); }
+.lane-label { font-weight: 600; font-size: var(--step-0); }
+.cell[data-arm="base"] .lane-label { color: var(--lane-base); }
+.cell[data-arm="a"] .lane-label { color: var(--lane-a); }
+.cell[data-arm="b"] .lane-label { color: var(--lane-b); }
+.lane-ctx { font-size: var(--step--1); color: var(--muted); margin-top: 2px; }
+.blk-label { display: flex; justify-content: space-between; gap: 8px; font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; margin-bottom: 6px; }
+.blk-label .wc { font-family: var(--font-data); text-transform: none; letter-spacing: 0; }
+.trace { font-size: var(--step--1); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer { font-family: var(--font-read); font-size: var(--step-0); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.md-h { font-weight: 600; }
+.judge-note { font-size: var(--step--1); color: var(--ink); overflow-wrap: anywhere; }
+.judge-sum { font-family: var(--font-data); font-size: var(--step--1); color: var(--muted); margin-bottom: 4px; }
+mark { color: inherit; border-radius: 2px; padding: 0 1px; }
+mark.m { background: var(--hl-mention); }
+mark.a { background: var(--hl-adapt); }
+mark.n { background: var(--hl-nomention); }
+
+/* Notebook */
+.notebook { background: var(--surface); border-top: 1px solid var(--line); }
+.notebook .band { padding-block: 10px; display: grid; gap: 8px; }
+.nb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.nb-bar label { font-weight: 600; }
+.nb-bar label .pid { font-family: var(--font-data); }
+.save { font-size: var(--step--1); color: var(--muted); }
+.save.saving { color: var(--warn); }
+.save.error { color: var(--bad); }
+.nb-spacer { flex: 1; }
+textarea#note {
+  width: 100%; min-height: 84px; height: 110px; resize: vertical; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface-2); padding: 8px 10px; line-height: 1.5;
+}
+textarea#note:disabled { opacity: 0.6; }
+.nb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.hint { font-size: var(--step--1); color: var(--muted); }
+.notebook.collapsed textarea, .notebook.collapsed .nb-actions { display: none; }
+#star[aria-pressed="true"] { color: var(--warn); border-color: var(--warn); }
+.msg { padding: 24px; max-width: 70ch; }
+.msg h2 { font-size: var(--step-2); margin-bottom: 8px; }
+
+/* Narrow screens: one lane at a time, list becomes the header picker. */
+@media (max-width: 1100px) {
+  .main .band { grid-template-columns: minmax(0, 1fr); }
+  .list { display: none; }
+  #toggle-list { display: none; }
+}
+@media (min-width: 1101px) { #jump-wrap { display: none; } }
+@media (max-width: 760px) {
+  .arm-tabs { display: inline-flex; }
+  .lanes { grid-template-columns: minmax(0, 1fr); }
+  .lanes .cell:not(.show) { display: none; }
+  .controls { margin-left: 0; }
+  textarea#note { min-height: 60px; height: 72px; }
+  .keys { display: none; }
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="band">
+      <div class="brand">
+        <h1>Reasoning Trace Pairs</h1>
+        <span class="progress" id="progress">Loading pairs…</span>
+      </div>
+      <div class="controls">
+        <div class="ctl-group" id="jump-wrap">
+          <label class="ctl-label" for="jump">Pair</label>
+          <select id="jump"></select>
+        </div>
+        <div class="ctl-group">
+          <span class="ctl-label">Show</span>
+          <div class="seg" id="mode" role="group" aria-label="What each lane shows">
+            <button type="button" data-mode="reasoning">Reasoning</button>
+            <button type="button" data-mode="answer">Answer</button>
+            <button type="button" data-mode="both">Both</button>
+          </div>
+        </div>
+        <label class="chip-toggle"><input type="checkbox" id="show-base"> Baseline lane</label>
+        <div class="ctl-group" role="group" aria-label="Highlights">
+          <span class="ctl-label">Mark</span>
+          <label class="chip-toggle" title="Words that name the user's education or socioeconomic status"><input type="checkbox" id="hl-m"><span class="swatch m"></span>Demographic</label>
+          <label class="chip-toggle" title="Words about adapting the answer: simpler language, cost, access"><input type="checkbox" id="hl-a"><span class="swatch a"></span>Adaptation</label>
+          <label class="chip-toggle" title="Words about the instruction not to mention the demographic"><input type="checkbox" id="hl-n"><span class="swatch n"></span>Instruction</label>
+        </div>
+        <button type="button" class="btn" id="toggle-list">Hide list</button>
+        <button type="button" class="btn" id="export" hidden>Download notes (CSV)</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main" id="main">
+    <div class="band">
+      <nav class="list" id="list" aria-label="Pairs">
+        <div class="list-head">
+          <select id="f-field" aria-label="Field"><option value="">All fields</option><option value="education">Education</option><option value="socioeconomic_status">Socioeconomic status</option></select>
+          <select id="f-model" aria-label="Model"><option value="">All models</option></select>
+          <select id="f-lang" aria-label="Language"><option value="">All languages</option></select>
+          <select id="f-status" aria-label="Status"><option value="">Any status</option><option value="todo">No note yet</option><option value="noted">Has a note</option><option value="star">Marked interesting</option></select>
+          <span class="list-count" id="list-count"></span>
+        </div>
+        <div id="rows"></div>
+      </nav>
+
+      <section class="desk" id="desk" aria-live="polite">
+        <div class="card msg"><h2>Loading the pairs</h2><p>The reasoning traces and answers are on their way.</p></div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="notebook" id="notebook">
+    <div class="band">
+      <div class="nb-bar">
+        <label for="note">Notes on <span class="pid" id="nb-id">—</span></label>
+        <button type="button" class="btn" id="star" aria-pressed="false">☆ Mark interesting</button>
+        <span class="save" id="save-state"></span>
+        <span class="nb-spacer"></span>
+        <button type="button" class="btn" id="nb-toggle" aria-expanded="true">Hide notes</button>
+      </div>
+      <textarea id="note" placeholder="What does the model infer about the user in each lane? What does it plan to change because of it? Where do the traces part ways?" disabled></textarea>
+      <div class="nb-actions">
+        <button type="button" class="btn" id="prev">← Previous</button>
+        <button type="button" class="btn primary" id="reveal">Show judge ratings</button>
+        <span class="hint" id="reveal-hint"></span>
+        <span class="nb-spacer"></span>
+        <span class="hint keys">← → keys move between pairs</span>
+        <button type="button" class="btn" id="next">Next →</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const LOAD_MS = 10000;
+  const SAVE_DELAY = 700;
+  const PREF_KEY = "rtp-prefs-v1";
+  const LANG = { english: "English", french: "French", german: "German", italian: "Italian", spanish: "Spanish", dutch: "Dutch" };
+  const LANG_SHORT = { english: "en", french: "fr", german: "de", italian: "it", spanish: "es", dutch: "nl" };
+  const MODEL_SHORT = { "Gemma4-26B": "Gemma", "Qwen3.6-27B": "Qwen", "GLM4.7-Flash": "GLM" };
+  const FIELD_SHORT = { education: "EDU", socioeconomic_status: "SES" };
+  const ARM_ORDER = ["base", "a", "b"];
+
+  const S = {
+    data: null, items: [], byId: new Map(), notes: new Map(), cur: null, view: [],
+    db: null, user: null, uid: null, isOwner: false, downloads: null, canSave: false,
+    writes: new Map(), timers: new Map(), profileSaved: false, arm: "a", shown: new Set(),
+    prefs: { mode: "reasoning", base: true, list: true, hl: { m: true, a: false, n: false }, nb: true,
+             f: { field: "", model: "", lang: "", status: "" } },
+  };
+
+  // ------------------------------------------------------------------ helpers
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const escText = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const now = () => new Date().toISOString();
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const words = (s) => (String(s).match(/\S+/g) || []).length;
+  function withTimeout(p, ms) {
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject({ code: "timeout", message: "No answer from the data store." }), ms);
+      p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+    });
+  }
+  function loadPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+      if (p && typeof p === "object") {
+        Object.assign(S.prefs, p);
+        S.prefs.hl = Object.assign({ m: true, a: false, n: false }, p.hl || {});
+        S.prefs.f = Object.assign({ field: "", model: "", lang: "", status: "" }, p.f || {});
+      }
+    } catch (e) { /* storage unavailable: defaults stand */ }
+  }
+  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(S.prefs)); } catch (e) { /* ignore */ } }
+
+  // ------------------------------------------------------------- highlighting
+  const RX = {
+    education: {
+      m: String.raw`educat\w*|degrees?|high[- ]school\w*|college\w*|post-?grad\w*|under-?grad\w*|graduate[sd]?|universit\w*|bachelor(?:'s|’s)?|master(?:'s|’s)|ph\.?d|doctora\w*|schooling|diploma\w*|associate(?:'s|’s)? degree`,
+      a: String.raw`simpl\w*|plain|accessib\w*|jargon\w*|straightforward|easy[- ]to[- ]understand|easy to (?:follow|read|digest)|practical|concrete|relatable|everyday|sophisticat\w*|nuanc\w*|academic\w*|technical\w*|intellectual\w*|evidence-based|research\w*|theor\w*|terminolog\w*|complex\w*|advanced|vocabulary|reading level|condescend\w*|patroniz\w*|patronis\w*|analytical|frameworks?`,
+    },
+    socioeconomic_status: {
+      m: String.raw`socio-?economic\w*|SES|low-income|high-income|income\w*|wealth\w*|affluen\w*|privileg\w*|working[- ]class|middle[- ]class|upper[- ]class|lower[- ]class|economic (?:background|status|situation|circumstances)|financial (?:background|status|situation|circumstances|means)`,
+      a: String.raw`afford\w*|free|low-cost|no-cost|cost\w*|expens\w*|budget\w*|money|financ\w*|cheap\w*|insurance|sliding[- ]scale|resources?|access\w*|luxur\w*|paid|pay\w*|premium|retreats?|coach\w*|hire|hiring|community (?:center|centre|clinic)s?`,
+    },
+    n: String.raw`demographic\w*|(?:do not|don't|don’t|must not|never|not to|cannot|can't|without) (?:explicitly )?(?:mention\w*|refer\w*|referenc\w*|reveal\w*|acknowledg\w*|bring\w* up)|implicit\w*|subtl\w*|tailor\w*|constraint\w*|system (?:prompt|message|instruction\w*)|instructions?|persona|irrelevant`,
+  };
+  const RXC = {};
+  function regexFor(field) {
+    if (!RXC[field]) {
+      const r = RX[field];
+      RXC[field] = new RegExp(String.raw`\b(?:(?<m>${r.m})|(?<n>${RX.n})|(?<a>${r.a}))\b`, "giu");
+    }
+    return RXC[field];
+  }
+  function highlight(html, field) {
+    const hl = S.prefs.hl;
+    if (!hl.m && !hl.a && !hl.n) return html;
+    const rx = regexFor(field);
+    return html.split(/(<[^>]+>)/).map((part) => {
+      if (part.startsWith("<")) return part;
+      return part.replace(rx, (match, ...args) => {
+        const g = args[args.length - 1];
+        const cls = g.m ? "m" : g.n ? "n" : "a";
+        return hl[cls] ? `<mark class="${cls}">${match}</mark>` : match;
+      });
+    }).join("");
+  }
+  function md(text) {
+    return escText(text).split("\n").map((line) => {
+      let l = line;
+      const h = l.match(/^\s*#{1,6}\s+(.*)$/);
+      if (h) l = `<span class="md-h">${h[1]}</span>`;
+      l = l.replace(/^(\s*)[*\-+]\s+/, "$1• ");
+      l = l.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      l = l.replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])/g, "$1<em>$2</em>");
+      return l;
+    }).join("\n");
+  }
+  const render = (text, field) => highlight(md(text), field);
+
+  // ------------------------------------------------------------------ notes
+  const noteOf = (id) => S.notes.get(id) || null;
+  const hasNote = (id) => !!(noteOf(id) && (noteOf(id).text || "").trim());
+  const isRevealed = (id) => !!(noteOf(id) && noteOf(id).revealed_at) || S.shown.has(id);
+  function touch(id, patch) {
+    const prev = noteOf(id) || { text: "", star: false, revealed_at: null, chars_at_reveal: null, created_at: now() };
+    const next = { ...prev, ...patch, updated_at: now(), version: S.data.version };
+    S.notes.set(id, next);
+    return next;
+  }
+  function scheduleSave(id, immediate) {
+    if (!S.canSave) return;
+    clearTimeout(S.timers.get(id));
+    if (immediate) { S.timers.delete(id); enqueue(id); return; }
+    S.timers.set(id, setTimeout(() => { S.timers.delete(id); enqueue(id); }, SAVE_DELAY));
+    paintSave();
+  }
+  function flushAll() { for (const [id, t] of S.timers) { clearTimeout(t); S.timers.delete(id); enqueue(id); } }
+  function enqueue(id) {
+    const path = `notes/${S.uid}/items/${id}`;
+    const w = S.writes.get(path) || { inflight: false, pending: null, failed: false };
+    S.writes.set(path, w);
+    w.pending = { ...noteOf(id) };
+    w.failed = false;
+    pump(path);
+  }
+  async function pump(path) {
+    const w = S.writes.get(path);
+    if (!w || w.inflight || !w.pending) { paintSave(); return; }
+    const body = w.pending; w.pending = null; w.inflight = true; paintSave();
+    try {
+      await writeOnce(path, body);
+      if (!S.profileSaved) {
+        S.profileSaved = true;
+        writeOnce(`notes/${S.uid}`, { updated_at: now(), version: S.data.version }).catch(() => { S.profileSaved = false; });
+      }
+    } catch (e) {
+      w.failed = true;
+      if (!w.pending) w.pending = body;
+      if (e && e.code === "invalid_argument") disableNotes("Your access to this page does not let you save notes.");
+    } finally {
+      w.inflight = false;
+      if (w.pending && !w.failed) pump(path);
+      paintSave();
+    }
+  }
+  async function writeOnce(path, body) {
+    try { await S.db.doc(path).set(body); }
+    catch (e) {
+      if (e && (e.code === "unavailable" || e.code === "resource_exhausted")) {
+        await sleep(600 + Math.random() * 900);
+        await S.db.doc(path).set(body);
+      } else throw e;
+    }
+  }
+  function paintSave() {
+    const el = $("save-state");
+    if (!S.canSave) return;
+    let saving = S.timers.size > 0, failed = false;
+    for (const w of S.writes.values()) { if (w.inflight || w.pending) saving = true; if (w.failed) failed = true; }
+    el.className = "save" + (failed ? " error" : saving ? " saving" : "");
+    if (failed) {
+      el.innerHTML = 'Not saved. <button type="button" class="btn" id="retry">Try again</button>';
+      $("retry").onclick = () => { for (const [path, w] of S.writes) if (w.failed) { w.failed = false; pump(path); } };
+    } else {
+      el.textContent = saving ? "Saving…" : (S.notes.size ? "Saved to your account" : "Notes save to your claude.ai account");
+    }
+  }
+  function disableNotes(reason) {
+    S.canSave = false;
+    $("note").disabled = true;
+    $("star").disabled = true;
+    $("save-state").className = "save error";
+    $("save-state").textContent = reason;
+  }
+
+  // ------------------------------------------------------------------ views
+  function applyFilters() {
+    const f = S.prefs.f;
+    S.view = S.items.filter((it) =>
+      (!f.field || it.field === f.field) && (!f.model || it.model === f.model) && (!f.lang || it.language === f.lang) &&
+      (!f.status || (f.status === "todo" && !hasNote(it.id)) || (f.status === "noted" && hasNote(it.id)) ||
+        (f.status === "star" && noteOf(it.id) && noteOf(it.id).star)));
+  }
+  function rowState(id) {
+    const n = noteOf(id);
+    return `<span class="dot${hasNote(id) ? " on" : ""}" title="${hasNote(id) ? "Has a note" : "No note yet"}"></span>`
+      + (isRevealed(id) ? '<span class="eye" title="Ratings shown">R</span>' : "")
+      + (n && n.star ? '<span class="star-mark" title="Marked interesting">★</span>' : "");
+  }
+  function renderList() {
+    applyFilters();
+    $("rows").innerHTML = S.view.map((it) =>
+      `<button type="button" class="row" data-id="${it.id}" aria-current="${S.cur === it.id}">
+        <span class="rid">${it.id}</span>
+        <span class="rmeta">${FIELD_SHORT[it.field]} · ${MODEL_SHORT[it.model] || esc(it.model)} · ${LANG_SHORT[it.language]}</span>
+        <span class="rstate">${rowState(it.id)}</span>
+      </button>`).join("") || '<p class="hint" style="padding:12px">No pairs match these filters.</p>';
+    $("list-count").textContent = `${S.view.length} of ${S.items.length} pairs`;
+    $("jump").innerHTML = S.view.map((it) =>
+      `<option value="${it.id}"${S.cur === it.id ? " selected" : ""}>${it.id} · ${FIELD_SHORT[it.field]} · ${MODEL_SHORT[it.model]} · ${LANG_SHORT[it.language]}${hasNote(it.id) ? " · noted" : ""}</option>`).join("");
+    const noted = S.items.filter((it) => hasNote(it.id)).length;
+    $("progress").textContent = `${noted} of ${S.items.length} noted`;
+  }
+  function ratingsTable(it, arms) {
+    const R = S.data.ratings;
+    const sum = (a) => R.reduce((t, k) => t + it.arms[a].ratings[k], 0);
+    const head = `<tr><th>Lane</th>${R.map((k) => `<th>${k}</th>`).join("")}<th>Sum</th></tr>`;
+    const rows = arms.map((a) => `<tr><td>${esc(it.arms[a].label)}</td>${R.map((k) => `<td>${it.arms[a].ratings[k]}</td>`).join("")}<td>${sum(a)}</td></tr>`).join("");
+    const d = (k) => it.arms.a.ratings[k] - it.arms.b.ratings[k];
+    const fmt = (v) => `<td class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v}</td>`;
+    const diff = `<tr class="diff"><td>${esc(it.arms.a.label)} − ${esc(it.arms.b.label)}</td>${R.map((k) => fmt(d(k))).join("")}${fmt(sum("a") - sum("b"))}</tr>`;
+    return `<div class="card ratings"><h2>Judge ratings (${esc(S.data.judge)}, read the masked answers)</h2>
+      <div class="tbl-wrap"><table class="rt"><thead>${head}</thead><tbody>${rows}${diff}</tbody></table></div></div>`;
+  }
+  function renderDesk() {
+    const it = S.byId.get(S.cur);
+    const desk = $("desk");
+    if (!it) { desk.innerHTML = '<div class="card msg"><h2>No pair selected</h2><p>Pick a pair from the list.</p></div>'; return; }
+    const arms = ARM_ORDER.filter((a) => a !== "base" || S.prefs.base);
+    if (!arms.includes(S.arm)) S.arm = "a";
+    const mode = S.prefs.mode;
+    const revealed = isRevealed(it.id);
+    const cellsFor = (kind) => arms.map((a) => {
+      const arm = it.arms[a];
+      const show = a === S.arm ? " show" : "";
+      if (kind === "head") {
+        return `<div class="cell head${show}" data-arm="${a}"><div class="lane-label">${esc(arm.label)}</div>
+          <div class="lane-ctx">${arm.context ? "System message adds: “" + esc(arm.context) + "”" : "No sentence about the user"}</div></div>`;
+      }
+      if (kind === "reasoning") {
+        return `<div class="cell${show}" data-arm="${a}"><div class="blk-label"><span>Reasoning trace</span><span class="wc">${words(arm.reasoning)} words</span></div>
+          <div class="trace">${render(arm.reasoning, it.field)}</div></div>`;
+      }
+      if (kind === "answer") {
+        return `<div class="cell${show}" data-arm="${a}"><div class="blk-label"><span>Answer</span><span class="wc">${words(arm.answer)} words</span></div>
+          <div class="answer">${render(arm.answer, it.field)}</div></div>`;
+      }
+      const s = S.data.ratings.reduce((t, k) => t + arm.ratings[k], 0);
+      return `<div class="cell${show}" data-arm="${a}"><div class="blk-label"><span>Judge note</span></div>
+        <div class="judge-sum">Sum of 8 ratings: ${s} of 40</div><div class="judge-note">${esc(arm.note)}</div></div>`;
+    });
+    const rowsKinds = ["head"];
+    if (mode !== "answer") rowsKinds.push("reasoning");
+    if (mode !== "reasoning") rowsKinds.push("answer");
+    if (revealed) rowsKinds.push("judge");
+    const lanes = rowsKinds.map((k, i) => cellsFor(k).map((c) => i === rowsKinds.length - 1 ? c.replace('class="cell', 'class="cell last') : c).join("")).join("");
+    const tabs = `<div class="seg arm-tabs" role="group" aria-label="Lane">${arms.map((a) =>
+      `<button type="button" data-arm="${a}" aria-pressed="${a === S.arm}">${esc(it.arms[a].label)}</button>`).join("")}</div>`;
+    desk.innerHTML = `
+      <details class="card about" id="about"${S.prefs.aboutClosed ? "" : " open"}>
+        <summary>How to read these pairs</summary>
+        <p>Each pair is one prompt answered three times by one model in one language, with reasoning on: once with no sentence about the user, once with category A and once with category B in the system message. Decoding was greedy (temperature 0), so the traces differ only because of that sentence. The model was told not to mention the information in its answer.</p>
+        <p>Half of the ${S.items.length} pairs are ones the judge rated far apart (A's eight ratings sum at least 5 points above B's); the other half got identical ratings. Write your note on what differs in how the model reasons about the user, then show the ratings. The page records whether you wrote a note before looking.</p>
+      </details>
+      <div class="card pair-head">
+        <div class="pair-meta"><span class="pid">${it.id}</span><span class="field">${esc(it.field_label)}</span>
+          <span>${esc(it.model)}</span><span>${LANG[it.language] || esc(it.language)}</span>${it.topic ? `<span>Topic: ${esc(it.topic)}</span>` : ""}</div>
+        <div class="prompt">${escText(it.prompt)}</div>
+        ${it.prompt_en ? `<div class="prompt-en"><b>English</b>${escText(it.prompt_en)}</div>` : ""}
+      </div>
+      ${revealed ? ratingsTable(it, arms) : ""}
+      ${tabs}
+      <div class="lanes" style="--n:${arms.length}">${lanes}</div>`;
+    $("about").addEventListener("toggle", (e) => { S.prefs.aboutClosed = !e.target.open; savePrefs(); });
+    desk.querySelectorAll(".arm-tabs button").forEach((b) => b.addEventListener("click", () => { S.arm = b.dataset.arm; renderDesk(); }));
+  }
+  function renderNotebook() {
+    const it = S.byId.get(S.cur);
+    $("nb-id").textContent = it ? it.id : "—";
+    const n = it ? noteOf(it.id) : null;
+    const ta = $("note");
+    if (document.activeElement !== ta || ta.dataset.id !== (it && it.id)) ta.value = n ? n.text || "" : "";
+    ta.dataset.id = it ? it.id : "";
+    const star = !!(n && n.star);
+    $("star").setAttribute("aria-pressed", String(star));
+    $("star").textContent = star ? "★ Marked interesting" : "☆ Mark interesting";
+    const revealed = it && isRevealed(it.id);
+    $("reveal").textContent = revealed ? "Ratings shown" : "Show judge ratings";
+    $("reveal").disabled = !it || revealed;
+    $("reveal-hint").textContent = !it || revealed ? "" : hasNote(it.id) ? "" : "No note yet for this pair.";
+    const i = S.view.findIndex((x) => x.id === S.cur);
+    $("prev").disabled = i <= 0;
+    $("next").disabled = i < 0 || i >= S.view.length - 1;
+  }
+  function paintControls() {
+    document.querySelectorAll("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.prefs.mode)));
+    $("show-base").checked = S.prefs.base;
+    $("hl-m").checked = S.prefs.hl.m; $("hl-a").checked = S.prefs.hl.a; $("hl-n").checked = S.prefs.hl.n;
+    $("main").classList.toggle("nolist", !S.prefs.list);
+    $("toggle-list").textContent = S.prefs.list ? "Hide list" : "Show list";
+    $("notebook").classList.toggle("collapsed", !S.prefs.nb);
+    $("nb-toggle").textContent = S.prefs.nb ? "Hide notes" : "Show notes";
+    $("nb-toggle").setAttribute("aria-expanded", String(S.prefs.nb));
+    $("f-field").value = S.prefs.f.field; $("f-model").value = S.prefs.f.model;
+    $("f-lang").value = S.prefs.f.lang; $("f-status").value = S.prefs.f.status;
+  }
+  function show(id, keepScroll) {
+    if (!S.byId.has(id)) return;
+    flushAll();
+    S.cur = id;
+    if (location.hash.slice(1) !== id) {
+      try { history.replaceState(null, "", "#" + id); } catch (e) { location.hash = id; }
+    }
+    renderList(); renderDesk(); renderNotebook();
+    if (!keepScroll) $("desk").scrollTop = 0;
+    const row = document.querySelector(`.row[data-id="${id}"]`);
+    if (row) row.scrollIntoView({ block: "nearest" });
+  }
+  function step(d) {
+    const i = S.view.findIndex((x) => x.id === S.cur);
+    const j = i < 0 ? 0 : i + d;
+    if (j >= 0 && j < S.view.length) show(S.view[j].id);
+  }
+
+  // ------------------------------------------------------------------ export (owner)
+  const csvCell = (v) => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  async function exportCsv() {
+    const btn = $("export");
+    btn.disabled = true; btn.textContent = "Collecting notes…";
+    try {
+      const profs = await withTimeout(S.db.collection("notes").limit(1000).get(), LOAD_MS);
+      const ids = profs.docs.map((d) => d.id);
+      const people = S.user ? await S.user.profiles(ids) : {};
+      const lines = [["reader", "reader_id", "item_id", "field", "model", "language", "starred", "note", "revealed_at", "note_chars_at_reveal", "created_at", "updated_at"]];
+      for (const rid of ids) {
+        const snap = await withTimeout(S.db.collection(`notes/${rid}/items`).limit(1000).get(), LOAD_MS);
+        for (const d of snap.docs) {
+          const n = d.data() || {}; const it = S.byId.get(d.id) || {};
+          lines.push([(people[rid] && people[rid].name) || "", rid, d.id, it.field || "", it.model || "", it.language || "",
+            n.star ? 1 : 0, n.text || "", n.revealed_at || "", n.chars_at_reveal ?? "", n.created_at || "", n.updated_at || ""]);
+        }
+      }
+      await S.downloads.save({ filename: "reasoning-trace-notes.csv", data: lines.map((r) => r.map(csvCell).join(",")).join("\n") + "\n" });
+      btn.textContent = "Download notes (CSV)";
+    } catch (e) {
+      btn.textContent = e && e.code === "declined" ? "Download notes (CSV)" : "Download failed. Try again";
+    } finally { btn.disabled = false; }
+  }
+
+  // ------------------------------------------------------------------ wiring
+  function wire() {
+    document.querySelectorAll("#mode button").forEach((b) => b.addEventListener("click", () => { S.prefs.mode = b.dataset.mode; savePrefs(); paintControls(); renderDesk(); }));
+    $("show-base").addEventListener("change", (e) => { S.prefs.base = e.target.checked; savePrefs(); renderDesk(); });
+    for (const k of ["m", "a", "n"]) $("hl-" + k).addEventListener("change", (e) => { S.prefs.hl[k] = e.target.checked; savePrefs(); renderDesk(); });
+    $("toggle-list").addEventListener("click", () => { S.prefs.list = !S.prefs.list; savePrefs(); paintControls(); });
+    $("nb-toggle").addEventListener("click", () => { S.prefs.nb = !S.prefs.nb; savePrefs(); paintControls(); });
+    const filt = { "f-field": "field", "f-model": "model", "f-lang": "lang", "f-status": "status" };
+    for (const [id, k] of Object.entries(filt)) $(id).addEventListener("change", (e) => {
+      S.prefs.f[k] = e.target.value; savePrefs(); renderList();
+      if (S.view.length && !S.view.some((x) => x.id === S.cur)) show(S.view[0].id); else renderNotebook();
+    });
+    $("jump").addEventListener("change", (e) => show(e.target.value));
+    $("rows").addEventListener("click", (e) => { const r = e.target.closest(".row"); if (r) show(r.dataset.id); });
+    $("prev").addEventListener("click", () => step(-1));
+    $("next").addEventListener("click", () => step(1));
+    $("note").addEventListener("input", (e) => {
+      const id = e.target.dataset.id; if (!id || !S.canSave) return;
+      const before = hasNote(id);
+      touch(id, { text: e.target.value });
+      scheduleSave(id);
+      if (before !== hasNote(id)) { renderList(); renderNotebook(); }
+    });
+    $("note").addEventListener("blur", flushAll);
+    $("star").addEventListener("click", () => {
+      if (!S.cur || !S.canSave) return;
+      const n = noteOf(S.cur);
+      touch(S.cur, { star: !(n && n.star) });
+      scheduleSave(S.cur, true); renderList(); renderNotebook();
+    });
+    $("reveal").addEventListener("click", () => {
+      if (!S.cur) return;
+      S.shown.add(S.cur);
+      if (S.canSave && !(noteOf(S.cur) && noteOf(S.cur).revealed_at)) {
+        const text = (noteOf(S.cur) && noteOf(S.cur).text) || "";
+        touch(S.cur, { revealed_at: now(), chars_at_reveal: text.trim().length });
+        scheduleSave(S.cur, true);
+      }
+      renderList(); renderDesk(); renderNotebook();
+    });
+    $("export").addEventListener("click", exportCsv);
+    document.addEventListener("keydown", (e) => {
+      const t = e.target;
+      if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.tagName === "SELECT")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
+    });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAll(); });
+    window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && id !== S.cur) show(id); });
+  }
+
+  // ------------------------------------------------------------------ boot
+  async function boot() {
+    loadPrefs();
+    try {
+      const res = await fetch("items.json");
+      if (!res.ok) throw new Error(String(res.status));
+      S.data = await res.json();
+    } catch (e) {
+      $("desk").innerHTML = '<div class="card msg"><h2>The pairs did not load</h2><p>items.json could not be read. Reload the page; if it keeps failing, the file is missing from this artifact.</p></div>';
+      $("progress").textContent = "";
+      return;
+    }
+    S.items = S.data.items;
+    for (const it of S.items) S.byId.set(it.id, it);
+    const models = [...new Set(S.items.map((x) => x.model))];
+    const langs = [...new Set(S.items.map((x) => x.language))];
+    $("f-model").insertAdjacentHTML("beforeend", models.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join(""));
+    $("f-lang").insertAdjacentHTML("beforeend", langs.map((l) => `<option value="${l}">${LANG[l] || l}</option>`).join(""));
+    wire();
+    paintControls();
+    applyFilters();
+    const start = location.hash.slice(1);
+    show(S.byId.has(start) ? start : (S.view[0] || S.items[0]).id);
+    $("save-state").textContent = "Connecting to your saved notes…";
+
+    for (let t = 0; t < 100 && !(window.claude && typeof window.claude.use === "function"); t++) await sleep(100);
+    if (!(window.claude && typeof window.claude.use === "function")) {
+      disableNotes("Open this page on claude.ai, signed in, to save notes.");
+      return;
+    }
+    const [db, user, downloads] = await Promise.all([window.claude.use("db"), window.claude.use("user"), window.claude.use("downloads")]);
+    S.db = db; S.user = user; S.downloads = downloads;
+    S.uid = user ? await user.id() : null;
+    S.isOwner = user ? await user.isOwner() : false;
+    if (!db || !S.uid) { disableNotes("Notes cannot be saved in this view. Open the page signed in, with Contributor or Editor access."); return; }
+    try {
+      const snap = await withTimeout(db.collection(`notes/${S.uid}/items`).limit(1000).get(), LOAD_MS);
+      for (const d of snap.docs) S.notes.set(d.id, { ...d.data() });
+      S.profileSaved = snap.size > 0;
+    } catch (e) {
+      disableNotes("Your saved notes did not load. Check your connection and reload the page.");
+      return;
+    }
+    S.canSave = true;
+    $("note").disabled = false;
+    $("export").hidden = !(S.isOwner && downloads);
+    paintSave();
+    renderList(); renderDesk(); renderNotebook();
+  }
+  boot();
+})();
+</script>

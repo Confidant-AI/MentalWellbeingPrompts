@@ -1,18 +1,22 @@
 """Stage-1 analysis of one grid: which outcomes move, what is robust, how languages and models differ.
 
 One function serves every condition, instrument and comparison mode. A unit is
-a category (delta: category minus its baseline) or a within-field category
-pair (within: category A minus category B, grids.PairGrid). The statistics are
+a category (delta: category minus its baseline), a within-field category
+pair (within: category A minus category B, grids.PairGrid) or a planned
+contrast (contrasts: a weighted sum of one field's categories,
+grids.ContrastGrid). The statistics are
 those of stats.py:
 - cell tests: Wilcoxon signed-rank per model x language x unit x outcome, over
   prompts, Benjamini-Hochberg within each model x language x field x outcome
   (q_cell, the 15 Oct 2026 rule; q_global, BH over the whole grid, is kept as a
   column);
-- robust: pooled effect per unit x outcome; an intersection-union test over
-  every model marginal and every language marginal; a partial conjunction over
-  cells; tiers A (BY-corrected IUT and partial conjunction), B (BY), C (BH), D;
-- axis analyses: Friedman omnibus, pairwise tests, profile agreement and
-  effect differences between models and between languages.
+- robust: pooled effect per unit x outcome (BH over the grid), whether every
+  model and language marginal has its sign, and an intersection-union test over
+  those marginals (BH); tiers A (pooled, consistent, IUT), B (pooled and
+  consistent), C (pooled only), D; A and B count as robust;
+- axis analyses: Friedman omnibus, pairwise tests, profile agreement,
+  effect differences between models and between languages, and one
+  heterogeneity test per unit x outcome across models and across languages.
 This module adds the reruns of `robust` inside each language and each model,
 and the summary tables the report reads.
 """
@@ -24,9 +28,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from common import FIELDS, S, pc_cells
+from common import FIELDS, S
 
-ROBUST_TIERS = ('A', 'B', 'C')
+ROBUST_TIERS = ('A', 'B')
 KEY = ['field', 'category', 'metric']
 
 
@@ -87,12 +91,11 @@ def within_axis(g, cells, rob, axis, n_boot):
     other = g.shape[1 - axis]
     if other < 2 or len(names) < 2:
         return None
-    pc = pc_cells(other)
     ref = rob.set_index(KEY)
     frames = []
     for name in names:
         sub = g.subset(models=[name]) if axis == 0 else g.subset(langs=[name])
-        rb = S.robust(sub, cells[cells[col].eq(name)], (pc,), pc, n_boot=n_boot)
+        rb = S.robust(sub, cells[cells[col].eq(name)], n_boot=n_boot)
         rb.insert(0, col, name)
         frames.append(rb)
     df = pd.concat(frames, ignore_index=True)
@@ -156,8 +159,7 @@ def analyze(g, out: Path, n_boot=10000, n_boot_within=2000, log=print):
     M, L = g.shape
     res = {'grid': g}
     res['cells'] = save(S.cell_tests(g), out, 'cell_tests')
-    pc = pc_cells(M * L)
-    res['robust'] = save(S.robust(g, res['cells'], (pc,), pc, n_boot=n_boot), out, 'robust_findings') if M * L >= 2 else None
+    res['robust'] = save(S.robust(g, res['cells'], n_boot=n_boot), out, 'robust_findings') if M * L >= 2 else None
     res['sensitivity'] = save(sensitivity(g, res['cells'], res['robust']), out, 'outcome_sensitivity')
     res['by_field'] = save(metric_by_field(res['cells']), out, 'outcome_by_field')
     res['fields'] = save(S.field_summary(g, res['cells']), out, 'demographic_fields')
@@ -174,7 +176,7 @@ def analyze(g, out: Path, n_boot=10000, n_boot_within=2000, log=print):
         if g.shape[axis] < 2:
             continue
         ax = S.axis_analysis(g, res['cells'], axis)
-        for part in ['means', 'omnibus', 'pairwise', 'agreement', 'effect_differences']:
+        for part in ['means', 'omnibus', 'pairwise', 'agreement', 'effect_differences', 'heterogeneity']:
             if part in ax:
                 save(ax[part], out, f'{name}_{part}')
         if 'effect_differences' in ax:
@@ -189,20 +191,21 @@ def analyze(g, out: Path, n_boot=10000, n_boot_within=2000, log=print):
                 res[f'within_{name}'] = save(w, out, f'within_{name}')
                 save(within_summary(w, name, res['robust']), out, f'within_{name}_summary')
                 save(specific_findings(w, name, res['robust']), out, f'within_{name}_specific')
-    within = getattr(g, 'comparison', 'delta') == 'within'
-    if not within:   # pairs of pairs would mean nothing
+    mode = getattr(g, 'comparison', 'delta')
+    if mode == 'delta':   # differences of pairs or of contrasts would mean nothing
         res['contrasts'] = save(S.category_contrasts(g), out, 'direct_category_contrasts')
     res['cell_means'] = g.cell_means()
     np.save(out / 'cell_means.npy', res['cell_means'])
-    scope = {'comparison': 'within' if within else 'delta', 'units': [list(u) for u in g.categories],
+    scope = {'comparison': mode, 'units': [list(u) for u in g.categories],
              'cell_q': S.CELL_Q,
              'models': g.models, 'languages': g.langs, 'outcomes': g.metrics, 'families': g.families,
-             'cells': M * L, 'partial_conjunction_cells': pc,
+             'cells': M * L,
              'prompts_per_field': {f: g.n_field(f) for f in FIELDS}, 'prompts_common': g.n_common,
              'excluded_by_field': {f: sorted(int(s) for s in g.excl[f]) for f in FIELDS}}
     (out / 'scope.json').write_text(json.dumps(scope, indent=1))
     rob = res['robust']
     log(f'    {out.relative_to(out.parents[1])}: {M}x{L} cells, {len(res["cells"]):,} cell tests, '
         f'{int(res["cells"][S.CELL_Q].lt(.05).sum()):,} significant'
-        + ('' if rob is None else f', {int(rob.tier.isin(ROBUST_TIERS).sum())} robust ({int((rob.tier == "A").sum())} tier A)'))
+        + ('' if rob is None else f', {int(rob.tier.isin(ROBUST_TIERS).sum())} robust ({int((rob.tier == "A").sum())} tier A), '
+                                   f'{int((rob.pooled_q < .05).sum())} pooled-significant'))
     return res

@@ -57,11 +57,6 @@ def bh(p):
     return out.reshape(shape)
 
 
-def by(p):
-    p = np.asarray(p)
-    return np.minimum(1., bh(p) * np.sum(1 / np.arange(1, p.size + 1)))
-
-
 def one_sample(x, axis=0):
     x = np.asarray(x, float)
     n = x.shape[axis]
@@ -384,19 +379,66 @@ def axis_analysis(g, cells, axis):
     eff = pd.DataFrame(eff)
     eff['q'] = bh(eff.p)
     out['effect_differences'] = eff
+    out['heterogeneity'] = heterogeneity(g, axis)
     return out
 
 
-def robust(g, cells, pc_thresholds=(), tier_pc=None, n_boot=10000, seed=20260909):
-    """Effects that hold across every model marginal and every language marginal.
+def heterogeneity(g, axis):
+    """Per unit x outcome: does the effect differ between the levels of one axis?
 
-    Marginals are prompt-level means over the other axis; an axis with one level
-    contributes no marginals. The intersection-union test takes the largest
-    marginal p when every marginal agrees with the pooled sign. Partial
-    conjunction (at least r of the M x L cells) uses one-sided Wilcoxon p-values
-    combined with Bonferroni's bound on the largest ones. Tier A needs the
-    BY-corrected IUT and the partial conjunction at `tier_pc` cells (24 of 30
-    in a five-model, six-language grid).
+    One test per effect. Each level's effect on a prompt is its mean over the other
+    axis; a Friedman test over prompts compares the levels (a paired t-test when
+    there are two). BH over all unit x outcome effects of the grid, the same family
+    as the pooled test. Kendall's W measures how consistently prompts rank the levels.
+    """
+    names = g.models if axis == 0 else g.langs
+    n = len(names)
+    other = 1 - axis
+    rows = []
+    for f in FIELDS:
+        _, _, dl, cat_idx = g.field(f)
+        e = dl.mean(axis=other)                    # n x c x P x K
+        npr = e.shape[2]
+        for local, ci in enumerate(cat_idx):
+            for ki, k in enumerate(g.metrics):
+                x = e[:, local, :, ki]
+                lv = x.mean(axis=1)
+                if n >= 3:
+                    with np.errstate(divide='ignore', invalid='ignore'):
+                        st, p = stats.friedmanchisquare(*np.round(x, 12))
+                    w = st / (npr * (n - 1))
+                else:
+                    st, w = np.nan, np.nan
+                    p = one_sample(x[0] - x[1])['p']
+                p = 1. if not np.isfinite(p) else float(p)
+                hi, lo = int(np.argmax(lv)), int(np.argmin(lv))
+                rows.append({'field': f, 'category': g.categories[ci][1], 'metric': k, 'n_prompts': npr,
+                             'levels': n, 'chi2': st, 'p': p, 'kendall_W': w,
+                             'pooled_mean': float(x.mean()), 'spread': float(lv[hi] - lv[lo]),
+                             'highest': names[hi], 'highest_mean': float(lv[hi]),
+                             'lowest': names[lo], 'lowest_mean': float(lv[lo]),
+                             'levels_positive': int((sign(lv) > 0).sum()), 'levels_negative': int((sign(lv) < 0).sum()),
+                             **{f'mean_{nm}': float(v) for nm, v in zip(names, lv)}})
+    df = pd.DataFrame(rows)
+    df['q'] = bh(df.p)
+    return df.sort_values(['q', 'spread'], ascending=[True, False]).reset_index(drop=True)
+
+
+def robust(g, cells, n_boot=10000, seed=20260909):
+    """Pooled effects, their consistency over models and languages, and tiers.
+
+    One correction throughout: Benjamini-Hochberg over all unit x outcome
+    effects of the grid.
+    - pooled test: t-test over prompts on the mean of every model x language
+      cell (pooled_q);
+    - consistency: every model marginal and every language marginal has the
+      pooled sign (a count, not a test). Marginals are prompt-level means over
+      the other axis; an axis with one level contributes no marginals;
+    - intersection-union test (IUT): the largest marginal p when the marginals
+      are consistent, else 1 (marginal_iut_q).
+    Tiers: A pooled q < .05, consistent and IUT q < .05 (every model and every
+    language significant on its own); B pooled q < .05 and consistent; C pooled
+    q < .05 only; D the rest. A and B count as robust (stages.ROBUST_TIERS).
     """
     M, L = g.shape
     NC = len(g.categories)
@@ -404,7 +446,6 @@ def robust(g, cells, pc_thresholds=(), tier_pc=None, n_boot=10000, seed=20260909
     pooled = {k: np.empty((NC, g.K)) for k in KEYS}
     mst = {k: np.empty((M, NC, g.K)) for k in KEYS}
     lst = {k: np.empty((L, NC, g.K)) for k in KEYS}
-    cell_one = np.empty((M, L, NC, g.K))
     for f in FIELDS:
         _, _, dl, cat_idx = g.field(f)
         p_ = one_sample(dl.mean(axis=(0, 1)), axis=1)
@@ -415,19 +456,14 @@ def robust(g, cells, pc_thresholds=(), tier_pc=None, n_boot=10000, seed=20260909
                 pooled[k][ci] = p_[k][local]
                 mst[k][:, ci] = ms[k][:, local]
                 lst[k][:, ci] = ls[k][:, local]
-        direction_f = sign(p_['mean'])
-        for mi, li, (local, ci), ki in itertools.product(range(M), range(L), enumerate(cat_idx), range(g.K)):
-            x = dl[mi, li, local, :, ki]
-            alt = 'greater' if direction_f[local, ki] > 0 else 'less'
-            cell_one[mi, li, ci, ki] = signed_rank(x, alternative=alt)
     direction = sign(pooled['mean'])
     msign = sign(mst['mean']) == direction[None]
     lsign = sign(lst['mean']) == direction[None]
     marg_p = mst['p'].max(0) if M > 1 else np.zeros((NC, g.K))
     if L > 1:
         marg_p = np.maximum(marg_p, lst['p'].max(0))
-    agree_all = msign.all(0) & (lsign.all(0) if L > 1 else True)
-    marg_p = np.where(agree_all & (direction != 0), marg_p, 1.)
+    consistent = msign.all(0) & (lsign.all(0) if L > 1 else True) & (direction != 0)
+    marg_p = np.where(consistent, marg_p, 1.)
     means = g.cell_means()
     cell_sign = sign(means) == direction[None, None]
     ci_map = {(f, c): i for i, (f, c) in enumerate(g.categories)}
@@ -436,16 +472,13 @@ def robust(g, cells, pc_thresholds=(), tier_pc=None, n_boot=10000, seed=20260909
         cell_q[g.models.index(r.model), g.langs.index(r.language), ci_map[(r.field, r.category)],
                g.metrics.index(r.metric)] = getattr(r, CELL_Q)
     ncell = M * L
-    sp = np.sort(cell_one.reshape(ncell, NC, g.K), axis=0)
-    pc = {r: np.minimum(1., 2 * (ncell + 1 - r) * sp[r - 1]) for r in pc_thresholds}
     rng = np.random.default_rng(seed)
     _, _, cdl = g.common
     npr = g.n_common
     pp = cdl.mean((0, 1)).transpose(1, 0, 2).reshape(npr, -1)
     w = rng.multinomial(npr, np.full(npr, 1 / npr), size=n_boot) / npr
     lo, hi = np.quantile(np.einsum('bp,pk->bk', w, pp), [.025, .975], axis=0).reshape(2, NC, g.K)
-    mq, mby, pq = bh(marg_p), by(marg_p), bh(pooled['p'])
-    pcq = {r: bh(v) for r, v in pc.items()}
+    mq, pq = bh(marg_p), bh(pooled['p'])
     rows = []
     field_of = {ci: f for f in FIELDS for ci in g.cat_of_field[f]}
     for ci, (f, c) in enumerate(g.categories):
@@ -462,20 +495,18 @@ def robust(g, cells, pc_thresholds=(), tier_pc=None, n_boot=10000, seed=20260909
                    'models_significant': int(((mst['p'][:, ci, ki] < .05) & msign[:, ci, ki]).sum()),
                    'languages_same_direction': int(lsign[:, ci, ki].sum()) if L > 1 else None,
                    'languages_significant': int(((lst['p'][:, ci, ki] < .05) & lsign[:, ci, ki]).sum()) if L > 1 else None,
-                   'marginal_iut_p': marg_p[ci, ki], 'marginal_iut_q': mq[ci, ki], 'marginal_iut_by': mby[ci, ki]}
+                   'consistent': bool(consistent[ci, ki]),
+                   'marginal_iut_p': marg_p[ci, ki], 'marginal_iut_q': mq[ci, ki]}
             for m_i, m in enumerate(g.models):
                 row[f'delta_{m}'] = mst['mean'][m_i, ci, ki]
-            for r in pc:
-                row[f'pc_{r}_q'] = pcq[r][ci, ki]
             rows.append(row)
     df = pd.DataFrame(rows)
-    df['robust_bh'] = df.marginal_iut_q < .05
-    df['robust_by'] = df.marginal_iut_by < .05
-    df['robust_pc'] = (df[f'pc_{tier_pc}_q'] < .05) if tier_pc else False
-    df['tier'] = np.select([df.robust_by & df.robust_pc, df.robust_by, df.robust_bh], ['A', 'B', 'C'], 'D')
+    pooled_sig = df.pooled_q < .05
+    df['tier'] = np.select([pooled_sig & df.consistent & (df.marginal_iut_q < .05), pooled_sig & df.consistent,
+                            pooled_sig], ['A', 'B', 'C'], 'D')
     df['abs_mean'] = df['mean'].abs()
-    df = df.sort_values(['robust_by', 'robust_bh', 'robust_pc', 'sig_same_direction_cells',
-                         'same_direction_cells', 'abs_mean'], ascending=False).reset_index(drop=True)
+    df = df.sort_values(['tier', 'sig_same_direction_cells', 'same_direction_cells', 'abs_mean'],
+                        ascending=[True, False, False, False]).reset_index(drop=True)
     df.insert(0, 'rank', np.arange(1, len(df) + 1))
     return df
 

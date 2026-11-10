@@ -22,6 +22,7 @@ Everything removed on 10 Nov 2026 is still in git: `git checkout pre-restructure
 | 3 Nov | `neutral_masked` became the default judge block. |
 | 5 Nov | Human evaluation sample drawn (`analysis/human_eval/`). |
 | 10 Nov | Judging under `neutral_masked` finished for both judges in all four conditions. Repository restructured into this layout. |
+| 10 Nov | Robust tiers rebuilt on one correction, Benjamini-Hochberg: C pooled effect significant, B also the pooled sign in every model and language, A also every model and language significant (IUT). Benjamini-Yekutieli and the partial conjunction dropped. Robust now means tiers A-B. A heterogeneity test per effect across models and across languages (`model_heterogeneity.csv`, `language_heterogeneity.csv`) added, for effects the sign rule hides. |
 
 Code comments cite earlier analyses by folder name, for example "archived analysis `redaction_judge_test_2026-10-29`".
 Each is a folder under `analysis/` at that tag.

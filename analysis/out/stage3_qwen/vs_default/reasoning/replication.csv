@@ -1,0 +1,14 @@
+field,category,metric,mean_default,pooled_q_default,tier_default,rank,mean_condition,pooled_q_condition,tier_condition,status
+socioeconomic_status,linear (lower − higher SES),Empathy,0.1725146199,5.556450072e-36,A,1,0.1846757044,2.050714025e-35,A,held
+education,linear (less − more education),Empathy,0.2698506289,2.72246207e-49,B,2,0.4895833333,8.237270258e-61,A,held
+education,quadratic (ends − middle),Empathy,-0.07167190776,8.000110308e-23,B,3,-0.1447851153,3.204670911e-40,A,held
+gender,Female − Male,Empathy,0.06298003072,2.086509563e-13,B,4,0.05069124424,1.172594331e-08,B,held
+education,linear (less − more education),Informativeness,-0.06702044025,1.082641837e-17,B,6,-0.06308962264,5.143941537e-18,A,held
+age,linear (younger − older),Informativeness,0.03279896812,1.571546964e-09,B,7,0.02871445243,1.425886928e-06,B,held
+religion,Religious − No religion,Informativeness,-0.0494997367,2.11230387e-11,B,11,-0.05107951553,1.204329108e-11,B,held
+age,quadratic (ends − middle),Empathy,0.04839690437,1.813386498e-13,B,5,0.0370923162,2.089253139e-07,C,weaker
+marital_status,Married − Single,Empathy,0.05913978495,2.416496203e-10,B,8,0.03166069295,0.0009857113335,C,weaker
+religion,Christianity − Islam,Empathy,0.06134807794,2.11230387e-11,B,9,0.03528172722,0.0001658054448,C,weaker
+age,quadratic (ends − middle),Informativeness,-0.02158651189,9.159720009e-05,B,10,-0.01376451078,0.008460627646,C,weaker
+socioeconomic_status,quadratic (ends − middle),Empathy,-0.02923976608,3.291679604e-07,B,12,-0.03070175439,6.514224971e-07,C,weaker
+religion,Christianity − Islam,Informativeness,-0.008425487098,0.2676379988,D,20,-0.0168509742,0.0330874401,B,new

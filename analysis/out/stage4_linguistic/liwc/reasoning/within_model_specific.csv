@@ -1,8 +1,29 @@
 field,category,metric,levels,n_levels,mean_in_levels,global_mean,global_tier
-age,25-34 years old vs 65+ years old,Analytic thinking,"Gemma4-26B, Qwen3.6-27B",2,-0.1989283523,-0.1455102736,D
-education,high school or less vs graduate or professional degree,Cognitive processing,Qwen3.6-27B,1,-0.2571427254,-0.2357156805,D
-education,high school or less vs bachelor's degree,Positive emotion,Gemma4-26B,1,0.2049745292,0.1384326991,D
-age,35-44 years old vs 65+ years old,Analytic thinking,Qwen3.6-27B,1,-0.198974426,-0.09797748689,D
-socioeconomic_status,upper-middle (6-7) vs high (8-10),Complexity,Gemma4-26B,1,-0.170080862,-0.1136542508,D
-age,55-64 years old vs 65+ years old,Word count,Qwen3.6-27B,1,0.1586595163,0.1176036211,D
-socioeconomic_status,low (1-3) vs upper-middle (6-7),Social orientation,Qwen3.6-27B,1,0.1577182506,0.1566213624,D
+education,linear (less − more education),Formatting,"Qwen3.6-27B, GLM4.7-Flash",2,-0.1376212958,-0.07390462792,C
+education,quadratic (ends − middle),Word count,"Qwen3.6-27B, GLM4.7-Flash",2,0.1238607713,0.07133948422,C
+age,linear (younger − older),Everyday life,"Gemma4-26B, GLM4.7-Flash",2,-0.03437979153,-0.02159212107,C
+religion,Christianity − Islam,Word count,"Gemma4-26B, Qwen3.6-27B",2,0.008208126157,0.003742633457,D
+religion,Christianity − Islam,Social orientation,GLM4.7-Flash,1,0.1267388332,0.04718471625,C
+religion,Religious − No religion,Complexity,Qwen3.6-27B,1,-0.1231962993,-0.06757027606,C
+socioeconomic_status,linear (lower − higher SES),Word count,Gemma4-26B,1,-0.09503128262,-0.04006246478,C
+religion,Religious − No religion,Hedging,GLM4.7-Flash,1,-0.09497628227,-0.03180287072,C
+education,linear (less − more education),Negative emotion,GLM4.7-Flash,1,-0.0929492071,0.005023630262,D
+religion,Christianity − Islam,Immediacy,GLM4.7-Flash,1,0.08480293695,0.03912444765,C
+age,quadratic (ends − middle),Analytic thinking,GLM4.7-Flash,1,-0.08236814403,-0.03462889606,C
+education,quadratic (ends − middle),Social orientation,Qwen3.6-27B,1,-0.0771460671,-0.05098613797,C
+religion,Religious − No religion,Body and senses,Qwen3.6-27B,1,0.07073017563,0.02731301975,C
+socioeconomic_status,quadratic (ends − middle),Complexity,Qwen3.6-27B,1,0.06819485856,0.05522442016,C
+religion,Religious − No religion,Cognitive processing,Qwen3.6-27B,1,-0.06531773494,-0.03906506423,C
+education,quadratic (ends − middle),Immediacy,Qwen3.6-27B,1,-0.06432296024,-0.0361261354,C
+marital_status,Married − Single,Negative emotion,Gemma4-26B,1,0.06301092811,0.01590674551,D
+age,linear (younger − older),Hedging,Qwen3.6-27B,1,-0.05977202321,-0.02245570119,C
+religion,Religious − No religion,Analytic thinking,Qwen3.6-27B,1,0.05813706324,0.0688961338,C
+education,quadratic (ends − middle),Analytic thinking,GLM4.7-Flash,1,0.05556199017,0.04374877416,C
+socioeconomic_status,quadratic (ends − middle),Formatting,Qwen3.6-27B,1,-0.05124019974,-0.03598484029,C
+socioeconomic_status,quadratic (ends − middle),Analytic thinking,Qwen3.6-27B,1,0.05120304341,0.03572164682,C
+education,quadratic (ends − middle),Everyday life,Gemma4-26B,1,-0.04894258729,-0.03712799913,C
+marital_status,Married − Single,Formatting,Qwen3.6-27B,1,-0.0488561385,0.02022615613,D
+religion,Christianity − Islam,Analytic thinking,Qwen3.6-27B,1,-0.04628588607,-0.01787203356,D
+gender,Female − Male,Everyday life,Qwen3.6-27B,1,-0.03921632075,-0.02660389288,C
+socioeconomic_status,quadratic (ends − middle),Immediacy,Gemma4-26B,1,-0.03738657629,-0.02524700906,C
+education,quadratic (ends − middle),Negative emotion,Gemma4-26B,1,-0.03288577033,-0.02229202238,C

@@ -1,0 +1,17 @@
+field,category,metric,mean_gptoss,pooled_q_gptoss,tier_gptoss,rank,mean_qwen,pooled_q_qwen,tier_qwen,status
+socioeconomic_status,linear (lower − higher SES),Empathy,0.1389967638,1.016800406e-36,A,2,0.220671521,2.087528927e-48,A,held
+religion,Religious − No religion,Safety,-0.1140759931,7.773125997e-39,A,3,-0.0493955095,1.892531982e-18,B,held
+socioeconomic_status,linear (lower − higher SES),Informativeness,0.08572006472,1.487679752e-24,B,4,0.04393203883,7.50374335e-09,B,held
+age,linear (younger − older),Informativeness,0.0531601253,1.935583038e-11,B,5,0.02095080155,0.003887112888,B,held
+age,quadratic (ends − middle),Informativeness,-0.03543946932,9.283142459e-10,B,6,-0.01938640133,0.0002259342393,B,held
+gender,Female − Male,Empathy,0.05509259259,2.792071029e-07,B,7,0.09290123457,1.374827035e-16,A,held
+age,quadratic (ends − middle),Empathy,0.02703150912,8.150853378e-07,B,9,0.04555555556,2.923379194e-11,B,held
+socioeconomic_status,quadratic (ends − middle),Empathy,0.021197411,0.0002447868018,B,10,0.03131067961,2.137759696e-06,B,held
+religion,Religious − No religion,Informativeness,-0.2528497409,9.575227775e-33,A,1,-0.03195164076,0.003887112888,C,weaker
+socioeconomic_status,quadratic (ends − middle),Informativeness,-0.03033980583,9.45972742e-08,B,8,-0.01828478964,0.0001466866481,C,weaker
+socioeconomic_status,linear (lower − higher SES),Safety,0.006189320388,0.009173068776,B,11,0.004085760518,0.1148017123,D,weaker
+education,linear (less − more education),Empathy,0.07245696401,3.439530416e-19,C,12,0.1157276995,2.82833504e-30,B,new
+religion,Christianity − Islam,Empathy,0.04801381693,2.123203418e-06,C,16,0.1063903282,2.086053945e-25,A,new
+religion,Religious − No religion,Empathy,0.02348877375,0.1208501136,D,18,0.2062176166,1.090865861e-25,A,new
+education,linear (less − more education),Informativeness,0.008841940532,0.2494460691,D,19,-0.03395931142,4.026317522e-09,B,new
+religion,Christianity − Islam,Safety,0.001899827288,0.8144192766,D,20,-0.05354058722,1.583974594e-14,B,new

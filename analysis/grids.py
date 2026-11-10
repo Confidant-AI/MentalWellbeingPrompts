@@ -29,8 +29,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from common import (CAT_IX, CATEGORIES, CONDITIONS, COVERAGE_MIN, FIELDS,
-                    INSTRUMENTS, JUDGE_METRICS, JUDGES, LANGS, NC, RESPONSE_TYPE, G, S)
+from common import (CAT_IX, CATEGORIES, CONDITIONS, CONTRASTS, COVERAGE_MIN, FIELDS, INSTRUMENTS,
+                    JUDGE_METRICS, JUDGES, LANGS, MAIN_JUDGE_OUTCOMES, NC, RESPONSE_TYPE, G, S)
 
 import common  # noqa: E402  read common.CONTEXT_BLOCK at call time: run_all sets it
 import experiment.contradictions as mwc  # noqa: E402
@@ -533,6 +533,64 @@ class PairGrid(S.Grid):
 
     def subset(self, models=None, langs=None):
         return PairGrid(self.source.subset(models, langs))
+
+
+class ContrastGrid(S.Grid):
+    """The same grid with planned contrasts as its units (--comparison contrasts).
+
+    A contrast weights the categories of one field (common.CONTRASTS): gender,
+    marital status, Religious vs No religion, Christianity vs Islam, and the
+    linear and quadratic trends of age, education and SES. dl is the weighted
+    sum of category values on the same prompt, model and language, so the
+    baseline cancels and a positive value means the contrast's positive side
+    scored higher. d is the mean of the positive side's categories; b stays the
+    no-demographic baseline. Both only feed descriptive columns.
+    """
+    comparison = 'contrasts'
+
+    def __init__(self, grid, contrasts=CONTRASTS):
+        self.source, self.contrasts = grid, list(contrasts)
+        W = np.zeros((len(self.contrasts), len(grid.categories)))
+        pos = {u: i for i, u in enumerate(grid.categories)}
+        for u, (f, _, weights) in enumerate(self.contrasts):
+            for c, w in weights.items():
+                W[u, pos[(f, c)]] = w
+        self.W = W
+        super().__init__(grid.base_full, grid.demo_full, grid.ids, grid.excl, grid.models, grid.langs,
+                         grid.metrics, grid.families, categories=[(f, lab) for f, lab, _ in self.contrasts])
+
+    def _view(self, unit_idx, prompt_pos):
+        W = self.W[unit_idx]
+        # Only the categories a contrast weights: another field's categories hold NaN on the
+        # prompts that field excluded.
+        cols = np.flatnonzero(np.abs(W).sum(0))
+        W = W[:, cols]
+        b = self.base_full[:, :, prompt_pos, :]
+        demo = self.demo_full[:, :, cols][:, :, :, prompt_pos, :]
+        assert np.isfinite(demo).all() and np.isfinite(b).all(), 'a view kept a missing cell'
+        side = np.clip(W, 0, None)
+        side /= side.sum(1, keepdims=True)
+        return b, np.einsum('uc,mlcpk->mlupk', side, demo), np.einsum('uc,mlcpk->mlupk', W, demo)
+
+    def subset(self, models=None, langs=None):
+        return ContrastGrid(self.source.subset(models, langs), self.contrasts)
+
+
+def outcome_subset(grid, names):
+    """`grid` keeping only the outcomes `names`, its families cut to the outcomes kept."""
+    ki = [grid.metrics.index(n) for n in names]
+    fams = {f: [m for m in ms if m in names] for f, ms in grid.families.items()}
+    return S.Grid(grid.base_full[..., ki], grid.demo_full[..., ki], grid.ids, grid.excl, grid.models,
+                  grid.langs, list(names), {f: ms for f, ms in fams.items() if ms}, grid.categories)
+
+
+def unit_grid(grid, comparison, kind):
+    """The grid an analysis runs on: categories (delta), pairs (within) or contrasts."""
+    if comparison == 'within':
+        return PairGrid(grid)
+    if comparison == 'contrasts':
+        return ContrastGrid(outcome_subset(grid, MAIN_JUDGE_OUTCOMES) if kind == 'judge' else grid)
+    return grid
 
 
 def _scale_frame(cond, inst, mu, sd):

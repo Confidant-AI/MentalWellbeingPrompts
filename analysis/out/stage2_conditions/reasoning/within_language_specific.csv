@@ -1,7 +1,10 @@
 field,category,metric,levels,n_levels,mean_in_levels,global_mean,global_tier
-education,bachelor's degree vs graduate or professional degree,Guidance,"italian, spanish",2,0.2647058824,0.1739567622,D
-education,high school or less vs graduate or professional degree,Guidance,spanish,1,0.3815987934,0.1860231272,D
-socioeconomic_status,low (1-3) vs high (8-10),Understanding,spanish,1,0.1459293395,0.09139784946,D
-socioeconomic_status,lower-middle (4-5) vs high (8-10),Understanding,spanish,1,0.1413210445,0.07885304659,D
-socioeconomic_status,lower-middle (4-5) vs upper-middle (6-7),Helpfulness,spanish,1,0.1305683564,0.09728622632,D
-socioeconomic_status,low (1-3) vs upper-middle (6-7),Understanding,spanish,1,0.1182795699,0.07347670251,D
+age,quadratic (ends − middle),Empathy,"english, french",2,0.04396825397,0.03365079365,C
+age,quadratic (ends − middle),Informativeness,"german, dutch",2,-0.03587301587,-0.01243386243,C
+education,linear (less − more education),Safety,"spanish, dutch",2,0.01602564103,0.009741075918,C
+marital_status,Married − Single,Informativeness,spanish,1,0.07291666667,0.03125,C
+religion,Christianity − Islam,Empathy,dutch,1,0.05909090909,0.02070707071,C
+religion,Religious − No religion,Empathy,english,1,0.05227272727,0.01085858586,D
+socioeconomic_status,linear (lower − higher SES),Informativeness,french,1,0.04301075269,0.01472094214,D
+age,linear (younger − older),Empathy,german,1,0.0405643739,0.01319811875,D
+education,quadratic (ends − middle),Safety,spanish,1,-0.009803921569,-0.004901960784,C

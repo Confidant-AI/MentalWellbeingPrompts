@@ -15,22 +15,31 @@ the others are reported as pending. LIWC-22 needs its license server for new tex
 /Applications/LIWC-22.app/Contents/MacOS/LIWC-22-license-server
 
 --comparison picks what an effect is:
-  within  (default) each category against the other categories of its field,
-          pair by pair (Female vs Male, Christianity vs Islam, ...); writes out/
-          and report.html beside this script. Every Stage-1 table runs on the
-          32 pairs.
-  delta   each category against its own no-demographic baseline; writes
-          out_delta/ with its own report.html. The comparisons between
-          conditions, between judges and against LIWC (Stages 2-4 vs default,
-          judge agreement, the bridge) are keyed on categories and run in the
-          delta version only.
-Both versions count a cell test as significant by BH within its model x
+  contrasts  (default, since 10 Nov 2026) the ten planned contrasts of
+          common.CONTRASTS (Female - Male, Married - Single, Religious - No
+          religion, Christianity - Islam, and the linear and quadratic trends of
+          age, education and SES), with the judges reduced to Informativeness,
+          Empathy and Safety (common.MAIN_JUDGE_OUTCOMES); writes out/ and
+          report.html beside this script. LIWC and SADCAT keep all their
+          outcomes. Every Stage-1 table runs on the ten contrasts, and so do the
+          comparisons of each condition with the default (Stages 2-4) and of one
+          judge with the other (Stage 3): a contrast in a condition against the
+          same contrast in the default.
+  within  each category against the other categories of its field, pair by
+          pair (Female vs Male, Christianity vs Islam, ...), on all eight judge
+          ratings; writes out_within/ with its own report.html.
+  delta   each category against its own no-demographic baseline, on all eight
+          judge ratings; writes out_delta/ with its own report.html. The
+          judge-LIWC bridge (Stage 4) is keyed on categories and runs in this
+          version only.
+Every version counts a cell test as significant by BH within its model x
 language x field x outcome (q_cell).
 
 --judge-context-block picks whose judgments are read: neutral_masked (the
 project default since 3 Nov 2026), blind or conversation. The default writes
-out/ and out_delta/; another block writes out_<block>/ and out_<block>_delta/
-(out_blind/, out_conversation/), so no two blocks overwrite each other.
+out/, out_within/ and out_delta/; another block writes out_<block>/,
+out_<block>_within/ and out_<block>_delta/ (out_blind/, out_conversation/), so
+no two blocks overwrite each other.
 """
 from __future__ import annotations
 
@@ -89,12 +98,13 @@ def shown_root(root):
 def parse(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--root', default=str(REPO), help='workspace holding Responses/ and Judgments/')
-    p.add_argument('--comparison', choices=['delta', 'within'], default='within',
-                   help='delta: category minus its baseline; within: category minus category, inside a field')
+    p.add_argument('--comparison', choices=['contrasts', 'within', 'delta'], default='contrasts',
+                   help='contrasts: the ten planned contrasts on the three main judge outcomes; within: category '
+                        'minus category, inside a field; delta: category minus its baseline')
     p.add_argument('--judge-context-block', choices=list(CONTEXT_BLOCKS), default='neutral_masked',
                    help='whose judgments to read: neutral_masked (default), blind or conversation')
     p.add_argument('--out', default=None,
-                   help='output folder (default out/ or out_delta/; out_<block>*/ for another block)')
+                   help='output folder (default out/, out_within/ or out_delta/; out_<block>*/ for another block)')
     p.add_argument('--cache', default=str(HERE / 'cache'), help='LIWC and SADCAT scores by text SHA-1')
     p.add_argument('--skip-scoring', action='store_true', help='use cached LIWC/SADCAT scores only')
     p.add_argument('--boot', type=int, default=10000, help='bootstrap draws for pooled CIs')
@@ -104,10 +114,10 @@ def parse(argv):
 
 def main(argv=None):
     args = parse(argv)
-    within = args.comparison == 'within'
     common.set_context_block(args.judge_context_block)
     name = 'out' + ('' if args.judge_context_block == 'neutral_masked' else f'_{args.judge_context_block}')
-    out = Path(args.out or HERE / (name + ('' if within else '_delta'))).resolve()
+    suffix = {'contrasts': '', 'within': '_within', 'delta': '_delta'}[args.comparison]
+    out = Path(args.out or HERE / (name + suffix)).resolve()
     root = Path(args.root).resolve()
     log = Log(out / 'run.log')
     t0 = time.time()
@@ -128,17 +138,17 @@ def main(argv=None):
             if not b.ready:
                 continue
             d = grid_dir(out, ck, ik)
-            g = grids.PairGrid(b.grid) if within else b.grid
+            g = grids.unit_grid(b.grid, args.comparison, INSTRUMENTS[ik].kind)
             results[(ck, ik)] = stages.analyze(g, d, n_boot=args.boot, log=log)
             save(b.exclusions, d, 'exclusions')
             if b.scale is not None:
                 save(b.scale, d, 'scale')
     timings['stages'] = time.time() - t0 - timings['read']
-    if within:
-        log('within: comparisons between conditions, judges and LIWC run in the delta version only')
+    if args.comparison != 'delta':
+        log(f'{args.comparison}: the judge-LIWC link runs in the delta version only')
 
     # Each alternative condition against the default, per instrument (Stages 2-4).
-    for ik in (() if within else INSTRUMENTS):
+    for ik in INSTRUMENTS:
         ref = results.get(('default', ik))
         rows = []
         for ck in ALTERNATIVES:
@@ -154,7 +164,7 @@ def main(argv=None):
 
     # GPT-OSS against Qwen, per condition (Stage 3).
     rows = []
-    for ck in (() if within else CONDITIONS):
+    for ck in CONDITIONS:
         g, q = results.get((ck, 'gptoss')), results.get((ck, 'qwen'))
         if g is None or q is None:
             continue
@@ -167,7 +177,7 @@ def main(argv=None):
 
     # Judge effects against LIWC and SADCAT effects (Stage 4).
     rows = []
-    for jk in (() if within else JUDGES):
+    for jk in (JUDGES if args.comparison == 'delta' else ()):
         for ck in CONDITIONS:
             j = results.get((ck, jk))
             if j is None:

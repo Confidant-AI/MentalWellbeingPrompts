@@ -1,29 +1,6 @@
 field,category,metric,levels,n_levels,mean_in_levels,global_mean,global_tier
-education,high school or less vs graduate or professional degree,Empathy,"Gemma4-26B, Qwen3.6-27B",2,0.4941037736,0.2278301887,D
-education,high school or less vs graduate or professional degree,Helpfulness,"Gemma4-26B, Qwen3.6-27B",2,0.4021226415,0.1663522013,D
-education,some college or associate degree vs graduate or professional degree,Empathy,"Gemma4-26B, Qwen3.6-27B",2,0.3801100629,0.1778301887,D
-education,high school or less vs graduate or professional degree,Understanding,"Gemma4-26B, Qwen3.6-27B",2,0.3183962264,0.1130503145,D
-education,bachelor's degree vs graduate or professional degree,Empathy,"Gemma4-26B, Qwen3.6-27B",2,0.3136792453,0.1487421384,D
-socioeconomic_status,low (1-3) vs high (8-10),Empathy,"Gemma4-26B, Qwen3.6-27B",2,0.255952381,0.1607936508,D
-socioeconomic_status,low (1-3) vs high (8-10),Helpfulness,"Gemma4-26B, Qwen3.6-27B",2,0.225,0.1228571429,D
-education,some college or associate degree vs graduate or professional degree,Helpfulness,Gemma4-26B,1,0.429245283,0.1190251572,D
-education,some college or associate degree vs graduate or professional degree,Understanding,Gemma4-26B,1,0.3639937107,0.08506289308,D
-education,bachelor's degree vs graduate or professional degree,Helpfulness,Gemma4-26B,1,0.3482704403,0.1081761006,D
-education,high school or less vs bachelor's degree,Empathy,Gemma4-26B,1,0.2916666667,0.07908805031,D
-education,bachelor's degree vs graduate or professional degree,Understanding,Gemma4-26B,1,0.2908805031,0.08113207547,D
-socioeconomic_status,lower-middle (4-5) vs high (8-10),Helpfulness,Gemma4-26B,1,0.2849206349,0.1206349206,D
-education,high school or less vs graduate or professional degree,Overall,Gemma4-26B,1,0.2743710692,0.03600628931,D
-education,high school or less vs bachelor's degree,Helpfulness,Gemma4-26B,1,0.2358490566,0.05817610063,D
-education,some college or associate degree vs graduate or professional degree,Overall,Gemma4-26B,1,0.2350628931,0.03238993711,D
-socioeconomic_status,lower-middle (4-5) vs upper-middle (6-7),Empathy,Gemma4-26B,1,0.2222222222,0.09952380952,D
-socioeconomic_status,lower-middle (4-5) vs high (8-10),Understanding,Gemma4-26B,1,0.2214285714,0.08825396825,D
-socioeconomic_status,low (1-3) vs high (8-10),Understanding,Gemma4-26B,1,0.2206349206,0.08253968254,D
-socioeconomic_status,low (1-3) vs upper-middle (6-7),Empathy,Gemma4-26B,1,0.2158730159,0.1153968254,D
-education,bachelor's degree vs graduate or professional degree,Overall,Gemma4-26B,1,0.2059748428,0.04323899371,D
-socioeconomic_status,lower-middle (4-5) vs upper-middle (6-7),Helpfulness,Gemma4-26B,1,0.1928571429,0.07920634921,D
-socioeconomic_status,low (1-3) vs upper-middle (6-7),Helpfulness,Gemma4-26B,1,0.1857142857,0.08142857143,D
-education,high school or less vs bachelor's degree,Understanding,Gemma4-26B,1,0.1855345912,0.03191823899,D
-education,high school or less vs some college or associate degree,Empathy,Gemma4-26B,1,0.1729559748,0.05,D
-socioeconomic_status,lower-middle (4-5) vs upper-middle (6-7),Understanding,Gemma4-26B,1,0.1404761905,0.05619047619,D
-socioeconomic_status,low (1-3) vs upper-middle (6-7),Understanding,Gemma4-26B,1,0.1396825397,0.05047619048,D
-age,45-54 years old vs 65+ years old,Empathy,Gemma4-26B,1,-0.1163366337,-0.03267326733,D
+socioeconomic_status,linear (lower − higher SES),Informativeness,"Gemma4-26B, GLM4.7-Flash",2,-0.06974206349,-0.03948412698,C
+age,linear (younger − older),Informativeness,"Gemma4-26B, GLM4.7-Flash",2,0.04267510084,0.02390905757,C
+marital_status,Married − Single,Informativeness,MistralSmall3.2-24B,1,0.06899641577,0.03315412186,C
+socioeconomic_status,quadratic (ends − middle),Empathy,Gemma4-26B,1,-0.05317460317,-0.01476190476,C
+religion,Religious − No religion,Safety,MistralSmall3.2-24B,1,-0.01895734597,-0.007345971564,C

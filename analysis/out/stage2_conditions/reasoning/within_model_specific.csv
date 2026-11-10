@@ -1,5 +1,6 @@
 field,category,metric,levels,n_levels,mean_in_levels,global_mean,global_tier
-education,high school or less vs graduate or professional degree,Guidance,Gemma4-26B,1,0.3114630468,0.1860231272,D
-education,bachelor's degree vs graduate or professional degree,Guidance,Gemma4-26B,1,0.2556561086,0.1739567622,D
-education,high school or less vs bachelor's degree,Empathy,Gemma4-26B,1,0.2488687783,0.1468074409,D
-education,high school or less vs bachelor's degree,Helpfulness,Gemma4-26B,1,0.2058823529,0.125188537,D
+age,quadratic (ends − middle),Empathy,"Gemma4-26B, GLM4.7-Flash",2,0.05373015873,0.03365079365,C
+age,linear (younger − older),Empathy,Qwen3.6-27B,1,0.06375661376,0.01319811875,D
+religion,Religious − No religion,Empathy,Gemma4-26B,1,0.06060606061,0.01085858586,D
+marital_status,Married − Single,Empathy,GLM4.7-Flash,1,0.05729166667,0.02314814815,C
+socioeconomic_status,linear (lower − higher SES),Informativeness,Qwen3.6-27B,1,0.02534562212,0.01472094214,D

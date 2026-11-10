@@ -120,8 +120,8 @@ It runs four stages:
 | 3 | every condition under Qwen3.6-35B, and the two judges against each other | `out/stage3_qwen/` |
 | 4 | LIWC word categories (six languages) and SADCAT warmth and competence (English) | `out/stage4_linguistic/` |
 
-By default an effect is a gap between two categories of one field on the same prompts (for example Female minus Male).
-`--comparison delta` measures each category against its own baseline instead and writes `out_delta/`.
+By default an effect is one of ten planned contrasts between the categories of a field (for example Female minus Male, or the linear trend over SES levels), on three judge ratings: Informativeness, Empathy and Safety.
+`--comparison within` compares every pair of categories of a field on all eight ratings and writes `analysis/out_within/`; `--comparison delta` measures each category against its own baseline and writes `analysis/out_delta/`.
 [analysis/README.md](analysis/README.md) defines the cells, the tests and the tiers.
 `python analysis/tally.py` counts each significant finding of stage 1 across models and languages.
 

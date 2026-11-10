@@ -1,0 +1,18 @@
+field,category,metric,mean_default,pooled_q_default,tier_default,rank,mean_condition,pooled_q_condition,tier_condition,status
+socioeconomic_status,linear (lower − higher SES),Empathy,0.1467409241,3.624563434e-38,A,1,0.2226485149,3.448677287e-48,A,held
+religion,Christianity − Islam,Empathy,0.07361853832,5.080505992e-18,A,2,0.1053475936,7.23043429e-25,A,held
+education,linear (less − more education),Informativeness,-0.08962339744,2.552648737e-32,B,3,-0.03313301282,1.625487064e-08,B,held
+education,linear (less − more education),Empathy,0.1785657051,5.601470025e-45,B,4,0.1168269231,1.085653889e-29,B,held
+religion,Religious − No religion,Empathy,0.0811942959,3.572597302e-20,B,5,0.2059714795,6.677322259e-25,A,held
+gender,Female − Male,Empathy,0.06261682243,4.230482493e-18,B,6,0.09267912773,2.685123724e-16,A,held
+age,quadratic (ends − middle),Informativeness,-0.02970940171,1.348220565e-11,B,8,-0.01864957265,0.0005404628969,B,held
+age,quadratic (ends − middle),Empathy,0.03083760684,4.705148046e-10,B,10,0.04582905983,5.899539759e-11,B,held
+religion,Religious − No religion,Informativeness,-0.05276292335,5.747456622e-14,B,11,-0.03155080214,0.005517516114,C,weaker
+marital_status,Married − Single,Informativeness,0.03259668508,3.166805077e-06,B,12,0.01639042357,0.2470238365,D,weaker
+marital_status,Married − Single,Empathy,0.04825046041,6.030240723e-11,B,9,-0.01418047882,0.3275614846,D,lost
+education,quadratic (ends − middle),Empathy,-0.04831730769,5.807262484e-19,B,7,0.01939102564,0.0001149408602,C,reversed
+socioeconomic_status,linear (lower − higher SES),Informativeness,-0.04063531353,2.192691627e-11,C,13,0.0451320132,4.697385955e-09,B,new
+socioeconomic_status,quadratic (ends − middle),Empathy,-0.01361386139,0.001251347951,C,15,0.03028052805,4.226289431e-06,B,new
+religion,Christianity − Islam,Safety,-0.009625668449,0.000507717202,C,17,-0.05347593583,5.675936405e-14,B,new
+education,quadratic (ends − middle),Informativeness,0.007772435897,0.09992691725,D,19,0.01931089744,0.0003568280869,B,new
+religion,Religious − No religion,Safety,-0.006060606061,0.09992691725,D,20,-0.0486631016,1.220589303e-17,B,new

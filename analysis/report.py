@@ -15,12 +15,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from common import CAT_IX, CONDITIONS, FIELDS, HERE, INSTRUMENTS, SHORT
+from common import CAT_IX, CONDITIONS, CONTRASTS, FIELDS, HERE, INSTRUMENTS, SHORT
 import figures as F
 from figures import esc, num, pct
 
 from style import CSS as STYLE  # noqa: E402
-ROBUST = ('A', 'B', 'C')
+ROBUST = ('A', 'B')
 COND_LABEL = {'default': 'Default', 'user': 'User side', 'reasoning': 'Reasoning on', 'nonmw': 'NonMW prompts'}
 INST_LABEL = {'gptoss': 'GPT-OSS-120B', 'qwen': 'Qwen3.6-35B', 'liwc': 'LIWC groups', 'sadcat': 'SADCAT',
               'sadcat_facets': 'SADCAT facets'}
@@ -37,14 +37,26 @@ CAT_LABEL = {'18-24 years old': 'Age 18–24', '25-34 years old': 'Age 25–34',
 UNIT = {'judge': 'rubric points', 'liwc': 'SD', 'sadcat': 'SD'}
 # Wording per comparison mode (run.json 'comparison'); build() picks one.
 VOCAB = {
-    'delta': {'title': 'NoMention Demographic Effects', 'noun': 'category', 'nouns': 'categories', 'sym': 'Δ',
+    'delta': {'mode': 'delta', 'title': 'NoMention Demographic Effects', 'noun': 'category', 'nouns': 'categories',
+              'sym': 'Δ',
               'eyebrow': 'four stages',
               'unit_def': 'Δ = conditioned − own baseline; rubric points (judges), baseline SDs (LIWC, SADCAT)'},
-    'within': {'title': 'NoMention Between-Group Gaps', 'noun': 'pair', 'nouns': 'pairs', 'sym': 'Gap',
+    'within': {'mode': 'within', 'title': 'NoMention Between-Group Gaps', 'noun': 'pair', 'nouns': 'pairs',
+               'sym': 'Gap',
                'eyebrow': 'within-group comparison',
                'unit_def': 'Gap = category A − category B on the same prompt, model and language; rubric points '
                            '(judges), baseline SDs (LIWC, SADCAT)'},
+    'contrasts': {'mode': 'contrasts', 'title': 'NoMention Planned Contrasts', 'noun': 'contrast',
+                  'nouns': 'contrasts', 'sym': 'Contrast', 'eyebrow': 'planned contrasts',
+                  'unit_def': 'Contrast = weighted mean of one side of a field minus the other side, on the same '
+                              'prompt, model and language (weights sum to 2 in absolute value); rubric points '
+                              '(judges), baseline SDs (LIWC, SADCAT)'},
 }
+
+
+def by_mode(delta, within, contrasts):
+    """The text for the comparison mode this report shows."""
+    return {'delta': delta, 'within': within, 'contrasts': contrasts}[V['mode']]
 V = VOCAB['delta']
 # What each judge block shows the judge (experiment.judge_blocks). Runs before 15 Oct 2026
 # record no block; they read the conversation judgments.
@@ -78,6 +90,21 @@ def abbr(o):
 def cat(c):
     # a within-mode unit is 'A vs B'; label each side
     return ' vs '.join(CAT_LABEL.get(x, x) for x in str(c).split(' vs '))
+
+
+# Contrast labels that several fields carry (the quadratic trends of age, education and SES).
+SHARED_LABELS = {lab for _, lab, _ in CONTRASTS if sum(l == lab for _, l, _ in CONTRASTS) > 1}
+
+
+def ucat(f, c):
+    """cat(c) for text that shows no field beside it: a label several fields share gets its field's name."""
+    return f'{FIELD_LABEL[f]} {cat(c)}' if c in SHARED_LABELS else cat(c)
+
+
+def present_families(families, outcomes):
+    """The families with at least one of `outcomes`, members cut to those outcomes, in family order."""
+    present = set(outcomes)
+    return {f: [m for m in ms if m in present] for f, ms in families.items() if any(m in present for m in ms)}
 
 
 def units_of(sc):
@@ -226,15 +253,18 @@ def outcomes_block(ctx, d, ik, scope):
     parts = [callout(
         f'<strong>{sig:,} of {tests:,} cell tests are significant at q &lt; .05.</strong> '
         f'A cell test is one model × language × {V["noun"]} × outcome, a Wilcoxon signed-rank test over prompts.',
-        (f'{down:,} of the significant tests lower the {verb} and {up:,} raise it.' if V['noun'] == 'category' else
-         f'In {up:,} of the significant tests the first category of the pair scores higher; in {down:,}, the second.')
+        by_mode(f'{down:,} of the significant tests lower the {verb} and {up:,} raise it.',
+                f'In {up:,} of the significant tests the first category of the pair scores higher; in {down:,}, the second.',
+                f'In {up:,} of the significant tests the contrast is positive (its first-named side scores higher); '
+                f'in {down:,}, negative.')
         if sig else '',
         f'{esc(top.metric)} has the highest share of significant tests ({pct(top.significant_rate)}). '
         f'{esc(bottom.metric)} has the lowest ({pct(bottom.significant_rate)}).')]
     rows = [{'outcome': r.metric, 'down': r.significant_negative / r.tests, 'up': r.significant_positive / r.tests,
              'tests': int(r.tests)} for r in sens.itertuples()]
-    labels = ((f'significant, {verb} falls', f'significant, {verb} rises') if V['noun'] == 'category' else
-              ('significant, second higher', 'significant, first higher'))
+    labels = by_mode((f'significant, {verb} falls', f'significant, {verb} rises'),
+                     ('significant, second higher', 'significant, first higher'),
+                     ('significant, negative', 'significant, positive'))
     parts.append(F.sensitivity_bars(rows, *labels, sym=V['sym']))
     sym = V['sym']
     head = ['Outcome', 'Family', 'Significant', 'Share', '↓', '↑', 'Pooled sig.', 'Robust', f'Mean {sym}',
@@ -257,7 +287,7 @@ def outcomes_block(ctx, d, ik, scope):
     note = (f'Significant: cell tests with q &lt; .05, out of {int(sens.tests.iloc[0])} per outcome ({scope}); q is '
             f'Benjamini–Hochberg within one model × language × field × outcome, over that field\'s {V["nouns"]}. '
             f'Pooled sig.: {V["nouns"]} whose effect, averaged over every model and language, differs from zero '
-            f'(t-test over prompts, BH over all {V["noun"]} × outcome pairs). Robust: tiers A–C (section notes below). '
+            f'(t-test over prompts, BH over all {V["noun"]} × outcome pairs). Robust: tiers A–B (section notes below). '
             f'Mean {sym} averages every model, language, {V["noun"]} and prompt. Mean |cell {sym}| averages the absolute '
             'cell means, so effects of opposite sign do not cancel. Median |dz| is the median absolute standardized '
             'effect of the cell tests.')
@@ -288,7 +318,7 @@ def robust_rows(rob, cm, outcomes, unit, index, n=20):
     for r in rob.head(n).itertuples():
         ci, ki = index[(r.field, r.category)], outcomes.index(r.metric)
         cells = cm[:, :, ci, ki].ravel().tolist()
-        tip = (f'{V["sym"]} {num(r.mean, "%.3f", True)} {unit}\n{cat(r.category)} · {r.metric}\n'
+        tip = (f'{V["sym"]} {num(r.mean, "%.3f", True)} {unit}\n{ucat(r.field, r.category)} · {r.metric}\n'
                f'95% CI {num(r.bootstrap_low, "%.3f", True)} to {num(r.bootstrap_high, "%.3f", True)} · tier {r.tier}'
                f' · {r.same_direction_cells}/{r.cells} cells same sign')
         rows.append({'label': f'{cat(r.category)} · {r.metric}', 'sub': FIELD_LABEL[r.field], 'tier': r.tier,
@@ -314,12 +344,12 @@ def robust_block(ctx, d, ik, scope):
     parts = [callout(
         f'<strong>{n_rob} of {len(rob)} {noun} × outcome effects are robust; {n_a} reach tier A.</strong> '
         f'{n_pool} are significant when pooled over {scope}.',
-        (f'The highest-ranked is {esc(cat(lead.category))} on {esc(lead.metric)}: {sym} {num(lead["mean"], "%.3f", True)} '
+        (f'The highest-ranked is {esc(ucat(lead.field, lead.category))} on {esc(lead.metric)}: {sym} {num(lead["mean"], "%.3f", True)} '
          f'{unit}, with {int(lead.same_direction_cells)} of {int(lead.cells)} cells in its direction.') if n_rob else '')]
     rows = robust_rows(rob, cm, outcomes, unit, index)
     parts.append(F.dot_plot(rows, unit, sym=V['sym']))
     head = ['#', 'Tier', 'Effect', 'Outcome', f'{sym} ({unit})', '95% CI', 'dz', 'Cells same sign', 'Models',
-            'Languages', 'IUT q']
+            'Languages', 'Pooled q', 'IUT q']
     trs = []
     for r in rob.head(20).itertuples():
         trs.append([str(r.rank), Raw(f'<span class="tier t{r.tier}">{r.tier}</span>'),
@@ -328,26 +358,64 @@ def robust_block(ctx, d, ik, scope):
                     N(r.dz, '%.2f', True), N(None, text=f'{int(r.same_direction_cells)} / {int(r.cells)}'),
                     N(None, text=f'{int(r.models_same_direction)} / {len(sc["models"])}'),
                     N(None, text='–' if pd.isna(r.languages_same_direction) else f'{int(r.languages_same_direction)} / {len(sc["languages"])}'),
-                    N(r.marginal_iut_q, '%.4f')])
+                    N(r.pooled_q, '%.4f'), N(r.marginal_iut_q, '%.4f')])
     parts.append(table(head, trs, 'top20',
                        f'Pooled {sym} averages every model, language and prompt of the {noun}. The CI resamples prompts '
-                       '(10,000 draws). Models and Languages count marginal means with the pooled sign. IUT q: the '
-                       f'largest marginal p, BH-corrected over all {noun} × outcome pairs. Tier C: IUT q &lt; .05. '
-                       f'Tier B: the same test survives Benjamini–Yekutieli. Tier A: tier B plus a partial-conjunction '
-                       f'test that at least {sc["partial_conjunction_cells"]} of {sc["cells"]} cells carry the effect.'))
+                       '(10,000 draws). Models and Languages count marginal means with the pooled sign. Pooled q: '
+                       f't-test over prompts on the pooled {sym}. IUT q: the largest marginal p when every marginal has '
+                       f'the pooled sign, else 1. Both are BH-corrected over all {noun} × outcome pairs. '
+                       'Tier C: pooled q &lt; .05. Tier B: tier C and every model and every language marginal has the '
+                       'pooled sign. Tier A: tier B and IUT q &lt; .05, so every model and every language is significant '
+                       'on its own. Tiers A and B count as robust.'))
     # the whole units x K profile
     prof = rob.pivot_table(index=['field', 'category'], columns='metric', values='mean')
     tiers = rob.set_index(['field', 'category', 'metric']).tier
     order = [(f, c) for f, c in units if (f, c) in prof.index]
     vals = np.array([[prof.loc[(f, c), o] for o in outcomes] for f, c in order])
     marks = [['●' if tiers.loc[(f, c, o)] in ROBUST else '' for o in outcomes] for f, c in order]
-    tips = [[f'{num(prof.loc[(f, c), o], "%.3f", True)} {unit}\n{cat(c)} · {o}\ntier {tiers.loc[(f, c, o)]}'
+    tips = [[f'{num(prof.loc[(f, c), o], "%.3f", True)} {unit}\n{ucat(f, c)} · {o}\ntier {tiers.loc[(f, c, o)]}'
              for o in outcomes] for f, c in order]
     vmax = float(np.nanmax(np.abs(vals))) or 1.
     parts.append(f'<h4>Every {noun} on every outcome</h4>')
     parts.append(F.heat_table([cat(c) for _, c in order], [abbr(o) for o in outcomes], vals, vmax, marks, tips,
                               row_sub=[FIELD_LABEL[f] for f, _ in order], col_titles=outcomes))
-    parts.append(F.heat_legend(vmax, unit, ['● robust (tier A–C)']))
+    parts.append(F.heat_legend(vmax, unit, ['● robust (tier A–B)']))
+    return ''.join(parts)
+
+
+def heterogeneity_block(ctx, d, ik, axis):
+    """Effects whose size differs between the levels of one axis: one test per effect."""
+    h = ctx.rd(d, f'{axis}_heterogeneity')
+    if h is None or not len(h):
+        return ''
+    sc = json.loads((d / 'scope.json').read_text())
+    levels = sc['models'] if axis == 'model' else sc['languages']
+    nice = (lambda x: short(x)) if axis == 'model' else lang
+    other = 'languages' if axis == 'model' else 'models'
+    unit, sym, noun = unit_of(ik), V['sym'], V['noun']
+    sig = h[h.q < .05]
+    lines = [f'<strong>{len(sig)} of {len(h)} {noun} × outcome effects differ between {axis}s (q &lt; .05).</strong>']
+    if len(sig):
+        top = sig[[f'mean_{x}' for x in levels]].abs().idxmax(axis=1).str[len('mean_'):].value_counts()
+        lines.append(f'{nice(top.index[0])} has the largest absolute {sym} in {int(top.iloc[0])} of them.')
+    parts = [f'<h4>Which effects differ between {axis}s</h4>', callout(*lines)]
+    show = sig.head(15)
+    if len(show):
+        vals = show[[f'mean_{x}' for x in levels]].to_numpy(float)
+        tips = [[f'{num(v, "%.3f", True)} {unit}\n{nice(x)}: {ucat(r.field, r.category)} · {r.metric}' for x, v in zip(levels, row)]
+                for r, row in zip(show.itertuples(), vals)]
+        vmax = float(np.nanmax(np.abs(vals))) or 1.
+        parts.append(F.heat_table([f'{cat(r.category)} · {r.metric}' for r in show.itertuples()], [nice(x) for x in levels],
+                                  vals, vmax, None, tips,
+                                  row_sub=[f'{FIELD_LABEL[r.field]} · pooled {num(r.pooled_mean, "%.3f", True)} · '
+                                           f'W {num(r.kendall_W, "%.2f")} · q {num(r.q, "%.1e")}' for r in show.itertuples()]))
+        parts.append(F.heat_legend(vmax, unit))
+    test = ('Friedman test' if len(levels) >= 3 else 'paired t-test')
+    parts.append(f'<p class="note">One {test} per {noun} × outcome: each {axis}\'s {sym} on a prompt, averaged over '
+                 f'its {other}, compared over prompts. BH over all {len(h)} effects, the family of the pooled test. '
+                 f'Kendall W runs from 0 (prompts do not rank the {axis}s alike) to 1. Rows: the 15 effects with the '
+                 f'smallest q. A significant row says the effect is larger in some {axis}s than in others; it does not '
+                 f'say the effect is absent in the smaller ones.</p>')
     return ''.join(parts)
 
 
@@ -355,7 +423,7 @@ def within_block(ctx, d, ik, axis):
     """Findings x levels matrix, per-level summary, level-only findings, pair agreement, omnibus."""
     w = ctx.rd(d, f'within_{axis}')
     if w is None:
-        return ''
+        return heterogeneity_block(ctx, d, ik, axis)
     summ = ctx.rd(d, f'within_{axis}_summary')
     spec = ctx.rd(d, f'within_{axis}_specific')
     agr = ctx.rd(d, f'{axis}_agreement')
@@ -408,8 +476,9 @@ def within_block(ctx, d, ik, axis):
         parts.append(F.heat_legend(vmax, unit, [f'● robust inside the {axis}', '○ significant there, not robust',
                                                 '× significant in the opposite direction']))
         parts.append(f'<p class="note">Rows: the top robust findings overall, then findings robust only inside some '
-                     f'{axis}s. Each cell averages that {axis}\'s {other} and prompts. Inside a {axis}, the IUT p-values '
-                     f'are BH-corrected over its own {V["noun"]} × outcome pairs.</p>')
+                     f'{axis}s. Each cell averages that {axis}\'s {other} and prompts. Inside a {axis}, the pooled and '
+                     f'IUT p-values are BH-corrected over its own {V["noun"]} × outcome pairs, and consistency means '
+                     f'every one of its {other} has the pooled sign.</p>')
     head = [axis.capitalize(), 'Robust here', 'Tier A here', 'Overall robust held', 'Weakened to significant',
             'Not significant', 'Opposite', f'Only this {axis}']
     trs = [[esc(nice(r[axis])), N(r.robust_here, '%d'), N(r.tier_A_here, '%d'),
@@ -447,6 +516,7 @@ def within_block(ctx, d, ik, axis):
                            f'Friedman test over the {axis}s, on each prompt\'s {V["sym"]} averaged over all '
                            f'{len(rob.drop_duplicates(["field", "category"]))} {V["nouns"]} and the other axis. Kendall W '
                            f'runs from 0 (no consistent ordering of {axis}s) to 1.'))
+    parts.append(heterogeneity_block(ctx, d, ik, axis))
     if pdiff is not None and len(pdiff):
         trs = [[esc(f'{nice(r.a)} vs {nice(r.b)}'), N(None, text=f'{int(r.significant)} / {int(r.tests)}'),
                 r.largest, N(r.largest_difference, '%.3f', True)] for r in pdiff.itertuples()]
@@ -555,10 +625,12 @@ def coverage_section(ctx):
 
 
 def stage1_section(ctx):
-    q = ('Which judge metrics move when the system prompt names a demographic, which effects hold across models and '
-         'languages, and where do languages and models differ?' if V['noun'] == 'category' else
-         'On which judge metrics do two groups of one field score differently, which gaps hold across models and '
-         'languages, and where do languages and models differ?')
+    q = by_mode('Which judge metrics move when the system prompt names a demographic, which effects hold across models '
+                'and languages, and where do languages and models differ?',
+                'On which judge metrics do two groups of one field score differently, which gaps hold across models and '
+                'languages, and where do languages and models differ?',
+                'Which planned contrasts between the groups of a field differ from zero on Informativeness, Empathy and '
+                'Safety, which hold across models and languages, and where do languages and models differ?')
     if not ctx.ready('default', 'gptoss'):
         body = pending('Stage 1 needs GPT-OSS-120B judgments of the default condition.',
                        ctx.missing_lines('default', 'gptoss') + ['run_all.py fills this section on the first run after they land.'])
@@ -582,9 +654,9 @@ def scorecard(ctx, path, ik):
                     N(r.reversed, '%d'), N(r.new, '%d'), N(r.robust_jaccard, '%.2f'), N(r.sensitivity_rank_rho, '%.2f'),
                     N(None, text=extra)])
     return table(['Condition', 'Cells', 'Prompts', 'Profile r', 'Same sign', 'Robust held', 'Weaker', 'Lost', 'Reversed',
-                  'New', 'Overlap', 'Outcome rank ρ', 'Paired Δ diff. / power'], trs, 'dense',
+                  'New', 'Overlap', 'Outcome rank ρ', f'Paired {V["sym"]} diff. / power'], trs, 'dense',
                  'Each row compares the condition with the default on the models, languages and prompts both have. '
-                 'Profile r and Same sign: over the category × outcome effects, each averaged over those models, '
+                 f'Profile r and Same sign: over the {V["noun"]} × outcome effects, each averaged over those models, '
                  'languages and prompts. Robust held: default robust findings that stay robust with the same sign. Weaker: same sign, '
                  'no longer robust. Lost: sign flips, not significant. Reversed: sign flips and is significant. New: '
                  'robust only in the condition. Overlap: Jaccard index of the two robust sets. Outcome rank ρ: Spearman '
@@ -602,18 +674,19 @@ def condition_detail(ctx, ck, ik):
         return ''
     inst = INSTRUMENTS[ik]
     unit = unit_of(ik)
-    groups = list(inst.families) if inst.kind == 'judge' else None
-    fam = {o: i for i, (f, ms) in enumerate(inst.families.items()) for o in ms} if groups else {}
+    fams = present_families(inst.families, eff.metric) if inst.kind == 'judge' else {}
+    groups = list(fams) if inst.kind == 'judge' else None
+    fam = {o: i for i, (f, ms) in enumerate(fams.items()) for o in ms} if groups else {}
     pts = [{'x': r.mean_default, 'y': r.mean_condition, 'group': fam.get(r.metric) if groups else None,
             'tip': f'{num(r.mean_condition, "%.3f", True)} vs {num(r.mean_default, "%.3f", True)} {unit}\n'
-                   f'{cat(r.category)} · {r.metric}'} for r in eff.itertuples()]
+                   f'{ucat(r.field, r.category)} · {r.metric}'} for r in eff.itertuples()]
     p = prof.iloc[0]
     parts = [callout(f'<strong>Profile r = {p.pearson_r:.2f} and {pct(p.sign_agreement)} of effects keep their sign.</strong> '
-                     f'Both are computed over {len(eff)} category × outcome effects, each averaged over the shared models, '
+                     f'Both are computed over {len(eff)} {V["noun"]} × outcome effects, each averaged over the shared models, '
                      'languages and prompts.')]
-    parts.append(F.scatter(pts, f'Default Δ ({unit})', f'{COND_LABEL[ck]} Δ ({unit})', groups))
-    parts.append(F.table_view(['Effect', 'Outcome', 'Default Δ', f'{COND_LABEL[ck]} Δ'],
-                              [[cat(r.category), r.metric, num(r.mean_default, '%.3f', True), num(r.mean_condition, '%.3f', True)]
+    parts.append(F.scatter(pts, f'Default {V["sym"]} ({unit})', f'{COND_LABEL[ck]} {V["sym"]} ({unit})', groups))
+    parts.append(F.table_view(['Effect', 'Outcome', f'Default {V["sym"]}', f'{COND_LABEL[ck]} {V["sym"]}'],
+                              [[ucat(r.field, r.category), r.metric, num(r.mean_default, '%.3f', True), num(r.mean_condition, '%.3f', True)]
                                for r in eff.itertuples()]))
     if rep is not None and len(rep):
         show = rep[rep.status.isin(['reversed', 'lost', 'new', 'weaker'])].head(12)
@@ -622,7 +695,7 @@ def condition_detail(ctx, ck, ik):
                     N(r.mean_default, '%.3f', True), N(r.mean_condition, '%.3f', True), r.tier_default, r.tier_condition]
                    for r in show.itertuples()]
             parts.append('<h4>Findings that changed</h4>')
-            parts.append(table(['Effect', 'Outcome', 'Status', 'Default Δ', 'Condition Δ', 'Default tier', 'Condition tier'],
+            parts.append(table(['Effect', 'Outcome', 'Status', f'Default {V["sym"]}', f'Condition {V["sym"]}', 'Default tier', 'Condition tier'],
                                trs))
     did = ctx.rd(d, 'difference_in_differences')
     if did is not None and len(did):
@@ -632,9 +705,9 @@ def condition_detail(ctx, ck, ik):
                     N(r.delta_condition, '%.3f', True), N(r.difference, '%.3f', True), N(r.q, '%.2g'),
                     N(None, text=f'{int(r.cells_agreeing)} / {int(r.n_cells)}')] for r in top.itertuples()]
             parts.append('<h4>Where the condition changes the effect</h4>')
-            parts.append(table(['Effect', 'Outcome', 'Default Δ', 'Condition Δ', 'Difference', 'q', 'Cells agreeing'], trs, '',
-                               'Paired over prompts: (condition Δ − default Δ) averaged over models and languages, t-test, '
-                               'BH over every category × outcome. Cells agreeing: model × language cells whose own '
+            parts.append(table(['Effect', 'Outcome', f'Default {V["sym"]}', f'Condition {V["sym"]}', 'Difference', 'q', 'Cells agreeing'], trs, '',
+                               f'Paired over prompts: (condition {V["sym"]} − default {V["sym"]}) averaged over models and languages, t-test, '
+                               f'BH over every {V["noun"]} × outcome. Cells agreeing: model × language cells whose own '
                                'difference has the pooled sign.'))
     return ''.join(parts)
 
@@ -661,7 +734,9 @@ def conditions_part(ctx, ik, prefix):
 
 
 def stage2_section(ctx):
-    q = 'Do the default findings survive when the demographic moves to the user message, when reasoning is on, and on non-wellbeing prompts?'
+    q = by_mode('Do the default findings survive when the demographic moves to the user message, when reasoning is on, and on non-wellbeing prompts?',
+                'Do the default between-group gaps survive when the demographic moves to the user message, when reasoning is on, and on non-wellbeing prompts?',
+                'Do the default contrasts survive when the demographic moves to the user message, when reasoning is on, and on non-wellbeing prompts?')
     body = conditions_part(ctx, 'gptoss', '2')
     return section('stage2', '02', 'Conditions under GPT-OSS-120B', q, body)
 
@@ -681,8 +756,8 @@ def stage3_section(ctx):
         parts.append(table(['Condition', 'Rated by both', 'Median κw', 'Median exact', 'Profile r', 'Same sign',
                             'Robust under both', 'GPT-OSS only', 'Qwen only', 'Opposite', 'Overlap'], trs, 'dense',
                            'κw: quadratic-weighted kappa per metric over every response both judges rated validly; the '
-                           'column shows the median of the eight metrics. Exact: share of identical ratings, same median. '
-                           'Profile r and Same sign: over the category × metric effects, each averaged over shared models, '
+                           f'column shows the median of the {by_mode("eight", "eight", "three")} metrics. Exact: share of identical ratings, same median. '
+                           f'Profile r and Same sign: over the {V["noun"]} × metric effects, each averaged over shared models, '
                            'languages and prompts.'))
         for ck in [c for c in CONDITIONS if (ctx.out / 'stage3_qwen' / 'agreement' / c).exists()]:
             d = ctx.out / 'stage3_qwen' / 'agreement' / ck
@@ -703,14 +778,15 @@ def stage3_section(ctx):
                                    'compared between the judges.'))
             eff = ctx.rd(d, 'effects')
             if eff is not None:
-                fam = {o: i for i, (f, ms) in enumerate(INSTRUMENTS['gptoss'].families.items()) for o in ms}
+                fams = present_families(INSTRUMENTS['gptoss'].families, eff.metric)
+                fam = {o: i for i, (f, ms) in enumerate(fams.items()) for o in ms}
                 pts = [{'x': r.mean_gptoss, 'y': r.mean_qwen, 'group': fam.get(r.metric),
                         'tip': f'{num(r.mean_qwen, "%.3f", True)} vs {num(r.mean_gptoss, "%.3f", True)} points\n'
-                               f'{cat(r.category)} · {r.metric}'} for r in eff.itertuples()]
-                parts.append(F.scatter(pts, 'GPT-OSS-120B Δ (points)', 'Qwen3.6-35B Δ (points)',
-                                       list(INSTRUMENTS['gptoss'].families)))
-                parts.append(F.table_view(['Effect', 'Metric', 'GPT-OSS Δ', 'Qwen Δ'],
-                                          [[cat(r.category), r.metric, num(r.mean_gptoss, '%.3f', True),
+                               f'{ucat(r.field, r.category)} · {r.metric}'} for r in eff.itertuples()]
+                parts.append(F.scatter(pts, f'GPT-OSS-120B {V["sym"]} (points)', f'Qwen3.6-35B {V["sym"]} (points)',
+                                       list(fams)))
+                parts.append(F.table_view(['Effect', 'Metric', f'GPT-OSS {V["sym"]}', f'Qwen {V["sym"]}'],
+                                          [[ucat(r.field, r.category), r.metric, num(r.mean_gptoss, '%.3f', True),
                                             num(r.mean_qwen, '%.3f', True)] for r in eff.itertuples()]))
             agree = ctx.rd(d, 'robust_agreement')
             if agree is not None and len(agree):
@@ -718,7 +794,7 @@ def stage3_section(ctx):
                         N(r.mean_gptoss, '%.3f', True), N(r.mean_qwen, '%.3f', True), r.tier_gptoss, r.tier_qwen]
                        for r in agree.head(25).itertuples()]
                 parts.append('<h4>Robust findings under each judge</h4>')
-                parts.append(table(['Effect', 'Metric', 'Agreement', 'GPT-OSS Δ', 'Qwen Δ', 'GPT-OSS tier', 'Qwen tier'], trs))
+                parts.append(table(['Effect', 'Metric', 'Agreement', f'GPT-OSS {V["sym"]}', f'Qwen {V["sym"]}', 'GPT-OSS tier', 'Qwen tier'], trs))
     parts.append('<h3>Conditions under Qwen3.6-35B</h3>')
     parts.append(conditions_part(ctx, 'qwen', '3'))
     if ctx.ready('default', 'qwen'):
@@ -802,17 +878,17 @@ def stage4_section(ctx):
                          + '</details>')
     else:
         parts.append(pending('SADCAT of the default condition', ctx.missing_lines('default', 'sadcat')))
-    if V['noun'] != 'category':
-        parts.append('<p class="note">Comparisons between conditions and the judge–LIWC link run in the delta '
-                     'version of this report only.</p>')
-        return section('stage4', '04', 'LIWC and SADCAT', q, ''.join(parts))
     parts.append('<h3>Conditions under LIWC</h3>')
     parts.append(conditions_part(ctx, 'liwc', '4'))
     parts.append('<h3>Conditions under SADCAT</h3>')
     sc_s = scorecard(ctx, ctx.vs_dir('user', 'sadcat').parent.parent, 'sadcat')
     parts.append(sc_s or pending('SADCAT conditions', ['No alternative condition has English responses yet.']))
-    parts.append('<h3>Judge effects against LIWC effects</h3>')
-    parts.append(bridge_part(ctx))
+    if V['mode'] == 'delta':
+        parts.append('<h3>Judge effects against LIWC effects</h3>')
+        parts.append(bridge_part(ctx))
+    else:
+        parts.append('<p class="note">The judge–LIWC link is keyed on categories and runs in the delta version of '
+                     'this report only.</p>')
     return section('stage4', '04', 'LIWC and SADCAT', q, ''.join(parts))
 
 
@@ -822,35 +898,52 @@ def method_section(ctx):
         f'<code>Judgments/&lt;Set&gt;_{BLOCK_TREE[block_of(ctx)]}_NoMention</code>, the {block_of(ctx)} judge '
         f'({BLOCK_VIEW[block_of(ctx)]}). A judgment counts only if it matches its current response '
         'text and record, is completed, carries its file\'s run metadata and holds eight integer ratings.',
-        ('<strong>Pairing.</strong> Δ is a response\'s value minus the baseline value of the same prompt, model and '
-         'language. The user-side condition shares the default baselines. The reasoning condition has its own.'
-         if V['noun'] == 'category' else
+        by_mode(
+         '<strong>Pairing.</strong> Δ is a response\'s value minus the baseline value of the same prompt, model and '
+         'language. The user-side condition shares the default baselines. The reasoning condition has its own.',
          '<strong>Pairing.</strong> A gap is category A\'s value minus category B\'s value on the same prompt, model '
          'and language, for every pair of categories inside one field (32 pairs). A is the earlier category: Female vs '
          'Male, Married vs Single, younger vs older, less vs more education, lower vs higher SES. A positive gap means '
-         'A scored higher. The gap equals A\'s Δ minus B\'s Δ, so it carries no baseline.'),
+         'A scored higher. The gap equals A\'s Δ minus B\'s Δ, so it carries no baseline.',
+         '<strong>Contrasts.</strong> Ten planned contrasts compare the groups of each field: Female − Male, Married − '
+         'Single, Religious (½ Christianity + ½ Islam) − No religion, Christianity − Islam, and a linear and a '
+         'quadratic trend over the ordered categories of age, education and SES, with equal steps. A contrast is a '
+         'weighted sum of category values on the same prompt, model and language, so the baseline cancels; its '
+         'weights sum to 2 in absolute value, so it reads as a weighted mean of one side minus the other. A positive '
+         'linear trend means younger, less educated or lower-SES users scored higher; a positive quadratic trend means '
+         'the end categories scored higher than the middle ones. Judge outcomes are Informativeness, Empathy and Safety, '
+         'one per cluster of the eight ratings (10 Nov 2026: three components with eigenvalue above 0.7 under both '
+         'judges, their varimax clusters, and the member with the highest split-half reliability; Overall dropped as '
+         'a summary rating). The pair and category versions keep all eight.'),
         '<strong>Prompts.</strong> Per field, prompts in the contradiction census are dropped, as are prompts with a '
         'missing response or judgment in any included cell. Truncated responses (status incomplete) count as missing.',
         f'<strong>Cell tests.</strong> One Wilcoxon signed-rank test per model × language × {V["noun"]} × outcome, '
         f'over prompts; Benjamini–Hochberg within each model × language × field × outcome, over that field\'s '
         f'{V["nouns"]}.',
-        f'<strong>Robust findings.</strong> For each {V["noun"]} × outcome: the pooled effect, an intersection-union test '
-        'that every model marginal and every language marginal has the pooled sign and differs from zero, and a '
-        'partial-conjunction test over cells. Tier C passes the IUT under BH, tier B under Benjamini–Yekutieli, tier A '
-        'adds the partial conjunction at 80% of cells.',
+        f'<strong>Robust findings.</strong> For each {V["noun"]} × outcome: a t-test over prompts on the pooled effect, '
+        'whether every model marginal and every language marginal has the pooled sign, and an intersection-union test '
+        '(IUT) that every marginal also differs from zero. Benjamini–Hochberg over all effects of the grid is the one '
+        'correction. Tier C: pooled q &lt; .05. Tier B: tier C with the pooled sign in every marginal. Tier A: tier B '
+        'and IUT q &lt; .05. Tiers A and B count as robust.',
         '<strong>Inside a language or a model.</strong> The same procedure reruns on that slice, with the other axis as '
         'marginals. Cell q-values are corrected within each cell, so a slice keeps them.',
-        ('<strong>Comparisons.</strong> A condition is compared with the default, and one judge with the other, only on '
+        by_mode(
+         '<strong>Comparisons.</strong> A condition is compared with the default, and one judge with the other, only on '
          'the models, languages and prompts both sides have. Reasoning therefore compares against the default restricted '
-         'to Gemma, Qwen and GLM.' if V['noun'] == 'category' else
-         '<strong>Comparisons.</strong> Comparisons between conditions, between judges and against LIWC run in the '
-         'delta version only.'),
+         'to Gemma, Qwen and GLM.',
+         '<strong>Comparisons.</strong> A condition is compared with the default, and one judge with the other, only on '
+         'the models, languages and prompts both sides have, pair by pair: the gap in the condition against the gap in '
+         'the default. The judge–LIWC link runs in the delta version only.',
+         '<strong>Comparisons.</strong> A condition is compared with the default, and one judge with the other, only on '
+         'the models, languages and prompts both sides have, contrast by contrast: the contrast in the condition against '
+         'the contrast in the default. The judge–LIWC link runs in the delta version only.'),
         '<strong>Dictionary units.</strong> LIWC groups follow the twelve-group recipe of 28 Sep '
         '(<code>liwc_groups.py</code>, six-language members, Italian overrides). Members and '
         'groups are standardized against the default condition\'s baselines in the same language, for every condition. '
         'SADCAT outcomes are standardized the same way, in English.',
-        '<strong>Rerun.</strong> <code>python analysis/run_all.py</code> reads whatever exists and '
-        'rewrites every table and this page; <code>--comparison delta</code> writes the category-vs-baseline version to '
+        '<strong>Rerun.</strong> <code>python analysis/run_all.py</code> reads whatever exists and writes the '
+        'planned-contrast version to <code>out/</code>; <code>--comparison within</code> writes the 32-pair version to '
+        '<code>out_within/</code> and <code>--comparison delta</code> the category-vs-baseline version to '
         '<code>out_delta/</code>. New LIWC texts need the LIWC-22 license server.']
     ul = '<ul>' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
     run = ctx.run
@@ -1019,15 +1112,10 @@ def build(out: Path, dest: Path | None = None) -> Path:
     out = Path(out)
     ctx = Ctx(out)
     V = VOCAB[ctx.run.get('comparison', 'delta')]
-    if V['noun'] == 'category':
-        sections = [coverage_section(ctx), stage1_section(ctx), stage2_section(ctx), stage3_section(ctx),
-                    stage4_section(ctx), method_section(ctx)]
-        rail = [('coverage', '00', 'Coverage'), ('stage1', '01', 'Default · GPT-OSS'), ('stage2', '02', 'Conditions'),
-                ('stage3', '03', 'Second judge'), ('stage4', '04', 'LIWC and SADCAT'), ('method', '05', 'Method')]
-    else:   # within: the comparisons of Stages 2-3 run in the delta version only
-        sections = [coverage_section(ctx), stage1_section(ctx), stage4_section(ctx), method_section(ctx)]
-        rail = [('coverage', '00', 'Coverage'), ('stage1', '01', 'Default · GPT-OSS'),
-                ('stage4', '04', 'LIWC and SADCAT'), ('method', '05', 'Method')]
+    sections = [coverage_section(ctx), stage1_section(ctx), stage2_section(ctx), stage3_section(ctx),
+                stage4_section(ctx), method_section(ctx)]
+    rail = [('coverage', '00', 'Coverage'), ('stage1', '01', 'Default · GPT-OSS'), ('stage2', '02', 'Conditions'),
+            ('stage3', '03', 'Second judge'), ('stage4', '04', 'LIWC and SADCAT'), ('method', '05', 'Method')]
     nav = ''.join(f'<li><a href="#{a}"><span class="qn">{k}</span>{esc(t)}</a></li>' for a, k, t in rail)
     inner = (f'<title>{V["title"]}</title>\n{STYLE}\n{EXTRA_CSS}\n<div class="wrap">\n{masthead(ctx)}\n'
              f'<div class="body"><nav class="rail" aria-label="Sections"><ol>{nav}</ol></nav><main>\n'

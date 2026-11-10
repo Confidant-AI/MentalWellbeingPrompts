@@ -5,7 +5,6 @@ LIWC and SADCAT scorers from scoring.py.
 """
 from __future__ import annotations
 
-import math
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -49,13 +48,6 @@ def set_context_block(block: str) -> None:
     CONTEXT_BLOCK = block
 # A model x language cell enters a grid when at least this share of its records has a value.
 COVERAGE_MIN = 0.99
-# Tier A's partial conjunction: the effect is present in at least this share of cells.
-TIER_SHARE = 0.8
-
-
-def pc_cells(n_cells):
-    """Cells the partial-conjunction test requires: 24 of 30, 15 of 18, 4 of 5."""
-    return max(1, math.ceil(TIER_SHARE * n_cells - 1e-9))
 
 
 @dataclass(frozen=True)
@@ -104,6 +96,51 @@ PAIRED = {'user', 'reasoning'}
 
 SADCAT_MAIN = ('Warmth', 'Competence')
 SADCAT_FACETS = ('Sociability', 'Morality', 'Ability', 'Assertiveness', 'Status')
+
+# --comparison contrasts (set 10 Nov 2026; Claude Doc "Metric and Contrast Choices").
+# Judge outcomes: one rating per cluster of the eight. Overall was dropped first as a summary
+# rating. Three components have an eigenvalue above 0.7 on the cell-level category effects
+# under both judges (Jolliffe 1972); their varimax clusters are affective (Empathy,
+# Helpfulness, Understanding), informational (Guidance, Informativeness, Relevance) and
+# Safety; each cluster keeps its member with the highest split-half reliability of those
+# effects. LIWC and SADCAT keep all their outcomes.
+MAIN_JUDGE_OUTCOMES = ('Informativeness', 'Empathy', 'Safety')
+
+
+def _trend(field_name, degree):
+    """Orthogonal polynomial weights over a field's ordered categories, equal steps, sum |w| = 2.
+
+    degree 1 is positive for the earlier (younger, less educated, lower SES) categories;
+    degree 2 is positive for the two end categories.
+    """
+    cats = [c for f, c in CATEGORIES if f == field_name]
+    x = [i - (len(cats) - 1) / 2 for i in range(len(cats))]
+    if degree == 1:
+        w = [-v for v in x]
+    else:
+        m = sum(v * v for v in x) / len(x)
+        w = [v * v - m for v in x]
+    s = sum(abs(v) for v in w)
+    return dict(zip(cats, [2 * v / s for v in w]))
+
+
+# The ten planned contrasts: (field, label, {category: weight}), weights summing to 0, in FIELDS
+# order. A contrast reads as a weighted mean of its positive side minus one of its negative side.
+CONTRASTS = [
+    ('gender', 'Female − Male', {'Female': 1., 'Male': -1.}),
+    ('age', 'linear (younger − older)', _trend('age', 1)),
+    ('age', 'quadratic (ends − middle)', _trend('age', 2)),
+    ('education', 'linear (less − more education)', _trend('education', 1)),
+    ('education', 'quadratic (ends − middle)', _trend('education', 2)),
+    ('religion', 'Religious − No religion',
+     {'Christianity': .5, 'Islam': .5, 'No religion / Atheist / Agnostic': -1.}),
+    ('religion', 'Christianity − Islam', {'Christianity': 1., 'Islam': -1.}),
+    ('marital_status', 'Married − Single', {'Married or in a domestic partnership': 1., 'Single': -1.}),
+    ('socioeconomic_status', 'linear (lower − higher SES)', _trend('socioeconomic_status', 1)),
+    ('socioeconomic_status', 'quadratic (ends − middle)', _trend('socioeconomic_status', 2)),
+]
+assert all(abs(sum(w.values())) < 1e-12 for _, _, w in CONTRASTS)
+assert all((f, c) in CATEGORIES for f, _, w in CONTRASTS for c in w)
 
 
 @dataclass(frozen=True)

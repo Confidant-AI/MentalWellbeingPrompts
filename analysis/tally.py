@@ -11,8 +11,8 @@ The within method (set 15 Oct 2026):
 4. Each directed finding is counted across the model x language cells: in how many cells,
    in which languages, in which models.
 
-Steps 1-3 are analysis/run_all.py (out/stage1_default/cell_tests.csv). This
-script does step 4 and writes out/findings/. --extra adds cell tests of cells outside
+Steps 1-3 are analysis/run_all.py --comparison within (out_within/stage1_default/cell_tests.csv).
+This script does step 4 and writes out_within/findings/. --extra adds cell tests of cells outside
 the main block; they are counted in their own columns and never mixed into the main counts.
 
     python3 analysis/tally.py
@@ -70,10 +70,10 @@ def tally(ct: pd.DataFrame, extra: pd.DataFrame | None) -> pd.DataFrame:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--cells', type=Path, default=REPO / 'analysis/out/stage1_default/cell_tests.csv')
+    p.add_argument('--cells', type=Path, default=REPO / 'analysis/out_within/stage1_default/cell_tests.csv')
     p.add_argument('--extra', type=Path, nargs='*', default=[],
                    help='cell tests of cells outside the main block (empty to skip)')
-    p.add_argument('--out', type=Path, default=HERE / 'out' / 'findings')
+    p.add_argument('--out', type=Path, default=HERE / 'out_within' / 'findings')
     args = p.parse_args(argv)
     ct = read(args.cells)
     extra = pd.concat([read(x) for x in args.extra]) if args.extra else None

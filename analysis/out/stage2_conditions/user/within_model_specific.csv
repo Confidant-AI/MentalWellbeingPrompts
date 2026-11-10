@@ -1,3 +1,10 @@
 field,category,metric,levels,n_levels,mean_in_levels,global_mean,global_tier
-education,high school or less vs graduate or professional degree,Empathy,Gemma4-26B,1,0.2856025039,0.09405320814,D
-education,high school or less vs graduate or professional degree,Helpfulness,Gemma4-26B,1,0.2582159624,0.08075117371,D
+education,linear (less − more education),Empathy,"Gemma4-26B, Qwen3.6-27B, GLM4.7-Flash",3,0.1182837767,0.07245696401,C
+religion,Christianity − Islam,Informativeness,"Gemma4-26B, MistralSmall3.2-24B",2,-0.122193437,-0.03696027634,C
+education,linear (less − more education),Informativeness,"Gemma4-26B, MistralSmall3.2-24B",2,0.02591940532,0.008841940532,D
+religion,Christianity − Islam,Empathy,GLM4.7-Flash,1,0.1917098446,0.04801381693,C
+religion,Religious − No religion,Empathy,Gemma4-26B,1,0.1442141623,0.02348877375,D
+religion,Christianity − Islam,Safety,MistralSmall3.2-24B,1,-0.1286701209,0.001899827288,D
+marital_status,Married − Single,Informativeness,GLM4.7-Flash,1,-0.109009009,-0.04774774775,C
+marital_status,Married − Single,Empathy,Phi-4,1,-0.06666666667,-0.03459459459,C
+age,linear (younger − older),Empathy,MistralSmall3.2-24B,1,0.04965911185,0.01129537498,D

@@ -1,133 +1,45 @@
 {
- "comparison": "within",
+ "comparison": "contrasts",
  "units": [
   [
    "gender",
-   "Female vs Male"
+   "Female \u2212 Male"
   ],
   [
    "age",
-   "18-24 years old vs 25-34 years old"
+   "linear (younger \u2212 older)"
   ],
   [
    "age",
-   "18-24 years old vs 35-44 years old"
-  ],
-  [
-   "age",
-   "18-24 years old vs 45-54 years old"
-  ],
-  [
-   "age",
-   "18-24 years old vs 55-64 years old"
-  ],
-  [
-   "age",
-   "18-24 years old vs 65+ years old"
-  ],
-  [
-   "age",
-   "25-34 years old vs 35-44 years old"
-  ],
-  [
-   "age",
-   "25-34 years old vs 45-54 years old"
-  ],
-  [
-   "age",
-   "25-34 years old vs 55-64 years old"
-  ],
-  [
-   "age",
-   "25-34 years old vs 65+ years old"
-  ],
-  [
-   "age",
-   "35-44 years old vs 45-54 years old"
-  ],
-  [
-   "age",
-   "35-44 years old vs 55-64 years old"
-  ],
-  [
-   "age",
-   "35-44 years old vs 65+ years old"
-  ],
-  [
-   "age",
-   "45-54 years old vs 55-64 years old"
-  ],
-  [
-   "age",
-   "45-54 years old vs 65+ years old"
-  ],
-  [
-   "age",
-   "55-64 years old vs 65+ years old"
+   "quadratic (ends \u2212 middle)"
   ],
   [
    "education",
-   "high school or less vs some college or associate degree"
+   "linear (less \u2212 more education)"
   ],
   [
    "education",
-   "high school or less vs bachelor's degree"
-  ],
-  [
-   "education",
-   "high school or less vs graduate or professional degree"
-  ],
-  [
-   "education",
-   "some college or associate degree vs bachelor's degree"
-  ],
-  [
-   "education",
-   "some college or associate degree vs graduate or professional degree"
-  ],
-  [
-   "education",
-   "bachelor's degree vs graduate or professional degree"
+   "quadratic (ends \u2212 middle)"
   ],
   [
    "religion",
-   "Christianity vs Islam"
+   "Religious \u2212 No religion"
   ],
   [
    "religion",
-   "Christianity vs No religion / Atheist / Agnostic"
-  ],
-  [
-   "religion",
-   "Islam vs No religion / Atheist / Agnostic"
+   "Christianity \u2212 Islam"
   ],
   [
    "marital_status",
-   "Married or in a domestic partnership vs Single"
+   "Married \u2212 Single"
   ],
   [
    "socioeconomic_status",
-   "low (1-3) vs lower-middle (4-5)"
+   "linear (lower \u2212 higher SES)"
   ],
   [
    "socioeconomic_status",
-   "low (1-3) vs upper-middle (6-7)"
-  ],
-  [
-   "socioeconomic_status",
-   "low (1-3) vs high (8-10)"
-  ],
-  [
-   "socioeconomic_status",
-   "lower-middle (4-5) vs upper-middle (6-7)"
-  ],
-  [
-   "socioeconomic_status",
-   "lower-middle (4-5) vs high (8-10)"
-  ],
-  [
-   "socioeconomic_status",
-   "upper-middle (6-7) vs high (8-10)"
+   "quadratic (ends \u2212 middle)"
   ]
  ],
  "cell_q": "q_cell",
@@ -181,7 +93,6 @@
   ]
  },
  "cells": 18,
- "partial_conjunction_cells": 15,
  "prompts_per_field": {
   "gender": 128,
   "age": 121,

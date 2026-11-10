@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from common import CATEGORIES, FIELDS, JUDGE_METRICS, JUDGES, LANGS, PAIRED, SHORT, S, pc_cells
+from common import CATEGORIES, FIELDS, JUDGE_METRICS, JUDGES, LANGS, PAIRED, SHORT, S
 from stages import KEY, ROBUST_TIERS, save
 
 bh, one_sample, sign, agreement = S.bh, S.one_sample, S.sign, S.agreement
@@ -26,13 +26,22 @@ bh, one_sample, sign, agreement = S.bh, S.one_sample, S.sign, S.agreement
 # --------------------------------------------------------------------------
 # grids on a shared scope
 # --------------------------------------------------------------------------
+def like(g, grid):
+    """`grid` as the kind of grid `g` is: a within or contrasts grid keeps its pairs or contrasts as units."""
+    mode = getattr(g, 'comparison', None)
+    if mode in ('within', 'contrasts'):
+        import grids   # late: grids does not import this module, but run_all imports both
+        return grids.PairGrid(grid) if mode == 'within' else grids.ContrastGrid(grid, g.contrasts)
+    return grid
+
+
 def restrict(g, models, langs, excl=None, ids=None):
     mi = [g.models.index(m) for m in models]
     li = [g.langs.index(l) for l in langs]
     ids = list(g.ids) if ids is None else list(ids)
     pi = [g.ids.index(i) for i in ids]
-    return S.Grid(g.base_full[mi][:, li][:, :, pi], g.demo_full[mi][:, li][:, :, :, pi], ids,
-                  g.excl if excl is None else excl, list(models), list(langs), g.metrics, g.families)
+    return like(g, S.Grid(g.base_full[mi][:, li][:, :, pi], g.demo_full[mi][:, li][:, :, :, pi], ids,
+                          g.excl if excl is None else excl, list(models), list(langs), g.metrics, g.families))
 
 
 def matched(a, b, paired):
@@ -56,8 +65,7 @@ def same_scope(g, h):
 def quick(g, n_boot=2000):
     """Cell tests and robust findings, the parts a comparison needs."""
     cells = S.cell_tests(g)
-    pc = pc_cells(g.shape[0] * g.shape[1])
-    return {'cells': cells, 'robust': S.robust(g, cells, (pc,), pc, n_boot=n_boot)}
+    return {'cells': cells, 'robust': S.robust(g, cells, n_boot=n_boot)}
 
 
 def results_for(g_matched, g_full, res_full, n_boot):
@@ -145,7 +153,7 @@ def did(a, b):
         for local, ci in enumerate(cat_idx):
             for ki, k in enumerate(a.metrics):
                 d = sign(st['mean'][local, ki])
-                rows.append({'field': f, 'category': CATEGORIES[ci][1], 'metric': k, 'n_prompts': diff.shape[1],
+                rows.append({'field': f, 'category': a.categories[ci][1], 'metric': k, 'n_prompts': diff.shape[1],
                              'delta_condition': float(pa[local, ki]), 'delta_default': float(pb[local, ki]),
                              'difference': float(st['mean'][local, ki]), 'ci_low': float(st['ci_low'][local, ki]),
                              'ci_high': float(st['ci_high'][local, ki]), 'p': float(st['p'][local, ki]),
@@ -158,10 +166,10 @@ def did(a, b):
     return df.sort_values('p').reset_index(drop=True)
 
 
-def iut_counts(g):
-    """Robust (BH on the marginal IUT) and pooled-significant counts from t-tests only."""
+def robust_counts(g):
+    """Robust (tiers A-B: pooled BH q < .05 and the pooled sign in every marginal) and pooled-significant counts."""
     M, L = g.shape
-    NC, K = len(CATEGORIES), g.K
+    NC, K = len(g.categories), g.K
     pm, mm = np.empty((NC, K)), np.empty((NC, K))
     msp, msm = np.empty((M, NC, K)), np.empty((M, NC, K))
     lsp, lsm = np.empty((L, NC, K)), np.empty((L, NC, K))
@@ -175,11 +183,8 @@ def iut_counts(g):
             lsp[:, ci], lsm[:, ci] = ls['p'][:, local], ls['mean'][:, local]
     d = sign(mm)
     ok = (sign(msm) == d[None]).all(0) & ((sign(lsm) == d[None]).all(0) if L > 1 else True) & (d != 0)
-    marg = msp.max(0) if M > 1 else np.zeros((NC, K))
-    if L > 1:
-        marg = np.maximum(marg, lsp.max(0))
-    iut = np.where(ok, marg, 1.)
-    return int((bh(iut) < .05).sum()), int((bh(pm) < .05).sum())
+    sig = bh(pm) < .05
+    return int((sig & ok).sum()), int(sig.sum())
 
 
 def power_matched(ref, n_target, draws=40, seed=20261013):
@@ -190,9 +195,9 @@ def power_matched(ref, n_target, draws=40, seed=20261013):
     for d in range(draws):
         keep = set(int(i) for i in rng.choice(ids, size=min(n_target, len(ids)), replace=False))
         ex = {f: set(ref.excl[f]) | (set(ids) - keep) for f in FIELDS}
-        g = S.Grid(ref.base_full, ref.demo_full, ids, ex, ref.models, ref.langs, ref.metrics, ref.families)
-        r, p = iut_counts(g)
-        rows.append({'draw': d, 'prompts_drawn': len(keep), 'robust_bh': r, 'pooled_significant': p})
+        g = like(ref, S.Grid(ref.base_full, ref.demo_full, ids, ex, ref.models, ref.langs, ref.metrics, ref.families))
+        r, p = robust_counts(g)
+        rows.append({'draw': d, 'prompts_drawn': len(keep), 'robust': r, 'pooled_significant': p})
     return pd.DataFrame(rows)
 
 
@@ -229,10 +234,10 @@ def compare_condition(cond_key, cond_grid, cond_res, ref_grid, ref_res, out, n_b
                     'did_down': int(((d.q < .05) & (d.difference < 0)).sum())})
     else:
         pm = save(power_matched(b, a.n_common), out, 'power_matched_default')
-        own_r, own_p = iut_counts(a)
-        row.update({'power_matched_default_robust_median': float(pm.robust_bh.median()),
-                    'power_matched_default_robust_low': float(pm.robust_bh.quantile(.05)),
-                    'power_matched_default_robust_high': float(pm.robust_bh.quantile(.95)),
+        own_r, own_p = robust_counts(a)
+        row.update({'power_matched_default_robust_median': float(pm.robust.median()),
+                    'power_matched_default_robust_low': float(pm.robust.quantile(.05)),
+                    'power_matched_default_robust_high': float(pm.robust.quantile(.95)),
                     'condition_robust_ttest': own_r, 'condition_pooled_significant_ttest': own_p})
     log(f'    vs default: {cond_key} r={row["profile_r"]:.2f}, held {row["held"]}/{row["reference_robust"]}')
     return row
@@ -251,15 +256,19 @@ def weighted_kappa(x, y, k=5):
     return 1 - (w * o).sum() / den if den > 0 else np.nan
 
 
-def rating_agreement(store):
-    """Per metric, over responses both judges rated validly; and by slot type, model and language."""
+def rating_agreement(store, metrics=None):
+    """Per metric, over responses both judges rated validly; and by slot type, model and language.
+
+    `metrics` (default all eight) picks the ratings reported, in the analysis grids' order.
+    """
+    metrics = [(JUDGE_METRICS.index(k), k) for k in (metrics or JUDGE_METRICS)]
     keys = list(JUDGES)
     a, b = store.jval[keys[0]], store.jval[keys[1]]
     ok = (store.jcode[keys[0]] == 1) & (store.jcode[keys[1]] == 1) & (store.rcode == 1)
     rows = []
 
     def add(scope, group, mask):
-        for ki, k in enumerate(JUDGE_METRICS):
+        for ki, k in metrics:
             x, y = a[..., ki][mask], b[..., ki][mask]
             if len(x) < 2:
                 continue
@@ -286,7 +295,7 @@ def rating_agreement(store):
     da, db = a[:, :, 1:] - a[:, :, :1], b[:, :, 1:] - b[:, :, :1]
     dok = ok[:, :, 1:] & ok[:, :, :1]
     drows = []
-    for ki, k in enumerate(JUDGE_METRICS):
+    for ki, k in metrics:
         x, y = da[..., ki][dok], db[..., ki][dok]
         if len(x) > 2 and np.std(x) and np.std(y):
             drows.append({'metric': k, 'n': len(x), 'pearson_r': float(np.corrcoef(x, y)[0, 1]),
@@ -296,7 +305,7 @@ def rating_agreement(store):
 
 
 def compare_judges(cond_key, store, g_grid, g_res, q_grid, q_res, out, n_boot=2000, log=print):
-    ratings, deltas = rating_agreement(store)
+    ratings, deltas = rating_agreement(store, g_grid.metrics)
     save(ratings, out, 'rating_agreement')
     save(deltas, out, 'delta_agreement')
     a, b = matched(q_grid, g_grid, paired=True)
