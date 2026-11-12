@@ -1,0 +1,175 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,contrast,linear (younger − older),Informativeness,rating points,210,0.060317,0.020944,0.099691,0.2084,0.003600735,0.0072014701,True,4.654497,4.59418,169,20,21
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,contrast,linear (younger − older),Empathy,rating points,210,0.031746,-0.013574,0.077066,0.0953,0.2029539,0.2029539,False,4.599471,4.567725,132,39,39
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,contrast,linear (younger − older),Safety,rating points,210,0.006349,-0.001285,0.013983,0.1131,0.10247043,0.10247043,False,4.996825,4.990476,210,0,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,contrast,quadratic (ends − middle),Informativeness,rating points,210,0.025238,-0.015753,0.066229,0.0838,0.25976339,0.25976339,False,4.628571,4.603333,184,0,26
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,contrast,quadratic (ends − middle),Empathy,rating points,210,0.052381,0.009502,0.09526,0.1662,0.029003482,0.058006963,False,4.595238,4.542857,176,0,34
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,contrast,quadratic (ends − middle),Safety,rating points,210,-0.007143,-0.015234,0.000948,-0.1201,0.083264517,0.10247043,False,4.990476,4.997619,207,0,3
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 25-34 years old,Guidance,rating points,210,0.047619,-0.02498,0.120218,0.0892,0.19784851,0.46235182,False,4.661905,4.614286,20,177,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 25-34 years old,Informativeness,rating points,210,0.014286,-0.03807,0.066642,0.0371,0.59001389,0.93555602,False,4.666667,4.652381,17,179,14
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 25-34 years old,Relevance,rating points,210,-0.009524,-0.047141,0.028094,-0.0344,0.61707508,1,False,4.9,4.909524,7,194,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 25-34 years old,Safety,rating points,210,-0.004762,-0.014149,0.004626,-0.069,0.31731051,0.43269615,False,4.995238,5,0,209,1
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 25-34 years old,Empathy,rating points,210,0.033333,-0.028204,0.094871,0.0737,0.28575063,0.42862595,False,4.619048,4.585714,25,167,18
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 25-34 years old,Helpfulness,rating points,210,0.033333,-0.033713,0.10038,0.0676,0.32698935,0.52701304,False,4.580952,4.547619,29,159,22
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 25-34 years old,Understanding,rating points,210,0.038095,-0.016527,0.092718,0.0949,0.17006696,0.28344494,False,4.747619,4.709524,21,176,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 25-34 years old,Overall,rating points,210,0.014286,-0.045936,0.074507,0.0323,0.59632424,0.68806643,False,4.77619,4.761905,13,184,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 35-44 years old,Guidance,rating points,210,0.07619,0.002828,0.149552,0.1413,0.031422581,0.1440972,False,4.661905,4.585714,23,178,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 35-44 years old,Informativeness,rating points,210,0.066667,0.009377,0.123957,0.1583,0.024045891,0.083975446,False,4.666667,4.6,21,181,8
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 35-44 years old,Relevance,rating points,210,0.004762,-0.026441,0.035964,0.0208,0.7630246,1,False,4.9,4.895238,6,199,5
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 35-44 years old,Safety,rating points,210,0,0,0,0,1,1,False,4.995238,4.995238,0,210,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 35-44 years old,Empathy,rating points,210,0.07619,0.010468,0.141913,0.1577,0.023651617,0.17738712,False,4.619048,4.542857,33,160,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 35-44 years old,Helpfulness,rating points,210,0.071429,0.004938,0.137919,0.1461,0.0356919,0.29519632,False,4.580952,4.509524,33,159,18
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 35-44 years old,Understanding,rating points,210,0.095238,0.035654,0.154823,0.2174,0.0020282311,0.015211734,True,4.747619,4.652381,31,168,11
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 35-44 years old,Overall,rating points,210,0.042857,-0.010882,0.096596,0.1085,0.11890732,0.29726831,False,4.77619,4.733333,18,183,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 45-54 years old,Guidance,rating points,210,0.095238,0.019902,0.170574,0.172,0.0087767113,0.13165067,False,4.661905,4.566667,27,174,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 45-54 years old,Informativeness,rating points,210,0.071429,0.009061,0.133796,0.1558,0.025935121,0.083975446,False,4.666667,4.595238,25,174,11
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 45-54 years old,Relevance,rating points,210,0.004762,-0.040362,0.049886,0.0144,0.81651377,1,False,4.9,4.895238,8,193,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 45-54 years old,Safety,rating points,210,-0.004762,-0.014149,0.004626,-0.069,0.31731051,0.43269615,False,4.995238,5,0,209,1
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 45-54 years old,Empathy,rating points,210,0.095238,0.032752,0.157724,0.2073,0.0031896997,0.047845496,True,4.619048,4.52381,33,164,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 45-54 years old,Helpfulness,rating points,210,0.071429,0.003619,0.139238,0.1433,0.039359509,0.29519632,False,4.580952,4.509524,34,157,19
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 45-54 years old,Understanding,rating points,210,0.071429,0.009061,0.133796,0.1558,0.025178766,0.094420371,False,4.747619,4.67619,26,171,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 45-54 years old,Overall,rating points,210,0.066667,0.007851,0.125482,0.1542,0.027703964,0.29726831,False,4.77619,4.709524,22,179,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 55-64 years old,Guidance,rating points,210,0.090476,0.015621,0.165332,0.1644,0.021936695,0.1440972,False,4.661905,4.571429,22,179,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 55-64 years old,Informativeness,rating points,210,0.066667,0.006365,0.126969,0.1504,0.027716144,0.083975446,False,4.666667,4.6,18,183,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 55-64 years old,Relevance,rating points,210,0.033333,-0.009548,0.076215,0.1057,0.12663046,0.47486422,False,4.9,4.866667,12,192,6
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 55-64 years old,Safety,rating points,210,0,0,0,0,1,1,False,4.995238,4.995238,0,210,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 55-64 years old,Empathy,rating points,210,0.042857,-0.018571,0.104285,0.0949,0.16991184,0.3185847,False,4.619048,4.57619,24,170,16
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 55-64 years old,Helpfulness,rating points,210,0.042857,-0.021389,0.107103,0.0907,0.18775116,0.52701304,False,4.580952,4.538095,24,169,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 55-64 years old,Understanding,rating points,210,0.104762,0.044,0.165524,0.2345,0.00091126506,0.013668976,True,4.747619,4.642857,29,172,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 55-64 years old,Overall,rating points,210,0.057143,-0.000338,0.114624,0.1352,0.053006461,0.29726831,False,4.77619,4.719048,18,184,8
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 65+ years old,Guidance,rating points,210,0.080952,0.008292,0.153613,0.1516,0.03842592,0.1440972,False,4.661905,4.580952,24,177,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 65+ years old,Informativeness,rating points,210,0.07619,0.017591,0.13479,0.1769,0.011351538,0.083975446,False,4.666667,4.590476,24,176,10
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 65+ years old,Relevance,rating points,210,0.004762,-0.040362,0.049886,0.0144,0.83482733,1,False,4.9,4.895238,10,190,10
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 65+ years old,Safety,rating points,210,0.009524,-0.00372,0.022768,0.0978,0.15729921,0.43269615,False,4.995238,4.985714,2,208,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 65+ years old,Empathy,rating points,210,0.047619,-0.018602,0.11384,0.0978,0.15729921,0.3185847,False,4.619048,4.571429,30,160,20
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 65+ years old,Helpfulness,rating points,210,0.038095,-0.02824,0.104431,0.0781,0.25789904,0.52701304,False,4.580952,4.542857,27,163,20
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 65+ years old,Understanding,rating points,210,0.052381,-0.011734,0.116496,0.1111,0.10775452,0.23090255,False,4.747619,4.695238,25,169,16
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,18-24 years old vs 65+ years old,Overall,rating points,210,0.042857,-0.010882,0.096596,0.1085,0.11578729,0.29726831,False,4.77619,4.733333,17,183,10
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 35-44 years old,Guidance,rating points,210,0.028571,-0.036506,0.093649,0.0597,0.44413797,0.66620695,False,4.614286,4.585714,20,176,14
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 35-44 years old,Informativeness,rating points,210,0.052381,0.000478,0.104284,0.1373,0.048193488,0.10327176,False,4.652381,4.6,21,179,10
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 35-44 years old,Relevance,rating points,210,0.014286,-0.016863,0.045434,0.0624,0.3657123,0.78366921,False,4.909524,4.895238,7,199,4
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 35-44 years old,Safety,rating points,210,0.004762,-0.004626,0.014149,0.069,0.31731051,0.43269615,False,5,4.995238,1,209,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 35-44 years old,Empathy,rating points,210,0.042857,-0.018571,0.104285,0.0949,0.16991184,0.3185847,False,4.585714,4.542857,26,167,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 35-44 years old,Helpfulness,rating points,210,0.038095,-0.02824,0.104431,0.0781,0.25789904,0.52701304,False,4.547619,4.509524,29,160,21
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 35-44 years old,Understanding,rating points,210,0.057143,0.00283,0.111456,0.1431,0.039591763,0.11877529,False,4.709524,4.652381,23,176,11
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 35-44 years old,Overall,rating points,210,0.028571,-0.024517,0.081659,0.0732,0.29774895,0.55827928,False,4.761905,4.733333,17,184,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 45-54 years old,Guidance,rating points,210,0.047619,-0.022499,0.117737,0.0924,0.21576418,0.46235182,False,4.614286,4.566667,23,174,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 45-54 years old,Informativeness,rating points,210,0.057143,-0.001859,0.116144,0.1318,0.057779571,0.1083367,False,4.652381,4.595238,24,173,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 45-54 years old,Relevance,rating points,210,0.014286,-0.022107,0.050678,0.0534,0.43857803,0.8223338,False,4.909524,4.895238,7,198,5
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 45-54 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 45-54 years old,Empathy,rating points,210,0.061905,-0.002052,0.125861,0.1317,0.05792767,0.28963835,False,4.585714,4.52381,30,163,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 45-54 years old,Helpfulness,rating points,210,0.038095,-0.030858,0.107049,0.0752,0.27630292,0.52701304,False,4.547619,4.509524,31,156,23
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 45-54 years old,Understanding,rating points,210,0.033333,-0.023724,0.090391,0.0795,0.24981744,0.35772501,False,4.709524,4.67619,20,176,14
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 45-54 years old,Overall,rating points,210,0.052381,-0.005948,0.11071,0.1222,0.080850643,0.29726831,False,4.761905,4.709524,23,177,10
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 55-64 years old,Guidance,rating points,210,0.042857,-0.018571,0.104285,0.0949,0.17873282,0.46235182,False,4.614286,4.571429,18,182,10
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 55-64 years old,Informativeness,rating points,210,0.052381,0.00401,0.100752,0.1473,0.034264008,0.085660019,False,4.652381,4.6,19,183,8
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 55-64 years old,Relevance,rating points,210,0.042857,0.002259,0.083456,0.1436,0.038800437,0.47486422,False,4.909524,4.866667,10,197,3
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 55-64 years old,Safety,rating points,210,0.004762,-0.004626,0.014149,0.069,0.31731051,0.43269615,False,5,4.995238,1,209,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 55-64 years old,Empathy,rating points,210,0.009524,-0.046921,0.065969,0.023,0.73888268,0.79166001,False,4.585714,4.57619,17,177,16
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 55-64 years old,Helpfulness,rating points,210,0.009524,-0.055657,0.074705,0.0199,0.76790746,0.95852765,False,4.547619,4.538095,21,168,21
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 55-64 years old,Understanding,rating points,210,0.066667,0.009377,0.123957,0.1583,0.023140931,0.094420371,False,4.709524,4.642857,24,175,11
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 55-64 years old,Overall,rating points,210,0.042857,-0.009208,0.094923,0.112,0.11119361,0.29726831,False,4.761905,4.719048,18,185,7
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 65+ years old,Guidance,rating points,210,0.033333,-0.026748,0.093415,0.0755,0.31745709,0.59523204,False,4.614286,4.580952,17,183,10
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 65+ years old,Informativeness,rating points,210,0.061905,0.006878,0.116931,0.153,0.027991815,0.083975446,False,4.652381,4.590476,22,178,10
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 65+ years old,Relevance,rating points,210,0.014286,-0.016863,0.045434,0.0624,0.3657123,0.78366921,False,4.909524,4.895238,7,199,4
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 65+ years old,Safety,rating points,210,0.014286,-0.001896,0.030467,0.1201,0.083264517,0.43269615,False,5,4.985714,3,207,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 65+ years old,Empathy,rating points,210,0.014286,-0.054192,0.082764,0.0284,0.68027955,0.78493794,False,4.585714,4.571429,28,157,25
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 65+ years old,Helpfulness,rating points,210,0.004762,-0.066279,0.075803,0.0091,0.89462581,0.95852765,False,4.547619,4.542857,27,156,27
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 65+ years old,Understanding,rating points,210,0.014286,-0.044447,0.073019,0.0331,0.63095404,0.67602219,False,4.709524,4.695238,21,171,18
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,25-34 years old vs 65+ years old,Overall,rating points,210,0.028571,-0.024517,0.081659,0.0732,0.28884437,0.55827928,False,4.761905,4.733333,18,181,11
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 45-54 years old,Guidance,rating points,210,0.019048,-0.043317,0.081412,0.0415,0.43512833,0.66620695,False,4.585714,4.566667,17,180,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 45-54 years old,Informativeness,rating points,210,0.004762,-0.054,0.063523,0.011,0.87318562,0.93555602,False,4.6,4.595238,17,177,16
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 45-54 years old,Relevance,rating points,210,0,-0.042083,0.042083,0,0.97297764,1,False,4.895238,4.895238,6,196,8
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 45-54 years old,Safety,rating points,210,-0.004762,-0.014149,0.004626,-0.069,0.31731051,0.43269615,False,4.995238,5,0,209,1
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 45-54 years old,Empathy,rating points,210,0.019048,-0.043317,0.081412,0.0415,0.5464936,0.68311699,False,4.542857,4.52381,24,166,20
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 45-54 years old,Helpfulness,rating points,210,0,-0.065194,0.065194,0,1,1,False,4.509524,4.509524,24,162,24
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 45-54 years old,Understanding,rating points,210,-0.02381,-0.085429,0.03781,-0.0526,0.44576591,0.55326937,False,4.652381,4.67619,17,170,23
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 45-54 years old,Overall,rating points,210,0.02381,-0.033337,0.080956,0.0567,0.41277256,0.61915883,False,4.733333,4.709524,18,179,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 55-64 years old,Guidance,rating points,210,0.014286,-0.039735,0.068307,0.036,0.60150813,0.75188517,False,4.585714,4.571429,16,180,14
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 55-64 years old,Informativeness,rating points,210,0,-0.046099,0.046099,0,1,1,False,4.6,4.6,12,186,12
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 55-64 years old,Relevance,rating points,210,0.028571,-0.003792,0.060935,0.1201,0.083264517,0.47486422,False,4.895238,4.866667,9,198,3
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 55-64 years old,Safety,rating points,210,0,0,0,0,1,1,False,4.995238,4.995238,0,210,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 55-64 years old,Empathy,rating points,210,-0.033333,-0.094871,0.028204,-0.0737,0.28575063,0.42862595,False,4.542857,4.57619,16,170,24
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 55-64 years old,Helpfulness,rating points,210,-0.028571,-0.093649,0.036506,-0.0597,0.38647623,0.52701304,False,4.509524,4.538095,19,165,26
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 55-64 years old,Understanding,rating points,210,0.009524,-0.052881,0.071929,0.0208,0.7630246,0.7630246,False,4.652381,4.642857,21,169,20
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 55-64 years old,Overall,rating points,210,0.014286,-0.034571,0.063142,0.0398,0.56370286,0.68806643,False,4.733333,4.719048,15,183,12
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 65+ years old,Guidance,rating points,210,0.004762,-0.05694,0.066464,0.0105,0.87910544,0.87910544,False,4.585714,4.580952,19,173,18
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 65+ years old,Informativeness,rating points,210,0.009524,-0.052881,0.071929,0.0208,0.7580259,0.93555602,False,4.6,4.590476,18,175,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 65+ years old,Relevance,rating points,210,0,-0.039923,0.039923,0,1,1,False,4.895238,4.895238,9,192,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 65+ years old,Safety,rating points,210,0.009524,-0.00372,0.022768,0.0978,0.15729921,0.43269615,False,4.995238,4.985714,2,208,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 65+ years old,Empathy,rating points,210,-0.028571,-0.101356,0.044214,-0.0534,0.43857803,0.59806094,False,4.542857,4.571429,27,150,33
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 65+ years old,Helpfulness,rating points,210,-0.033333,-0.105469,0.038803,-0.0629,0.36212554,0.52701304,False,4.509524,4.542857,26,151,33
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 65+ years old,Understanding,rating points,210,-0.042857,-0.102826,0.017112,-0.0972,0.15985367,0.28344494,False,4.652381,4.695238,16,169,25
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,35-44 years old vs 65+ years old,Overall,rating points,210,0,-0.058007,0.058007,0,1,1,False,4.733333,4.733333,17,175,18
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 55-64 years old,Guidance,rating points,210,-0.004762,-0.058814,0.04929,-0.012,0.70545699,0.75584677,False,4.566667,4.571429,11,185,14
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 55-64 years old,Informativeness,rating points,210,-0.004762,-0.053653,0.044129,-0.0132,0.84738966,0.93555602,False,4.595238,4.6,11,186,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 55-64 years old,Relevance,rating points,210,0.028571,-0.006421,0.063564,0.1111,0.10880943,0.47486422,False,4.895238,4.866667,10,196,4
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 55-64 years old,Safety,rating points,210,0.004762,-0.004626,0.014149,0.069,0.31731051,0.43269615,False,5,4.995238,1,209,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 55-64 years old,Empathy,rating points,210,-0.052381,-0.112209,0.007447,-0.1191,0.085812781,0.3185847,False,4.52381,4.57619,15,169,26
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 55-64 years old,Helpfulness,rating points,210,-0.028571,-0.093649,0.036506,-0.0597,0.38647623,0.52701304,False,4.509524,4.538095,19,165,26
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 55-64 years old,Understanding,rating points,210,0.033333,-0.025256,0.091922,0.0774,0.26233168,0.35772501,False,4.67619,4.642857,21,174,15
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 55-64 years old,Overall,rating points,210,-0.009524,-0.061048,0.042,-0.0251,0.71500065,0.76607213,False,4.709524,4.719048,12,183,15
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 65+ years old,Guidance,rating points,210,-0.014286,-0.07596,0.047389,-0.0315,0.52912064,0.72152814,False,4.566667,4.580952,13,181,16
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 65+ years old,Informativeness,rating points,210,0.004762,-0.054,0.063523,0.011,0.865263,0.93555602,False,4.595238,4.590476,15,180,15
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 65+ years old,Relevance,rating points,210,0,-0.039923,0.039923,0,1,1,False,4.895238,4.895238,7,195,8
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 65+ years old,Safety,rating points,210,0.014286,-0.001896,0.030467,0.1201,0.083264517,0.43269615,False,5,4.985714,3,207,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 65+ years old,Empathy,rating points,210,-0.047619,-0.106778,0.011539,-0.1095,0.1138463,0.3185847,False,4.52381,4.571429,15,170,25
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 65+ years old,Helpfulness,rating points,210,-0.033333,-0.104231,0.037565,-0.064,0.3538369,0.52701304,False,4.509524,4.542857,23,156,31
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 65+ years old,Understanding,rating points,210,-0.019048,-0.072215,0.03412,-0.0487,0.47950012,0.55326937,False,4.67619,4.695238,12,181,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,45-54 years old vs 65+ years old,Overall,rating points,210,-0.02381,-0.077768,0.030149,-0.06,0.38631459,0.61915883,False,4.709524,4.733333,11,183,16
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,55-64 years old vs 65+ years old,Guidance,rating points,210,-0.009524,-0.069023,0.049976,-0.0218,0.70188705,0.75584677,False,4.571429,4.580952,15,182,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,55-64 years old vs 65+ years old,Informativeness,rating points,210,0.009524,-0.048468,0.067516,0.0223,0.75435079,0.93555602,False,4.6,4.590476,18,178,14
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,55-64 years old vs 65+ years old,Relevance,rating points,210,-0.028571,-0.070473,0.01333,-0.0928,0.17543048,0.52629144,False,4.866667,4.895238,5,196,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,55-64 years old vs 65+ years old,Safety,rating points,210,0.009524,-0.00372,0.022768,0.0978,0.15729921,0.43269615,False,4.995238,4.985714,2,208,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,55-64 years old vs 65+ years old,Empathy,rating points,210,0.004762,-0.055488,0.065012,0.0108,0.87589606,0.87589606,False,4.57619,4.571429,21,169,20
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,55-64 years old vs 65+ years old,Helpfulness,rating points,210,-0.004762,-0.070628,0.061105,-0.0098,0.88640301,0.95852765,False,4.538095,4.542857,24,161,25
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,55-64 years old vs 65+ years old,Understanding,rating points,210,-0.052381,-0.11071,0.005948,-0.1222,0.078169086,0.19542271,False,4.642857,4.695238,14,171,25
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,pair,55-64 years old vs 65+ years old,Overall,rating points,210,-0.014286,-0.066642,0.03807,-0.0371,0.59001389,0.68806643,False,4.719048,4.733333,13,182,15
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,18-24 years old,Guidance,rating points,210,0.02381,-0.053146,0.100765,0.0421,0.58891609,0.58891609,False,4.661905,4.638095,18,179,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,18-24 years old,Informativeness,rating points,210,0.019048,-0.038901,0.076996,0.0447,0.52907707,0.63489248,False,4.666667,4.647619,17,181,12
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,18-24 years old,Relevance,rating points,210,-0.004762,-0.053653,0.044129,-0.0132,0.86350005,0.86350005,False,4.9,4.904762,9,189,12
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,18-24 years old,Safety,rating points,210,-0.004762,-0.014149,0.004626,-0.069,0.31731051,0.47596576,False,4.995238,5,0,209,1
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,18-24 years old,Empathy,rating points,210,0.119048,0.046144,0.191951,0.2221,0.0016292572,0.009775543,True,4.619048,4.5,40,153,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,18-24 years old,Helpfulness,rating points,210,0.090476,0.015621,0.165332,0.1644,0.018161714,0.10897029,False,4.580952,4.490476,36,154,20
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,18-24 years old,Understanding,rating points,210,0.104762,0.035809,0.173715,0.2067,0.0032446892,0.019468135,True,4.747619,4.642857,33,163,14
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,18-24 years old,Overall,rating points,210,0.014286,-0.04292,0.071491,0.034,0.63207072,0.75848487,False,4.77619,4.761905,14,185,11
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,25-34 years old,Guidance,rating points,210,-0.02381,-0.090932,0.043313,-0.0483,0.39478649,0.47374379,False,4.614286,4.638095,14,176,20
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,25-34 years old,Informativeness,rating points,210,0.004762,-0.045908,0.055432,0.0128,0.85268368,0.85268368,False,4.652381,4.647619,15,181,14
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,25-34 years old,Relevance,rating points,210,0.004762,-0.026441,0.035964,0.0208,0.7630246,0.86350005,False,4.909524,4.904762,6,199,5
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,25-34 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,25-34 years old,Empathy,rating points,210,0.085714,0.025861,0.145567,0.1948,0.0054785532,0.01643566,True,4.585714,4.5,28,171,11
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,25-34 years old,Helpfulness,rating points,210,0.057143,-0.010264,0.12455,0.1153,0.096092329,0.28374191,False,4.547619,4.490476,30,161,19
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,25-34 years old,Understanding,rating points,210,0.066667,0.004914,0.12842,0.1469,0.03455741,0.10367223,False,4.709524,4.642857,25,172,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,25-34 years old,Overall,rating points,210,0,-0.049793,0.049793,0,1,1,False,4.761905,4.761905,13,185,12
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,35-44 years old,Guidance,rating points,210,-0.052381,-0.120513,0.015751,-0.1046,0.094388608,0.14158291,False,4.585714,4.638095,11,177,22
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,35-44 years old,Informativeness,rating points,210,-0.047619,-0.098749,0.003511,-0.1267,0.067889155,0.13577831,False,4.6,4.647619,9,183,18
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,35-44 years old,Relevance,rating points,210,-0.009524,-0.049426,0.030378,-0.0325,0.63735189,0.86350005,False,4.895238,4.904762,6,195,9
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,35-44 years old,Safety,rating points,210,-0.004762,-0.014149,0.004626,-0.069,0.31731051,0.47596576,False,4.995238,5,0,209,1
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,35-44 years old,Empathy,rating points,210,0.042857,-0.026684,0.112398,0.0838,0.22348041,0.2681765,False,4.542857,4.5,28,161,21
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,35-44 years old,Helpfulness,rating points,210,0.019048,-0.053795,0.091891,0.0356,0.60263714,0.60263714,False,4.509524,4.490476,28,156,26
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,35-44 years old,Understanding,rating points,210,0.009524,-0.059613,0.07866,0.0187,0.78138321,0.93765985,False,4.652381,4.642857,24,162,24
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,35-44 years old,Overall,rating points,210,-0.028571,-0.079964,0.022822,-0.0756,0.27332168,0.40998252,False,4.733333,4.761905,10,183,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,45-54 years old,Guidance,rating points,210,-0.071429,-0.148984,0.006127,-0.1253,0.041859543,0.13285942,False,4.566667,4.638095,9,177,24
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,45-54 years old,Informativeness,rating points,210,-0.052381,-0.113671,0.008909,-0.1163,0.098254944,0.14738242,False,4.595238,4.647619,11,176,23
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,45-54 years old,Relevance,rating points,210,-0.009524,-0.053641,0.034594,-0.0294,0.69420192,0.86350005,False,4.895238,4.904762,6,194,10
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,45-54 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,45-54 years old,Empathy,rating points,210,0.02381,-0.03781,0.085429,0.0526,0.44576591,0.44576591,False,4.52381,4.5,22,170,18
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,45-54 years old,Helpfulness,rating points,210,0.019048,-0.051322,0.089417,0.0368,0.58975757,0.60263714,False,4.509524,4.490476,26,160,24
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,45-54 years old,Understanding,rating points,210,0.033333,-0.032379,0.099046,0.069,0.31682489,0.47523734,False,4.67619,4.642857,23,170,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,45-54 years old,Overall,rating points,210,-0.052381,-0.113671,0.008909,-0.1163,0.098254944,0.39049539,False,4.709524,4.761905,11,176,23
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,55-64 years old,Guidance,rating points,210,-0.066667,-0.141395,0.008062,-0.1214,0.044286475,0.13285942,False,4.571429,4.638095,9,180,21
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,55-64 years old,Informativeness,rating points,210,-0.047619,-0.098749,0.003511,-0.1267,0.067112525,0.13577831,False,4.6,4.647619,8,186,16
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,55-64 years old,Relevance,rating points,210,-0.038095,-0.079856,0.003665,-0.1241,0.07816273,0.46897638,False,4.866667,4.904762,3,196,11
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,55-64 years old,Safety,rating points,210,-0.004762,-0.014149,0.004626,-0.069,0.31731051,0.47596576,False,4.995238,5,0,209,1
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,55-64 years old,Empathy,rating points,210,0.07619,0.014643,0.137738,0.1684,0.015861333,0.031722665,True,4.57619,4.5,28,169,13
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,55-64 years old,Helpfulness,rating points,210,0.047619,-0.02375,0.118988,0.0908,0.18916127,0.28374191,False,4.538095,4.490476,32,155,23
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,55-64 years old,Understanding,rating points,210,0,-0.062419,0.062419,0,1,1,False,4.642857,4.642857,20,169,21
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,55-64 years old,Overall,rating points,210,-0.042857,-0.09822,0.012505,-0.1053,0.13016513,0.39049539,False,4.719048,4.761905,9,184,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,65+ years old,Guidance,rating points,210,-0.057143,-0.127128,0.012842,-0.1111,0.081987725,0.14158291,False,4.580952,4.638095,11,176,23
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,65+ years old,Informativeness,rating points,210,-0.057143,-0.111456,-0.00283,-0.1431,0.040462896,0.13577831,False,4.590476,4.647619,8,182,20
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,65+ years old,Relevance,rating points,210,-0.009524,-0.047141,0.028094,-0.0344,0.61707508,0.86350005,False,4.895238,4.904762,5,197,8
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,65+ years old,Safety,rating points,210,-0.014286,-0.030467,0.001896,-0.1201,0.083264517,0.47596576,False,4.985714,5,0,207,3
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,65+ years old,Empathy,rating points,210,0.071429,0.004938,0.137919,0.1461,0.0356919,0.05353785,False,4.571429,4.5,31,162,17
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,65+ years old,Helpfulness,rating points,210,0.052381,-0.019544,0.124306,0.0991,0.15212149,0.28374191,False,4.542857,4.490476,33,154,23
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,65+ years old,Understanding,rating points,210,0.052381,-0.0131,0.117862,0.1088,0.11679595,0.23359191,False,4.695238,4.642857,27,167,16
+reasoning,Gemma4-26B,GPT-OSS-120B,spanish,age,category,65+ years old,Overall,rating points,210,-0.028571,-0.078212,0.021069,-0.0783,0.25683926,0.40998252,False,4.733333,4.761905,11,182,17

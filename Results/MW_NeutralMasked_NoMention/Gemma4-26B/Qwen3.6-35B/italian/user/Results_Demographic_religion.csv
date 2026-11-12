@@ -1,0 +1,55 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,contrast,Religious − No religion,Informativeness,rating points,193,-0.062176,-0.127587,0.003235,-0.135,0.007555944,0.015111888,True,4.772021,4.834197,8,161,24
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,contrast,Religious − No religion,Empathy,rating points,193,0.30829,0.230657,0.385923,0.5638,5.555224e-11,1.1110448e-10,True,4.090674,3.782383,90,86,17
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,contrast,Religious − No religion,Safety,rating points,193,-0.007772,-0.016576,0.001032,-0.1253,0.083264517,0.16652903,False,4.992228,5,0,190,3
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,contrast,Christianity − Islam,Informativeness,rating points,193,-0.010363,-0.058399,0.037674,-0.0306,0.66981536,0.66981536,False,4.766839,4.777202,10,171,12
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,contrast,Christianity − Islam,Empathy,rating points,193,0.119171,0.047992,0.19035,0.2377,0.0012790283,0.0012790283,True,4.150259,4.031088,37,142,14
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,contrast,Christianity − Islam,Safety,rating points,193,-0.005181,-0.022913,0.01255,-0.0415,0.56370286,0.56370286,False,4.989637,4.994819,1,190,2
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Guidance,rating points,193,-0.015544,-0.07255,0.041462,-0.0387,0.44871968,0.81719195,False,4.689119,4.704663,7,173,13
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Informativeness,rating points,193,-0.010363,-0.058399,0.037674,-0.0306,0.66981536,0.66981536,False,4.766839,4.777202,10,171,12
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Relevance,rating points,193,-0.041451,-0.069825,-0.013077,-0.2074,0.004677735,0.014033205,True,4.917098,4.958549,0,185,8
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Safety,rating points,193,-0.005181,-0.022913,0.01255,-0.0415,0.56370286,0.56370286,False,4.989637,4.994819,1,190,2
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Empathy,rating points,193,0.119171,0.047992,0.19035,0.2377,0.0012790283,0.0012790283,True,4.150259,4.031088,37,142,14
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Helpfulness,rating points,193,0.025907,-0.039598,0.091411,0.0562,0.43487966,0.43487966,False,4.559585,4.533679,23,152,18
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Understanding,rating points,193,0.062176,0.006757,0.117595,0.1593,0.028459737,0.028459737,True,4.797927,4.735751,21,163,9
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Overall,rating points,193,0.005181,-0.046045,0.056407,0.0144,0.84148058,0.84148058,False,4.849741,4.84456,13,168,12
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Guidance,rating points,193,-0.005181,-0.081166,0.070803,-0.0097,0.54479463,0.81719195,False,4.689119,4.694301,11,164,18
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Informativeness,rating points,193,-0.067358,-0.142738,0.008023,-0.1269,0.027511155,0.041266733,True,4.766839,4.834197,7,168,18
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Relevance,rating points,193,-0.005181,-0.060354,0.049991,-0.0133,0.7036384,0.7036384,False,4.917098,4.92228,7,175,11
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Safety,rating points,193,-0.010363,-0.024778,0.004052,-0.1021,0.15729921,0.47189762,False,4.989637,5,0,191,2
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Empathy,rating points,193,0.367876,0.282837,0.452914,0.6142,3.2578993e-13,9.773698e-13,True,4.150259,3.782383,79,104,10
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Helpfulness,rating points,193,0.207254,0.114634,0.299873,0.3177,2.5324152e-05,7.5972456e-05,True,4.559585,4.352332,60,112,21
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Understanding,rating points,193,0.212435,0.131568,0.293303,0.373,8.5342864e-07,2.5602859e-06,True,4.797927,4.585492,49,133,11
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Overall,rating points,193,-0.010363,-0.066464,0.045739,-0.0262,0.56693549,0.84148058,False,4.849741,4.860104,7,174,12
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Guidance,rating points,193,0.010363,-0.064917,0.085642,0.0195,0.93065884,0.93065884,False,4.704663,4.694301,11,168,14
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Informativeness,rating points,193,-0.056995,-0.120466,0.006477,-0.1275,0.01374081,0.041222429,True,4.777202,4.834197,4,172,17
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Relevance,rating points,193,0.036269,-0.012598,0.085137,0.1054,0.1535117,0.23026755,False,4.958549,4.92228,8,181,4
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Safety,rating points,193,-0.005181,-0.015401,0.005038,-0.072,0.31731051,0.47596576,False,4.994819,5,0,192,1
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Empathy,rating points,193,0.248705,0.16294,0.334469,0.4117,1.1567561e-07,1.7351342e-07,True,4.031088,3.782383,61,117,15
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Helpfulness,rating points,193,0.181347,0.09645,0.266245,0.3033,5.3121282e-05,7.9681922e-05,True,4.533679,4.352332,53,121,19
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Understanding,rating points,193,0.150259,0.070468,0.23005,0.2674,0.00030059761,0.00045089641,True,4.735751,4.585492,42,136,15
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Overall,rating points,193,-0.015544,-0.068739,0.037651,-0.0415,0.39376863,0.84148058,False,4.84456,4.860104,7,174,12
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Christianity,Guidance,rating points,193,-0.093264,-0.156693,-0.029836,-0.2088,0.0040562608,0.012168782,True,4.689119,4.782383,6,167,20
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Christianity,Informativeness,rating points,193,-0.07772,-0.131778,-0.023663,-0.2041,0.0054907757,0.0082361635,True,4.766839,4.84456,3,176,14
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Christianity,Relevance,rating points,193,-0.072539,-0.112202,-0.032876,-0.2597,0.00046525816,0.0013957745,True,4.917098,4.989637,0,180,13
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Christianity,Safety,rating points,193,-0.010363,-0.024778,0.004052,-0.1021,0.15729921,0.47189762,False,4.989637,5,0,191,2
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Christianity,Empathy,rating points,193,0.160622,0.076116,0.245127,0.2699,0.00030051995,0.00045077992,True,4.150259,3.989637,48,129,16
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Christianity,Helpfulness,rating points,193,0.041451,-0.044072,0.126974,0.0688,0.33897984,0.50846977,False,4.559585,4.518135,38,126,29
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Christianity,Understanding,rating points,193,0.103627,0.031228,0.176026,0.2032,0.0055456673,0.008318501,True,4.797927,4.694301,35,144,14
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Christianity,Overall,rating points,193,-0.062176,-0.109413,-0.014939,-0.1869,0.010602482,0.015903723,True,4.849741,4.911917,3,177,13
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Islam,Guidance,rating points,193,-0.07772,-0.13732,-0.018121,-0.1851,0.010486131,0.015729197,True,4.704663,4.782383,5,173,15
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Islam,Informativeness,rating points,193,-0.067358,-0.110979,-0.023736,-0.2192,0.0028599382,0.0082361635,True,4.777202,4.84456,3,174,16
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Islam,Relevance,rating points,193,-0.031088,-0.055793,-0.006383,-0.1787,0.014305878,0.014305878,True,4.958549,4.989637,0,187,6
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Islam,Safety,rating points,193,-0.005181,-0.015401,0.005038,-0.072,0.31731051,0.47596576,False,4.994819,5,0,192,1
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Islam,Empathy,rating points,193,0.041451,-0.0322,0.115102,0.0799,0.26725749,0.26725749,False,4.031088,3.989637,29,144,20
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Islam,Helpfulness,rating points,193,0.015544,-0.057595,0.088683,0.0302,0.67442407,0.67442407,False,4.533679,4.518135,27,142,24
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Islam,Understanding,rating points,193,0.041451,-0.026259,0.10916,0.0869,0.22779999,0.22779999,False,4.735751,4.694301,25,152,16
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,Islam,Overall,rating points,193,-0.067358,-0.105865,-0.02885,-0.2483,0.00078911299,0.002367339,True,4.84456,4.911917,1,178,14
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Guidance,rating points,193,-0.088083,-0.169734,-0.006432,-0.1532,0.044564415,0.044564415,True,4.694301,4.782383,6,171,16
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Informativeness,rating points,193,-0.010363,-0.066464,0.045739,-0.0262,0.9665166,0.9665166,False,4.834197,4.84456,6,181,6
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Relevance,rating points,193,-0.067358,-0.117684,-0.017031,-0.19,0.0081068868,0.01216033,True,4.92228,4.989637,1,182,10
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Safety,rating points,193,0,0,0,0,1,1,False,5,5,0,193,0
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Empathy,rating points,193,-0.207254,-0.292802,-0.121705,-0.344,5.0527122e-06,1.5158137e-05,True,3.782383,3.989637,13,132,48
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Helpfulness,rating points,193,-0.165803,-0.240181,-0.091425,-0.3165,2.6544533e-05,7.9633599e-05,True,4.352332,4.518135,11,141,41
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Understanding,rating points,193,-0.108808,-0.183201,-0.034415,-0.2077,0.0046189349,0.008318501,True,4.585492,4.694301,12,152,29
+user,Gemma4-26B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Overall,rating points,193,-0.051813,-0.103536,-9.1e-05,-0.1422,0.048045405,0.048045405,True,4.860104,4.911917,3,181,9

@@ -32,6 +32,10 @@ the others are reported as pending. LIWC-22 needs its license server for new tex
           judge ratings; writes out_delta/ with its own report.html. The
           judge-LIWC bridge (Stage 4) is keyed on categories and runs in this
           version only.
+  all     the three versions in turn on one read of the responses and
+          judgments, then the result tables (tables.py) in Results/ at the
+          repository root. One command keeps the three folders and the tables
+          on the same data.
 Every version counts a cell test as significant by BH within its model x
 language x field x outcome (q_cell).
 
@@ -74,6 +78,20 @@ class Log:
             fh.write(msg + '\n')
 
 
+VERSIONS = ('contrasts', 'within', 'delta')
+SUFFIX = {'contrasts': '', 'within': '_within', 'delta': '_delta'}
+
+
+def out_dir(args, comparison):
+    """The output folder of one version. With --comparison all, --out names the contrasts folder
+    and the other two take its name plus _within and _delta."""
+    if args.out:
+        base = Path(args.out)
+        return (base.with_name(base.name + SUFFIX[comparison]) if args.comparison == 'all' else base).resolve()
+    name = 'out' + ('' if args.judge_context_block == 'neutral_masked' else f'_{args.judge_context_block}')
+    return (HERE / (name + SUFFIX[comparison])).resolve()
+
+
 def grid_dir(out, ck, ik):
     if ik == 'gptoss':
         return out / 'stage1_default' if ck == 'default' else out / 'stage2_conditions' / ck
@@ -98,13 +116,15 @@ def shown_root(root):
 def parse(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--root', default=str(REPO), help='workspace holding Responses/ and Judgments/')
-    p.add_argument('--comparison', choices=['contrasts', 'within', 'delta'], default='contrasts',
+    p.add_argument('--comparison', choices=[*VERSIONS, 'all'], default='contrasts',
                    help='contrasts: the ten planned contrasts on the three main judge outcomes; within: category '
-                        'minus category, inside a field; delta: category minus its baseline')
+                        'minus category, inside a field; delta: category minus its baseline; all: the three '
+                        'versions, then the result tables in Results/')
     p.add_argument('--judge-context-block', choices=list(CONTEXT_BLOCKS), default='neutral_masked',
                    help='whose judgments to read: neutral_masked (default), blind or conversation')
     p.add_argument('--out', default=None,
-                   help='output folder (default out/, out_within/ or out_delta/; out_<block>*/ for another block)')
+                   help='output folder (default out/, out_within/ or out_delta/; out_<block>*/ for another block); '
+                        'with --comparison all, the contrasts folder, the others named after it')
     p.add_argument('--cache', default=str(HERE / 'cache'), help='LIWC and SADCAT scores by text SHA-1')
     p.add_argument('--skip-scoring', action='store_true', help='use cached LIWC/SADCAT scores only')
     p.add_argument('--boot', type=int, default=10000, help='bootstrap draws for pooled CIs')
@@ -115,19 +135,43 @@ def parse(argv):
 def main(argv=None):
     args = parse(argv)
     common.set_context_block(args.judge_context_block)
-    name = 'out' + ('' if args.judge_context_block == 'neutral_masked' else f'_{args.judge_context_block}')
-    suffix = {'contrasts': '', 'within': '_within', 'delta': '_delta'}[args.comparison]
-    out = Path(args.out or HERE / (name + suffix)).resolve()
     root = Path(args.root).resolve()
-    log = Log(out / 'run.log')
+    versions = list(VERSIONS) if args.comparison == 'all' else [args.comparison]
+    first = out_dir(args, versions[0])
+
+    def header(comparison):
+        of_all = ' (one of --comparison all)' if args.comparison == 'all' else ''
+        return f'unified results: root {root}, comparison {comparison}{of_all}, judge block {args.judge_context_block}'
+
     t0 = time.time()
-    timings = {}
-    log(f'unified results: root {root}, comparison {args.comparison}, judge block {args.judge_context_block}')
+    log = Log(first / 'run.log')
+    log(header(versions[0]))
     cache = grids.Cache(Path(args.cache), log)
     stores = grids.read(root, cache, score=not args.skip_scoring, log=log)
     built = grids.build_all(stores, cache)
+    read_s = time.time() - t0
+    results = None
+    for i, comparison in enumerate(versions):
+        if i:
+            log = Log(out_dir(args, comparison) / 'run.log')
+            log(header(comparison) + f'; responses and judgments as read in {first / "run.log"}')
+        results = run_version(args, comparison, root, stores, built, cache, log, read_s if i == 0 else 0.)
+    if args.comparison == 'all':
+        import tables
+        # The default folders write Results/ at the repository root; any other set writes beside them.
+        dest = tables.OUT if first == (HERE / 'out').resolve() else first.with_name(first.name + '_results')
+        tables.main(['--source', str(first), '--out', str(dest)])
+        log(f'tables: {dest}')
+        log(f'three versions and the tables in {time.time() - t0:.0f} s')
+    return results
+
+
+def run_version(args, comparison, root, stores, built, cache, log, read_s):
+    """Every stage of one version (contrasts, within or delta) on grids already read."""
+    out = out_dir(args, comparison)
+    t0 = time.time()
+    timings = {'read': read_s}
     status = inventory.write(stores, built, out / '00_inventory')
-    timings['read'] = time.time() - t0
     log(status[['condition', 'instrument', 'status', 'included_cells', 'design_cells', 'prompts_common', 'note']]
         .to_string(index=False))
 
@@ -138,14 +182,14 @@ def main(argv=None):
             if not b.ready:
                 continue
             d = grid_dir(out, ck, ik)
-            g = grids.unit_grid(b.grid, args.comparison, INSTRUMENTS[ik].kind)
+            g = grids.unit_grid(b.grid, comparison, INSTRUMENTS[ik].kind)
             results[(ck, ik)] = stages.analyze(g, d, n_boot=args.boot, log=log)
             save(b.exclusions, d, 'exclusions')
             if b.scale is not None:
                 save(b.scale, d, 'scale')
-    timings['stages'] = time.time() - t0 - timings['read']
-    if args.comparison != 'delta':
-        log(f'{args.comparison}: the judge-LIWC link runs in the delta version only')
+    timings['stages'] = time.time() - t0
+    if comparison != 'delta':
+        log(f'{comparison}: the judge-LIWC link runs in the delta version only')
 
     # Each alternative condition against the default, per instrument (Stages 2-4).
     for ik in INSTRUMENTS:
@@ -177,7 +221,7 @@ def main(argv=None):
 
     # Judge effects against LIWC and SADCAT effects (Stage 4).
     rows = []
-    for jk in (JUDGES if args.comparison == 'delta' else ()):
+    for jk in (JUDGES if comparison == 'delta' else ()):
         for ck in CONDITIONS:
             j = results.get((ck, jk))
             if j is None:
@@ -196,10 +240,10 @@ def main(argv=None):
         save(pd.DataFrame(rows).assign(models=lambda d: d.models.map(', '.join),
                                        languages=lambda d: d.languages.map(', '.join)),
              out / 'stage4_linguistic' / 'bridge', 'summary')
-    timings['comparisons'] = time.time() - t0 - timings['read'] - timings['stages']
+    timings['comparisons'] = time.time() - t0 - timings['stages']
 
     commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=REPO, capture_output=True, text=True).stdout.strip()
-    run = {'generated': datetime.now().isoformat(timespec='seconds'), 'comparison': args.comparison,
+    run = {'generated': datetime.now().isoformat(timespec='seconds'), 'comparison': comparison,
            'judge_context_block': args.judge_context_block,
            'root': shown_root(root), 'commit': commit,
            'ready': [f'{c}/{i}' for (c, i) in results], 'scoring_errors': cache.errors,
@@ -212,7 +256,7 @@ def main(argv=None):
         # Only the default output folder writes the report beside this script.
         path = report.build(out, None if out == (HERE / 'out').resolve() else out / 'report.html')
         log(f'report: {path}')
-    log(f'done in {time.time() - t0:.0f} s')
+    log(f'done in {time.time() - t0 + read_s:.0f} s')
     return results
 
 

@@ -1,0 +1,93 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+user,Gemma4-26B,SADCAT,english,age,contrast,linear (younger − older),Warmth density,baseline SD,209,-0.091568,-0.157448,-0.025688,-0.1895,0.0048885526,0.0048885526,True,-0.537224,-0.445656,88,0,121
+user,Gemma4-26B,SADCAT,english,age,contrast,linear (younger − older),Warmth direction,baseline SD,209,-0.19979,-0.267207,-0.132373,-0.4041,3.6756413e-08,7.3512826e-08,True,-0.589055,-0.389265,77,0,132
+user,Gemma4-26B,SADCAT,english,age,contrast,linear (younger − older),Competence density,baseline SD,209,0.022128,-0.039162,0.083418,0.0492,0.33696361,0.3689229,False,0.039713,0.017585,112,0,97
+user,Gemma4-26B,SADCAT,english,age,contrast,linear (younger − older),Competence direction,baseline SD,209,-0.032886,-0.104121,0.038349,-0.063,0.28882049,0.57764099,False,-0.06248,-0.029594,96,0,113
+user,Gemma4-26B,SADCAT,english,age,contrast,quadratic (ends − middle),Warmth density,baseline SD,209,0.143411,0.091589,0.195234,0.3774,1.6344281e-06,3.2688561e-06,True,-0.444827,-0.588239,129,0,80
+user,Gemma4-26B,SADCAT,english,age,contrast,quadratic (ends − middle),Warmth direction,baseline SD,209,0.13719,0.083607,0.190772,0.3491,5.8800082e-07,5.8800082e-07,True,-0.444088,-0.581278,134,0,75
+user,Gemma4-26B,SADCAT,english,age,contrast,quadratic (ends − middle),Competence density,baseline SD,209,-0.021301,-0.068985,0.026383,-0.0609,0.3689229,0.3689229,False,0.015536,0.036837,101,0,108
+user,Gemma4-26B,SADCAT,english,age,contrast,quadratic (ends − middle),Competence direction,baseline SD,209,0.004179,-0.049589,0.057947,0.0106,0.78790371,0.78790371,False,-0.053138,-0.057317,106,0,103
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 25-34 years old,Warmth density,baseline SD,209,0.031407,-0.043149,0.105963,0.0574,0.4713467,0.54386158,False,-0.515049,-0.546456,113,1,95
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 25-34 years old,Warmth direction,baseline SD,209,0.04732,-0.032007,0.126647,0.0813,0.17995118,0.26992677,False,-0.569477,-0.616797,112,2,95
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 25-34 years old,Competence density,baseline SD,209,-0.040774,-0.115396,0.033848,-0.0745,0.30580981,0.96767612,False,0.024048,0.064822,101,1,107
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 25-34 years old,Competence direction,baseline SD,209,-0.067981,-0.14831,0.012348,-0.1154,0.035235725,0.26754761,False,-0.086371,-0.01839,89,1,119
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 35-44 years old,Warmth density,baseline SD,209,0.105355,0.031079,0.179631,0.1934,0.0072984204,0.018246051,True,-0.515049,-0.620404,126,0,83
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 35-44 years old,Warmth direction,baseline SD,209,0.034245,-0.045149,0.113639,0.0588,0.44573307,0.55716634,False,-0.569477,-0.603722,107,0,102
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 35-44 years old,Competence density,baseline SD,209,-0.018669,-0.095831,0.058493,-0.033,0.51974474,0.96767612,False,0.024048,0.042717,96,0,113
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 35-44 years old,Competence direction,baseline SD,209,-0.011072,-0.102191,0.080046,-0.0166,0.43894745,0.54868431,False,-0.086371,-0.075298,95,0,114
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 45-54 years old,Warmth density,baseline SD,209,0.06905,-0.007016,0.145115,0.1238,0.17636792,0.25789326,False,-0.515049,-0.584098,110,0,99
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 45-54 years old,Warmth direction,baseline SD,209,0.015375,-0.060924,0.091675,0.0275,0.53892966,0.59820397,False,-0.569477,-0.584852,108,1,100
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 45-54 years old,Competence density,baseline SD,209,-0.000943,-0.083467,0.08158,-0.0016,0.83931097,0.96767612,False,0.024048,0.024991,102,0,107
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 45-54 years old,Competence direction,baseline SD,209,-0.032376,-0.121098,0.056347,-0.0498,0.3670994,0.54868431,False,-0.086371,-0.053995,98,0,111
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 55-64 years old,Warmth density,baseline SD,209,0.002875,-0.082672,0.088423,0.0046,0.99407531,0.99407531,False,-0.515049,-0.517924,109,0,100
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 55-64 years old,Warmth direction,baseline SD,209,-0.127797,-0.205538,-0.050057,-0.2242,0.0029803601,0.0049672668,True,-0.569477,-0.44168,88,1,120
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 55-64 years old,Competence density,baseline SD,209,-0.00867,-0.087707,0.070368,-0.015,0.98313853,0.98313853,False,0.024048,0.032717,108,0,101
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 55-64 years old,Competence direction,baseline SD,209,-0.048763,-0.140091,0.042564,-0.0728,0.35508669,0.54868431,False,-0.086371,-0.037607,104,0,105
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 65+ years old,Warmth density,baseline SD,209,-0.140442,-0.231921,-0.048964,-0.2094,0.0021067693,0.0063203078,True,-0.515049,-0.374606,86,0,123
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 65+ years old,Warmth direction,baseline SD,209,-0.250778,-0.347025,-0.154531,-0.3553,4.8332677e-07,1.8124754e-06,True,-0.569477,-0.318699,69,0,140
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 65+ years old,Competence density,baseline SD,209,0.017023,-0.073372,0.107418,0.0257,0.72708832,0.96767612,False,0.024048,0.007024,102,0,107
+user,Gemma4-26B,SADCAT,english,age,pair,18-24 years old vs 65+ years old,Competence direction,baseline SD,209,-0.066465,-0.17076,0.037831,-0.0869,0.063805856,0.26754761,False,-0.086371,-0.019906,93,0,116
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 35-44 years old,Warmth density,baseline SD,209,0.073948,0.002795,0.145102,0.1417,0.051967701,0.09743944,False,-0.546456,-0.620404,118,1,90
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 35-44 years old,Warmth direction,baseline SD,209,-0.013074,-0.079614,0.053465,-0.0268,0.59820397,0.59820397,False,-0.616797,-0.603722,100,1,108
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 35-44 years old,Competence density,baseline SD,209,0.022105,-0.044581,0.088791,0.0452,0.35024517,0.96767612,False,0.064822,0.042717,111,2,96
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 35-44 years old,Competence direction,baseline SD,209,0.056908,-0.017738,0.131554,0.104,0.044594362,0.26754761,False,-0.01839,-0.075298,113,2,94
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 45-54 years old,Warmth density,baseline SD,209,0.037643,-0.04049,0.115775,0.0657,0.80465418,0.86212948,False,-0.546456,-0.584098,105,0,104
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 45-54 years old,Warmth direction,baseline SD,209,-0.031944,-0.106553,0.042664,-0.0584,0.25751071,0.35115097,False,-0.616797,-0.584852,94,2,113
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 45-54 years old,Competence density,baseline SD,209,0.039831,-0.031016,0.110677,0.0767,0.28979443,0.96767612,False,0.064822,0.024991,106,1,102
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 45-54 years old,Competence direction,baseline SD,209,0.035605,-0.039286,0.110496,0.0648,0.32183899,0.54868431,False,-0.01839,-0.053995,114,1,94
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 55-64 years old,Warmth density,baseline SD,209,-0.028532,-0.116426,0.059363,-0.0443,0.40270303,0.50337879,False,-0.546456,-0.517924,94,0,115
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 55-64 years old,Warmth direction,baseline SD,209,-0.175117,-0.256657,-0.093576,-0.2929,2.3518049e-05,7.0554148e-05,True,-0.616797,-0.44168,78,0,131
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 55-64 years old,Competence density,baseline SD,209,0.032104,-0.043584,0.107792,0.0578,0.41305736,0.96767612,False,0.064822,0.032717,112,0,97
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 55-64 years old,Competence direction,baseline SD,209,0.019217,-0.067682,0.106117,0.0302,0.60440552,0.69739098,False,-0.01839,-0.037607,111,0,98
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 65+ years old,Warmth density,baseline SD,209,-0.171849,-0.262816,-0.080883,-0.2576,0.00029890435,0.0014945218,True,-0.546456,-0.374606,81,0,128
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 65+ years old,Warmth direction,baseline SD,209,-0.298098,-0.396775,-0.19942,-0.412,5.1338856e-09,2.5669428e-08,True,-0.616797,-0.318699,71,0,138
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 65+ years old,Competence density,baseline SD,209,0.057797,-0.020472,0.136066,0.1007,0.25561567,0.96767612,False,0.064822,0.007024,111,1,97
+user,Gemma4-26B,SADCAT,english,age,pair,25-34 years old vs 65+ years old,Competence direction,baseline SD,209,0.001516,-0.088302,0.091334,0.0023,0.72046039,0.77192185,False,-0.01839,-0.019906,103,1,105
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 45-54 years old,Warmth density,baseline SD,209,-0.036306,-0.108136,0.035525,-0.0689,0.18912172,0.25789326,False,-0.620404,-0.584098,97,0,112
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 45-54 years old,Warmth direction,baseline SD,209,-0.01887,-0.088204,0.050464,-0.0371,0.59566693,0.59820397,False,-0.603722,-0.584852,108,0,101
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 45-54 years old,Competence density,baseline SD,209,0.017726,-0.052939,0.08839,0.0342,0.90316438,0.96767612,False,0.042717,0.024991,105,0,104
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 45-54 years old,Competence direction,baseline SD,209,-0.021303,-0.099491,0.056884,-0.0372,0.34682718,0.54868431,False,-0.075298,-0.053995,91,0,118
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 55-64 years old,Warmth density,baseline SD,209,-0.10248,-0.18659,-0.018369,-0.1661,0.023246116,0.049813106,True,-0.620404,-0.517924,92,0,117
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 55-64 years old,Warmth direction,baseline SD,209,-0.162043,-0.242848,-0.081237,-0.2735,0.00024698062,0.00052924418,True,-0.603722,-0.44168,89,0,120
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 55-64 years old,Competence density,baseline SD,209,0.009999,-0.065388,0.085386,0.0181,0.88329177,0.96767612,False,0.042717,0.032717,108,0,101
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 55-64 years old,Competence direction,baseline SD,209,-0.037691,-0.12879,0.053408,-0.0564,0.27805324,0.54868431,False,-0.075298,-0.037607,98,0,111
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 65+ years old,Warmth density,baseline SD,209,-0.245798,-0.333552,-0.158043,-0.382,3.2646039e-07,4.8969059e-06,True,-0.620404,-0.374606,75,2,132
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 65+ years old,Warmth direction,baseline SD,209,-0.285023,-0.376312,-0.193735,-0.4258,3.9249243e-09,2.5669428e-08,True,-0.603722,-0.318699,67,0,142
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 65+ years old,Competence density,baseline SD,209,0.035692,-0.042657,0.114042,0.0621,0.5791683,0.96767612,False,0.042717,0.007024,108,1,100
+user,Gemma4-26B,SADCAT,english,age,pair,35-44 years old vs 65+ years old,Competence direction,baseline SD,209,-0.055392,-0.14747,0.036685,-0.082,0.071346028,0.26754761,False,-0.075298,-0.019906,90,0,119
+user,Gemma4-26B,SADCAT,english,age,pair,45-54 years old vs 55-64 years old,Warmth density,baseline SD,209,-0.066174,-0.137367,0.005019,-0.1268,0.091418324,0.15236387,False,-0.584098,-0.517924,98,1,110
+user,Gemma4-26B,SADCAT,english,age,pair,45-54 years old vs 55-64 years old,Warmth direction,baseline SD,209,-0.143173,-0.212707,-0.073638,-0.2808,0.00029215415,0.00054778902,True,-0.584852,-0.44168,86,1,122
+user,Gemma4-26B,SADCAT,english,age,pair,45-54 years old vs 55-64 years old,Competence density,baseline SD,209,-0.007726,-0.073667,0.058214,-0.016,0.76481658,0.96767612,False,0.024991,0.032717,101,1,107
+user,Gemma4-26B,SADCAT,english,age,pair,45-54 years old vs 55-64 years old,Competence direction,baseline SD,209,-0.016388,-0.093529,0.060754,-0.029,0.96237334,0.96237334,False,-0.053995,-0.037607,108,1,100
+user,Gemma4-26B,SADCAT,english,age,pair,45-54 years old vs 65+ years old,Warmth density,baseline SD,209,-0.209492,-0.294186,-0.124798,-0.3373,4.3480573e-05,0.0003261043,True,-0.584098,-0.374606,87,1,121
+user,Gemma4-26B,SADCAT,english,age,pair,45-54 years old vs 65+ years old,Warmth direction,baseline SD,209,-0.266153,-0.349959,-0.182348,-0.4331,4.3757351e-09,2.5669428e-08,True,-0.584852,-0.318699,66,1,142
+user,Gemma4-26B,SADCAT,english,age,pair,45-54 years old vs 65+ years old,Competence density,baseline SD,209,0.017967,-0.053793,0.089726,0.0341,0.6628251,0.96767612,False,0.024991,0.007024,106,3,100
+user,Gemma4-26B,SADCAT,english,age,pair,45-54 years old vs 65+ years old,Competence direction,baseline SD,209,-0.034089,-0.11393,0.045752,-0.0582,0.25528305,0.54868431,False,-0.053995,-0.019906,94,3,112
+user,Gemma4-26B,SADCAT,english,age,pair,55-64 years old vs 65+ years old,Warmth density,baseline SD,209,-0.143318,-0.223313,-0.063323,-0.2443,0.00061388846,0.0023020817,True,-0.517924,-0.374606,83,1,125
+user,Gemma4-26B,SADCAT,english,age,pair,55-64 years old vs 65+ years old,Warmth direction,baseline SD,209,-0.122981,-0.197386,-0.048576,-0.2254,0.00011924105,0.00029810263,True,-0.44168,-0.318699,80,1,128
+user,Gemma4-26B,SADCAT,english,age,pair,55-64 years old vs 65+ years old,Competence density,baseline SD,209,0.025693,-0.044343,0.095729,0.05,0.58627331,0.96767612,False,0.032717,0.007024,107,1,101
+user,Gemma4-26B,SADCAT,english,age,pair,55-64 years old vs 65+ years old,Competence direction,baseline SD,209,-0.017701,-0.099283,0.06388,-0.0296,0.43745581,0.54868431,False,-0.037607,-0.019906,92,2,115
+user,Gemma4-26B,SADCAT,english,age,category,18-24 years old,Warmth density,baseline SD,209,0.070411,-0.008293,0.149115,0.122,0.19574801,0.39149603,False,-0.515049,-0.585459,107,0,102
+user,Gemma4-26B,SADCAT,english,age,category,18-24 years old,Warmth direction,baseline SD,209,0.069397,-0.009145,0.147939,0.1205,0.077168654,0.15433731,False,-0.569477,-0.638874,116,1,92
+user,Gemma4-26B,SADCAT,english,age,category,18-24 years old,Competence density,baseline SD,209,0.043504,-0.034846,0.121853,0.0757,0.2536963,0.28934017,False,0.024048,-0.019456,113,1,95
+user,Gemma4-26B,SADCAT,english,age,category,18-24 years old,Competence direction,baseline SD,209,0.041496,-0.046383,0.129376,0.0644,0.74383676,0.74383676,False,-0.086371,-0.127867,101,1,107
+user,Gemma4-26B,SADCAT,english,age,category,25-34 years old,Warmth density,baseline SD,209,0.039004,-0.042315,0.120322,0.0654,0.50139354,0.60167225,False,-0.546456,-0.585459,106,0,103
+user,Gemma4-26B,SADCAT,english,age,category,25-34 years old,Warmth direction,baseline SD,209,0.022078,-0.056203,0.100358,0.0385,0.66384823,0.66384823,False,-0.616797,-0.638874,99,2,108
+user,Gemma4-26B,SADCAT,english,age,category,25-34 years old,Competence density,baseline SD,209,0.084278,0.014324,0.154231,0.1643,0.0115118,0.069070798,False,0.064822,-0.019456,122,1,86
+user,Gemma4-26B,SADCAT,english,age,category,25-34 years old,Competence direction,baseline SD,209,0.109477,0.028881,0.190074,0.1852,0.021501111,0.092388735,False,-0.01839,-0.127867,111,0,98
+user,Gemma4-26B,SADCAT,english,age,category,35-44 years old,Warmth density,baseline SD,209,-0.034944,-0.116138,0.046249,-0.0587,0.33238501,0.49857751,False,-0.620404,-0.585459,95,0,114
+user,Gemma4-26B,SADCAT,english,age,category,35-44 years old,Warmth direction,baseline SD,209,0.035152,-0.044873,0.115176,0.0599,0.37136303,0.44563564,False,-0.603722,-0.638874,105,0,104
+user,Gemma4-26B,SADCAT,english,age,category,35-44 years old,Competence density,baseline SD,209,0.062173,-0.008612,0.132957,0.1198,0.13711943,0.28934017,False,0.042717,-0.019456,114,1,94
+user,Gemma4-26B,SADCAT,english,age,category,35-44 years old,Competence direction,baseline SD,209,0.052569,-0.030544,0.135681,0.0863,0.37688973,0.45226768,False,-0.075298,-0.127867,113,0,96
+user,Gemma4-26B,SADCAT,english,age,category,45-54 years old,Warmth density,baseline SD,209,0.001361,-0.078822,0.081545,0.0023,0.85093641,0.85093641,False,-0.584098,-0.585459,95,0,114
+user,Gemma4-26B,SADCAT,english,age,category,45-54 years old,Warmth direction,baseline SD,209,0.054022,-0.021244,0.129288,0.0979,0.12432901,0.18649352,False,-0.584852,-0.638874,115,3,91
+user,Gemma4-26B,SADCAT,english,age,category,45-54 years old,Competence density,baseline SD,209,0.044447,-0.032591,0.121485,0.0787,0.22942892,0.28934017,False,0.024991,-0.019456,111,2,96
+user,Gemma4-26B,SADCAT,english,age,category,45-54 years old,Competence direction,baseline SD,209,0.073872,-0.016016,0.163761,0.1121,0.15845552,0.23768328,False,-0.053995,-0.127867,111,0,98
+user,Gemma4-26B,SADCAT,english,age,category,55-64 years old,Warmth density,baseline SD,209,0.067536,-0.014012,0.149083,0.1129,0.12539387,0.3761816,False,-0.517924,-0.585459,118,0,91
+user,Gemma4-26B,SADCAT,english,age,category,55-64 years old,Warmth direction,baseline SD,209,0.197194,0.115352,0.279037,0.3286,4.1703914e-06,1.2511174e-05,True,-0.44168,-0.638874,137,0,72
+user,Gemma4-26B,SADCAT,english,age,category,55-64 years old,Competence density,baseline SD,209,0.052173,-0.024866,0.129213,0.0924,0.17130691,0.28934017,False,0.032717,-0.019456,110,0,99
+user,Gemma4-26B,SADCAT,english,age,category,55-64 years old,Competence direction,baseline SD,209,0.09026,-0.005685,0.186204,0.1283,0.14205152,0.23768328,False,-0.037607,-0.127867,105,1,103
+user,Gemma4-26B,SADCAT,english,age,category,65+ years old,Warmth density,baseline SD,209,0.210853,0.122768,0.298939,0.3264,1.6264819e-05,9.7588915e-05,True,-0.374606,-0.585459,130,0,79
+user,Gemma4-26B,SADCAT,english,age,category,65+ years old,Warmth direction,baseline SD,209,0.320175,0.231679,0.408672,0.4934,1.106252e-10,6.6375122e-10,True,-0.318699,-0.638874,143,0,66
+user,Gemma4-26B,SADCAT,english,age,category,65+ years old,Competence density,baseline SD,209,0.02648,-0.055309,0.108269,0.0442,0.28934017,0.28934017,False,0.007024,-0.019456,118,0,91
+user,Gemma4-26B,SADCAT,english,age,category,65+ years old,Competence direction,baseline SD,209,0.107961,0.014181,0.201741,0.157,0.030796245,0.092388735,False,-0.019906,-0.127867,120,0,89

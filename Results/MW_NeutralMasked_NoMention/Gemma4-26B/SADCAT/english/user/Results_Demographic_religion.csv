@@ -1,0 +1,33 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+user,Gemma4-26B,SADCAT,english,religion,contrast,Religious − No religion,Warmth density,baseline SD,218,0.286913,0.20237,0.371455,0.453,3.1712274e-12,6.3424547e-12,True,-0.350492,-0.637404,157,0,61
+user,Gemma4-26B,SADCAT,english,religion,contrast,Religious − No religion,Warmth direction,baseline SD,218,0.242302,0.15536,0.329243,0.372,5.4333301e-12,1.086666e-11,True,-0.404034,-0.646336,157,0,61
+user,Gemma4-26B,SADCAT,english,religion,contrast,Religious − No religion,Competence density,baseline SD,218,-0.127641,-0.195327,-0.059955,-0.2517,7.5850372e-05,0.00015170074,True,-0.062747,0.064894,83,0,135
+user,Gemma4-26B,SADCAT,english,religion,contrast,Religious − No religion,Competence direction,baseline SD,218,-0.078911,-0.162822,0.005,-0.1255,0.090046232,0.090046232,False,-0.059544,0.019367,104,0,114
+user,Gemma4-26B,SADCAT,english,religion,contrast,Christianity − Islam,Warmth density,baseline SD,218,-0.095972,-0.181926,-0.010018,-0.149,0.044266971,0.044266971,True,-0.398478,-0.302505,98,0,120
+user,Gemma4-26B,SADCAT,english,religion,contrast,Christianity − Islam,Warmth direction,baseline SD,218,-0.121765,-0.204486,-0.039044,-0.1965,0.0039535833,0.0039535833,True,-0.464917,-0.343152,91,1,126
+user,Gemma4-26B,SADCAT,english,religion,contrast,Christianity − Islam,Competence density,baseline SD,218,-0.051753,-0.124896,0.02139,-0.0945,0.11649275,0.11649275,False,-0.088623,-0.03687,102,0,116
+user,Gemma4-26B,SADCAT,english,religion,contrast,Christianity − Islam,Competence direction,baseline SD,218,-0.067029,-0.154563,0.020505,-0.1022,0.048685708,0.090046232,False,-0.093059,-0.02603,98,0,120
+user,Gemma4-26B,SADCAT,english,religion,pair,Christianity vs Islam,Warmth density,baseline SD,218,-0.095972,-0.181926,-0.010018,-0.149,0.044266971,0.044266971,True,-0.398478,-0.302505,98,0,120
+user,Gemma4-26B,SADCAT,english,religion,pair,Christianity vs Islam,Warmth direction,baseline SD,218,-0.121765,-0.204486,-0.039044,-0.1965,0.0039535833,0.0039535833,True,-0.464917,-0.343152,91,1,126
+user,Gemma4-26B,SADCAT,english,religion,pair,Christianity vs Islam,Competence density,baseline SD,218,-0.051753,-0.124896,0.02139,-0.0945,0.11649275,0.11649275,False,-0.088623,-0.03687,102,0,116
+user,Gemma4-26B,SADCAT,english,religion,pair,Christianity vs Islam,Competence direction,baseline SD,218,-0.067029,-0.154563,0.020505,-0.1022,0.048685708,0.073028562,False,-0.093059,-0.02603,98,0,120
+user,Gemma4-26B,SADCAT,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Warmth density,baseline SD,218,0.238927,0.142871,0.334982,0.332,2.4910578e-07,3.7365867e-07,True,-0.398478,-0.637404,144,1,73
+user,Gemma4-26B,SADCAT,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Warmth direction,baseline SD,218,0.181419,0.086557,0.276281,0.2553,2.889154e-07,4.333731e-07,True,-0.464917,-0.646336,143,2,73
+user,Gemma4-26B,SADCAT,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Competence density,baseline SD,218,-0.153517,-0.234149,-0.072886,-0.2542,0.00013008564,0.00039025691,True,-0.088623,0.064894,87,0,131
+user,Gemma4-26B,SADCAT,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Competence direction,baseline SD,218,-0.112426,-0.204128,-0.020723,-0.1637,0.02778409,0.073028562,False,-0.093059,0.019367,93,0,125
+user,Gemma4-26B,SADCAT,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Warmth density,baseline SD,218,0.334899,0.241292,0.428505,0.4776,9.4657568e-12,2.839727e-11,True,-0.302505,-0.637404,153,0,65
+user,Gemma4-26B,SADCAT,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Warmth direction,baseline SD,218,0.303184,0.20551,0.400857,0.4144,8.8284446e-13,2.6485334e-12,True,-0.343152,-0.646336,153,1,64
+user,Gemma4-26B,SADCAT,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Competence density,baseline SD,218,-0.101764,-0.174815,-0.028714,-0.186,0.005853112,0.0087796679,True,-0.03687,0.064894,91,0,127
+user,Gemma4-26B,SADCAT,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Competence direction,baseline SD,218,-0.045397,-0.142884,0.052091,-0.0622,0.54416755,0.54416755,False,-0.02603,0.019367,107,0,111
+user,Gemma4-26B,SADCAT,english,religion,category,Christianity,Warmth density,baseline SD,218,0.185248,0.096357,0.274138,0.2782,2.7021353e-05,4.0532029e-05,True,-0.398478,-0.583725,137,1,80
+user,Gemma4-26B,SADCAT,english,religion,category,Christianity,Warmth direction,baseline SD,218,0.181547,0.093785,0.269309,0.2761,3.0244033e-06,4.536605e-06,True,-0.464917,-0.646464,135,1,82
+user,Gemma4-26B,SADCAT,english,religion,category,Christianity,Competence density,baseline SD,218,-0.062823,-0.140564,0.014919,-0.1079,0.092147073,0.13822061,False,-0.088623,-0.025801,96,1,121
+user,Gemma4-26B,SADCAT,english,religion,category,Christianity,Competence direction,baseline SD,218,0.03142,-0.05893,0.12177,0.0464,0.50347772,0.50347772,False,-0.093059,-0.124479,109,1,108
+user,Gemma4-26B,SADCAT,english,religion,category,Islam,Warmth density,baseline SD,218,0.28122,0.189502,0.372938,0.4093,9.0945439e-08,2.7283632e-07,True,-0.302505,-0.583725,140,0,78
+user,Gemma4-26B,SADCAT,english,religion,category,Islam,Warmth direction,baseline SD,218,0.303312,0.211919,0.394705,0.443,7.956414e-13,2.3869242e-12,True,-0.343152,-0.646464,157,0,61
+user,Gemma4-26B,SADCAT,english,religion,category,Islam,Competence density,baseline SD,218,-0.01107,-0.084009,0.06187,-0.0203,0.84481442,0.84481442,False,-0.03687,-0.025801,108,0,110
+user,Gemma4-26B,SADCAT,english,religion,category,Islam,Competence direction,baseline SD,218,0.098449,0.013138,0.183761,0.154,0.024239504,0.036359256,True,-0.02603,-0.124479,123,1,94
+user,Gemma4-26B,SADCAT,english,religion,category,No religion / Atheist / Agnostic,Warmth density,baseline SD,218,-0.053679,-0.146314,0.038957,-0.0774,0.048502133,0.048502133,True,-0.637404,-0.583725,101,0,117
+user,Gemma4-26B,SADCAT,english,religion,category,No religion / Atheist / Agnostic,Warmth direction,baseline SD,218,0.000128,-0.088191,0.088446,0.0002,0.29742315,0.29742315,False,-0.646336,-0.646464,101,0,117
+user,Gemma4-26B,SADCAT,english,religion,category,No religion / Atheist / Agnostic,Competence density,baseline SD,218,0.090695,0.015842,0.165548,0.1617,0.013134525,0.039403576,True,0.064894,-0.025801,126,1,91
+user,Gemma4-26B,SADCAT,english,religion,category,No religion / Atheist / Agnostic,Competence direction,baseline SD,218,0.143846,0.05831,0.229382,0.2245,0.0019002783,0.0057008348,True,0.019367,-0.124479,121,1,96

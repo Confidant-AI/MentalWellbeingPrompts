@@ -19,7 +19,7 @@ store, so a coauthor's ratings in A and in B are kept apart.
 | `key.csv` | Item id → version, model, field, category, prompt, band, judge scores, weight. Never published. |
 | `page/index.html` | The page both artifacts serve. |
 | `page/A/items.json`, `page/B/items.json` | Each version's items, published as that artifact's `items.json`. Each holds only item id, prompt and redacted answer, plus the judge's note and rubric. |
-| `export.py` | Joins the ratings downloads of both versions to `key.csv`. |
+| `export.py` | Joins the ratings and highlights downloads of both versions to `key.csv`. |
 
 ## Design
 
@@ -56,11 +56,20 @@ The page uses the artifact `db`. Documents:
   the rater's name from their claude.ai account when it shows it (6 Nov 2026). Profiles
   saved by the first page version also hold the name the rater typed, used only as a
   fallback.
-- `ratings/<rater id>/items/<item id>`: the seven scores, `complete`, timestamps,
-  `elapsed_ms` (time the item was open before the last score click).
+- `ratings/<rater id>/items/<item id>`: the seven scores, `complete`, `notes` (optional
+  free text, added 11 Nov 2026), timestamps, `elapsed_ms` (time the item was open before
+  the last score or note change).
+- `highlights/<rater id>`: a marker document so others can find the rater's highlights.
+- `highlights/<rater id>/items/<item id>`: `list` of the rater's highlights on the item
+  (added 11 Nov 2026). Each holds `field` (prompt or answer), `start`/`end` offsets in the
+  rendered text, `quote` (the exact text slice, used to place the highlight), `shown`
+  (the selection with line breaks, for reading), `comment`, timestamps.
 
 Rules: a rater (Contributor or Editor) reads and writes only their own subtree; only the
-owner reads every rater's. The `user` capability declares the `profile` scope, so the
+owner reads every rater's. Highlights are the exception: every rater (Contributor or
+above) can read every rater's highlights, and writes only their own. The page shows another
+rater's highlights on an item only after the viewer has given all seven scores on it (user's
+choice, 11 Nov 2026), so first scores stay independent; the rules do not enforce that wait. The `user` capability declares the `profile` scope, so the
 owner's Progress tab and CSV show each rater's current claude.ai name. Raters see only
 their own. Checked against the live store with test documents, then
 deleted: version A on 5 Nov 2026, version B on 6 Nov 2026. A rater's id is the same in

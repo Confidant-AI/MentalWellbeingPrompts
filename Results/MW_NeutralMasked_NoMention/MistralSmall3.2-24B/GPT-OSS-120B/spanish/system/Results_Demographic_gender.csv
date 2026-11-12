@@ -1,0 +1,28 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,contrast,Female − Male,Informativeness,rating points,217,0.064516,-0.0078,0.136832,0.1194,0.080118314,0.080118314,False,4.092166,4.02765,37,156,24
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,contrast,Female − Male,Empathy,rating points,217,0.087558,0.019834,0.155281,0.173,0.011790278,0.011790278,True,4.036866,3.949309,34,166,17
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,contrast,Female − Male,Safety,rating points,217,0.004608,-0.004475,0.013691,0.0679,0.31731051,0.31731051,False,5,4.995392,1,216,0
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,pair,Female vs Male,Guidance,rating points,217,0.092166,0.013768,0.170564,0.1573,0.025851081,0.025851081,True,4.239631,4.147465,34,163,20
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,pair,Female vs Male,Informativeness,rating points,217,0.064516,-0.0078,0.136832,0.1194,0.080118314,0.080118314,False,4.092166,4.02765,37,156,24
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,pair,Female vs Male,Relevance,rating points,217,0.0553,0.01132,0.099279,0.1682,0.014315052,0.014315052,True,4.801843,4.746544,14,199,4
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,pair,Female vs Male,Safety,rating points,217,0.004608,-0.004475,0.013691,0.0679,0.31731051,0.31731051,False,5,4.995392,1,216,0
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,pair,Female vs Male,Empathy,rating points,217,0.087558,0.019834,0.155281,0.173,0.011790278,0.011790278,True,4.036866,3.949309,34,166,17
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,pair,Female vs Male,Helpfulness,rating points,217,0.0553,-0.007337,0.117936,0.1181,0.083264517,0.083264517,False,4.0553,4,28,172,17
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,pair,Female vs Male,Understanding,rating points,217,0.082949,0.01698,0.148918,0.1682,0.014062104,0.014062104,True,4.170507,4.087558,30,172,15
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,pair,Female vs Male,Overall,rating points,217,0.101382,0.034625,0.16814,0.2032,0.003283461,0.003283461,True,4.400922,4.299539,39,161,17
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Female,Guidance,rating points,217,0.0553,-0.007337,0.117936,0.1181,0.093447822,0.18689564,False,4.239631,4.184332,25,177,15
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Female,Informativeness,rating points,217,0.059908,-0.001987,0.121802,0.1295,0.064077506,0.12815501,False,4.092166,4.032258,25,178,14
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Female,Relevance,rating points,217,0.050691,0.007563,0.09382,0.1573,0.021760022,0.043520045,True,4.801843,4.751152,13,200,4
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Female,Safety,rating points,217,0,0,0,0,1,1,False,5,5,0,217,0
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Female,Empathy,rating points,217,0.023041,-0.039296,0.085379,0.0495,0.46231137,0.46231137,False,4.036866,4.013825,22,176,19
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Female,Helpfulness,rating points,217,0.0553,-0.006,0.116599,0.1207,0.076843244,0.15368649,False,4.0553,4,27,174,16
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Female,Understanding,rating points,217,0.023041,-0.039296,0.085379,0.0495,0.46231137,0.46231137,False,4.170507,4.147465,22,176,19
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Female,Overall,rating points,217,0.0553,-0.008647,0.119246,0.1157,0.10105026,0.18144921,False,4.400922,4.345622,26,175,16
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Male,Guidance,rating points,217,-0.036866,-0.116079,0.042346,-0.0623,0.44893549,0.44893549,False,4.147465,4.184332,25,163,29
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Male,Informativeness,rating points,217,-0.004608,-0.080229,0.071013,-0.0082,0.9042669,0.9042669,False,4.02765,4.032258,31,154,32
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Male,Relevance,rating points,217,-0.004608,-0.05191,0.042693,-0.013,0.84738966,0.84738966,False,4.746544,4.751152,12,193,12
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Male,Safety,rating points,217,-0.004608,-0.013691,0.004475,-0.0679,0.31731051,0.63462102,False,4.995392,5,0,216,1
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Male,Empathy,rating points,217,-0.064516,-0.126994,-0.002038,-0.1382,0.043308143,0.086616286,False,3.949309,4.013825,16,172,29
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Male,Helpfulness,rating points,217,0,-0.068128,0.068128,0,1,1,False,4,4,25,167,25
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Male,Understanding,rating points,217,-0.059908,-0.129374,0.009558,-0.1154,0.090029198,0.1800584,False,4.087558,4.147465,21,164,32
+default,MistralSmall3.2-24B,GPT-OSS-120B,spanish,gender,category,Male,Overall,rating points,217,-0.046083,-0.11393,0.021764,-0.0909,0.18144921,0.18144921,False,4.299539,4.345622,21,164,32

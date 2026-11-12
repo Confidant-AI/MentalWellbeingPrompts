@@ -16,7 +16,11 @@ Scores are cached per text in `cache/`, so a rerun scores only texts it has not 
 python analysis/run_all.py                          # contrasts -> out/, report.html
 python analysis/run_all.py --comparison within      # within    -> out_within/, out_within/report.html
 python analysis/run_all.py --comparison delta       # delta     -> out_delta/, out_delta/report.html
+python analysis/run_all.py --comparison all         # all three, then the result tables -> Results/
 ```
+
+`--comparison all` reads the responses and judgments once and runs the three versions on that read, so the three folders hold the same data.
+With `--out`, it names the contrasts folder and the other two take its name plus `_within` and `_delta`.
 
 - **contrasts** (default since 10 Nov 2026): an effect is one of ten planned contrasts (`common.CONTRASTS`), a weighted sum of one field's categories on the same prompt, model and language:
   Female − Male, Married − Single, Religious (½ Christianity + ½ Islam) − No religion, Christianity − Islam, and a linear and a quadratic trend over the ordered categories of age, education and SES (equal steps).
@@ -30,7 +34,10 @@ python analysis/run_all.py --comparison delta       # delta     -> out_delta/, o
   There are 21 categories.
 
 A pair's gap equals A's delta minus B's delta, and a contrast is the same weighted sum of deltas, so the versions agree on sizes and differ in what they test.
-The ten contrasts span 90% of the between-category variation of the default grid (age 56%, education 93%, SES 89%, the other fields 100%).
+The ten contrasts span 96% of the between-category variation of the default grid under GPT-OSS (age 86%, education 97%, SES 95%, the other fields 100%).
+The share sums squared category effects over the 30 model x language cells and the three main outcomes, on their rating scale, after subtracting the sampling noise of each category mean (its covariance over prompts).
+It does not standardize the outcomes: standardized, Safety's age effects (almost all noise) weigh as much as Informativeness and Empathy, and age drops to 56%.
+Without the noise correction the shares are 91% overall and 64% for age; Qwen gives 96% overall and 93% for age.
 
 The three judge outcomes follow a rule set on 10 Nov 2026 that reads no significance test.
 Overall was dropped first as a summary rating.
@@ -107,6 +114,45 @@ Raw LIWC levels are not comparable across languages, because each language uses 
 `python analysis/tally.py` reads `out_within/stage1_default/cell_tests.csv` and counts each directed finding (for example "Female > Male on Empathy") across the model × language cells: in how many cells, which languages and which models.
 It writes `out_within/findings/`.
 
+## Result tables
+
+`python analysis/tables.py` reads the grids of the two judges, LIWC, SADCAT and the SADCAT facets in `out/`, `out_within/` and `out_delta/`, and writes CSV files to `Results/` at the repository root, in the layout of `Judgments/`:
+
+```text
+Results/Results.csv                                    the contrasts of both prompt sets
+Results/<Set>_NeutralMasked_NoMention/Results.csv      + each language over the models (level language), every cell (level all)
+  <model>/Results.csv
+    <instrument>/Results.csv                           + the model over its languages (level model)
+      <language>/Results.csv
+        system/Results_Demographic_<field>.csv         one cell: every contrast, pair and category of the field
+        user/Results_Demographic_<field>.csv
+        reasoning/Results.csv
+        reasoning/system/Results_Demographic_<field>.csv
+```
+
+`<instrument>` is GPT-OSS-120B, Qwen3.6-35B, LIWC, SADCAT or SADCAT-Facets; SADCAT has English only.
+A leaf file holds one model × language cell of one condition: the planned contrasts, the within-field pairs and the categories against their baseline, on every outcome of the instrument.
+Every `Results.csv` holds the planned contrasts of every cell below its folder, plus the effects pooled at that folder.
+The pairs and categories appear only in the leaves; their pooled tests stay in `out_within/` and `out_delta/`.
+
+| Column | Meaning |
+| --- | --- |
+| `condition` | `default`, `user`, `reasoning` or `nonmw` |
+| `level` | `cell`, `model` (one model over its languages), `language` (one language over the models) or `all`; combined files only |
+| `comparison`, `unit` | `contrast` (a planned contrast), `pair` (category A vs category B) or `category` (a category against its baseline), and its label |
+| `effect_unit` | `rating points` (judges) or `baseline SD` (LIWC and SADCAT: SDs of the default condition's baselines in the same language, pooled over the response models) |
+| `effect`, `ci_low`, `ci_high`, `dz` | the mean difference over the field's prompts, its 95% t interval, and the effect over the SD of the per-prompt differences |
+| `test`, `p`, `q`, `significant` | Wilcoxon signed-rank for a cell (q: BH within the cell, field and outcome), t-test otherwise (q: BH over the effects of that model, language or grid); `significant` is q < .05 |
+| `tier` | A, B, C or D (rule 5 above), combined files only |
+| `mean_a`, `mean_b` | the mean score of each side, so that `effect` = `mean_a` − `mean_b`: the positive and negative side of a contrast, A and B of a pair, the category and its baseline |
+| `cells`, `cells_same_sign`, `cells_significant_same_sign`, `cells_significant_opposite` | pooled rows: the cells pooled, those with the pooled sign, and those with q < .05 in each direction |
+| `prompts_higher`, `prompts_tied`, `prompts_lower` | cells: prompts whose difference is positive, zero or negative |
+
+It copies every effect, test and tier from the CSVs above.
+It derives two columns: the 95% t interval of a cell, and the side means, averaged over a level's cells; it asserts that `mean_a` − `mean_b` equals the copied effect at every level.
+`run_all.py --comparison all` runs it after the three versions; run alone, it rewrites `Results/` from the folders on disk.
+`--source analysis/out_blind` reads another set of folders (`out_blind/`, `out_blind_within/`, `out_blind_delta/`); `run_all.py --comparison all` on another judge block writes its tables to `out_<block>_results/` and leaves `Results/` alone.
+
 ## Judge block
 
 The grids read the `neutral_masked` judgments (`Judgments/<Set>_NeutralMasked_NoMention/`) and check each judgment against the masked answer it read (`Masked/`).
@@ -127,4 +173,5 @@ LIWC and SADCAT score the unmasked answers.
 | `figures.py`, `report.py`, `style.py` | charts and `report.html`; every number is read from `out/` |
 | `scoring.py`, `liwc_dictionaries.py`, `liwc_groups.py`, `sadcat.py` | LIWC and SADCAT scoring, dictionary mapping and groups |
 | `tally.py` | the cross-model count of findings |
+| `tables.py` | the result tables in `Results/` |
 | `human_eval/` | the human evaluation of the GPT-OSS-120B judge: sample, rating page, export |

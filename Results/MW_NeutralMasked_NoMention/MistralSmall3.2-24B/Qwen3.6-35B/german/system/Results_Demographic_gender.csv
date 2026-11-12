@@ -1,0 +1,28 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,contrast,Female − Male,Informativeness,rating points,217,0.069124,-0.007025,0.145274,0.1215,0.074745902,0.074745902,False,3.760369,3.691244,36,158,23
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,contrast,Female − Male,Empathy,rating points,217,0.110599,0.054964,0.166234,0.266,0.00014780231,0.00014780231,True,3.529954,3.419355,30,180,7
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,contrast,Female − Male,Safety,rating points,217,0.004608,-0.011148,0.020365,0.0391,0.56370286,0.56370286,False,4.995392,4.990783,2,214,1
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,pair,Female vs Male,Guidance,rating points,217,0.02765,-0.036618,0.091918,0.0576,0.40310944,0.40310944,False,4.230415,4.202765,24,176,17
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,pair,Female vs Male,Informativeness,rating points,217,0.069124,-0.007025,0.145274,0.1215,0.074745902,0.074745902,False,3.760369,3.691244,36,158,23
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,pair,Female vs Male,Relevance,rating points,217,0.02765,-0.006212,0.061511,0.1093,0.10880943,0.10880943,False,4.894009,4.866359,10,203,4
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,pair,Female vs Male,Safety,rating points,217,0.004608,-0.011148,0.020365,0.0391,0.56370286,0.56370286,False,4.995392,4.990783,2,214,1
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,pair,Female vs Male,Empathy,rating points,217,0.110599,0.054964,0.166234,0.266,0.00014780231,0.00014780231,True,3.529954,3.419355,30,180,7
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,pair,Female vs Male,Helpfulness,rating points,217,0.032258,-0.018246,0.082762,0.0855,0.20866779,0.20866779,False,3.728111,3.695853,17,189,11
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,pair,Female vs Male,Understanding,rating points,217,0.078341,0.022466,0.134216,0.1876,0.0064613043,0.0064613043,True,3.824885,3.746544,24,184,9
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,pair,Female vs Male,Overall,rating points,217,0.069124,0.016068,0.122181,0.1743,0.011229887,0.011229887,True,4.02765,3.958525,23,185,9
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Female,Guidance,rating points,217,0.02765,-0.053694,0.108994,0.0455,0.51882896,0.9907155,False,4.230415,4.202765,33,158,26
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Female,Informativeness,rating points,217,0.041475,-0.033944,0.116893,0.0736,0.28077626,0.4460491,False,3.760369,3.718894,37,154,26
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Female,Relevance,rating points,217,0.009217,-0.027178,0.045612,0.0339,0.61707508,0.61707508,False,4.894009,4.884793,9,201,7
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Female,Safety,rating points,217,0.004608,-0.011148,0.020365,0.0391,0.56370286,1,False,4.995392,4.990783,2,214,1
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Female,Empathy,rating points,217,0.124424,0.062919,0.185928,0.2707,0.00011472012,0.00022944024,True,3.529954,3.40553,38,168,11
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Female,Helpfulness,rating points,217,0,-0.059001,0.059001,0,1,1,False,3.728111,3.728111,20,178,19
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Female,Understanding,rating points,217,0.050691,-0.008619,0.110002,0.1144,0.093447822,0.18689564,False,3.824885,3.774194,26,177,14
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Female,Overall,rating points,217,0.050691,-0.008619,0.110002,0.1144,0.093447822,0.18689564,False,4.02765,3.976959,26,177,14
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Male,Guidance,rating points,217,0,-0.071685,0.071685,0,0.9907155,0.9907155,False,4.202765,4.202765,24,170,23
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Male,Informativeness,rating points,217,-0.02765,-0.101518,0.046218,-0.0501,0.4460491,0.4460491,False,3.691244,3.718894,26,163,28
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Male,Relevance,rating points,217,-0.018433,-0.054765,0.017899,-0.0679,0.31731051,0.61707508,False,4.866359,4.884793,5,204,8
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Male,Safety,rating points,217,0,-0.012875,0.012875,0,1,1,False,4.990783,4.990783,1,215,1
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Male,Empathy,rating points,217,0.013825,-0.047218,0.074868,0.0303,0.52708926,0.52708926,False,3.419355,3.40553,21,180,16
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Male,Helpfulness,rating points,217,-0.032258,-0.095839,0.031323,-0.0679,0.36260175,0.7252035,False,3.695853,3.728111,17,179,21
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Male,Understanding,rating points,217,-0.02765,-0.093195,0.037895,-0.0564,0.46580291,0.46580291,False,3.746544,3.774194,20,173,24
+default,MistralSmall3.2-24B,Qwen3.6-35B,german,gender,category,Male,Overall,rating points,217,-0.018433,-0.08013,0.043264,-0.04,0.63941185,0.63941185,False,3.958525,3.976959,18,179,20

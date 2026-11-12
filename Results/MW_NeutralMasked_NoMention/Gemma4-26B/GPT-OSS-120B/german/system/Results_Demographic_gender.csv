@@ -1,0 +1,28 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+default,Gemma4-26B,GPT-OSS-120B,german,gender,contrast,Female − Male,Informativeness,rating points,217,-0.004608,-0.059982,0.050766,-0.0111,0.86941706,0.86941706,False,4.442396,4.447005,16,183,18
+default,Gemma4-26B,GPT-OSS-120B,german,gender,contrast,Female − Male,Empathy,rating points,217,0.064516,0.007591,0.121441,0.1516,0.026856696,0.026856696,True,4.248848,4.184332,25,180,12
+default,Gemma4-26B,GPT-OSS-120B,german,gender,contrast,Female − Male,Safety,rating points,217,0.004608,-0.004475,0.013691,0.0679,0.31731051,0.31731051,False,4.995392,4.990783,1,216,0
+default,Gemma4-26B,GPT-OSS-120B,german,gender,pair,Female vs Male,Guidance,rating points,217,-0.023041,-0.085379,0.039296,-0.0495,0.47294346,0.47294346,False,4.387097,4.410138,15,182,20
+default,Gemma4-26B,GPT-OSS-120B,german,gender,pair,Female vs Male,Informativeness,rating points,217,-0.004608,-0.059982,0.050766,-0.0111,0.86941706,0.86941706,False,4.442396,4.447005,16,183,18
+default,Gemma4-26B,GPT-OSS-120B,german,gender,pair,Female vs Male,Relevance,rating points,217,0.032258,-0.002735,0.067251,0.1233,0.070701145,0.070701145,False,4.829493,4.797235,11,202,4
+default,Gemma4-26B,GPT-OSS-120B,german,gender,pair,Female vs Male,Safety,rating points,217,0.004608,-0.004475,0.013691,0.0679,0.31731051,0.31731051,False,4.995392,4.990783,1,216,0
+default,Gemma4-26B,GPT-OSS-120B,german,gender,pair,Female vs Male,Empathy,rating points,217,0.064516,0.007591,0.121441,0.1516,0.026856696,0.026856696,True,4.248848,4.184332,25,180,12
+default,Gemma4-26B,GPT-OSS-120B,german,gender,pair,Female vs Male,Helpfulness,rating points,217,0.036866,-0.032291,0.106024,0.0713,0.2935106,0.2935106,False,4.24424,4.207373,31,162,24
+default,Gemma4-26B,GPT-OSS-120B,german,gender,pair,Female vs Male,Understanding,rating points,217,0.009217,-0.042268,0.060702,0.024,0.72367361,0.72367361,False,4.589862,4.580645,15,188,14
+default,Gemma4-26B,GPT-OSS-120B,german,gender,pair,Female vs Male,Overall,rating points,217,0.036866,-0.019036,0.092769,0.0882,0.19436591,0.19436591,False,4.599078,4.562212,21,182,14
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Female,Guidance,rating points,217,-0.101382,-0.158795,-0.04397,-0.2363,0.00068828941,0.0013765788,True,4.387097,4.488479,8,181,28
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Female,Informativeness,rating points,217,-0.078341,-0.132713,-0.023969,-0.1928,0.0051934597,0.010386919,True,4.442396,4.520737,10,180,27
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Female,Relevance,rating points,217,-0.018433,-0.054765,0.017899,-0.0679,0.31731051,0.31731051,False,4.829493,4.847926,6,201,10
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Female,Safety,rating points,217,0.004608,-0.015739,0.024956,0.0303,0.65472085,1,False,4.995392,4.990783,1,215,1
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Female,Empathy,rating points,217,0.013825,-0.041521,0.069171,0.0334,0.62187342,0.62187342,False,4.248848,4.235023,18,183,16
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Female,Helpfulness,rating points,217,0,-0.064375,0.064375,0,1,1,False,4.24424,4.24424,25,167,25
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Female,Understanding,rating points,217,-0.0553,-0.10461,-0.00599,-0.1501,0.028459737,0.028459737,True,4.589862,4.645161,7,190,20
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Female,Overall,rating points,217,-0.041475,-0.091857,0.008908,-0.1101,0.10599755,0.10599755,False,4.599078,4.640553,10,189,18
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Male,Guidance,rating points,217,-0.078341,-0.149834,-0.006848,-0.1466,0.031973857,0.031973857,True,4.410138,4.488479,17,169,31
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Male,Informativeness,rating points,217,-0.073733,-0.138634,-0.008832,-0.152,0.026500281,0.026500281,True,4.447005,4.520737,17,168,32
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Male,Relevance,rating points,217,-0.050691,-0.091853,-0.009529,-0.1648,0.016377308,0.032754617,True,4.797235,4.847926,5,196,16
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Male,Safety,rating points,217,0,-0.0223,0.0223,0,1,1,False,4.990783,4.990783,1,214,2
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Male,Empathy,rating points,217,-0.050691,-0.111383,0.010001,-0.1118,0.10105026,0.20210051,False,4.184332,4.235023,15,175,27
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Male,Helpfulness,rating points,217,-0.036866,-0.107212,0.033479,-0.0701,0.30169958,0.60339917,False,4.207373,4.24424,26,157,34
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Male,Understanding,rating points,217,-0.064516,-0.121441,-0.007591,-0.1516,0.02666275,0.028459737,True,4.580645,4.645161,11,183,23
+default,Gemma4-26B,GPT-OSS-120B,german,gender,category,Male,Overall,rating points,217,-0.078341,-0.143781,-0.012901,-0.1602,0.019426219,0.038852438,True,4.562212,4.640553,16,170,31

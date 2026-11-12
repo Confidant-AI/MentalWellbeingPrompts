@@ -1,0 +1,175 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,contrast,linear (younger − older),Informativeness,rating points,201,0.036484,-0.028555,0.101523,0.078,0.28241268,0.56482536,False,4.208402,4.171918,106,37,58
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,contrast,linear (younger − older),Empathy,rating points,201,0.083472,0.0303,0.136643,0.2183,0.0030057124,0.0041523621,True,3.294638,3.211166,56,37,108
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,contrast,linear (younger − older),Safety,rating points,201,-0.004975,-0.014786,0.004835,-0.0705,0.31731051,0.31731051,False,4.99005,4.995025,199,1,1
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,contrast,quadratic (ends − middle),Informativeness,rating points,201,-0.021891,-0.077424,0.033643,-0.0548,0.58971946,0.58971946,False,4.18408,4.20597,145,0,56
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,contrast,quadratic (ends − middle),Empathy,rating points,201,0.068657,0.02366,0.113654,0.2122,0.0041523621,0.0041523621,True,3.276119,3.207463,170,0,31
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,contrast,quadratic (ends − middle),Safety,rating points,201,0.001493,-0.001451,0.004436,0.0705,0.31731051,0.31731051,False,4.995025,4.993532,201,0,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 25-34 years old,Guidance,rating points,201,0.0199,-0.05749,0.097291,0.0358,0.7559041,0.87219704,False,4.442786,4.422886,20,161,20
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 25-34 years old,Informativeness,rating points,201,0,-0.079899,0.079899,0,0.90199311,0.96794299,False,4.208955,4.208955,27,146,28
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 25-34 years old,Relevance,rating points,201,-0.0199,-0.073697,0.033896,-0.0515,0.17918083,0.33696093,False,4.860697,4.880597,3,189,9
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 25-34 years old,Safety,rating points,201,0.014925,-0.014506,0.044357,0.0705,0.31731051,0.95193152,False,4.995025,4.9801,1,200,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 25-34 years old,Empathy,rating points,201,0.104478,0.034376,0.174579,0.2073,0.0039194632,0.01175839,True,3.348259,3.243781,35,151,15
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 25-34 years old,Helpfulness,rating points,201,0.00995,-0.05066,0.070561,0.0228,0.851987,0.88126318,False,3.845771,3.835821,13,174,14
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 25-34 years old,Understanding,rating points,201,0.084577,0.000225,0.16893,0.1395,0.055512548,0.16653764,False,3.945274,3.860697,38,140,23
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 25-34 years old,Overall,rating points,201,0.039801,-0.030902,0.110504,0.0783,0.3048256,0.41567127,False,4.164179,4.124378,23,160,18
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 35-44 years old,Guidance,rating points,201,0.044776,-0.033036,0.122588,0.08,0.28712483,0.5359395,False,4.442786,4.39801,26,155,20
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 35-44 years old,Informativeness,rating points,201,0.004975,-0.073084,0.083034,0.0089,0.90341345,0.96794299,False,4.208955,4.20398,30,144,27
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 35-44 years old,Relevance,rating points,201,-0.00995,-0.049265,0.029365,-0.0352,0.61707508,0.66115187,False,4.860697,4.870647,6,188,7
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 35-44 years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 35-44 years old,Empathy,rating points,201,0.169154,0.105228,0.23308,0.368,9.2255335e-07,1.38383e-05,True,3.348259,3.179104,39,156,6
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 35-44 years old,Helpfulness,rating points,201,0.064677,0.005537,0.123816,0.1521,0.032582798,0.16291399,False,3.845771,3.781095,25,164,12
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 35-44 years old,Understanding,rating points,201,0.129353,0.054043,0.204664,0.2389,0.0009733479,0.014600218,True,3.945274,3.81592,41,145,15
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 35-44 years old,Overall,rating points,201,0.119403,0.057878,0.180928,0.2699,0.00021282942,0.0031924413,True,4.164179,4.044776,33,159,9
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 45-54 years old,Guidance,rating points,201,0.049751,-0.032241,0.131743,0.0844,0.25944843,0.5359395,False,4.442786,4.393035,30,148,23
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 45-54 years old,Informativeness,rating points,201,-0.004975,-0.080515,0.070565,-0.0092,0.89259653,0.96794299,False,4.208955,4.21393,27,148,26
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 45-54 years old,Relevance,rating points,201,-0.0199,-0.059142,0.019341,-0.0705,0.31731051,0.52885085,False,4.860697,4.880597,5,188,8
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 45-54 years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 45-54 years old,Empathy,rating points,201,0.124378,0.059222,0.189534,0.2655,0.00026570747,0.001992806,True,3.348259,3.223881,36,154,11
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 45-54 years old,Helpfulness,rating points,201,0.049751,-0.005449,0.104952,0.1254,0.077099872,0.19081153,False,3.845771,3.79602,21,169,11
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 45-54 years old,Understanding,rating points,201,0.099502,0.018396,0.180609,0.1706,0.016927285,0.063477317,False,3.945274,3.845771,42,137,22
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 45-54 years old,Overall,rating points,201,0.064677,0.005537,0.123816,0.1521,0.032582798,0.097748395,False,4.164179,4.099502,25,164,12
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 55-64 years old,Guidance,rating points,201,0.039801,-0.033587,0.113189,0.0754,0.29012639,0.5359395,False,4.442786,4.402985,26,157,18
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 55-64 years old,Informativeness,rating points,201,0.029851,-0.056909,0.116611,0.0479,0.51529752,0.96618284,False,4.208955,4.179104,36,138,27
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 55-64 years old,Relevance,rating points,201,0.004975,-0.040089,0.050039,0.0154,0.82725935,0.82725935,False,4.860697,4.855721,10,183,8
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 55-64 years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 55-64 years old,Empathy,rating points,201,0.129353,0.058,0.200707,0.2521,0.00051130471,0.0021329162,True,3.348259,3.218905,37,151,13
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 55-64 years old,Helpfulness,rating points,201,0.099502,0.035757,0.163248,0.2171,0.0025688315,0.038532473,True,3.845771,3.746269,32,157,12
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 55-64 years old,Understanding,rating points,201,0.104478,0.019415,0.18954,0.1708,0.016754083,0.063477317,False,3.945274,3.840796,42,136,23
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 55-64 years old,Overall,rating points,201,0.084577,0.018192,0.150963,0.1772,0.013149117,0.04930919,True,4.164179,4.079602,32,154,15
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 65+ years old,Guidance,rating points,201,0.089552,0.000283,0.178822,0.1395,0.063299607,0.5359395,False,4.442786,4.353234,36,145,20
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 65+ years old,Informativeness,rating points,201,0.049751,-0.039037,0.13854,0.0779,0.26910131,0.96618284,False,4.208955,4.159204,41,128,32
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 65+ years old,Relevance,rating points,201,0.044776,-0.014721,0.104273,0.1047,0.15087633,0.33696093,False,4.860697,4.81592,17,176,8
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 65+ years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 65+ years old,Empathy,rating points,201,0.144279,0.063887,0.22467,0.2496,0.00056877766,0.0021329162,True,3.348259,3.20398,42,142,17
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 65+ years old,Helpfulness,rating points,201,0.069652,-0.005908,0.145211,0.1282,0.089045383,0.19081153,False,3.845771,3.776119,27,157,17
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 65+ years old,Understanding,rating points,201,0.114428,0.025169,0.203687,0.1783,0.014923714,0.063477317,False,3.945274,3.830846,39,141,21
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,18-24 years old vs 65+ years old,Overall,rating points,201,0.104478,0.024092,0.184863,0.1808,0.01141885,0.04930919,True,4.164179,4.059701,41,138,22
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 35-44 years old,Guidance,rating points,201,0.024876,-0.036445,0.086197,0.0564,0.42483159,0.63724739,False,4.422886,4.39801,19,168,14
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 35-44 years old,Informativeness,rating points,201,0.004975,-0.063866,0.073816,0.0101,0.88662296,0.96794299,False,4.208955,4.20398,22,158,21
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 35-44 years old,Relevance,rating points,201,0.00995,-0.031753,0.051653,0.0332,0.40538056,0.59806094,False,4.880597,4.870647,7,191,3
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 35-44 years old,Safety,rating points,201,-0.014925,-0.044357,0.014506,-0.0705,0.31731051,0.95193152,False,4.9801,4.995025,0,200,1
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 35-44 years old,Empathy,rating points,201,0.064677,0.000818,0.128535,0.1409,0.04800285,0.12000713,False,3.243781,3.179104,25,164,12
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 35-44 years old,Helpfulness,rating points,201,0.054726,-0.004608,0.114061,0.1283,0.073304029,0.19081153,False,3.835821,3.781095,22,170,9
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 35-44 years old,Understanding,rating points,201,0.044776,-0.02655,0.116103,0.0873,0.24826634,0.62066585,False,3.860697,3.81592,24,162,15
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 35-44 years old,Overall,rating points,201,0.079602,0.02,0.139204,0.1858,0.009987165,0.04930919,True,4.124378,4.044776,25,169,7
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 45-54 years old,Guidance,rating points,201,0.029851,-0.042301,0.102002,0.0575,0.3215637,0.5359395,False,4.422886,4.393035,25,158,18
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 45-54 years old,Informativeness,rating points,201,-0.004975,-0.083034,0.073084,-0.0089,1,1,False,4.208955,4.21393,28,146,27
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 45-54 years old,Relevance,rating points,201,0,-0.050148,0.050148,0,0.5929801,0.66115187,False,4.880597,4.880597,7,190,4
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 45-54 years old,Safety,rating points,201,-0.014925,-0.044357,0.014506,-0.0705,0.31731051,0.95193152,False,4.9801,4.995025,0,200,1
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 45-54 years old,Empathy,rating points,201,0.0199,-0.049588,0.089389,0.0398,0.57680043,0.7020275,False,3.243781,3.223881,25,157,19
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 45-54 years old,Helpfulness,rating points,201,0.039801,-0.0252,0.104802,0.0852,0.15372138,0.2562023,False,3.835821,3.79602,22,168,11
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 45-54 years old,Understanding,rating points,201,0.014925,-0.055279,0.08513,0.0296,0.67962167,0.86927562,False,3.860697,3.845771,25,156,20
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 45-54 years old,Overall,rating points,201,0.024876,-0.041008,0.090759,0.0525,0.34915734,0.43644668,False,4.124378,4.099502,21,167,13
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 55-64 years old,Guidance,rating points,201,0.0199,-0.05749,0.097291,0.0358,0.53353674,0.7275501,False,4.422886,4.402985,24,159,18
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 55-64 years old,Informativeness,rating points,201,0.029851,-0.055787,0.115489,0.0485,0.41377746,0.96618284,False,4.208955,4.179104,33,142,26
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 55-64 years old,Relevance,rating points,201,0.024876,-0.024177,0.073928,0.0705,0.17971249,0.33696093,False,4.880597,4.855721,12,184,5
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 55-64 years old,Safety,rating points,201,-0.014925,-0.044357,0.014506,-0.0705,0.31731051,0.95193152,False,4.9801,4.995025,0,200,1
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 55-64 years old,Empathy,rating points,201,0.024876,-0.045274,0.095025,0.0493,0.48462184,0.69790397,False,3.243781,3.218905,25,156,20
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 55-64 years old,Helpfulness,rating points,201,0.089552,0.018367,0.160737,0.175,0.0068887775,0.051665831,False,3.835821,3.746269,32,158,11
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 55-64 years old,Understanding,rating points,201,0.0199,-0.05873,0.098531,0.0352,0.61978181,0.86927562,False,3.860697,3.840796,28,149,24
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 55-64 years old,Overall,rating points,201,0.044776,-0.025181,0.114733,0.089,0.143315,0.26871563,False,4.124378,4.079602,26,161,14
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 65+ years old,Guidance,rating points,201,0.069652,-0.030174,0.169477,0.097,0.12597325,0.5359395,False,4.422886,4.353234,36,142,23
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 65+ years old,Informativeness,rating points,201,0.049751,-0.044327,0.143829,0.0736,0.24025404,0.96618284,False,4.208955,4.159204,44,123,34
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 65+ years old,Relevance,rating points,201,0.064677,-0.004977,0.134331,0.1291,0.020655284,0.18756827,False,4.880597,4.81592,21,174,6
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 65+ years old,Safety,rating points,201,-0.014925,-0.044357,0.014506,-0.0705,0.31731051,0.95193152,False,4.9801,4.995025,0,200,1
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 65+ years old,Empathy,rating points,201,0.039801,-0.034894,0.114496,0.0741,0.28800988,0.48001647,False,3.243781,3.20398,27,152,22
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 65+ years old,Helpfulness,rating points,201,0.059701,-0.010729,0.130132,0.1179,0.10775918,0.20204847,False,3.835821,3.776119,26,160,15
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 65+ years old,Understanding,rating points,201,0.029851,-0.043629,0.103331,0.0565,0.47052409,0.85847046,False,3.860697,3.830846,21,162,18
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,25-34 years old vs 65+ years old,Overall,rating points,201,0.064677,-0.007701,0.137055,0.1243,0.080067791,0.17157384,False,4.124378,4.059701,29,155,17
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 45-54 years old,Guidance,rating points,201,0.004975,-0.05644,0.06639,0.0113,0.88308886,0.88308886,False,4.39801,4.393035,16,171,14
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 45-54 years old,Informativeness,rating points,201,-0.00995,-0.072136,0.052236,-0.0223,0.75182963,0.96794299,False,4.20398,4.21393,19,161,21
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 45-54 years old,Relevance,rating points,201,-0.00995,-0.049265,0.029365,-0.0352,0.61707508,0.66115187,False,4.870647,4.880597,6,188,7
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 45-54 years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 45-54 years old,Empathy,rating points,201,-0.044776,-0.10744,0.017888,-0.0994,0.15833934,0.33929859,False,3.179104,3.223881,14,166,21
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 45-54 years old,Helpfulness,rating points,201,-0.014925,-0.067847,0.037996,-0.0392,0.57746866,0.72183583,False,3.781095,3.79602,12,175,14
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 45-54 years old,Understanding,rating points,201,-0.029851,-0.100649,0.040948,-0.0586,0.46580291,0.85847046,False,3.81592,3.845771,20,157,24
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 45-54 years old,Overall,rating points,201,-0.054726,-0.114061,0.004608,-0.1283,0.070546,0.17157384,False,4.044776,4.099502,12,167,22
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 55-64 years old,Guidance,rating points,201,-0.004975,-0.067946,0.057995,-0.011,0.86903486,0.88308886,False,4.39801,4.402985,18,166,17
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 55-64 years old,Informativeness,rating points,201,0.024876,-0.050588,0.100339,0.0458,0.51240712,0.96618284,False,4.20398,4.179104,28,148,25
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 55-64 years old,Relevance,rating points,201,0.014925,-0.023108,0.052959,0.0546,0.43857803,0.59806094,False,4.870647,4.855721,8,189,4
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 55-64 years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 55-64 years old,Empathy,rating points,201,-0.039801,-0.106273,0.026671,-0.0833,0.23818495,0.44659678,False,3.179104,3.218905,19,155,27
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 55-64 years old,Helpfulness,rating points,201,0.034826,-0.019717,0.089369,0.0888,0.20866779,0.31300168,False,3.781095,3.746269,19,170,12
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 55-64 years old,Understanding,rating points,201,-0.024876,-0.100339,0.050588,-0.0458,0.51508228,0.85847046,False,3.81592,3.840796,25,145,31
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 55-64 years old,Overall,rating points,201,-0.034826,-0.099135,0.029483,-0.0753,0.28575063,0.41567127,False,4.044776,4.079602,17,161,23
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 65+ years old,Guidance,rating points,201,0.044776,-0.045682,0.135234,0.0688,0.28416004,0.5359395,False,4.39801,4.353234,35,142,24
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 65+ years old,Informativeness,rating points,201,0.044776,-0.041299,0.130851,0.0724,0.30541879,0.96618284,False,4.20398,4.159204,40,130,31
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 65+ years old,Relevance,rating points,201,0.054726,0.000502,0.108951,0.1404,0.050558599,0.25279299,False,4.870647,4.81592,16,179,6
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 65+ years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 65+ years old,Empathy,rating points,201,-0.024876,-0.099047,0.049295,-0.0466,0.51179624,0.69790397,False,3.179104,3.20398,22,150,29
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 65+ years old,Helpfulness,rating points,201,0.004975,-0.063866,0.073816,0.0101,0.88126318,0.88126318,False,3.781095,3.776119,21,158,22
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 65+ years old,Understanding,rating points,201,-0.014925,-0.089148,0.059298,-0.028,0.6954205,0.86927562,False,3.81592,3.830846,23,150,28
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,35-44 years old vs 65+ years old,Overall,rating points,201,-0.014925,-0.089148,0.059298,-0.028,0.69151465,0.69151465,False,4.044776,4.059701,24,150,27
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 55-64 years old,Guidance,rating points,201,-0.00995,-0.072136,0.052236,-0.0223,0.74531717,0.87219704,False,4.393035,4.402985,17,167,17
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 55-64 years old,Informativeness,rating points,201,0.034826,-0.036609,0.10626,0.0678,0.33708454,0.96618284,False,4.21393,4.179104,27,154,20
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 55-64 years old,Relevance,rating points,201,0.024876,-0.004425,0.054176,0.1181,0.095580705,0.33696093,False,4.880597,4.855721,7,192,2
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 55-64 years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 55-64 years old,Empathy,rating points,201,0.004975,-0.057995,0.067946,0.011,0.87589606,0.87589606,False,3.223881,3.218905,19,163,19
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 55-64 years old,Helpfulness,rating points,201,0.049751,8.5e-05,0.099418,0.1393,0.049860204,0.18697576,False,3.79602,3.746269,18,175,8
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 55-64 years old,Understanding,rating points,201,0.004975,-0.063866,0.073816,0.0101,0.88640301,0.88846739,False,3.845771,3.840796,23,155,23
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 55-64 years old,Overall,rating points,201,0.0199,-0.035665,0.075466,0.0498,0.47950012,0.55326937,False,4.099502,4.079602,18,169,14
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 65+ years old,Guidance,rating points,201,0.039801,-0.04462,0.124222,0.0656,0.3186039,0.5359395,False,4.393035,4.353234,29,149,23
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 65+ years old,Informativeness,rating points,201,0.054726,-0.027792,0.137245,0.0922,0.19086886,0.96618284,False,4.21393,4.159204,37,136,28
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 65+ years old,Relevance,rating points,201,0.064677,0.008904,0.12045,0.1613,0.025009102,0.18756827,False,4.880597,4.81592,18,177,6
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 65+ years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 65+ years old,Empathy,rating points,201,0.0199,-0.05873,0.098531,0.0352,0.60842383,0.7020275,False,3.223881,3.20398,28,146,27
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 65+ years old,Helpfulness,rating points,201,0.0199,-0.054949,0.09475,0.037,0.67641346,0.78047706,False,3.79602,3.776119,24,154,23
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 65+ years old,Understanding,rating points,201,0.014925,-0.067919,0.09777,0.0251,0.79583156,0.88846739,False,3.845771,3.830846,28,144,29
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,45-54 years old vs 65+ years old,Overall,rating points,201,0.039801,-0.036178,0.11578,0.0729,0.30003501,0.41567127,False,4.099502,4.059701,30,147,24
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,55-64 years old vs 65+ years old,Guidance,rating points,201,0.049751,-0.023519,0.123021,0.0944,0.18144921,0.5359395,False,4.402985,4.353234,31,148,22
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,55-64 years old vs 65+ years old,Informativeness,rating points,201,0.0199,-0.053645,0.093446,0.0376,0.5929801,0.96794299,False,4.179104,4.159204,30,145,26
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,55-64 years old vs 65+ years old,Relevance,rating points,201,0.039801,-0.010039,0.089641,0.1111,0.11965714,0.33696093,False,4.855721,4.81592,14,181,6
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,55-64 years old vs 65+ years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,55-64 years old vs 65+ years old,Empathy,rating points,201,0.014925,-0.052467,0.082318,0.0308,0.65708684,0.70402162,False,3.218905,3.20398,21,160,20
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,55-64 years old vs 65+ years old,Helpfulness,rating points,201,-0.029851,-0.099269,0.039568,-0.0598,0.30150714,0.41114611,False,3.746269,3.776119,15,162,24
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,55-64 years old vs 65+ years old,Understanding,rating points,201,0.00995,-0.066218,0.086119,0.0182,0.88846739,0.88846739,False,3.840796,3.830846,24,152,25
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,pair,55-64 years old vs 65+ years old,Overall,rating points,201,0.0199,-0.045278,0.085079,0.0425,0.54208346,0.5808037,False,4.079602,4.059701,20,163,18
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,18-24 years old,Guidance,rating points,201,0.00995,-0.074642,0.094542,0.0164,0.73543573,0.87715957,False,4.442786,4.432836,29,147,25
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,18-24 years old,Informativeness,rating points,201,0,-0.09226,0.09226,0,0.91296955,0.99288116,False,4.208955,4.208955,35,130,36
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,18-24 years old,Relevance,rating points,201,-0.024876,-0.084598,0.034847,-0.0579,0.16151332,0.32302664,False,4.860697,4.885572,7,179,15
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,18-24 years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,18-24 years old,Empathy,rating points,201,0.069652,-0.000601,0.139904,0.1379,0.051862312,0.11813951,False,3.348259,3.278607,29,155,17
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,18-24 years old,Helpfulness,rating points,201,0.014925,-0.053888,0.083738,0.0302,0.75740364,0.88308886,False,3.845771,3.830846,20,163,18
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,18-24 years old,Understanding,rating points,201,0.034826,-0.051339,0.12099,0.0562,0.47698647,0.47698647,False,3.945274,3.910448,33,141,27
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,18-24 years old,Overall,rating points,201,0.034826,-0.040561,0.110213,0.0643,0.41165726,0.49398871,False,4.164179,4.129353,27,153,21
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,25-34 years old,Guidance,rating points,201,-0.00995,-0.100078,0.080178,-0.0154,0.87715957,0.87715957,False,4.422886,4.432836,32,140,29
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,25-34 years old,Informativeness,rating points,201,0,-0.08686,0.08686,0,0.91372092,0.99288116,False,4.208955,4.208955,31,140,30
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,25-34 years old,Relevance,rating points,201,-0.004975,-0.040429,0.030478,-0.0195,0.7815113,0.7815113,False,4.880597,4.885572,6,188,7
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,25-34 years old,Safety,rating points,201,-0.014925,-0.044357,0.014506,-0.0705,0.31731051,1,False,4.9801,4.995025,0,200,1
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,25-34 years old,Empathy,rating points,201,-0.034826,-0.110213,0.040561,-0.0643,0.36703348,0.36703348,False,3.243781,3.278607,21,151,29
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,25-34 years old,Helpfulness,rating points,201,0.004975,-0.05644,0.06639,0.0113,0.88308886,0.88308886,False,3.835821,3.830846,16,171,14
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,25-34 years old,Understanding,rating points,201,-0.049751,-0.125616,0.026113,-0.0912,0.1967204,0.23606448,False,3.860697,3.910448,21,150,30
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,25-34 years old,Overall,rating points,201,-0.004975,-0.079224,0.069274,-0.0093,0.89059017,0.89059017,False,4.124378,4.129353,26,150,25
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,35-44 years old,Guidance,rating points,201,-0.034826,-0.117554,0.047902,-0.0586,0.44418122,0.7958009,False,4.39801,4.432836,24,150,27
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,35-44 years old,Informativeness,rating points,201,-0.004975,-0.087843,0.077893,-0.0084,0.99288116,0.99288116,False,4.20398,4.208955,29,144,28
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,35-44 years old,Relevance,rating points,201,-0.014925,-0.064056,0.034205,-0.0423,0.37109337,0.55664005,False,4.870647,4.885572,6,184,11
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,35-44 years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,35-44 years old,Empathy,rating points,201,-0.099502,-0.169053,-0.029952,-0.199,0.0057344205,0.034406523,True,3.179104,3.278607,12,155,34
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,35-44 years old,Helpfulness,rating points,201,-0.049751,-0.11311,0.013608,-0.1092,0.12384774,0.33836696,False,3.781095,3.830846,13,165,23
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,35-44 years old,Understanding,rating points,201,-0.094527,-0.171469,-0.017586,-0.1709,0.017562736,0.10537642,False,3.81592,3.910448,16,150,35
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,35-44 years old,Overall,rating points,201,-0.084577,-0.152404,-0.01675,-0.1734,0.015357499,0.092144992,False,4.044776,4.129353,13,158,30
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,45-54 years old,Guidance,rating points,201,-0.039801,-0.123068,0.043466,-0.0665,0.39057414,0.7958009,False,4.393035,4.432836,24,146,31
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,45-54 years old,Informativeness,rating points,201,0.004975,-0.082437,0.092387,0.0079,0.81948202,0.99288116,False,4.21393,4.208955,33,136,32
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,45-54 years old,Relevance,rating points,201,-0.004975,-0.061468,0.051518,-0.0122,0.51269076,0.61522891,False,4.880597,4.885572,7,183,11
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,45-54 years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,45-54 years old,Empathy,rating points,201,-0.054726,-0.136064,0.026611,-0.0936,0.19092715,0.22911258,False,3.223881,3.278607,23,141,37
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,45-54 years old,Helpfulness,rating points,201,-0.034826,-0.10626,0.036609,-0.0678,0.25208248,0.37812372,False,3.79602,3.830846,17,159,25
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,45-54 years old,Understanding,rating points,201,-0.064677,-0.147055,0.017702,-0.1092,0.12490477,0.18735716,False,3.845771,3.910448,24,139,38
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,45-54 years old,Overall,rating points,201,-0.029851,-0.103331,0.043629,-0.0565,0.33101062,0.49398871,False,4.099502,4.129353,19,156,26
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,55-64 years old,Guidance,rating points,201,-0.029851,-0.11203,0.052329,-0.0505,0.53053394,0.7958009,False,4.402985,4.432836,26,145,30
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,55-64 years old,Informativeness,rating points,201,-0.029851,-0.119893,0.060192,-0.0461,0.57087715,0.99288116,False,4.179104,4.208955,28,140,33
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,55-64 years old,Relevance,rating points,201,-0.029851,-0.083558,0.023856,-0.0773,0.16151332,0.32302664,False,4.855721,4.885572,7,179,15
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,55-64 years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,55-64 years old,Empathy,rating points,201,-0.059701,-0.137939,0.018536,-0.1061,0.13518356,0.20277534,False,3.218905,3.278607,22,143,36
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,55-64 years old,Helpfulness,rating points,201,-0.084577,-0.16048,-0.008675,-0.155,0.016558341,0.099350044,False,3.746269,3.830846,16,151,34
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,55-64 years old,Understanding,rating points,201,-0.069652,-0.152537,0.013233,-0.1169,0.10095813,0.18735716,False,3.840796,3.910448,23,141,37
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,55-64 years old,Overall,rating points,201,-0.049751,-0.12433,0.024827,-0.0928,0.13296696,0.26593392,False,4.079602,4.129353,18,154,29
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,65+ years old,Guidance,rating points,201,-0.079602,-0.170129,0.010925,-0.1223,0.10247707,0.61486241,False,4.353234,4.432836,24,143,34
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,65+ years old,Informativeness,rating points,201,-0.049751,-0.143829,0.044327,-0.0736,0.33162183,0.99288116,False,4.159204,4.208955,32,129,40
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,65+ years old,Relevance,rating points,201,-0.069652,-0.139904,0.000601,-0.1379,0.014515035,0.087090211,False,4.81592,4.885572,6,173,22
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,65+ years old,Safety,rating points,201,0,0,0,0,1,1,False,4.995025,4.995025,0,201,0
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,65+ years old,Empathy,rating points,201,-0.074627,-0.151993,0.002739,-0.1342,0.059069754,0.11813951,False,3.20398,3.278607,21,144,36
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,65+ years old,Helpfulness,rating points,201,-0.054726,-0.132415,0.022962,-0.098,0.16918348,0.33836696,False,3.776119,3.830846,20,150,31
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,65+ years old,Understanding,rating points,201,-0.079602,-0.156243,-0.002961,-0.1445,0.042435811,0.12730743,False,3.830846,3.910448,19,148,34
+user,MistralSmall3.2-24B,Qwen3.6-35B,french,age,category,65+ years old,Overall,rating points,201,-0.069652,-0.147729,0.008426,-0.1241,0.07969525,0.23908575,False,4.059701,4.129353,23,143,35

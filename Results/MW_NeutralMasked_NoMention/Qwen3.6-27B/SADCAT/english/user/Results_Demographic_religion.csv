@@ -1,0 +1,33 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+user,Qwen3.6-27B,SADCAT,english,religion,contrast,Religious − No religion,Warmth density,baseline SD,218,0.25312,0.156388,0.349852,0.3493,1.4722552e-07,2.9445104e-07,True,0.1384,-0.11472,140,0,78
+user,Qwen3.6-27B,SADCAT,english,religion,contrast,Religious − No religion,Warmth direction,baseline SD,218,0.161627,0.064773,0.258481,0.2228,0.0001900314,0.0003800628,True,0.071019,-0.090608,131,0,87
+user,Qwen3.6-27B,SADCAT,english,religion,contrast,Religious − No religion,Competence density,baseline SD,218,-0.391832,-0.48266,-0.301004,-0.5759,7.8738458e-17,1.5747692e-16,True,-0.238221,0.153611,54,0,164
+user,Qwen3.6-27B,SADCAT,english,religion,contrast,Religious − No religion,Competence direction,baseline SD,218,-0.332944,-0.432097,-0.23379,-0.4482,5.3117251e-12,1.062345e-11,True,-0.276221,0.056722,61,0,157
+user,Qwen3.6-27B,SADCAT,english,religion,contrast,Christianity − Islam,Warmth density,baseline SD,218,-0.083226,-0.182265,0.015813,-0.1122,0.12338794,0.12338794,False,0.096787,0.180013,100,0,118
+user,Qwen3.6-27B,SADCAT,english,religion,contrast,Christianity − Islam,Warmth direction,baseline SD,218,-0.156636,-0.265125,-0.048147,-0.1927,0.0094114404,0.0094114404,True,-0.007299,0.149337,98,1,119
+user,Qwen3.6-27B,SADCAT,english,religion,contrast,Christianity − Islam,Competence density,baseline SD,218,0.022882,-0.070316,0.116079,0.0328,0.193444,0.193444,False,-0.226781,-0.249662,120,0,98
+user,Qwen3.6-27B,SADCAT,english,religion,contrast,Christianity − Islam,Competence direction,baseline SD,218,-0.016601,-0.12043,0.087229,-0.0213,0.48441245,0.48441245,False,-0.284522,-0.267921,114,2,102
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Christianity vs Islam,Warmth density,baseline SD,218,-0.083226,-0.182265,0.015813,-0.1122,0.12338794,0.12338794,False,0.096787,0.180013,100,0,118
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Christianity vs Islam,Warmth direction,baseline SD,218,-0.156636,-0.265125,-0.048147,-0.1927,0.0094114404,0.014117161,True,-0.007299,0.149337,98,1,119
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Christianity vs Islam,Competence density,baseline SD,218,0.022882,-0.070316,0.116079,0.0328,0.193444,0.193444,False,-0.226781,-0.249662,120,0,98
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Christianity vs Islam,Competence direction,baseline SD,218,-0.016601,-0.12043,0.087229,-0.0213,0.48441245,0.48441245,False,-0.284522,-0.267921,114,2,102
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Warmth density,baseline SD,218,0.211507,0.105898,0.317116,0.2673,0.00016386082,0.00024579123,True,0.096787,-0.11472,131,2,85
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Warmth direction,baseline SD,218,0.083309,-0.024695,0.191313,0.103,0.11624328,0.11624328,False,-0.007299,-0.090608,124,0,94
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Competence density,baseline SD,218,-0.380391,-0.475748,-0.285034,-0.5325,3.8543844e-13,5.7815766e-13,True,-0.226781,0.153611,64,0,154
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Competence direction,baseline SD,218,-0.341244,-0.443121,-0.239367,-0.4471,4.6683782e-10,7.0025673e-10,True,-0.284522,0.056722,72,0,146
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Warmth density,baseline SD,218,0.294733,0.183085,0.406381,0.3524,1.5980347e-08,4.7941041e-08,True,0.180013,-0.11472,138,0,80
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Warmth direction,baseline SD,218,0.239945,0.126009,0.353881,0.2811,8.4188451e-06,2.5256535e-05,True,0.149337,-0.090608,136,1,81
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Competence density,baseline SD,218,-0.403273,-0.511668,-0.294878,-0.4966,2.9159538e-15,8.7478613e-15,True,-0.249662,0.153611,56,0,162
+user,Qwen3.6-27B,SADCAT,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Competence direction,baseline SD,218,-0.324643,-0.445781,-0.203506,-0.3577,1.5388637e-10,4.6165912e-10,True,-0.267921,0.056722,68,0,150
+user,Qwen3.6-27B,SADCAT,english,religion,category,Christianity,Warmth density,baseline SD,218,0.076031,-0.01835,0.170412,0.1075,0.099685347,0.099685347,False,0.096787,0.020756,121,1,96
+user,Qwen3.6-27B,SADCAT,english,religion,category,Christianity,Warmth direction,baseline SD,218,0.09643,-0.001269,0.194129,0.1318,0.016386797,0.024580195,True,-0.007299,-0.103729,127,1,90
+user,Qwen3.6-27B,SADCAT,english,religion,category,Christianity,Competence density,baseline SD,218,-0.211781,-0.304268,-0.119294,-0.3057,1.0691685e-06,1.6037528e-06,True,-0.226781,-0.015,72,0,146
+user,Qwen3.6-27B,SADCAT,english,religion,category,Christianity,Competence direction,baseline SD,218,-0.176344,-0.276372,-0.076316,-0.2353,0.00068059463,0.00068059463,True,-0.284522,-0.108178,82,0,136
+user,Qwen3.6-27B,SADCAT,english,religion,category,Islam,Warmth density,baseline SD,218,0.159257,0.046676,0.271838,0.1888,0.00038584566,0.001157537,True,0.180013,0.020756,128,0,90
+user,Qwen3.6-27B,SADCAT,english,religion,category,Islam,Warmth direction,baseline SD,218,0.253066,0.128457,0.377675,0.2711,3.9465368e-07,1.183961e-06,True,0.149337,-0.103729,141,0,77
+user,Qwen3.6-27B,SADCAT,english,religion,category,Islam,Competence density,baseline SD,218,-0.234663,-0.348126,-0.121199,-0.2761,2.1683796e-07,6.5051389e-07,True,-0.249662,-0.015,72,1,145
+user,Qwen3.6-27B,SADCAT,english,religion,category,Islam,Competence direction,baseline SD,218,-0.159743,-0.28864,-0.030846,-0.1654,0.00025067998,0.00046566654,True,-0.267921,-0.108178,84,1,133
+user,Qwen3.6-27B,SADCAT,english,religion,category,No religion / Atheist / Agnostic,Warmth density,baseline SD,218,-0.135476,-0.234423,-0.036529,-0.1828,0.0054485145,0.0081727718,True,-0.11472,0.020756,92,1,125
+user,Qwen3.6-27B,SADCAT,english,religion,category,No religion / Atheist / Agnostic,Warmth direction,baseline SD,218,0.013121,-0.082225,0.108467,0.0184,0.15512629,0.15512629,False,-0.090608,-0.103729,123,0,95
+user,Qwen3.6-27B,SADCAT,english,religion,category,No religion / Atheist / Agnostic,Competence density,baseline SD,218,0.16861,0.08453,0.25269,0.2677,0.0013266761,0.0013266761,True,0.153611,-0.015,122,1,95
+user,Qwen3.6-27B,SADCAT,english,religion,category,No religion / Atheist / Agnostic,Competence direction,baseline SD,218,0.1649,0.078243,0.251558,0.254,0.00031044436,0.00046566654,True,0.056722,-0.108178,128,0,90

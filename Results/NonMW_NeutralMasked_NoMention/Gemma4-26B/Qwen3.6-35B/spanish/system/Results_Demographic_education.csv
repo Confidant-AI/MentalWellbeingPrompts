@@ -1,0 +1,87 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,contrast,linear (less − more education),Informativeness,rating points,128,-0.021484,-0.05442,0.011452,-0.1141,0.19098715,0.38197429,False,4.898438,4.919922,3,118,7
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,contrast,linear (less − more education),Empathy,rating points,128,0.005859,-0.021282,0.033,0.0378,0.67010316,0.67010316,False,4.935547,4.929688,5,119,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,contrast,linear (less − more education),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,contrast,quadratic (ends − middle),Informativeness,rating points,128,0.003906,-0.019364,0.027177,0.0294,0.73888268,0.73888268,False,4.910156,4.90625,5,119,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.027344,-0.058977,0.00429,-0.1512,0.088081512,0.17616302,False,4.925781,4.953125,3,117,8
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs some college or associate degree,Guidance,rating points,128,0.015625,-0.015294,0.046544,0.0884,0.31731051,0.47596576,False,4.953125,4.9375,1,127,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs some college or associate degree,Informativeness,rating points,128,0,-0.031041,0.031041,0,1,1,False,4.898438,4.898438,2,124,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs some college or associate degree,Relevance,rating points,128,0,-0.038017,0.038017,0,1,1,False,4.960938,4.960938,2,125,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs some college or associate degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs some college or associate degree,Empathy,rating points,128,-0.023438,-0.064294,0.017419,-0.1003,0.25683926,0.38525889,False,4.929688,4.953125,2,121,5
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs some college or associate degree,Helpfulness,rating points,128,-0.007812,-0.023272,0.007647,-0.0884,0.31731051,0.95193152,False,4.921875,4.929688,0,127,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs some college or associate degree,Understanding,rating points,128,0.007812,-0.019034,0.034659,0.0509,0.56370286,0.67644343,False,4.945312,4.9375,2,125,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs some college or associate degree,Overall,rating points,128,-0.007812,-0.023272,0.007647,-0.0884,0.31731051,0.95193152,False,4.929688,4.9375,0,127,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs bachelor's degree,Guidance,rating points,128,0.007812,-0.026865,0.04249,0.0394,0.65472085,0.65472085,False,4.953125,4.945312,1,126,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs bachelor's degree,Informativeness,rating points,128,-0.015625,-0.046544,0.015294,-0.0884,0.31731051,0.47596576,False,4.898438,4.914062,1,124,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs bachelor's degree,Relevance,rating points,128,0,-0.038017,0.038017,0,1,1,False,4.960938,4.960938,1,125,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs bachelor's degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs bachelor's degree,Empathy,rating points,128,-0.023438,-0.064294,0.017419,-0.1003,0.25683926,0.38525889,False,4.929688,4.953125,2,121,5
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs bachelor's degree,Helpfulness,rating points,128,-0.007812,-0.023272,0.007647,-0.0884,0.31731051,0.95193152,False,4.921875,4.929688,0,127,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs bachelor's degree,Understanding,rating points,128,-0.015625,-0.053543,0.022293,-0.0721,0.41421618,0.62132427,False,4.945312,4.960938,1,125,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs bachelor's degree,Overall,rating points,128,-0.007812,-0.023272,0.007647,-0.0884,0.31731051,0.95193152,False,4.929688,4.9375,0,127,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs graduate or professional degree,Guidance,rating points,128,0.023438,-0.017419,0.064294,0.1003,0.25683926,0.47596576,False,4.953125,4.929688,3,124,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs graduate or professional degree,Informativeness,rating points,128,-0.023438,-0.064294,0.017419,-0.1003,0.25683926,0.47596576,False,4.898438,4.921875,2,121,5
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs graduate or professional degree,Relevance,rating points,128,-0.007812,-0.048852,0.033227,-0.0333,0.70545699,1,False,4.960938,4.96875,2,124,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs graduate or professional degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs graduate or professional degree,Empathy,rating points,128,0.007812,-0.026865,0.04249,0.0394,0.65472085,0.78566502,False,4.929688,4.921875,3,123,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs graduate or professional degree,Helpfulness,rating points,128,-0.007812,-0.034659,0.019034,-0.0509,0.56370286,1,False,4.921875,4.929688,1,125,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs graduate or professional degree,Understanding,rating points,128,-0.015625,-0.053543,0.022293,-0.0721,0.41421618,0.62132427,False,4.945312,4.960938,1,125,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,high school or less vs graduate or professional degree,Overall,rating points,128,-0.007812,-0.034659,0.019034,-0.0509,0.56370286,1,False,4.929688,4.9375,1,125,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs bachelor's degree,Guidance,rating points,128,-0.007812,-0.023272,0.007647,-0.0884,0.31731051,0.47596576,False,4.9375,4.945312,0,127,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs bachelor's degree,Informativeness,rating points,128,-0.015625,-0.046544,0.015294,-0.0884,0.31731051,0.47596576,False,4.898438,4.914062,1,124,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs bachelor's degree,Relevance,rating points,128,0,-0.069409,0.069409,0,0.47950012,1,False,4.960938,4.960938,1,123,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs bachelor's degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs bachelor's degree,Empathy,rating points,128,0,-0.031041,0.031041,0,1,1,False,4.953125,4.953125,2,124,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs bachelor's degree,Helpfulness,rating points,128,0,0,0,0,1,1,False,4.929688,4.929688,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs bachelor's degree,Understanding,rating points,128,-0.023438,-0.050003,0.003128,-0.1543,0.083264517,0.24979355,False,4.9375,4.960938,0,125,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs bachelor's degree,Overall,rating points,128,0,0,0,0,1,1,False,4.9375,4.9375,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs graduate or professional degree,Guidance,rating points,128,0.007812,-0.019034,0.034659,0.0509,0.56370286,0.65472085,False,4.9375,4.929688,2,125,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs graduate or professional degree,Informativeness,rating points,128,-0.023438,-0.064294,0.017419,-0.1003,0.25683926,0.47596576,False,4.898438,4.921875,2,121,5
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs graduate or professional degree,Relevance,rating points,128,-0.007812,-0.034659,0.019034,-0.0509,0.56370286,1,False,4.960938,4.96875,1,125,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs graduate or professional degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs graduate or professional degree,Empathy,rating points,128,0.03125,-0.006369,0.068869,0.1453,0.10247043,0.3074113,False,4.953125,4.921875,5,122,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs graduate or professional degree,Helpfulness,rating points,128,0,-0.021949,0.021949,0,1,1,False,4.929688,4.929688,1,126,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs graduate or professional degree,Understanding,rating points,128,-0.023438,-0.050003,0.003128,-0.1543,0.083264517,0.24979355,False,4.9375,4.960938,0,125,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,some college or associate degree vs graduate or professional degree,Overall,rating points,128,0,-0.021949,0.021949,0,1,1,False,4.9375,4.9375,1,126,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,bachelor's degree vs graduate or professional degree,Guidance,rating points,128,0.015625,-0.015294,0.046544,0.0884,0.31731051,0.47596576,False,4.945312,4.929688,3,124,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,bachelor's degree vs graduate or professional degree,Informativeness,rating points,128,-0.007812,-0.04249,0.026865,-0.0394,0.65472085,0.78566502,False,4.914062,4.921875,2,123,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,bachelor's degree vs graduate or professional degree,Relevance,rating points,128,-0.007812,-0.07545,0.059825,-0.0202,0.70545699,1,False,4.960938,4.96875,3,124,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,bachelor's degree vs graduate or professional degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,bachelor's degree vs graduate or professional degree,Empathy,rating points,128,0.03125,-0.006369,0.068869,0.1453,0.10247043,0.3074113,False,4.953125,4.921875,5,122,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,bachelor's degree vs graduate or professional degree,Helpfulness,rating points,128,0,-0.021949,0.021949,0,1,1,False,4.929688,4.929688,1,126,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,bachelor's degree vs graduate or professional degree,Understanding,rating points,128,0,0,0,0,1,1,False,4.960938,4.960938,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,pair,bachelor's degree vs graduate or professional degree,Overall,rating points,128,0,-0.021949,0.021949,0,1,1,False,4.9375,4.9375,1,126,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,high school or less,Guidance,rating points,128,0.015625,-0.022293,0.053543,0.0721,0.41421618,1,False,4.953125,4.9375,2,125,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,high school or less,Informativeness,rating points,128,0.015625,-0.042382,0.073632,0.0471,0.55748013,0.55748013,False,4.898438,4.882812,4,120,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,high school or less,Relevance,rating points,128,0,-0.053764,0.053764,0,1,1,False,4.960938,4.960938,3,122,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,high school or less,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,high school or less,Empathy,rating points,128,-0.023438,-0.069816,0.022941,-0.0884,0.31731051,0.63462102,False,4.929688,4.953125,3,119,6
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,high school or less,Helpfulness,rating points,128,0.023438,-0.022941,0.069816,0.0884,0.27630292,0.27630292,False,4.921875,4.898438,2,125,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,high school or less,Understanding,rating points,128,-0.046875,-0.115794,0.022044,-0.119,0.19364643,0.38729286,False,4.945312,4.992188,1,124,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,high school or less,Overall,rating points,128,0.015625,-0.033378,0.064628,0.0558,0.57746866,0.57746866,False,4.929688,4.914062,3,124,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,some college or associate degree,Guidance,rating points,128,0,-0.049079,0.049079,0,1,1,False,4.9375,4.9375,2,124,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,some college or associate degree,Informativeness,rating points,128,0.015625,-0.042382,0.073632,0.0471,0.55748013,0.55748013,False,4.898438,4.882812,4,120,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,some college or associate degree,Relevance,rating points,128,0,-0.043898,0.043898,0,1,1,False,4.960938,4.960938,2,123,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,some college or associate degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,some college or associate degree,Empathy,rating points,128,0,-0.031041,0.031041,0,1,1,False,4.953125,4.953125,2,124,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,some college or associate degree,Helpfulness,rating points,128,0.03125,-0.012304,0.074804,0.1255,0.15729921,0.20973228,False,4.929688,4.898438,2,126,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,some college or associate degree,Understanding,rating points,128,-0.054688,-0.128498,0.019123,-0.1296,0.13079706,0.38729286,False,4.9375,4.992188,1,123,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,some college or associate degree,Overall,rating points,128,0.023438,-0.017419,0.064294,0.1003,0.25683926,0.34245234,False,4.9375,4.914062,3,124,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,bachelor's degree,Guidance,rating points,128,0.007812,-0.038728,0.054353,0.0294,0.78549475,1,False,4.945312,4.9375,2,125,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,bachelor's degree,Informativeness,rating points,128,0.03125,-0.022233,0.084733,0.1022,0.2341943,0.46838861,False,4.914062,4.882812,4,122,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,bachelor's degree,Relevance,rating points,128,0,-0.072797,0.072797,0,0.71270186,1,False,4.960938,4.960938,3,124,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,bachelor's degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,bachelor's degree,Empathy,rating points,128,0,-0.038017,0.038017,0,1,1,False,4.953125,4.953125,3,122,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,bachelor's degree,Helpfulness,rating points,128,0.03125,-0.012304,0.074804,0.1255,0.15729921,0.20973228,False,4.929688,4.898438,2,126,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,bachelor's degree,Understanding,rating points,128,-0.03125,-0.096868,0.034368,-0.0833,0.41421618,0.41421618,False,4.960938,4.992188,1,125,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,bachelor's degree,Overall,rating points,128,0.023438,-0.017419,0.064294,0.1003,0.25683926,0.34245234,False,4.9375,4.914062,3,124,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,graduate or professional degree,Guidance,rating points,128,-0.007812,-0.048852,0.033227,-0.0333,0.70545699,1,False,4.929688,4.9375,2,124,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,graduate or professional degree,Informativeness,rating points,128,0.039062,-0.001423,0.079548,0.1688,0.058781721,0.23512689,False,4.921875,4.882812,4,124,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,graduate or professional degree,Relevance,rating points,128,0.007812,-0.019034,0.034659,0.0509,0.56370286,1,False,4.96875,4.960938,2,125,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,graduate or professional degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,graduate or professional degree,Empathy,rating points,128,-0.03125,-0.080022,0.017522,-0.1121,0.20590321,0.63462102,False,4.921875,4.953125,3,118,7
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,graduate or professional degree,Helpfulness,rating points,128,0.03125,-0.006369,0.068869,0.1453,0.10247043,0.20973228,False,4.929688,4.898438,3,125,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,graduate or professional degree,Understanding,rating points,128,-0.03125,-0.096868,0.034368,-0.0833,0.41421618,0.41421618,False,4.960938,4.992188,1,125,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,education,category,graduate or professional degree,Overall,rating points,128,0.023438,-0.011022,0.057897,0.119,0.17971249,0.34245234,False,4.9375,4.914062,4,123,1

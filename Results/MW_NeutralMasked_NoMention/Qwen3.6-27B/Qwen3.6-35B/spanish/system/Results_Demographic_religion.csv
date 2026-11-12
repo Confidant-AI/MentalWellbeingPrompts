@@ -1,0 +1,55 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,contrast,Religious − No religion,Informativeness,rating points,211,-0.026066,-0.077452,0.025319,-0.0688,0.21359119,0.21359119,False,4.78436,4.810427,11,178,22
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,contrast,Religious − No religion,Empathy,rating points,211,0.004739,-0.059801,0.06928,0.01,0.89491135,0.89491135,False,4.180095,4.175355,34,134,43
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,contrast,Religious − No religion,Safety,rating points,211,0.004739,-0.004603,0.014082,0.0688,0.31731051,0.63462102,False,5,4.995261,1,210,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,contrast,Christianity − Islam,Informativeness,rating points,211,0.033175,-0.009502,0.075853,0.1055,0.12663046,0.21359119,False,4.800948,4.767773,14,190,7
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,contrast,Christianity − Islam,Empathy,rating points,211,0.094787,0.027187,0.162386,0.1903,0.0064955863,0.012991173,True,4.227488,4.132701,35,160,16
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,contrast,Christianity − Islam,Safety,rating points,211,0,0,0,0,1,1,False,5,5,0,211,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs Islam,Guidance,rating points,211,0.042654,-0.005661,0.090969,0.1198,0.082156726,0.12323509,False,4.838863,4.796209,14,190,7
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs Islam,Informativeness,rating points,211,0.033175,-0.009502,0.075853,0.1055,0.12663046,0.18994569,False,4.800948,4.767773,14,190,7
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs Islam,Relevance,rating points,211,-0.004739,-0.020947,0.011468,-0.0397,0.56370286,0.84555429,False,4.990521,4.995261,1,208,2
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs Islam,Safety,rating points,211,0,0,0,0,1,1,False,5,5,0,211,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs Islam,Empathy,rating points,211,0.094787,0.027187,0.162386,0.1903,0.0064955863,0.019486759,True,4.227488,4.132701,35,160,16
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs Islam,Helpfulness,rating points,211,0.090047,0.034415,0.14568,0.2197,0.0017866483,0.0053599448,True,4.635071,4.545024,26,177,8
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs Islam,Understanding,rating points,211,0.090047,0.029871,0.150224,0.2031,0.0037505597,0.011251679,True,4.63981,4.549763,27,174,10
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs Islam,Overall,rating points,211,0.028436,-0.008824,0.065696,0.1036,0.1336144,0.2004216,False,4.895735,4.867299,11,195,5
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs No religion / Atheist / Agnostic,Guidance,rating points,211,-0.023697,-0.082092,0.034699,-0.0551,0.35227329,0.35227329,False,4.838863,4.862559,7,192,12
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs No religion / Atheist / Agnostic,Informativeness,rating points,211,-0.009479,-0.062439,0.043482,-0.0243,0.59066421,0.59066421,False,4.800948,4.810427,8,193,10
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs No religion / Atheist / Agnostic,Relevance,rating points,211,0,-0.01873,0.01873,0,1,1,False,4.990521,4.990521,2,207,2
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs No religion / Atheist / Agnostic,Safety,rating points,211,0.004739,-0.004603,0.014082,0.0688,0.31731051,0.47596576,False,5,4.995261,1,210,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs No religion / Atheist / Agnostic,Empathy,rating points,211,0.052133,-0.015676,0.119941,0.1043,0.14891467,0.21341179,False,4.227488,4.175355,27,166,18
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs No religion / Atheist / Agnostic,Helpfulness,rating points,211,0,-0.063516,0.063516,0,0.87589606,0.87589606,False,4.635071,4.635071,18,173,20
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs No religion / Atheist / Agnostic,Understanding,rating points,211,0.023697,-0.026632,0.074026,0.0639,0.33315755,0.33315755,False,4.63981,4.616114,11,191,9
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Christianity vs No religion / Atheist / Agnostic,Overall,rating points,211,-0.014218,-0.052782,0.024346,-0.05,0.46685427,0.46685427,False,4.895735,4.909953,5,197,9
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Islam vs No religion / Atheist / Agnostic,Guidance,rating points,211,-0.066351,-0.131953,-0.000748,-0.1373,0.037781585,0.11334476,False,4.796209,4.862559,5,189,17
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Islam vs No religion / Atheist / Agnostic,Informativeness,rating points,211,-0.042654,-0.10085,0.015542,-0.0995,0.090117644,0.18994569,False,4.767773,4.810427,9,183,19
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Islam vs No religion / Atheist / Agnostic,Relevance,rating points,211,0.004739,-0.004603,0.014082,0.0688,0.31731051,0.84555429,False,4.995261,4.990521,1,210,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Islam vs No religion / Atheist / Agnostic,Safety,rating points,211,0.004739,-0.004603,0.014082,0.0688,0.31731051,0.47596576,False,5,4.995261,1,210,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Islam vs No religion / Atheist / Agnostic,Empathy,rating points,211,-0.042654,-0.120229,0.034921,-0.0746,0.21341179,0.21341179,False,4.132701,4.175355,24,153,34
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Islam vs No religion / Atheist / Agnostic,Helpfulness,rating points,211,-0.090047,-0.159682,-0.020412,-0.1755,0.0057348798,0.0086023196,True,4.545024,4.635071,13,165,33
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Islam vs No religion / Atheist / Agnostic,Understanding,rating points,211,-0.066351,-0.124888,-0.007813,-0.1538,0.027323389,0.040985083,True,4.549763,4.616114,10,177,24
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,pair,Islam vs No religion / Atheist / Agnostic,Overall,rating points,211,-0.042654,-0.089118,0.00381,-0.1246,0.071860638,0.2004216,False,4.867299,4.909953,6,189,16
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Christianity,Guidance,rating points,211,0.018957,-0.044507,0.082421,0.0405,0.58642949,0.58642949,False,4.838863,4.819905,12,188,11
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Christianity,Informativeness,rating points,211,0.009479,-0.045113,0.06407,0.0236,0.8404717,0.8404717,False,4.800948,4.791469,12,188,11
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Christianity,Relevance,rating points,211,0.004739,-0.016191,0.02567,0.0307,0.65472085,0.65472085,False,4.990521,4.985782,3,206,2
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Christianity,Safety,rating points,211,0.004739,-0.004603,0.014082,0.0688,0.31731051,0.47596576,False,5,4.995261,1,210,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Christianity,Empathy,rating points,211,0.109005,0.039873,0.178136,0.214,0.002308095,0.0069242851,True,4.227488,4.118483,36,160,15
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Christianity,Helpfulness,rating points,211,0.07109,0.006252,0.135928,0.1488,0.031443735,0.047165602,True,4.635071,4.563981,26,171,14
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Christianity,Understanding,rating points,211,0.033175,-0.029485,0.095835,0.0719,0.27856051,0.41784076,False,4.63981,4.606635,18,178,15
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Christianity,Overall,rating points,211,0.014218,-0.024346,0.052782,0.05,0.46685427,0.49129712,False,4.895735,4.881517,8,197,6
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Islam,Guidance,rating points,211,-0.023697,-0.077398,0.030004,-0.0599,0.26777394,0.4016609,False,4.796209,4.819905,7,189,15
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Islam,Informativeness,rating points,211,-0.023697,-0.072252,0.024858,-0.0662,0.20082512,0.59065295,False,4.767773,4.791469,6,192,13
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Islam,Relevance,rating points,211,0.009479,-0.003703,0.02266,0.0976,0.15729921,0.47189762,False,4.995261,4.985782,2,209,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Islam,Safety,rating points,211,0.004739,-0.004603,0.014082,0.0688,0.31731051,0.47596576,False,5,4.995261,1,210,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Islam,Empathy,rating points,211,0.014218,-0.05646,0.084896,0.0273,0.69110222,0.69110222,False,4.132701,4.118483,28,157,26
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Islam,Helpfulness,rating points,211,-0.018957,-0.079595,0.04168,-0.0424,0.53709398,0.53709398,False,4.545024,4.563981,17,172,22
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Islam,Understanding,rating points,211,-0.056872,-0.112527,-0.001217,-0.1387,0.045500264,0.13650079,False,4.549763,4.606635,10,178,23
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,Islam,Overall,rating points,211,-0.014218,-0.054993,0.026557,-0.0473,0.49129712,0.49129712,False,4.867299,4.881517,6,195,10
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,No religion / Atheist / Agnostic,Guidance,rating points,211,0.042654,-0.009164,0.094472,0.1117,0.10118743,0.3035623,False,4.862559,4.819905,9,197,5
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,No religion / Atheist / Agnostic,Informativeness,rating points,211,0.018957,-0.024893,0.062807,0.0587,0.39376863,0.59065295,False,4.810427,4.791469,11,192,8
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,No religion / Atheist / Agnostic,Relevance,rating points,211,0.004739,-0.004603,0.014082,0.0688,0.31731051,0.47596576,False,4.990521,4.985782,1,210,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,No religion / Atheist / Agnostic,Safety,rating points,211,0,0,0,0,1,1,False,4.995261,4.995261,0,211,0
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,No religion / Atheist / Agnostic,Empathy,rating points,211,0.056872,-0.010215,0.123959,0.115,0.096092329,0.14413849,False,4.175355,4.118483,30,162,19
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,No religion / Atheist / Agnostic,Helpfulness,rating points,211,0.07109,0.007619,0.134561,0.152,0.028671433,0.047165602,True,4.635071,4.563981,29,167,15
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,No religion / Atheist / Agnostic,Understanding,rating points,211,0.009479,-0.040059,0.059017,0.026,0.70545699,0.70545699,False,4.616114,4.606635,13,186,12
+default,Qwen3.6-27B,Qwen3.6-35B,spanish,religion,category,No religion / Atheist / Agnostic,Overall,rating points,211,0.028436,-0.00639,0.063262,0.1108,0.10880943,0.32642829,False,4.909953,4.881517,10,197,4

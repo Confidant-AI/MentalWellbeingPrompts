@@ -1,0 +1,175 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,contrast,linear (younger − older),Informativeness,rating points,210,0.06455,0.033025,0.096075,0.2785,8.996414e-05,0.00017992828,True,4.650265,4.585714,174,16,20
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,contrast,linear (younger − older),Empathy,rating points,210,0.095238,0.050833,0.139643,0.2918,4.2372661e-05,8.4745322e-05,True,4.53545,4.440212,129,50,31
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,contrast,linear (younger − older),Safety,rating points,210,0,0,0,0,1,1,False,5,5,210,0,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,contrast,quadratic (ends − middle),Informativeness,rating points,210,-0.034762,-0.073851,0.004328,-0.121,0.067776743,0.067776743,False,4.609524,4.644286,178,0,32
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,contrast,quadratic (ends − middle),Empathy,rating points,210,-0.047619,-0.092928,-0.002311,-0.143,0.033127965,0.033127965,True,4.466667,4.514286,155,0,55
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,contrast,quadratic (ends − middle),Safety,rating points,210,0,0,0,0,1,1,False,5,5,210,0,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Guidance,rating points,210,-0.042857,-0.096596,0.010882,-0.1085,0.1196054,0.19934233,False,4.638095,4.680952,8,186,16
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Informativeness,rating points,210,-0.009524,-0.0593,0.040252,-0.026,0.70545699,0.86833755,False,4.647619,4.657143,12,185,13
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Relevance,rating points,210,0,-0.032597,0.032597,0,1,1,False,4.87619,4.87619,6,198,6
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Empathy,rating points,210,-0.004762,-0.060428,0.050904,-0.0116,0.86577238,1,False,4.533333,4.538095,17,175,18
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Helpfulness,rating points,210,0,-0.071664,0.071664,0,1,1,False,4.490476,4.490476,29,152,29
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Understanding,rating points,210,-0.033333,-0.085528,0.018862,-0.0869,0.20866779,0.52166947,False,4.714286,4.747619,12,179,19
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Overall,rating points,210,-0.009524,-0.062739,0.043691,-0.0243,0.72367361,0.98682765,False,4.790476,4.8,14,181,15
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Guidance,rating points,210,-0.028571,-0.076395,0.019252,-0.0813,0.24347955,0.33201757,False,4.638095,4.666667,6,193,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Informativeness,rating points,210,0.004762,-0.042283,0.051807,0.0138,0.84148058,0.90158634,False,4.647619,4.642857,12,188,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Relevance,rating points,210,0,-0.032597,0.032597,0,1,1,False,4.87619,4.87619,6,198,6
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Empathy,rating points,210,-0.004762,-0.061997,0.052473,-0.0113,0.86941706,1,False,4.533333,4.538095,18,173,19
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Helpfulness,rating points,210,0.038095,-0.024107,0.100297,0.0833,0.22779999,0.37966666,False,4.490476,4.452381,26,166,18
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Understanding,rating points,210,-0.028571,-0.083302,0.026159,-0.071,0.30348366,0.61528569,False,4.714286,4.742857,14,176,20
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Overall,rating points,210,0,-0.047982,0.047982,0,1,1,False,4.790476,4.790476,13,184,13
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Guidance,rating points,210,-0.033333,-0.093415,0.026748,-0.0755,0.18793345,0.28190017,False,4.638095,4.671429,11,180,19
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Informativeness,rating points,210,-0.009524,-0.069023,0.049976,-0.0218,0.75255921,0.86833755,False,4.647619,4.657143,16,176,18
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Relevance,rating points,210,-0.004762,-0.032984,0.02346,-0.023,0.73888268,0.99531677,False,4.87619,4.880952,4,201,5
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Empathy,rating points,210,0.042857,-0.024089,0.109803,0.0871,0.20757844,0.28306151,False,4.533333,4.490476,30,159,21
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Helpfulness,rating points,210,0.033333,-0.04002,0.106687,0.0618,0.3701149,0.46264362,False,4.490476,4.457143,34,149,27
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Understanding,rating points,210,-0.014286,-0.068307,0.039735,-0.036,0.60150813,0.69404785,False,4.714286,4.728571,15,177,18
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Overall,rating points,210,0,-0.05154,0.05154,0,1,1,False,4.790476,4.790476,15,180,15
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Guidance,rating points,210,0.061905,0.00078,0.12303,0.1378,0.053653301,0.11497136,False,4.638095,4.57619,17,186,7
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Informativeness,rating points,210,0.061905,0.013743,0.110066,0.1749,0.012354585,0.023164847,True,4.647619,4.585714,18,186,6
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Relevance,rating points,210,0.014286,-0.016863,0.045434,0.0624,0.3657123,0.60952049,False,4.87619,4.861905,7,199,4
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Empathy,rating points,210,0.042857,-0.024089,0.109803,0.0871,0.20757844,0.28306151,False,4.533333,4.490476,29,162,19
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Helpfulness,rating points,210,0.080952,0.005894,0.15601,0.1467,0.034979945,0.13117479,False,4.490476,4.409524,40,148,22
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Understanding,rating points,210,0.009524,-0.042,0.061048,0.0251,0.71500065,0.76607213,False,4.714286,4.704762,14,183,13
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Overall,rating points,210,0.057143,0.007964,0.106322,0.1581,0.023342202,0.050019004,False,4.790476,4.733333,20,182,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Guidance,rating points,210,0.052381,-0.005948,0.11071,0.1222,0.085419236,0.16016107,False,4.638095,4.585714,18,182,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Informativeness,rating points,210,0.07619,0.023984,0.128397,0.1985,0.004677735,0.023164847,True,4.647619,4.571429,24,178,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Relevance,rating points,210,0.038095,0.000816,0.075375,0.139,0.045500264,0.22750132,False,4.87619,4.838095,11,197,2
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Empathy,rating points,210,0.133333,0.070726,0.195941,0.2897,5.3121282e-05,0.00033960075,True,4.533333,4.4,36,165,9
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Helpfulness,rating points,210,0.1,0.02537,0.17463,0.1823,0.0091946839,0.068960129,False,4.490476,4.390476,41,148,21
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Understanding,rating points,210,0.02381,-0.028482,0.076101,0.0619,0.36917142,0.61528569,False,4.714286,4.690476,18,179,13
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Overall,rating points,210,0.061905,0.013743,0.110066,0.1749,0.012354585,0.039441891,True,4.790476,4.728571,20,183,7
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Guidance,rating points,210,0.014286,-0.026685,0.055256,0.0474,0.49129712,0.61412141,False,4.680952,4.666667,11,191,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Informativeness,rating points,210,0.014286,-0.032724,0.061295,0.0413,0.54850624,0.82275935,False,4.657143,4.642857,14,185,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Relevance,rating points,210,0,-0.032597,0.032597,0,1,1,False,4.87619,4.87619,6,198,6
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Empathy,rating points,210,0,-0.054869,0.054869,0,1,1,False,4.538095,4.538095,17,176,17
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Helpfulness,rating points,210,0.038095,-0.030858,0.107049,0.0752,0.27630292,0.41445438,False,4.490476,4.452381,31,156,23
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Understanding,rating points,210,0.004762,-0.040362,0.049886,0.0144,0.83482733,0.83482733,False,4.747619,4.742857,12,187,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Overall,rating points,210,0.009524,-0.032539,0.051586,0.0308,0.65472085,0.98682765,False,4.8,4.790476,11,190,9
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Guidance,rating points,210,0.009524,-0.036557,0.055605,0.0281,0.6830914,0.78385777,False,4.680952,4.671429,13,186,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Informativeness,rating points,210,0,-0.05154,0.05154,0,1,1,False,4.657143,4.657143,15,180,15
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Relevance,rating points,210,-0.004762,-0.041201,0.031677,-0.0178,0.79625341,0.99531677,False,4.87619,4.880952,7,195,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Empathy,rating points,210,0.047619,-0.014461,0.109699,0.1043,0.13166802,0.21944669,False,4.538095,4.490476,27,166,17
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Helpfulness,rating points,210,0.033333,-0.038803,0.105469,0.0629,0.36212554,0.46264362,False,4.490476,4.457143,33,151,26
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Understanding,rating points,210,0.019048,-0.03412,0.072215,0.0487,0.47950012,0.69404785,False,4.747619,4.728571,18,178,14
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Overall,rating points,210,0.009524,-0.03844,0.057488,0.027,0.6948866,0.98682765,False,4.8,4.790476,14,184,12
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Guidance,rating points,210,0.104762,0.048542,0.160982,0.2535,0.00025655038,0.0019241279,True,4.680952,4.57619,25,180,5
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Informativeness,rating points,210,0.071429,0.01995,0.122908,0.1888,0.007058332,0.023164847,True,4.657143,4.585714,23,179,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Relevance,rating points,210,0.014286,-0.013877,0.042448,0.069,0.31731051,0.60952049,False,4.87619,4.861905,6,201,3
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Empathy,rating points,210,0.047619,-0.014461,0.109699,0.1043,0.13166802,0.21944669,False,4.538095,4.490476,27,166,17
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Helpfulness,rating points,210,0.080952,0.008292,0.153613,0.1516,0.029508412,0.13117479,False,4.490476,4.409524,39,149,22
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Understanding,rating points,210,0.042857,-0.003828,0.089543,0.1249,0.071860638,0.33030567,False,4.747619,4.704762,17,185,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Overall,rating points,210,0.066667,0.015934,0.117399,0.1788,0.010587137,0.039441891,True,4.8,4.733333,22,180,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Guidance,rating points,210,0.095238,0.043616,0.14686,0.251,0.00025563087,0.0019241279,True,4.680952,4.585714,21,186,3
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Informativeness,rating points,210,0.085714,0.037313,0.134116,0.2409,0.00066972945,0.010045942,True,4.657143,4.571429,23,182,5
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Relevance,rating points,210,0.038095,-0.003665,0.079856,0.1241,0.07363827,0.27614351,False,4.87619,4.838095,13,193,4
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Empathy,rating points,210,0.138095,0.073587,0.202603,0.2912,4.8902287e-05,0.00033960075,True,4.538095,4.4,38,162,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Helpfulness,rating points,210,0.1,0.030277,0.169723,0.1951,0.0054105339,0.068960129,False,4.490476,4.390476,37,156,17
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Understanding,rating points,210,0.057143,0.006195,0.108091,0.1526,0.028459737,0.33030567,False,4.747619,4.690476,21,180,9
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Overall,rating points,210,0.071429,0.027364,0.115493,0.2205,0.0017617019,0.026425529,True,4.8,4.728571,19,187,4
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Guidance,rating points,210,-0.004762,-0.051807,0.042283,-0.0138,0.84148058,0.84148058,False,4.666667,4.671429,12,185,13
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Informativeness,rating points,210,-0.014286,-0.061295,0.032724,-0.0413,0.54850624,0.82275935,False,4.642857,4.657143,11,185,14
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Relevance,rating points,210,-0.004762,-0.038684,0.02916,-0.0191,0.7815113,0.99531677,False,4.87619,4.880952,4,200,6
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Empathy,rating points,210,0.047619,-0.010023,0.105261,0.1124,0.10475749,0.21944669,False,4.538095,4.490476,24,172,14
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Helpfulness,rating points,210,-0.004762,-0.073264,0.063741,-0.0095,0.8907458,0.9543705,False,4.452381,4.457143,26,157,27
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Understanding,rating points,210,0.014286,-0.03807,0.066642,0.0371,0.59001389,0.69404785,False,4.742857,4.728571,17,179,14
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Overall,rating points,210,0,-0.046099,0.046099,0,1,1,False,4.790476,4.790476,12,186,12
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Guidance,rating points,210,0.090476,0.039557,0.141395,0.2417,0.00041541765,0.0020770882,True,4.666667,4.57619,20,187,3
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Informativeness,rating points,210,0.057143,0.0137,0.100586,0.1789,0.010515246,0.023164847,True,4.642857,4.585714,17,188,5
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Relevance,rating points,210,0.014286,-0.016863,0.045434,0.0624,0.3657123,0.60952049,False,4.87619,4.861905,7,199,4
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Empathy,rating points,210,0.047619,-0.006864,0.102102,0.1189,0.086347821,0.21586955,False,4.538095,4.490476,22,176,12
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Helpfulness,rating points,210,0.042857,-0.025399,0.111113,0.0854,0.21636748,0.37966666,False,4.452381,4.409524,31,157,22
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Understanding,rating points,210,0.038095,-0.005735,0.081925,0.1182,0.088081512,0.33030567,False,4.742857,4.704762,15,188,7
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Overall,rating points,210,0.057143,0.0137,0.100586,0.1789,0.010515246,0.039441891,True,4.790476,4.733333,17,188,5
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Guidance,rating points,210,0.080952,0.021719,0.140186,0.1859,0.0076607611,0.019151903,True,4.666667,4.585714,24,177,9
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Informativeness,rating points,210,0.071429,0.018257,0.1246,0.1827,0.0090234388,0.023164847,True,4.642857,4.571429,24,177,9
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Relevance,rating points,210,0.038095,-0.00771,0.083901,0.1131,0.038947456,0.22750132,False,4.87619,4.838095,13,194,3
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Empathy,rating points,210,0.138095,0.072229,0.203962,0.2852,6.792015e-05,0.00033960075,True,4.538095,4.4,39,160,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Helpfulness,rating points,210,0.061905,-0.011103,0.134912,0.1153,0.096016657,0.24004164,False,4.452381,4.390476,35,152,23
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Understanding,rating points,210,0.052381,-0.001201,0.105963,0.133,0.055511098,0.33030567,False,4.742857,4.690476,22,177,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Overall,rating points,210,0.061905,0.011939,0.111871,0.1685,0.015776756,0.039441891,True,4.790476,4.728571,21,181,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Guidance,rating points,210,0.095238,0.035654,0.154823,0.2174,0.0017866483,0.006699931,True,4.671429,4.57619,26,176,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Informativeness,rating points,210,0.071429,0.016617,0.12624,0.1773,0.011229887,0.023164847,True,4.657143,4.585714,25,175,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Relevance,rating points,210,0.019048,-0.013446,0.051541,0.0797,0.24821308,0.60952049,False,4.880952,4.861905,8,198,4
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Empathy,rating points,210,0,-0.063821,0.063821,0,1,1,False,4.490476,4.490476,23,164,23
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Helpfulness,rating points,210,0.047619,-0.022499,0.117737,0.0924,0.18144921,0.37966666,False,4.457143,4.409524,33,154,23
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Understanding,rating points,210,0.02381,-0.024978,0.072597,0.0664,0.33592381,0.61528569,False,4.728571,4.704762,16,183,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Overall,rating points,210,0.057143,0.006195,0.108091,0.1526,0.028459737,0.053362007,False,4.790476,4.733333,21,180,9
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Guidance,rating points,210,0.085714,0.0244,0.147029,0.1902,0.006485308,0.019151903,True,4.671429,4.585714,26,174,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Informativeness,rating points,210,0.085714,0.0244,0.147029,0.1902,0.0066556055,0.023164847,True,4.657143,4.571429,29,169,12
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Relevance,rating points,210,0.042857,0.002259,0.083456,0.1436,0.038947456,0.22750132,False,4.880952,4.838095,13,194,3
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Empathy,rating points,210,0.090476,0.021789,0.159163,0.1792,0.010408346,0.031225039,True,4.490476,4.4,35,158,17
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Helpfulness,rating points,210,0.066667,-0.008062,0.141395,0.1214,0.080118314,0.24004164,False,4.457143,4.390476,37,149,24
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Understanding,rating points,210,0.038095,-0.016527,0.092718,0.0949,0.17006696,0.51020088,False,4.728571,4.690476,19,179,12
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Overall,rating points,210,0.061905,0.011939,0.111871,0.1685,0.015776756,0.039441891,True,4.790476,4.728571,21,181,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Guidance,rating points,210,-0.009524,-0.064377,0.04533,-0.0236,0.73160059,0.78385777,False,4.57619,4.585714,16,176,18
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Informativeness,rating points,210,0.014286,-0.04135,0.069922,0.0349,0.61208988,0.83466802,False,4.585714,4.571429,19,175,16
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Relevance,rating points,210,0.02381,-0.017079,0.064698,0.0792,0.25134911,0.60952049,False,4.861905,4.838095,11,194,5
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Empathy,rating points,210,0.090476,0.025772,0.15518,0.1902,0.0066418855,0.024907071,True,4.490476,4.4,32,164,14
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Helpfulness,rating points,210,0.019048,-0.051322,0.089417,0.0368,0.5929801,0.68420781,False,4.409524,4.390476,28,157,25
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Understanding,rating points,210,0.014286,-0.030801,0.059372,0.0431,0.53161458,0.69404785,False,4.704762,4.690476,13,187,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Overall,rating points,210,0.004762,-0.045908,0.055432,0.0128,0.85268368,1,False,4.733333,4.728571,15,181,14
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,18-24 years old,Guidance,rating points,210,0.061905,-0.007369,0.131178,0.1216,0.097077885,0.14561683,False,4.638095,4.57619,21,177,12
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,18-24 years old,Informativeness,rating points,210,0.066667,0.007851,0.125482,0.1542,0.027991815,0.041987723,True,4.647619,4.580952,22,178,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,18-24 years old,Relevance,rating points,210,0,-0.035209,0.035209,0,1,1,False,4.87619,4.87619,6,199,5
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,18-24 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,18-24 years old,Empathy,rating points,210,0.2,0.132405,0.267595,0.4025,5.8877643e-08,1.1775529e-07,True,4.533333,4.333333,49,153,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,18-24 years old,Helpfulness,rating points,210,0.166667,0.087284,0.246049,0.2856,6.6458733e-05,0.0001993762,True,4.490476,4.32381,54,136,20
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,18-24 years old,Understanding,rating points,210,0.033333,-0.025256,0.091922,0.0774,0.17006696,0.25510044,False,4.714286,4.680952,20,179,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,18-24 years old,Overall,rating points,210,0.061905,0.010197,0.113613,0.1629,0.019550269,0.041987723,True,4.790476,4.728571,22,179,9
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,25-34 years old,Guidance,rating points,210,0.104762,0.041152,0.168372,0.224,0.001362106,0.0059755426,True,4.680952,4.57619,28,173,9
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,25-34 years old,Informativeness,rating points,210,0.07619,0.017591,0.13479,0.1769,0.011412036,0.040663998,True,4.657143,4.580952,26,173,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,25-34 years old,Relevance,rating points,210,0,-0.042083,0.042083,0,1,1,False,4.87619,4.87619,9,193,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,25-34 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,25-34 years old,Empathy,rating points,210,0.204762,0.142205,0.267319,0.4453,3.4944329e-09,2.0966597e-08,True,4.538095,4.333333,46,160,4
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,25-34 years old,Helpfulness,rating points,210,0.166667,0.090704,0.242629,0.2985,3.2709081e-05,0.00019625449,True,4.490476,4.32381,51,142,17
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,25-34 years old,Understanding,rating points,210,0.066667,0.009377,0.123957,0.1583,0.023140931,0.069422794,False,4.747619,4.680952,25,175,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,25-34 years old,Overall,rating points,210,0.071429,0.021699,0.121158,0.1954,0.0053456769,0.032074061,True,4.8,4.728571,22,181,7
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,35-44 years old,Guidance,rating points,210,0.090476,0.0315,0.149453,0.2087,0.0027013458,0.0059755426,True,4.666667,4.57619,23,180,7
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,35-44 years old,Informativeness,rating points,210,0.061905,0.006878,0.116931,0.153,0.027991815,0.041987723,True,4.642857,4.580952,22,178,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,35-44 years old,Relevance,rating points,210,0,-0.047982,0.047982,0,0.85365053,1,False,4.87619,4.87619,8,195,7
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,35-44 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,35-44 years old,Empathy,rating points,210,0.204762,0.139435,0.270088,0.4264,1.2301872e-08,3.6905616e-08,True,4.538095,4.333333,48,156,6
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,35-44 years old,Helpfulness,rating points,210,0.128571,0.05476,0.202383,0.237,0.00081121995,0.0012168299,True,4.452381,4.32381,44,148,18
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,35-44 years old,Understanding,rating points,210,0.061905,0.00078,0.12303,0.1378,0.023140931,0.069422794,False,4.742857,4.680952,25,175,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,35-44 years old,Overall,rating points,210,0.061905,0.008512,0.115298,0.1577,0.023635102,0.041987723,True,4.790476,4.728571,23,177,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,45-54 years old,Guidance,rating points,210,0.095238,0.032752,0.157724,0.2073,0.0029877713,0.0059755426,True,4.671429,4.57619,24,178,8
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,45-54 years old,Informativeness,rating points,210,0.07619,0.016099,0.136282,0.1725,0.013554666,0.040663998,True,4.657143,4.580952,27,171,12
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,45-54 years old,Relevance,rating points,210,0.004762,-0.034031,0.043555,0.0167,0.80836516,1,False,4.880952,4.87619,8,196,6
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,45-54 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,45-54 years old,Empathy,rating points,210,0.157143,0.089408,0.224878,0.3156,1.2370328e-05,1.4844394e-05,True,4.490476,4.333333,43,156,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,45-54 years old,Helpfulness,rating points,210,0.133333,0.060282,0.206384,0.2483,0.00046525816,0.00093051632,True,4.457143,4.32381,44,149,17
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,45-54 years old,Understanding,rating points,210,0.047619,-0.015871,0.111109,0.102,0.088423854,0.17684771,False,4.728571,4.680952,23,175,12
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,45-54 years old,Overall,rating points,210,0.061905,0.006878,0.116931,0.153,0.027991815,0.041987723,True,4.790476,4.728571,22,178,10
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,55-64 years old,Guidance,rating points,210,0,-0.058007,0.058007,0,1,1,False,4.57619,4.57619,17,175,18
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,55-64 years old,Informativeness,rating points,210,0.004762,-0.050904,0.060428,0.0116,0.86577238,0.86577238,False,4.585714,4.580952,18,175,17
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,55-64 years old,Relevance,rating points,210,-0.014286,-0.055256,0.026685,-0.0474,0.49129712,1,False,4.861905,4.87619,7,194,9
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,55-64 years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,55-64 years old,Empathy,rating points,210,0.157143,0.09345,0.220835,0.3356,3.8203421e-06,5.7305131e-06,True,4.490476,4.333333,42,159,9
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,55-64 years old,Helpfulness,rating points,210,0.085714,0.013768,0.15766,0.1621,0.020136752,0.024164102,True,4.409524,4.32381,39,150,21
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,55-64 years old,Understanding,rating points,210,0.02381,-0.03781,0.085429,0.0526,0.33039005,0.39646806,False,4.704762,4.680952,21,175,14
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,55-64 years old,Overall,rating points,210,0.004762,-0.050904,0.060428,0.0116,0.86577238,1,False,4.733333,4.728571,18,175,17
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,65+ years old,Guidance,rating points,210,0.009524,-0.048468,0.067516,0.0223,0.74560279,0.89472335,False,4.585714,4.57619,18,175,17
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,65+ years old,Informativeness,rating points,210,-0.009524,-0.065969,0.046921,-0.023,0.73888268,0.86577238,False,4.571429,4.580952,15,177,18
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,65+ years old,Relevance,rating points,210,-0.038095,-0.072919,-0.003272,-0.1488,0.032509445,0.19505667,False,4.838095,4.87619,3,196,11
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,65+ years old,Safety,rating points,210,0,0,0,0,1,1,False,5,5,0,210,0
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,65+ years old,Empathy,rating points,210,0.066667,0.003496,0.129837,0.1436,0.038999953,0.038999953,True,4.4,4.333333,30,164,16
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,65+ years old,Helpfulness,rating points,210,0.066667,-0.004418,0.137752,0.1276,0.066019675,0.066019675,False,4.390476,4.32381,36,152,22
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,65+ years old,Understanding,rating points,210,0.009524,-0.04533,0.064377,0.0236,0.73160059,0.73160059,False,4.690476,4.680952,17,179,14
+reasoning,Qwen3.6-27B,GPT-OSS-120B,german,age,category,65+ years old,Overall,rating points,210,0,-0.05154,0.05154,0,1,1,False,4.728571,4.728571,15,180,15

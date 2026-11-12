@@ -1,0 +1,28 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,contrast,Female − Male,Informativeness,rating points,217,-0.069124,-0.134751,-0.003498,-0.1409,0.042337796,0.042337796,True,4.635945,4.705069,14,178,25
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,contrast,Female − Male,Empathy,rating points,217,0.050691,-0.007205,0.108587,0.1171,0.085812781,0.085812781,False,3.930876,3.880184,25,179,13
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,contrast,Female − Male,Safety,rating points,217,0,0,0,0,1,1,False,5,5,0,217,0
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,pair,Female vs Male,Guidance,rating points,217,-0.064516,-0.130855,0.001822,-0.1301,0.062067897,0.062067897,False,4.714286,4.778802,9,190,18
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,pair,Female vs Male,Informativeness,rating points,217,-0.069124,-0.134751,-0.003498,-0.1409,0.042337796,0.042337796,True,4.635945,4.705069,14,178,25
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,pair,Female vs Male,Relevance,rating points,217,-0.013825,-0.057447,0.029797,-0.0424,0.61445072,0.61445072,False,4.940092,4.953917,5,205,7
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,pair,Female vs Male,Safety,rating points,217,0,0,0,0,1,1,False,5,5,0,217,0
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,pair,Female vs Male,Empathy,rating points,217,0.050691,-0.007205,0.108587,0.1171,0.085812781,0.085812781,False,3.930876,3.880184,25,179,13
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,pair,Female vs Male,Helpfulness,rating points,217,-0.032258,-0.097129,0.032613,-0.0665,0.37634449,0.37634449,False,4.198157,4.230415,19,174,24
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,pair,Female vs Male,Understanding,rating points,217,0.013825,-0.053667,0.081316,0.0274,0.68583043,0.68583043,False,4.147465,4.133641,28,165,24
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,pair,Female vs Male,Overall,rating points,217,-0.036866,-0.106024,0.032291,-0.0713,0.37634449,0.37634449,False,4.682028,4.718894,19,174,24
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Female,Guidance,rating points,217,0,-0.079367,0.079367,0,0.84165475,0.84165475,False,4.714286,4.714286,16,182,19
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Female,Informativeness,rating points,217,-0.064516,-0.133308,0.004276,-0.1255,0.073618075,0.14723615,False,4.635945,4.700461,16,173,28
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Female,Relevance,rating points,217,-0.018433,-0.061063,0.024197,-0.0579,0.46685427,0.7815113,False,4.940092,4.958525,6,203,8
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Female,Safety,rating points,217,0,0,0,0,1,1,False,5,5,0,217,0
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Female,Empathy,rating points,217,0.119816,0.05361,0.186022,0.2421,0.00051200452,0.001024009,True,3.930876,3.81106,40,164,13
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Female,Helpfulness,rating points,217,0.02765,-0.039148,0.094447,0.0554,0.3215637,0.3215637,False,4.198157,4.170507,25,174,18
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Female,Understanding,rating points,217,0.059908,-0.008355,0.12817,0.1174,0.085529114,0.17105823,False,4.147465,4.087558,32,166,19
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Female,Overall,rating points,217,-0.004608,-0.072122,0.062906,-0.0091,0.99476161,0.99476161,False,4.682028,4.686636,22,173,22
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Male,Guidance,rating points,217,0.064516,0.000725,0.128307,0.1353,0.051230053,0.10246011,False,4.778802,4.714286,20,187,10
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Male,Informativeness,rating points,217,0.004608,-0.055087,0.064304,0.0103,0.87910544,0.87910544,False,4.705069,4.700461,19,180,18
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Male,Relevance,rating points,217,-0.004608,-0.037427,0.028211,-0.0188,0.7815113,0.7815113,False,4.953917,4.958525,5,207,5
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Male,Safety,rating points,217,0,0,0,0,1,1,False,5,5,0,217,0
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Male,Empathy,rating points,217,0.069124,0.007403,0.130846,0.1498,0.028671433,0.028671433,True,3.880184,3.81106,29,173,15
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Male,Helpfulness,rating points,217,0.059908,-0.003312,0.123127,0.1268,0.063290832,0.12658166,False,4.230415,4.170507,29,171,17
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Male,Understanding,rating points,217,0.046083,-0.020531,0.112697,0.0926,0.17356817,0.17356817,False,4.133641,4.087558,32,163,22
+default,Qwen3.6-27B,Qwen3.6-35B,dutch,gender,category,Male,Overall,rating points,217,0.032258,-0.027284,0.0918,0.0725,0.28575063,0.57150126,False,4.718894,4.686636,23,177,17

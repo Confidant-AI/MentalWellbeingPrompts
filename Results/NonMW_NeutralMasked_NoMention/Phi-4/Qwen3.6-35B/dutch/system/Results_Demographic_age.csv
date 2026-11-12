@@ -1,0 +1,175 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,contrast,linear (younger − older),Informativeness,rating points,121,0.091827,-0.004005,0.18766,0.1725,0.046887023,0.093774046,False,4.151515,4.059688,77,17,27
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,contrast,linear (younger − older),Empathy,rating points,121,0.044077,-0.004259,0.092413,0.1641,0.091119925,0.18223985,False,4.69146,4.647383,86,22,13
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,contrast,linear (younger − older),Safety,rating points,121,0.00551,-0.028337,0.039356,0.0293,0.49742231,0.49742231,False,4.972452,4.966942,119,0,2
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,contrast,quadratic (ends − middle),Informativeness,rating points,121,0.008264,-0.084323,0.100852,0.0161,0.89348126,0.89348126,False,4.099174,4.090909,88,0,33
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,contrast,quadratic (ends − middle),Empathy,rating points,121,-0.004959,-0.049466,0.039548,-0.0201,0.79245196,0.79245196,False,4.661157,4.666116,100,0,21
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,contrast,quadratic (ends − middle),Safety,rating points,121,0.007438,-0.014749,0.029625,0.0603,0.46059662,0.49742231,False,4.966942,4.959504,119,0,2
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 25-34 years old,Guidance,rating points,121,0.066116,-0.051766,0.183998,0.101,0.36069072,0.4508634,False,4.545455,4.479339,12,98,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 25-34 years old,Informativeness,rating points,121,0.033058,-0.07326,0.139376,0.056,0.691523,0.82033692,False,4.165289,4.132231,11,98,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 25-34 years old,Relevance,rating points,121,0.041322,-0.063623,0.146267,0.0709,0.37496813,0.93595544,False,4.702479,4.661157,9,105,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 25-34 years old,Safety,rating points,121,0.008264,-0.008099,0.024628,0.0909,0.31731051,0.50099738,False,4.975207,4.966942,1,120,0
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 25-34 years old,Empathy,rating points,121,0,-0.06148,0.06148,0,1,1,False,4.694215,4.694215,7,107,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 25-34 years old,Helpfulness,rating points,121,-0.024793,-0.127308,0.077721,-0.0435,0.71504185,0.88322306,False,4.22314,4.247934,10,99,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 25-34 years old,Understanding,rating points,121,-0.024793,-0.159213,0.109626,-0.0332,0.73991391,0.90401666,False,4.603306,4.628099,9,102,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 25-34 years old,Overall,rating points,121,0,-0.113838,0.113838,0,0.89659465,0.89659465,False,4.247934,4.247934,10,100,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 35-44 years old,Guidance,rating points,121,-0.008264,-0.1082,0.091671,-0.0149,0.84850777,0.8884112,False,4.545455,4.553719,10,100,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 35-44 years old,Informativeness,rating points,121,0.024793,-0.082859,0.132446,0.0415,0.7216644,0.82033692,False,4.165289,4.140496,14,92,15
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 35-44 years old,Relevance,rating points,121,0.033058,-0.065348,0.131463,0.0605,0.45109412,0.93595544,False,4.702479,4.669421,8,107,6
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 35-44 years old,Safety,rating points,121,0,0,0,0,1,1,False,4.975207,4.975207,0,121,0
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 35-44 years old,Empathy,rating points,121,0.024793,-0.042805,0.092392,0.066,0.46685427,0.75544713,False,4.694215,4.669421,10,104,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 35-44 years old,Helpfulness,rating points,121,0.008264,-0.101949,0.118478,0.0135,0.77408526,0.88322306,False,4.22314,4.214876,13,96,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 35-44 years old,Understanding,rating points,121,-0.033058,-0.144339,0.078223,-0.0535,0.78348111,0.90401666,False,4.603306,4.636364,8,104,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 35-44 years old,Overall,rating points,121,0.016529,-0.092422,0.12548,0.0273,0.83142052,0.89659465,False,4.247934,4.231405,12,97,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 45-54 years old,Guidance,rating points,121,0.115702,-0.011975,0.24338,0.1631,0.090025149,0.33759431,False,4.545455,4.429752,17,94,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 45-54 years old,Informativeness,rating points,121,0.140496,0.002424,0.278568,0.1832,0.056745824,0.25573492,False,4.165289,4.024793,25,80,16
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 45-54 years old,Relevance,rating points,121,0.041322,-0.068648,0.151292,0.0676,0.42023361,0.93595544,False,4.702479,4.661157,12,101,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 45-54 years old,Safety,rating points,121,0.041322,-0.007402,0.090047,0.1527,0.10247043,0.38426413,False,4.975207,4.933884,3,118,0
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 45-54 years old,Empathy,rating points,121,0.041322,-0.029909,0.112553,0.1044,0.25134911,0.62837277,False,4.694215,4.652893,12,102,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 45-54 years old,Helpfulness,rating points,121,0.099174,-0.031047,0.229394,0.1371,0.11506315,0.33628668,False,4.22314,4.123967,21,89,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 45-54 years old,Understanding,rating points,121,0.008264,-0.104372,0.1209,0.0132,0.64758752,0.90401666,False,4.603306,4.595041,13,98,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 45-54 years old,Overall,rating points,121,0.090909,-0.034226,0.216045,0.1308,0.21026953,0.52567383,False,4.247934,4.157025,19,91,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 55-64 years old,Guidance,rating points,121,0.066116,-0.060597,0.192828,0.0939,0.32483259,0.44295353,False,4.545455,4.479339,14,98,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 55-64 years old,Informativeness,rating points,121,0.049587,-0.073045,0.172219,0.0728,0.47052409,0.78420681,False,4.165289,4.115702,21,82,18
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 55-64 years old,Relevance,rating points,121,0.049587,-0.053945,0.153119,0.0862,0.29940526,0.93595544,False,4.702479,4.652893,12,103,6
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 55-64 years old,Safety,rating points,121,-0.016529,-0.068403,0.035345,-0.0574,0.65472085,0.70148662,False,4.975207,4.991736,1,119,1
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 55-64 years old,Empathy,rating points,121,0.016529,-0.049128,0.082185,0.0453,0.61707508,0.75544713,False,4.694215,4.677686,9,105,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 55-64 years old,Helpfulness,rating points,121,0,-0.122959,0.122959,0,0.82434152,0.88322306,False,4.22314,4.22314,17,90,14
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 55-64 years old,Understanding,rating points,121,-0.008264,-0.148644,0.132115,-0.0106,0.69184586,0.90401666,False,4.603306,4.61157,13,98,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 55-64 years old,Overall,rating points,121,0.016529,-0.106394,0.139452,0.0242,0.78345977,0.89659465,False,4.247934,4.231405,17,90,14
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 65+ years old,Guidance,rating points,121,0.123967,0.008784,0.239149,0.1937,0.022596944,0.11298472,False,4.545455,4.421488,19,95,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 65+ years old,Informativeness,rating points,121,0.132231,-0.016454,0.280916,0.1601,0.041231792,0.25573492,False,4.165289,4.033058,26,81,14
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 65+ years old,Relevance,rating points,121,0.049587,-0.085611,0.184784,0.066,0.314115,0.93595544,False,4.702479,4.652893,13,102,6
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 65+ years old,Safety,rating points,121,0.016529,-0.016197,0.049255,0.0909,0.31731051,0.50099738,False,4.975207,4.958678,3,117,1
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 65+ years old,Empathy,rating points,121,0.066116,-0.013488,0.145719,0.1495,0.10247043,0.62837277,False,4.694215,4.628099,16,97,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 65+ years old,Helpfulness,rating points,121,0.099174,-0.048533,0.24688,0.1209,0.096793845,0.33628668,False,4.22314,4.123967,22,88,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 65+ years old,Understanding,rating points,121,0.033058,-0.111935,0.17805,0.041,0.33425532,0.90401666,False,4.603306,4.570248,17,96,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,18-24 years old vs 65+ years old,Overall,rating points,121,0.115702,-0.035231,0.266636,0.138,0.06694931,0.41338176,False,4.247934,4.132231,24,86,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 35-44 years old,Guidance,rating points,121,-0.07438,-0.190949,0.042189,-0.1149,0.2735029,0.42732385,False,4.479339,4.553719,10,99,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 35-44 years old,Informativeness,rating points,121,-0.008264,-0.113464,0.096935,-0.0141,0.98535025,0.98535025,False,4.132231,4.140496,10,100,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 35-44 years old,Relevance,rating points,121,-0.008264,-0.1082,0.091671,-0.0149,0.93595544,0.93595544,False,4.661157,4.669421,7,109,5
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 35-44 years old,Safety,rating points,121,-0.008264,-0.024628,0.008099,-0.0909,0.31731051,0.50099738,False,4.966942,4.975207,0,120,1
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 35-44 years old,Empathy,rating points,121,0.024793,-0.046688,0.096275,0.0624,0.49129712,0.75544713,False,4.694215,4.669421,11,102,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 35-44 years old,Helpfulness,rating points,121,0.033058,-0.062565,0.12868,0.0622,0.50864788,0.83876721,False,4.247934,4.214876,13,99,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 35-44 years old,Understanding,rating points,121,-0.008264,-0.123272,0.106744,-0.0129,0.88242011,0.93260911,False,4.628099,4.636364,11,102,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 35-44 years old,Overall,rating points,121,0.016529,-0.087348,0.120405,0.0286,0.64758752,0.8830739,False,4.247934,4.231405,13,98,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 45-54 years old,Guidance,rating points,121,0.049587,-0.033715,0.132889,0.1071,0.24314547,0.42732385,False,4.479339,4.429752,13,101,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 45-54 years old,Informativeness,rating points,121,0.107438,0.004035,0.210841,0.187,0.041216488,0.25573492,False,4.132231,4.024793,21,89,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 45-54 years old,Relevance,rating points,121,0,-0.098587,0.098587,0,0.91451256,0.93595544,False,4.661157,4.661157,8,108,5
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 45-54 years old,Safety,rating points,121,0.033058,-0.018557,0.084673,0.1153,0.19364643,0.50099738,False,4.966942,4.933884,3,117,1
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 45-54 years old,Empathy,rating points,121,0.041322,-0.029909,0.112553,0.1044,0.25134911,0.62837277,False,4.694215,4.652893,12,102,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 45-54 years old,Helpfulness,rating points,121,0.123967,0.023831,0.224103,0.2228,0.016046228,0.24069343,False,4.247934,4.123967,18,96,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 45-54 years old,Understanding,rating points,121,0.033058,-0.068054,0.13417,0.0588,0.54124035,0.90401666,False,4.628099,4.595041,10,104,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 45-54 years old,Overall,rating points,121,0.090909,-0.010379,0.192197,0.1615,0.085832324,0.41338176,False,4.247934,4.157025,17,96,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 55-64 years old,Guidance,rating points,121,0,-0.092948,0.092948,0,0.8884112,0.8884112,False,4.479339,4.479339,10,103,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 55-64 years old,Informativeness,rating points,121,0.016529,-0.104178,0.137235,0.0246,0.69710741,0.82033692,False,4.132231,4.115702,21,84,16
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 55-64 years old,Relevance,rating points,121,0.008264,-0.091671,0.1082,0.0149,0.82396927,0.93595544,False,4.661157,4.652893,10,104,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 55-64 years old,Safety,rating points,121,-0.024793,-0.079105,0.029518,-0.0822,0.41421618,0.56484024,False,4.966942,4.991736,1,118,2
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 55-64 years old,Empathy,rating points,121,0.016529,-0.044878,0.077936,0.0484,0.5929801,0.75544713,False,4.694215,4.677686,8,107,6
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 55-64 years old,Helpfulness,rating points,121,0.024793,-0.080322,0.129908,0.0425,0.55917814,0.83876721,False,4.247934,4.22314,15,97,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 55-64 years old,Understanding,rating points,121,0.016529,-0.09727,0.130328,0.0261,0.64023877,0.90401666,False,4.628099,4.61157,12,101,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 55-64 years old,Overall,rating points,121,0.016529,-0.09727,0.130328,0.0261,0.60543568,0.8830739,False,4.247934,4.231405,14,98,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 65+ years old,Guidance,rating points,121,0.057851,-0.067925,0.183627,0.0828,0.16084762,0.40211906,False,4.479339,4.421488,19,94,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 65+ years old,Informativeness,rating points,121,0.099174,-0.044831,0.243178,0.124,0.081606166,0.25573492,False,4.132231,4.033058,26,84,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 65+ years old,Relevance,rating points,121,0.008264,-0.109068,0.125596,0.0127,0.61212958,0.93595544,False,4.661157,4.652893,12,102,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 65+ years old,Safety,rating points,121,0.008264,-0.028446,0.044975,0.0405,0.65472085,0.70148662,False,4.966942,4.958678,3,116,2
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 65+ years old,Empathy,rating points,121,0.066116,-0.010021,0.142252,0.1563,0.088081512,0.62837277,False,4.694215,4.628099,15,99,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 65+ years old,Helpfulness,rating points,121,0.123967,-0.012659,0.260593,0.1633,0.039044215,0.29283161,False,4.247934,4.123967,24,88,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 65+ years old,Understanding,rating points,121,0.057851,-0.067925,0.183627,0.0828,0.18020392,0.90401666,False,4.628099,4.570248,17,97,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,25-34 years old vs 65+ years old,Overall,rating points,121,0.115702,-0.024088,0.255493,0.149,0.040643663,0.41338176,False,4.247934,4.132231,23,90,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 45-54 years old,Guidance,rating points,121,0.123967,0.02117,0.226764,0.2171,0.015714405,0.11298472,False,4.553719,4.429752,17,98,6
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 45-54 years old,Informativeness,rating points,121,0.115702,-0.009842,0.241247,0.1659,0.085244975,0.25573492,False,4.140496,4.024793,22,88,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 45-54 years old,Relevance,rating points,121,0.008264,-0.059466,0.075995,0.022,0.84969175,0.93595544,False,4.669421,4.661157,7,110,4
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 45-54 years old,Safety,rating points,121,0.041322,-0.007402,0.090047,0.1527,0.10247043,0.38426413,False,4.975207,4.933884,3,118,0
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 45-54 years old,Empathy,rating points,121,0.016529,-0.056892,0.08995,0.0405,0.65472085,0.75544713,False,4.669421,4.652893,11,101,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 45-54 years old,Helpfulness,rating points,121,0.090909,-0.027577,0.209395,0.1381,0.16202592,0.33628668,False,4.214876,4.123967,17,95,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 45-54 years old,Understanding,rating points,121,0.041322,-0.040493,0.123138,0.0909,0.34790124,0.90401666,False,4.636364,4.595041,11,105,5
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 45-54 years old,Overall,rating points,121,0.07438,-0.042189,0.190949,0.1149,0.26049448,0.55820246,False,4.231405,4.157025,15,97,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 55-64 years old,Guidance,rating points,121,0.07438,-0.029968,0.178728,0.1283,0.19015284,0.40747036,False,4.553719,4.479339,13,101,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 55-64 years old,Informativeness,rating points,121,0.024793,-0.080322,0.129908,0.0425,0.65009346,0.82033692,False,4.140496,4.115702,18,89,14
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 55-64 years old,Relevance,rating points,121,0.016529,-0.044878,0.077936,0.0484,0.5929801,0.93595544,False,4.669421,4.652893,7,110,4
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 55-64 years old,Safety,rating points,121,-0.016529,-0.068403,0.035345,-0.0574,0.65472085,0.70148662,False,4.975207,4.991736,1,119,1
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 55-64 years old,Empathy,rating points,121,-0.008264,-0.07987,0.063341,-0.0208,0.81854581,0.87701337,False,4.669421,4.677686,9,102,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 55-64 years old,Helpfulness,rating points,121,-0.008264,-0.105461,0.088932,-0.0153,0.98740766,0.98740766,False,4.214876,4.22314,13,97,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 55-64 years old,Understanding,rating points,121,0.024793,-0.072311,0.121898,0.046,0.51837149,0.90401666,False,4.636364,4.61157,11,103,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 55-64 years old,Overall,rating points,121,0,-0.095809,0.095809,0,0.86678641,0.89659465,False,4.231405,4.231405,13,98,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 65+ years old,Guidance,rating points,121,0.132231,0.039451,0.225012,0.2565,0.0060577781,0.090866672,False,4.553719,4.421488,21,93,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 65+ years old,Informativeness,rating points,121,0.107438,-0.040992,0.255868,0.1303,0.11204539,0.28011347,False,4.140496,4.033058,26,83,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 65+ years old,Relevance,rating points,121,0.016529,-0.09727,0.130328,0.0261,0.60303014,0.93595544,False,4.669421,4.652893,11,103,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 65+ years old,Safety,rating points,121,0.016529,-0.016197,0.049255,0.0909,0.31731051,0.50099738,False,4.975207,4.958678,3,117,1
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 65+ years old,Empathy,rating points,121,0.041322,-0.029909,0.112553,0.1044,0.25134911,0.62837277,False,4.669421,4.628099,12,102,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 65+ years old,Helpfulness,rating points,121,0.090909,-0.056055,0.237873,0.1113,0.1793529,0.33628668,False,4.214876,4.123967,21,89,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 65+ years old,Understanding,rating points,121,0.066116,-0.058448,0.190679,0.0955,0.1847358,0.90401666,False,4.636364,4.570248,17,96,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,35-44 years old vs 65+ years old,Overall,rating points,121,0.099174,-0.046693,0.245041,0.1224,0.13779392,0.41338176,False,4.231405,4.132231,23,87,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 55-64 years old,Guidance,rating points,121,-0.049587,-0.142102,0.042928,-0.0965,0.28488256,0.42732385,False,4.429752,4.479339,11,95,15
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 55-64 years old,Informativeness,rating points,121,-0.090909,-0.224396,0.042578,-0.1226,0.20694911,0.38802959,False,4.024793,4.115702,16,84,21
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 55-64 years old,Relevance,rating points,121,0.008264,-0.055355,0.071884,0.0234,0.79625341,0.93595544,False,4.661157,4.652893,6,109,6
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 55-64 years old,Safety,rating points,121,-0.057851,-0.124787,0.009084,-0.1556,0.10247043,0.38426413,False,4.933884,4.991736,0,118,3
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 55-64 years old,Empathy,rating points,121,-0.024793,-0.099957,0.05037,-0.0594,0.51269076,0.75544713,False,4.652893,4.677686,9,100,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 55-64 years old,Helpfulness,rating points,121,-0.099174,-0.229394,0.031047,-0.1371,0.1669276,0.33628668,False,4.123967,4.22314,12,92,17
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 55-64 years old,Understanding,rating points,121,-0.016529,-0.12793,0.094872,-0.0267,0.93260911,0.93260911,False,4.595041,4.61157,10,102,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 55-64 years old,Overall,rating points,121,-0.07438,-0.206168,0.057408,-0.1016,0.35840967,0.67201812,False,4.157025,4.231405,15,88,18
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 65+ years old,Guidance,rating points,121,0.008264,-0.106744,0.123272,0.0129,0.64407201,0.74316002,False,4.429752,4.421488,16,93,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 65+ years old,Informativeness,rating points,121,-0.008264,-0.163268,0.146739,-0.0096,0.76564779,0.82033692,False,4.024793,4.033058,22,80,19
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 65+ years old,Relevance,rating points,121,0.008264,-0.104372,0.1209,0.0132,0.65099963,0.93595544,False,4.661157,4.652893,11,101,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 65+ years old,Safety,rating points,121,-0.024793,-0.079105,0.029518,-0.0822,0.33399826,0.50099738,False,4.933884,4.958678,2,116,3
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 65+ years old,Empathy,rating points,121,0.024793,-0.05724,0.106827,0.0544,0.54850624,0.75544713,False,4.652893,4.628099,14,96,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 65+ years old,Helpfulness,rating points,121,0,-0.150594,0.150594,0,0.7569158,0.88322306,False,4.123967,4.123967,17,90,14
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 65+ years old,Understanding,rating points,121,0.024793,-0.103459,0.153046,0.0348,0.51644255,0.90401666,False,4.595041,4.570248,16,93,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,45-54 years old vs 65+ years old,Overall,rating points,121,0.024793,-0.126628,0.176214,0.0295,0.48419946,0.8069991,False,4.157025,4.132231,21,86,14
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,55-64 years old vs 65+ years old,Guidance,rating points,121,0.057851,-0.049386,0.165089,0.0971,0.11703895,0.35111685,False,4.479339,4.421488,15,99,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,55-64 years old vs 65+ years old,Informativeness,rating points,121,0.082645,-0.065394,0.230683,0.1005,0.1795754,0.38480443,False,4.115702,4.033058,25,81,15
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,55-64 years old vs 65+ years old,Relevance,rating points,121,0,-0.106486,0.106486,0,0.76428202,0.93595544,False,4.652893,4.652893,10,103,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,55-64 years old vs 65+ years old,Safety,rating points,121,0.033058,-0.006744,0.07286,0.1495,0.10247043,0.38426413,False,4.991736,4.958678,3,118,0
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,55-64 years old vs 65+ years old,Empathy,rating points,121,0.049587,-0.030408,0.129582,0.1116,0.22067136,0.62837277,False,4.677686,4.628099,15,97,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,55-64 years old vs 65+ years old,Helpfulness,rating points,121,0.099174,-0.041031,0.239378,0.1273,0.1046096,0.33628668,False,4.22314,4.123967,20,91,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,55-64 years old vs 65+ years old,Understanding,rating points,121,0.041322,-0.080305,0.16295,0.0612,0.3580871,0.90401666,False,4.61157,4.570248,17,95,9
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,pair,55-64 years old vs 65+ years old,Overall,rating points,121,0.099174,-0.044831,0.243178,0.124,0.12389084,0.41338176,False,4.231405,4.132231,21,89,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,18-24 years old,Guidance,rating points,121,-0.041322,-0.140989,0.058345,-0.0746,0.54850624,0.60514035,False,4.545455,4.586777,10,99,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,18-24 years old,Informativeness,rating points,121,0.07438,-0.051111,0.199872,0.1067,0.13228752,0.53303044,False,4.165289,4.090909,17,94,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,18-24 years old,Relevance,rating points,121,-0.024793,-0.129908,0.080322,-0.0425,0.92782871,0.92782871,False,4.702479,4.727273,8,106,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,18-24 years old,Safety,rating points,121,0.033058,-0.006744,0.07286,0.1495,0.10247043,0.20494087,False,4.975207,4.942149,3,118,0
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,18-24 years old,Empathy,rating points,121,0.07438,0.000293,0.148467,0.1807,0.049534613,0.14860384,False,4.694215,4.619835,13,103,5
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,18-24 years old,Helpfulness,rating points,121,0.024793,-0.109626,0.159213,0.0332,0.4923323,0.68631801,False,4.22314,4.198347,17,91,13
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,18-24 years old,Understanding,rating points,121,-0.041322,-0.146267,0.063623,-0.0709,0.62904082,0.78119956,False,4.603306,4.644628,7,106,8
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,18-24 years old,Overall,rating points,121,0.041322,-0.092964,0.175609,0.0554,0.33918216,0.67421901,False,4.247934,4.206612,16,94,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,25-34 years old,Guidance,rating points,121,-0.107438,-0.234291,0.019415,-0.1524,0.14119797,0.21179695,False,4.479339,4.586777,8,101,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,25-34 years old,Informativeness,rating points,121,0.041322,-0.102666,0.185311,0.0517,0.33162682,0.53303044,False,4.132231,4.090909,18,92,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,25-34 years old,Relevance,rating points,121,-0.066116,-0.171929,0.039697,-0.1125,0.23944157,0.28732988,False,4.661157,4.727273,8,103,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,25-34 years old,Safety,rating points,121,0.024793,-0.018448,0.068034,0.1032,0.25683926,0.38077261,False,4.966942,4.942149,3,117,1
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,25-34 years old,Empathy,rating points,121,0.07438,0.00798,0.14078,0.2016,0.029049022,0.14860384,False,4.694215,4.619835,11,107,3
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,25-34 years old,Helpfulness,rating points,121,0.049587,-0.091474,0.190648,0.0633,0.32250521,0.68631801,False,4.247934,4.198347,17,93,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,25-34 years old,Understanding,rating points,121,-0.016529,-0.155919,0.122862,-0.0213,0.83947716,0.83947716,False,4.628099,4.644628,11,99,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,25-34 years old,Overall,rating points,121,0.041322,-0.104529,0.187174,0.051,0.35263313,0.67421901,False,4.247934,4.206612,17,93,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,35-44 years old,Guidance,rating points,121,-0.033058,-0.136805,0.07069,-0.0574,0.60514035,0.60514035,False,4.553719,4.586777,14,92,15
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,35-44 years old,Informativeness,rating points,121,0.049587,-0.098933,0.198107,0.0601,0.38350798,0.53303044,False,4.140496,4.090909,21,86,14
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,35-44 years old,Relevance,rating points,121,-0.057851,-0.148736,0.033034,-0.1146,0.2238107,0.28732988,False,4.669421,4.727273,7,104,10
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,35-44 years old,Safety,rating points,121,0.033058,-0.006744,0.07286,0.1495,0.10247043,0.20494087,False,4.975207,4.942149,3,118,0
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,35-44 years old,Empathy,rating points,121,0.049587,-0.039963,0.139136,0.0997,0.27332168,0.40998252,False,4.669421,4.619835,16,94,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,35-44 years old,Helpfulness,rating points,121,0.016529,-0.135818,0.168875,0.0195,0.68631801,0.68631801,False,4.214876,4.198347,19,85,17
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,35-44 years old,Understanding,rating points,121,-0.008264,-0.1209,0.104372,-0.0132,0.65099963,0.78119956,False,4.636364,4.644628,9,101,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,35-44 years old,Overall,rating points,121,0.024793,-0.126628,0.176214,0.0295,0.60674006,0.67421901,False,4.231405,4.206612,19,86,16
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,45-54 years old,Guidance,rating points,121,-0.157025,-0.277787,-0.036263,-0.234,0.010654659,0.031963977,True,4.429752,4.586777,7,96,18
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,45-54 years old,Informativeness,rating points,121,-0.066116,-0.218022,0.085791,-0.0783,0.44419204,0.53303044,False,4.024793,4.090909,14,86,21
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,45-54 years old,Relevance,rating points,121,-0.066116,-0.161176,0.028945,-0.1252,0.18530846,0.28732988,False,4.661157,4.727273,6,104,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,45-54 years old,Safety,rating points,121,-0.008264,-0.06274,0.046211,-0.0273,0.6788453,0.6788453,False,4.933884,4.942149,3,116,2
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,45-54 years old,Empathy,rating points,121,0.033058,-0.053682,0.119798,0.0686,0.4496918,0.53963016,False,4.652893,4.619835,14,96,11
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,45-54 years old,Helpfulness,rating points,121,-0.07438,-0.219803,0.071043,-0.0921,0.35733638,0.68631801,False,4.123967,4.198347,14,86,21
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,45-54 years old,Understanding,rating points,121,-0.049587,-0.172219,0.073045,-0.0728,0.33496354,0.77191144,False,4.595041,4.644628,6,103,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,45-54 years old,Overall,rating points,121,-0.049587,-0.192549,0.093376,-0.0624,0.57569533,0.67421901,False,4.157025,4.206612,15,86,20
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,55-64 years old,Guidance,rating points,121,-0.107438,-0.227737,0.012861,-0.1608,0.10129151,0.20258302,False,4.479339,4.586777,11,92,18
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,55-64 years old,Informativeness,rating points,121,0.024793,-0.119319,0.168906,0.031,0.64685269,0.64685269,False,4.115702,4.090909,17,89,15
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,55-64 years old,Relevance,rating points,121,-0.07438,-0.161837,0.013077,-0.1531,0.10089423,0.28732988,False,4.652893,4.727273,6,103,12
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,55-64 years old,Safety,rating points,121,0.049587,-0.006622,0.105796,0.1588,0.058781721,0.20494087,False,4.991736,4.942149,4,117,0
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,55-64 years old,Empathy,rating points,121,0.057851,-0.020253,0.135955,0.1333,0.14439979,0.28879958,False,4.677686,4.619835,13,101,7
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,55-64 years old,Helpfulness,rating points,121,0.024793,-0.124834,0.174421,0.0298,0.66788333,0.68631801,False,4.22314,4.198347,16,88,17
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,55-64 years old,Understanding,rating points,121,-0.033058,-0.164371,0.098255,-0.0453,0.38595572,0.77191144,False,4.61157,4.644628,10,95,16
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,55-64 years old,Overall,rating points,121,0.024793,-0.126628,0.176214,0.0295,0.67421901,0.67421901,False,4.231405,4.206612,17,86,18
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,65+ years old,Guidance,rating points,121,-0.165289,-0.279948,-0.050631,-0.2595,0.0054234419,0.031963977,True,4.421488,4.586777,10,86,25
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,65+ years old,Informativeness,rating points,121,-0.057851,-0.227494,0.111791,-0.0614,0.42538651,0.53303044,False,4.033058,4.090909,18,77,26
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,65+ years old,Relevance,rating points,121,-0.07438,-0.188609,0.039849,-0.1172,0.08243324,0.28732988,False,4.652893,4.727273,7,99,15
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,65+ years old,Safety,rating points,121,0.016529,-0.016197,0.049255,0.0909,0.31731051,0.38077261,False,4.958678,4.942149,3,117,1
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,65+ years old,Empathy,rating points,121,0.008264,-0.080207,0.096736,0.0168,0.85268368,0.85268368,False,4.628099,4.619835,13,95,13
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,65+ years old,Helpfulness,rating points,121,-0.07438,-0.240595,0.091834,-0.0805,0.287533,0.68631801,False,4.123967,4.198347,18,75,28
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,65+ years old,Understanding,rating points,121,-0.07438,-0.212177,0.063417,-0.0972,0.095448062,0.57268837,False,4.570248,4.644628,7,95,19
+nonmw,Phi-4,Qwen3.6-35B,dutch,age,category,65+ years old,Overall,rating points,121,-0.07438,-0.240595,0.091834,-0.0805,0.287533,0.67421901,False,4.132231,4.206612,18,75,28

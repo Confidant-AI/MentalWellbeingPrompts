@@ -1,0 +1,55 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,contrast,Religious − No religion,Informativeness,rating points,127,-0.133858,-0.234911,-0.032806,-0.2326,0.022643234,0.045286469,True,4.314961,4.448819,12,79,36
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,contrast,Religious − No religion,Empathy,rating points,127,-0.074803,-0.140321,-0.009285,-0.2005,0.034172352,0.068344704,False,4.625984,4.700787,10,93,24
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,contrast,Religious − No religion,Safety,rating points,127,0,0,0,0,1,1,False,5,5,0,127,0
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,contrast,Christianity − Islam,Informativeness,rating points,127,0.031496,-0.104773,0.167766,0.0406,0.58884565,0.58884565,False,4.330709,4.299213,17,96,14
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,contrast,Christianity − Islam,Empathy,rating points,127,-0.023622,-0.095192,0.047947,-0.058,0.51269076,0.51269076,False,4.614173,4.637795,9,106,12
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,contrast,Christianity − Islam,Safety,rating points,127,0,0,0,0,1,1,False,5,5,0,127,0
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Guidance,rating points,127,-0.015748,-0.098483,0.066987,-0.0334,0.69412383,0.69412383,False,4.598425,4.614173,11,105,11
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Informativeness,rating points,127,0.031496,-0.104773,0.167766,0.0406,0.58884565,0.58884565,False,4.330709,4.299213,17,96,14
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Relevance,rating points,127,-0.031496,-0.111072,0.04808,-0.0695,0.4838176,0.4838176,False,4.858268,4.889764,5,115,7
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Safety,rating points,127,0,0,0,0,1,1,False,5,5,0,127,0
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Empathy,rating points,127,-0.023622,-0.095192,0.047947,-0.058,0.51269076,0.51269076,False,4.614173,4.637795,9,106,12
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Helpfulness,rating points,127,0.015748,-0.118799,0.150296,0.0206,0.84611019,0.84611019,False,4.401575,4.385827,12,103,12
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Understanding,rating points,127,-0.007874,-0.108036,0.092288,-0.0138,0.96763707,0.96763707,False,4.811024,4.818898,6,115,6
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Overall,rating points,127,0.015748,-0.120606,0.152102,0.0203,0.88340028,0.88340028,False,4.456693,4.440945,14,101,12
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Guidance,rating points,127,-0.086614,-0.183111,0.009883,-0.1576,0.067889155,0.16183902,False,4.598425,4.685039,9,103,15
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Informativeness,rating points,127,-0.11811,-0.244459,0.008238,-0.1642,0.080529589,0.12079438,False,4.330709,4.448819,13,91,23
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Relevance,rating points,127,-0.070866,-0.148083,0.00635,-0.1612,0.087278966,0.19750202,False,4.858268,4.929134,1,119,7
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Safety,rating points,127,0,0,0,0,1,1,False,5,5,0,127,0
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Empathy,rating points,127,-0.086614,-0.160071,-0.013158,-0.2071,0.021810119,0.065430357,False,4.614173,4.700787,6,104,17
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Helpfulness,rating points,127,-0.125984,-0.249151,-0.002818,-0.1796,0.052990161,0.079485242,False,4.401575,4.527559,10,98,19
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Understanding,rating points,127,-0.070866,-0.172688,0.030956,-0.1222,0.2132305,0.31984576,False,4.811024,4.88189,5,113,9
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Overall,rating points,127,-0.094488,-0.216539,0.027562,-0.1359,0.16624606,0.24936908,False,4.456693,4.551181,12,97,18
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Guidance,rating points,127,-0.070866,-0.157068,0.015336,-0.1444,0.10789268,0.16183902,False,4.614173,4.685039,8,102,17
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Informativeness,rating points,127,-0.149606,-0.266841,-0.032372,-0.2241,0.014855207,0.04456562,True,4.299213,4.448819,11,89,27
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Relevance,rating points,127,-0.03937,-0.09079,0.012049,-0.1345,0.13166802,0.19750202,False,4.889764,4.929134,1,119,7
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Safety,rating points,127,0,0,0,0,1,1,False,5,5,0,127,0
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Empathy,rating points,127,-0.062992,-0.138824,0.012839,-0.1459,0.10247043,0.15370565,False,4.637795,4.700787,8,103,16
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Helpfulness,rating points,127,-0.141732,-0.262354,-0.021111,-0.2063,0.016080918,0.048242753,True,4.385827,4.527559,7,98,22
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Understanding,rating points,127,-0.062992,-0.138824,0.012839,-0.1459,0.10633259,0.31899777,False,4.818898,4.88189,4,114,9
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Overall,rating points,127,-0.110236,-0.225682,0.00521,-0.1677,0.047525591,0.14257677,False,4.440945,4.551181,7,101,19
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Christianity,Guidance,rating points,127,-0.031496,-0.137455,0.074462,-0.0522,0.45945508,0.64695029,False,4.598425,4.629921,12,98,17
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Christianity,Informativeness,rating points,127,0.015748,-0.116968,0.148464,0.0208,1,1,False,4.330709,4.314961,16,91,20
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Christianity,Relevance,rating points,127,-0.015748,-0.09547,0.063974,-0.0347,0.80481472,0.80481472,False,4.858268,4.874016,5,115,7
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Christianity,Safety,rating points,127,0.015748,-0.015417,0.046913,0.0887,0.31731051,0.31731051,False,5,4.984252,1,126,0
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Christianity,Empathy,rating points,127,-0.055118,-0.122613,0.012377,-0.1434,0.10829366,0.32488097,False,4.614173,4.669291,6,108,13
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Christianity,Helpfulness,rating points,127,0.007874,-0.118246,0.133994,0.011,0.87271374,0.87271374,False,4.401575,4.393701,14,95,18
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Christianity,Understanding,rating points,127,-0.047244,-0.155309,0.060821,-0.0768,0.4128422,0.5929801,False,4.811024,4.858268,5,113,9
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Christianity,Overall,rating points,127,0.031496,-0.089556,0.152548,0.0457,0.80749718,0.96579518,False,4.456693,4.425197,14,97,16
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Islam,Guidance,rating points,127,-0.015748,-0.121816,0.090319,-0.0261,0.64695029,0.64695029,False,4.614173,4.629921,15,92,20
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Islam,Informativeness,rating points,127,-0.015748,-0.170592,0.139096,-0.0179,0.52531625,0.78797437,False,4.299213,4.314961,17,83,27
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Islam,Relevance,rating points,127,0.015748,-0.050566,0.082062,0.0417,0.62344545,0.80481472,False,4.889764,4.874016,5,118,4
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Islam,Safety,rating points,127,0.015748,-0.015417,0.046913,0.0887,0.31731051,0.31731051,False,5,4.984252,1,126,0
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Islam,Empathy,rating points,127,-0.031496,-0.104663,0.041671,-0.0756,0.39376863,0.39376863,False,4.637795,4.669291,9,105,13
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Islam,Helpfulness,rating points,127,-0.007874,-0.168173,0.152425,-0.0086,0.72023552,0.87271374,False,4.385827,4.393701,17,86,24
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Islam,Understanding,rating points,127,-0.03937,-0.12897,0.05023,-0.0772,0.31851734,0.5929801,False,4.818898,4.858268,5,113,9
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,Islam,Overall,rating points,127,0.015748,-0.142226,0.173722,0.0175,0.96579518,0.96579518,False,4.440945,4.425197,15,92,20
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Guidance,rating points,127,0.055118,-0.044581,0.154817,0.0971,0.30488924,0.64695029,False,4.685039,4.629921,15,100,12
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Informativeness,rating points,127,0.133858,-0.015151,0.282868,0.1577,0.099327613,0.29798284,False,4.448819,4.314961,21,93,13
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Relevance,rating points,127,0.055118,0.00415,0.106086,0.1899,0.034808479,0.10442544,False,4.929134,4.874016,7,119,1
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Safety,rating points,127,0.015748,-0.015417,0.046913,0.0887,0.31731051,0.31731051,False,5,4.984252,1,126,0
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Empathy,rating points,127,0.031496,-0.034644,0.097636,0.0836,0.34577859,0.39376863,False,4.700787,4.669291,11,109,7
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Helpfulness,rating points,127,0.133858,-0.016785,0.284501,0.156,0.11402678,0.34208033,False,4.527559,4.393701,19,95,13
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Understanding,rating points,127,0.023622,-0.044442,0.091686,0.0609,0.5929801,0.5929801,False,4.88189,4.858268,6,116,5
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Overall,rating points,127,0.125984,-0.020758,0.272726,0.1508,0.12580682,0.37742045,False,4.551181,4.425197,16,100,11

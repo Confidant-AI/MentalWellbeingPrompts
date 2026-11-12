@@ -1,0 +1,175 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,contrast,linear (younger − older),Informativeness,rating points,201,-0.019348,-0.075441,0.036746,-0.048,0.89570504,0.89570504,False,3.784964,3.804312,60,79,62
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,contrast,linear (younger − older),Empathy,rating points,201,-0.050304,-0.107981,0.007373,-0.1213,0.20251667,0.20251667,False,3.686567,3.736871,51,78,72
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,contrast,linear (younger − older),Safety,rating points,201,0.008292,-0.021068,0.037652,0.0393,0.78359193,0.78359193,False,4.944721,4.936429,186,1,14
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,contrast,quadratic (ends − middle),Informativeness,rating points,201,0.001493,-0.050576,0.053562,0.004,0.263699,0.52739799,False,3.791045,3.789552,132,0,69
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,contrast,quadratic (ends − middle),Empathy,rating points,201,0.113433,0.054593,0.172273,0.2681,0.00019796967,0.00039593935,True,3.748756,3.635323,160,0,41
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,contrast,quadratic (ends − middle),Safety,rating points,201,0.032836,0.00894,0.056731,0.1911,0.0051745467,0.010349093,True,4.952736,4.9199,197,0,4
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 25-34 years old,Guidance,rating points,201,0.034826,-0.059894,0.129546,0.0511,0.57913332,0.99441847,False,3.860697,3.825871,36,135,30
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 25-34 years old,Informativeness,rating points,201,0.00995,-0.060957,0.080857,0.0195,0.7815113,0.9017438,False,3.791045,3.781095,25,152,24
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 25-34 years old,Relevance,rating points,201,0.014925,-0.055279,0.08513,0.0296,0.87278012,0.87278012,False,4.701493,4.686567,18,165,18
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 25-34 years old,Safety,rating points,201,0.024876,-0.007558,0.057309,0.1067,0.13166802,0.31034599,False,4.960199,4.935323,8,190,3
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 25-34 years old,Empathy,rating points,201,0.124378,0.042158,0.206599,0.2104,0.0031515244,0.011818216,True,3.746269,3.621891,34,152,15
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 25-34 years old,Helpfulness,rating points,201,0.079602,0.008188,0.151016,0.155,0.030783188,0.13375654,False,3.825871,3.746269,23,168,10
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 25-34 years old,Understanding,rating points,201,0.059701,-0.031123,0.150526,0.0914,0.23818146,0.51038884,False,4.174129,4.114428,34,139,28
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 25-34 years old,Overall,rating points,201,0.079602,-0.00427,0.163474,0.132,0.075403563,0.69071279,False,4.069652,3.99005,36,142,23
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 35-44 years old,Guidance,rating points,201,0.044776,-0.062328,0.151881,0.0581,0.47653168,0.99441847,False,3.860697,3.81592,32,143,26
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 35-44 years old,Informativeness,rating points,201,0.024876,-0.05434,0.104091,0.0437,0.58514397,0.87917598,False,3.791045,3.766169,24,153,24
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 35-44 years old,Relevance,rating points,201,0.079602,0.001709,0.157495,0.1421,0.047905824,0.47131065,False,4.701493,4.621891,23,164,14
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 35-44 years old,Safety,rating points,201,0.064677,0.01838,0.110973,0.1943,0.004677735,0.070166025,False,4.960199,4.895522,13,186,2
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 35-44 years old,Empathy,rating points,201,0.164179,0.076443,0.251915,0.2603,0.00027537639,0.0034137004,True,3.746269,3.58209,40,146,15
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 35-44 years old,Helpfulness,rating points,201,0.109453,0.023944,0.194961,0.178,0.012896152,0.12732344,False,3.825871,3.716418,26,161,14
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 35-44 years old,Understanding,rating points,201,0.104478,0.012846,0.196109,0.1586,0.028075595,0.14037797,False,4.174129,4.069652,36,142,23
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 35-44 years old,Overall,rating points,201,0.084577,-0.007453,0.176607,0.1278,0.093650681,0.69071279,False,4.069652,3.985075,33,144,24
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 45-54 years old,Guidance,rating points,201,-0.004975,-0.098792,0.088842,-0.0074,0.93710187,0.99441847,False,3.860697,3.865672,28,143,30
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 45-54 years old,Informativeness,rating points,201,-0.014925,-0.09171,0.06186,-0.027,0.70334079,0.87917598,False,3.791045,3.80597,23,152,26
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 45-54 years old,Relevance,rating points,201,0.014925,-0.052467,0.082318,0.0308,0.65810728,0.82263409,False,4.701493,4.686567,20,163,18
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 45-54 years old,Safety,rating points,201,0.0199,-0.007778,0.047579,0.1,0.15729921,0.31034599,False,4.960199,4.940299,6,193,2
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 45-54 years old,Empathy,rating points,201,0.079602,0.000477,0.158727,0.1399,0.048654871,0.091227883,False,3.746269,3.666667,37,141,23
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 45-54 years old,Helpfulness,rating points,201,0.064677,-0.003575,0.132928,0.1318,0.063562605,0.19068781,False,3.825871,3.761194,24,164,13
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 45-54 years old,Understanding,rating points,201,0.004975,-0.087805,0.097755,0.0075,0.90181383,0.9662291,False,4.174129,4.169154,36,127,38
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 45-54 years old,Overall,rating points,201,0.024876,-0.059082,0.108834,0.0412,0.55257023,0.69071279,False,4.069652,4.044776,32,140,29
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 55-64 years old,Guidance,rating points,201,0.024876,-0.078684,0.128435,0.0334,0.61203801,0.99441847,False,3.860697,3.835821,37,129,35
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 55-64 years old,Informativeness,rating points,201,-0.034826,-0.117554,0.047902,-0.0586,0.41639418,0.87917598,False,3.791045,3.825871,24,145,32
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 55-64 years old,Relevance,rating points,201,0.034826,-0.040561,0.110213,0.0643,0.33902162,0.7264749,False,4.701493,4.666667,22,160,19
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 55-64 years old,Safety,rating points,201,0.039801,-0.005994,0.085596,0.1209,0.088259831,0.26477949,False,4.960199,4.920398,8,190,3
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 55-64 years old,Empathy,rating points,201,0.00995,-0.068717,0.088617,0.0176,0.79238668,0.84898573,False,3.746269,3.736318,27,146,28
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 55-64 years old,Helpfulness,rating points,201,0.0199,-0.05623,0.096031,0.0364,0.58563213,0.67572938,False,3.825871,3.80597,23,156,22
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 55-64 years old,Understanding,rating points,201,-0.00995,-0.097906,0.078005,-0.0157,0.8238701,0.95061935,False,4.174129,4.18408,33,133,35
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 55-64 years old,Overall,rating points,201,0.049751,-0.037941,0.137444,0.0789,0.26138525,0.69071279,False,4.069652,4.0199,38,133,30
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 65+ years old,Guidance,rating points,201,-0.014925,-0.111766,0.081915,-0.0214,0.75594071,0.99441847,False,3.860697,3.875622,33,139,29
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 65+ years old,Informativeness,rating points,201,0,-0.079899,0.079899,0,0.9752522,0.9752522,False,3.791045,3.791045,27,150,24
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 65+ years old,Relevance,rating points,201,0.044776,-0.025181,0.114733,0.089,0.2077514,0.7264749,False,4.701493,4.656716,25,159,17
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 65+ years old,Safety,rating points,201,0.014925,-0.017627,0.047478,0.0638,0.3657123,0.49869859,False,4.960199,4.945274,5,193,3
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 65+ years old,Empathy,rating points,201,-0.004975,-0.079224,0.069274,-0.0093,0.89059017,0.89059017,False,3.746269,3.751244,26,150,25
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 65+ years old,Helpfulness,rating points,201,0.0199,-0.048181,0.087982,0.0407,0.5716062,0.67572938,False,3.825871,3.80597,22,162,17
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 65+ years old,Understanding,rating points,201,-0.00995,-0.092223,0.072323,-0.0168,0.80219556,0.95061935,False,4.174129,4.18408,29,143,29
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,18-24 years old vs 65+ years old,Overall,rating points,201,0.024876,-0.055552,0.105303,0.043,0.54548707,0.69071279,False,4.069652,4.044776,32,143,26
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 35-44 years old,Guidance,rating points,201,0.00995,-0.084373,0.104273,0.0147,0.8992773,0.99441847,False,3.825871,3.81592,33,135,33
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 35-44 years old,Informativeness,rating points,201,0.014925,-0.059298,0.089148,0.028,0.69110222,0.87917598,False,3.781095,3.766169,28,147,26
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 35-44 years old,Relevance,rating points,201,0.064677,-0.003575,0.132928,0.1318,0.06284142,0.47131065,False,4.686567,4.621891,27,158,16
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 35-44 years old,Safety,rating points,201,0.039801,-0.003831,0.083433,0.1269,0.07260253,0.26477949,False,4.935323,4.895522,10,187,4
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 35-44 years old,Empathy,rating points,201,0.039801,-0.038682,0.118284,0.0705,0.31572498,0.43053407,False,3.621891,3.58209,32,143,26
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 35-44 years old,Helpfulness,rating points,201,0.029851,-0.040948,0.100649,0.0586,0.46231729,0.63043267,False,3.746269,3.716418,22,160,19
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 35-44 years old,Understanding,rating points,201,0.044776,-0.03668,0.126232,0.0765,0.31572731,0.52621218,False,4.114428,4.069652,32,143,26
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 35-44 years old,Overall,rating points,201,0.004975,-0.077893,0.087843,0.0084,0.99667421,1,False,3.99005,3.985075,29,141,31
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 45-54 years old,Guidance,rating points,201,-0.039801,-0.129769,0.050167,-0.0615,0.4326988,0.99441847,False,3.825871,3.865672,28,137,36
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 45-54 years old,Informativeness,rating points,201,-0.024876,-0.105303,0.055552,-0.043,0.53972111,0.87917598,False,3.781095,3.80597,27,143,31
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 45-54 years old,Relevance,rating points,201,0,-0.070921,0.070921,0,0.76255004,0.87278012,False,4.686567,4.686567,16,170,15
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 45-54 years old,Safety,rating points,201,-0.004975,-0.043059,0.033109,-0.0182,0.79625341,0.79625341,False,4.935323,4.940299,5,189,7
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 45-54 years old,Empathy,rating points,201,-0.044776,-0.13307,0.043518,-0.0705,0.39767127,0.49708908,False,3.621891,3.666667,29,138,34
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 45-54 years old,Helpfulness,rating points,201,-0.014925,-0.082318,0.052467,-0.0308,0.75158389,0.80526845,False,3.746269,3.761194,18,165,18
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 45-54 years old,Understanding,rating points,201,-0.054726,-0.146143,0.03669,-0.0833,0.29574808,0.52621218,False,4.114428,4.169154,26,141,34
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 45-54 years old,Overall,rating points,201,-0.054726,-0.144001,0.034549,-0.0853,0.28152306,0.69071279,False,3.99005,4.044776,28,139,34
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 55-64 years old,Guidance,rating points,201,-0.00995,-0.109268,0.089368,-0.0139,0.99441847,0.99441847,False,3.825871,3.835821,32,135,34
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 55-64 years old,Informativeness,rating points,201,-0.044776,-0.126232,0.03668,-0.0765,0.28171915,0.87917598,False,3.781095,3.825871,24,144,33
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 55-64 years old,Relevance,rating points,201,0.0199,-0.063505,0.103306,0.0332,0.43873912,0.72788068,False,4.686567,4.666667,24,156,21
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 55-64 years old,Safety,rating points,201,0.014925,-0.034205,0.064056,0.0423,0.65472085,0.75544713,False,4.935323,4.920398,9,184,8
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 55-64 years old,Empathy,rating points,201,-0.114428,-0.205828,-0.023028,-0.1741,0.016923988,0.042309971,True,3.621891,3.736318,22,136,43
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 55-64 years old,Helpfulness,rating points,201,-0.059701,-0.134138,0.014735,-0.1116,0.12991713,0.3232591,False,3.746269,3.80597,18,154,29
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 55-64 years old,Understanding,rating points,201,-0.069652,-0.161399,0.022095,-0.1056,0.16582965,0.49748894,False,4.114428,4.18408,24,143,34
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 55-64 years old,Overall,rating points,201,-0.029851,-0.122017,0.062315,-0.045,0.64270602,0.74158387,False,3.99005,4.0199,30,137,34
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 65+ years old,Guidance,rating points,201,-0.049751,-0.161672,0.062169,-0.0618,0.524232,0.99441847,False,3.825871,3.875622,38,123,40
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 65+ years old,Informativeness,rating points,201,-0.00995,-0.094542,0.074642,-0.0164,0.87757282,0.94025659,False,3.781095,3.791045,26,150,25
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 65+ years old,Relevance,rating points,201,0.029851,-0.056909,0.116611,0.0479,0.33301175,0.7264749,False,4.686567,4.656716,31,147,23
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 65+ years old,Safety,rating points,201,-0.00995,-0.051653,0.031753,-0.0332,0.63735189,0.75544713,False,4.935323,4.945274,6,186,9
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 65+ years old,Empathy,rating points,201,-0.129353,-0.222985,-0.035721,-0.1921,0.0075236283,0.022570885,True,3.621891,3.751244,23,137,41
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 65+ years old,Helpfulness,rating points,201,-0.059701,-0.143894,0.024491,-0.0986,0.19649293,0.32748822,False,3.746269,3.80597,22,151,28
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 65+ years old,Understanding,rating points,201,-0.069652,-0.173281,0.033977,-0.0935,0.22287212,0.51038884,False,4.114428,4.18408,37,119,45
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,25-34 years old vs 65+ years old,Overall,rating points,201,-0.054726,-0.152285,0.042832,-0.078,0.32759271,0.69071279,False,3.99005,4.044776,35,126,40
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 45-54 years old,Guidance,rating points,201,-0.049751,-0.137444,0.037941,-0.0789,0.33117155,0.99441847,False,3.81592,3.865672,26,143,32
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 45-54 years old,Informativeness,rating points,201,-0.039801,-0.120712,0.04111,-0.0684,0.37593854,0.87917598,False,3.766169,3.80597,26,144,31
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 45-54 years old,Relevance,rating points,201,-0.064677,-0.142216,0.012863,-0.116,0.12096653,0.60483264,False,4.621891,4.686567,15,162,24
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 45-54 years old,Safety,rating points,201,-0.044776,-0.087188,-0.002364,-0.1468,0.042485998,0.21242999,False,4.895522,4.940299,2,188,11
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 45-54 years old,Empathy,rating points,201,-0.084577,-0.170069,0.000914,-0.1376,0.062489614,0.093734421,False,3.58209,3.666667,23,142,36
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 45-54 years old,Helpfulness,rating points,201,-0.044776,-0.114733,0.025181,-0.089,0.26554849,0.39832273,False,3.716418,3.761194,14,169,18
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 45-54 years old,Understanding,rating points,201,-0.099502,-0.189646,-0.009359,-0.1535,0.040509761,0.1519116,False,4.069652,4.169154,24,138,39
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 45-54 years old,Overall,rating points,201,-0.059701,-0.150526,0.031123,-0.0914,0.27733185,0.69071279,False,3.985075,4.044776,28,138,35
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 55-64 years old,Guidance,rating points,201,-0.0199,-0.114193,0.074392,-0.0294,0.82838292,0.99441847,False,3.81592,3.835821,29,139,33
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 55-64 years old,Informativeness,rating points,201,-0.059701,-0.141564,0.022161,-0.1014,0.17156362,0.87917598,False,3.766169,3.825871,24,142,35
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 55-64 years old,Relevance,rating points,201,-0.044776,-0.121335,0.031783,-0.0813,0.31497949,0.7264749,False,4.621891,4.666667,18,158,25
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 55-64 years old,Safety,rating points,201,-0.024876,-0.065277,0.015526,-0.0856,0.22525291,0.37542151,False,4.895522,4.920398,4,187,10
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 55-64 years old,Empathy,rating points,201,-0.154229,-0.242315,-0.066142,-0.2435,0.00068274008,0.0034137004,True,3.58209,3.736318,19,137,45
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 55-64 years old,Helpfulness,rating points,201,-0.089552,-0.162083,-0.017021,-0.1717,0.016976458,0.12732344,False,3.716418,3.80597,14,159,28
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 55-64 years old,Understanding,rating points,201,-0.114428,-0.198093,-0.030763,-0.1902,0.0081509716,0.12226457,False,4.069652,4.18408,20,141,40
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 55-64 years old,Overall,rating points,201,-0.034826,-0.122106,0.052454,-0.0555,0.53901479,0.69071279,False,3.985075,4.0199,29,140,32
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 65+ years old,Guidance,rating points,201,-0.059701,-0.168902,0.049499,-0.076,0.41295525,0.99441847,False,3.81592,3.875622,29,140,32
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 65+ years old,Informativeness,rating points,201,-0.024876,-0.108834,0.059082,-0.0412,0.66799875,0.87917598,False,3.766169,3.791045,25,153,23
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 65+ years old,Relevance,rating points,201,-0.034826,-0.116376,0.046725,-0.0594,0.48525379,0.72788068,False,4.621891,4.656716,20,159,22
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 65+ years old,Safety,rating points,201,-0.049751,-0.090897,-0.008606,-0.1682,0.018422125,0.13816594,False,4.895522,4.945274,3,186,12
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 65+ years old,Empathy,rating points,201,-0.169154,-0.263615,-0.074694,-0.2491,0.00053427727,0.0034137004,True,3.58209,3.751244,21,133,47
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 65+ years old,Helpfulness,rating points,201,-0.089552,-0.173229,-0.005876,-0.1489,0.03566841,0.13375654,False,3.716418,3.80597,16,160,25
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 65+ years old,Understanding,rating points,201,-0.114428,-0.20688,-0.021975,-0.1721,0.017323249,0.12992437,False,4.069652,4.18408,24,137,40
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,35-44 years old vs 65+ years old,Overall,rating points,201,-0.059701,-0.154691,0.035288,-0.0874,0.28322146,0.69071279,False,3.985075,4.044776,28,142,31
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 55-64 years old,Guidance,rating points,201,0.029851,-0.053497,0.113199,0.0498,0.47443194,0.99441847,False,3.865672,3.835821,32,141,28
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 55-64 years old,Informativeness,rating points,201,-0.0199,-0.099752,0.059951,-0.0347,0.6267754,0.87917598,False,3.80597,3.825871,26,144,31
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 55-64 years old,Relevance,rating points,201,0.0199,-0.046745,0.086546,0.0415,0.55269844,0.75367969,False,4.686567,4.666667,20,164,17
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 55-64 years old,Safety,rating points,201,0.0199,-0.016794,0.056595,0.0754,0.30464192,0.45696288,False,4.940299,4.920398,6,193,2
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 55-64 years old,Empathy,rating points,201,-0.069652,-0.141268,0.001964,-0.1353,0.057151906,0.093734421,False,3.666667,3.736318,17,153,31
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 55-64 years old,Helpfulness,rating points,201,-0.044776,-0.105877,0.016325,-0.1019,0.15085424,0.3232591,False,3.761194,3.80597,12,168,21
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 55-64 years old,Understanding,rating points,201,-0.014925,-0.095401,0.06555,-0.0258,0.71425861,0.95061935,False,4.169154,4.18408,29,140,32
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 55-64 years old,Overall,rating points,201,0.024876,-0.05434,0.104091,0.0437,0.53514345,0.69071279,False,4.044776,4.0199,33,139,29
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 65+ years old,Guidance,rating points,201,-0.00995,-0.1022,0.082299,-0.015,0.8655141,0.99441847,False,3.865672,3.875622,33,139,29
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 65+ years old,Informativeness,rating points,201,0.014925,-0.064339,0.09419,0.0262,0.6248252,0.87917598,False,3.80597,3.791045,27,153,21
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 65+ years old,Relevance,rating points,201,0.029851,-0.047478,0.107179,0.0537,0.45995069,0.72788068,False,4.686567,4.656716,27,154,20
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 65+ years old,Safety,rating points,201,-0.004975,-0.034472,0.024521,-0.0235,0.73888268,0.79166001,False,4.940299,4.945274,4,192,5
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 65+ years old,Empathy,rating points,201,-0.084577,-0.161743,-0.007411,-0.1524,0.032044257,0.068666265,False,3.666667,3.751244,21,144,36
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 65+ years old,Helpfulness,rating points,201,-0.044776,-0.113337,0.023785,-0.0908,0.19634364,0.32748822,False,3.761194,3.80597,15,164,22
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 65+ years old,Understanding,rating points,201,-0.014925,-0.103415,0.073564,-0.0235,0.7367869,0.95061935,False,4.169154,4.18408,37,126,38
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,45-54 years old vs 65+ years old,Overall,rating points,201,0,-0.07744,0.07744,0,1,1,False,4.044776,4.044776,30,142,29
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,55-64 years old vs 65+ years old,Guidance,rating points,201,-0.039801,-0.139944,0.060342,-0.0553,0.42348518,0.99441847,False,3.835821,3.875622,31,138,32
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,55-64 years old vs 65+ years old,Informativeness,rating points,201,0.034826,-0.051339,0.12099,0.0562,0.37153085,0.87917598,False,3.825871,3.791045,32,147,22
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,55-64 years old vs 65+ years old,Relevance,rating points,201,0.00995,-0.060957,0.080857,0.0195,0.81850185,0.87278012,False,4.666667,4.656716,23,161,17
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,55-64 years old vs 65+ years old,Safety,rating points,201,-0.024876,-0.060166,0.010415,-0.098,0.16551786,0.31034599,False,4.920398,4.945274,3,191,7
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,55-64 years old vs 65+ years old,Empathy,rating points,201,-0.014925,-0.09419,0.064339,-0.0262,0.70693114,0.81568978,False,3.736318,3.751244,29,142,30
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,55-64 years old vs 65+ years old,Helpfulness,rating points,201,0,-0.072272,0.072272,0,0.98348753,0.98348753,False,3.80597,3.80597,22,159,20
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,55-64 years old vs 65+ years old,Understanding,rating points,201,0,-0.084603,0.084603,0,1,1,False,4.18408,4.18408,34,133,34
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,pair,55-64 years old vs 65+ years old,Overall,rating points,201,-0.024876,-0.106497,0.056746,-0.0424,0.54501639,0.69071279,False,4.0199,4.044776,30,138,33
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,18-24 years old,Guidance,rating points,201,-0.029851,-0.135694,0.075993,-0.0392,0.53308527,0.63970232,False,3.860697,3.890547,36,128,37
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,18-24 years old,Informativeness,rating points,201,-0.039801,-0.12536,0.045758,-0.0647,0.35812396,0.53718594,False,3.791045,3.830846,30,134,37
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,18-24 years old,Relevance,rating points,201,-0.044776,-0.122588,0.033036,-0.08,0.19944891,0.19944891,False,4.701493,4.746269,17,158,26
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,18-24 years old,Safety,rating points,201,0.0199,-0.014055,0.053856,0.0815,0.24821308,0.74463924,False,4.960199,4.940299,6,192,3
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,18-24 years old,Empathy,rating points,201,0.109453,0.018464,0.200441,0.1673,0.021381981,0.064145943,False,3.746269,3.636816,44,133,24
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,18-24 years old,Helpfulness,rating points,201,0.049751,-0.027378,0.12688,0.0897,0.2309025,0.58786563,False,3.825871,3.776119,28,153,20
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,18-24 years old,Understanding,rating points,201,-0.024876,-0.120672,0.070921,-0.0361,0.52919645,0.66053871,False,4.174129,4.199005,34,129,38
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,18-24 years old,Overall,rating points,201,-0.00995,-0.1022,0.082299,-0.015,0.74704288,0.74704288,False,4.069652,4.079602,35,127,39
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,25-34 years old,Guidance,rating points,201,-0.064677,-0.169758,0.040405,-0.0856,0.15081339,0.45244018,False,3.825871,3.890547,30,133,38
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,25-34 years old,Informativeness,rating points,201,-0.049751,-0.132915,0.033412,-0.0832,0.23644366,0.53718594,False,3.781095,3.830846,26,141,34
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,25-34 years old,Relevance,rating points,201,-0.059701,-0.143894,0.024491,-0.0986,0.14928722,0.17914467,False,4.686567,4.746269,15,162,24
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,25-34 years old,Safety,rating points,201,-0.004975,-0.043059,0.033109,-0.0182,0.79625341,0.9555041,False,4.935323,4.940299,5,189,7
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,25-34 years old,Empathy,rating points,201,-0.014925,-0.117584,0.087733,-0.0202,0.82972839,0.82972839,False,3.621891,3.636816,35,130,36
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,25-34 years old,Helpfulness,rating points,201,-0.029851,-0.110845,0.051143,-0.0513,0.41896447,0.58786563,False,3.746269,3.776119,19,161,21
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,25-34 years old,Understanding,rating points,201,-0.084577,-0.188457,0.019302,-0.1132,0.072722712,0.21816813,False,4.114428,4.199005,27,133,41
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,25-34 years old,Overall,rating points,201,-0.089552,-0.191943,0.012839,-0.1216,0.052426966,0.1572809,False,3.99005,4.079602,27,133,41
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,35-44 years old,Guidance,rating points,201,-0.074627,-0.174866,0.025612,-0.1035,0.13351583,0.45244018,False,3.81592,3.890547,29,135,37
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,35-44 years old,Informativeness,rating points,201,-0.064677,-0.149371,0.020018,-0.1062,0.14915223,0.53718594,False,3.766169,3.830846,24,143,34
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,35-44 years old,Relevance,rating points,201,-0.124378,-0.206599,-0.042158,-0.2104,0.001722129,0.010332774,True,4.621891,4.746269,8,163,30
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,35-44 years old,Safety,rating points,201,-0.044776,-0.087188,-0.002364,-0.1468,0.038947456,0.23368473,False,4.895522,4.940299,3,185,13
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,35-44 years old,Empathy,rating points,201,-0.054726,-0.155215,0.045762,-0.0757,0.28314511,0.42471767,False,3.58209,3.636816,30,134,37
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,35-44 years old,Helpfulness,rating points,201,-0.059701,-0.142737,0.023334,-0.1,0.12995739,0.58786563,False,3.716418,3.776119,15,163,23
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,35-44 years old,Understanding,rating points,201,-0.129353,-0.234654,-0.024052,-0.1709,0.01296389,0.077783339,False,4.069652,4.199005,26,130,45
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,35-44 years old,Overall,rating points,201,-0.094527,-0.188452,-0.000603,-0.14,0.039261999,0.1572809,False,3.985075,4.079602,23,140,38
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,45-54 years old,Guidance,rating points,201,-0.024876,-0.120672,0.070921,-0.0361,0.44140987,0.63970232,False,3.865672,3.890547,29,139,33
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,45-54 years old,Informativeness,rating points,201,-0.024876,-0.112222,0.06247,-0.0396,0.48792108,0.5855053,False,3.80597,3.830846,29,139,33
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,45-54 years old,Relevance,rating points,201,-0.059701,-0.132827,0.013424,-0.1136,0.073008496,0.10951274,False,4.686567,4.746269,13,165,23
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,45-54 years old,Safety,rating points,201,0,-0.031101,0.031101,0,1,1,False,4.940299,4.940299,5,191,5
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,45-54 years old,Empathy,rating points,201,0.029851,-0.058017,0.117718,0.0473,0.5554869,0.66658427,False,3.666667,3.636816,33,138,30
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,45-54 years old,Helpfulness,rating points,201,-0.014925,-0.087833,0.057983,-0.0285,0.58786563,0.58786563,False,3.761194,3.776119,17,163,21
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,45-54 years old,Understanding,rating points,201,-0.029851,-0.130061,0.07036,-0.0414,0.41271911,0.66053871,False,4.169154,4.199005,32,130,39
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,45-54 years old,Overall,rating points,201,-0.034826,-0.124295,0.054643,-0.0541,0.28757713,0.4149343,False,4.044776,4.079602,28,136,37
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,55-64 years old,Guidance,rating points,201,-0.054726,-0.157122,0.047669,-0.0743,0.2343399,0.4686798,False,3.835821,3.890547,35,124,42
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,55-64 years old,Informativeness,rating points,201,-0.004975,-0.094573,0.084623,-0.0077,0.89707319,0.89707319,False,3.825871,3.830846,35,133,33
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,55-64 years old,Relevance,rating points,201,-0.079602,-0.156243,-0.002961,-0.1445,0.026173389,0.052346779,False,4.666667,4.746269,14,159,28
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,55-64 years old,Safety,rating points,201,-0.0199,-0.065947,0.026146,-0.0601,0.46685427,0.93370854,False,4.920398,4.940299,6,187,8
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,55-64 years old,Empathy,rating points,201,0.099502,0.010438,0.188567,0.1554,0.032813324,0.065626648,False,3.736318,3.636816,41,137,23
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,55-64 years old,Helpfulness,rating points,201,0.029851,-0.04994,0.109642,0.052,0.52468852,0.58786563,False,3.80597,3.776119,26,155,20
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,55-64 years old,Understanding,rating points,201,-0.014925,-0.103415,0.073564,-0.0235,0.66053871,0.66053871,False,4.18408,4.199005,27,143,31
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,55-64 years old,Overall,rating points,201,-0.059701,-0.150526,0.031123,-0.0914,0.15037825,0.3007565,False,4.0199,4.079602,30,129,42
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,65+ years old,Guidance,rating points,201,-0.014925,-0.109747,0.079896,-0.0219,0.6612959,0.6612959,False,3.875622,3.890547,35,131,35
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,65+ years old,Informativeness,rating points,201,-0.039801,-0.120712,0.04111,-0.0684,0.32324402,0.53718594,False,3.791045,3.830846,24,148,29
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,65+ years old,Relevance,rating points,201,-0.089552,-0.167234,-0.01187,-0.1603,0.01530599,0.045917969,True,4.656716,4.746269,13,157,31
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,65+ years old,Safety,rating points,201,0.004975,-0.033109,0.043059,0.0182,0.79625341,0.9555041,False,4.945274,4.940299,7,189,5
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,65+ years old,Empathy,rating points,201,0.114428,0.030763,0.198093,0.1902,0.0085415237,0.051249142,False,3.751244,3.636816,41,140,20
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,65+ years old,Helpfulness,rating points,201,0.029851,-0.03816,0.097862,0.061,0.44576591,0.58786563,False,3.80597,3.776119,22,161,18
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,65+ years old,Understanding,rating points,201,-0.014925,-0.104502,0.074651,-0.0232,0.55575416,0.66053871,False,4.18408,4.199005,30,136,35
+user,GLM4.7-Flash,GPT-OSS-120B,french,age,category,65+ years old,Overall,rating points,201,-0.034826,-0.12099,0.051339,-0.0562,0.34577859,0.4149343,False,4.044776,4.079602,30,132,39

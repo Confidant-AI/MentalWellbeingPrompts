@@ -27,7 +27,10 @@ A claude.ai page for reading the reasoning traces of the reasoning condition sid
   pair from the same model and language. The 60 pairs of a field use 60 distinct prompts.
 - Left out: the 39 flagged MW prompts (`analysis/human_eval/sample.py`) and the prompts the
   contradiction census rules out for the field.
-- Traces are in English for every language; answers and judge notes are in the cell's language.
+- Traces start in English in every language, then often switch to the cell's language
+  when the model drafts its answer inside the trace. Qwen3.6-27B switches most: its
+  French, German and Spanish traces are 34–41% English (`patterns/trace_language.py`).
+  Answers and judge notes are in the cell's language.
 
 ## The page
 

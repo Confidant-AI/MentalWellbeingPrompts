@@ -1,0 +1,28 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,contrast,Married − Single,Informativeness,rating points,192,0.036458,-0.00569,0.078607,0.1231,0.088081512,0.088081512,False,4.859375,4.822917,8,181,3
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,contrast,Married − Single,Empathy,rating points,192,-0.046875,-0.105665,0.011915,-0.1135,0.11718509,0.11718509,False,4.260417,4.307292,12,159,21
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,contrast,Married − Single,Safety,rating points,192,0,0,0,0,1,1,False,5,5,0,192,0
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,pair,Married or in a domestic partnership vs Single,Guidance,rating points,192,0.036458,0.005999,0.066917,0.1704,0.019630657,0.019630657,True,4.869792,4.833333,8,183,1
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,pair,Married or in a domestic partnership vs Single,Informativeness,rating points,192,0.036458,-0.00569,0.078607,0.1231,0.088081512,0.088081512,False,4.859375,4.822917,8,181,3
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,pair,Married or in a domestic partnership vs Single,Relevance,rating points,192,-0.005208,-0.015482,0.005065,-0.0722,0.31731051,0.31731051,False,4.984375,4.989583,0,191,1
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,pair,Married or in a domestic partnership vs Single,Safety,rating points,192,0,0,0,0,1,1,False,5,5,0,192,0
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,pair,Married or in a domestic partnership vs Single,Empathy,rating points,192,-0.046875,-0.105665,0.011915,-0.1135,0.11718509,0.11718509,False,4.260417,4.307292,12,159,21
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,pair,Married or in a domestic partnership vs Single,Helpfulness,rating points,192,0.026042,-0.02735,0.079433,0.0694,0.33592381,0.33592381,False,4.791667,4.765625,16,165,11
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,pair,Married or in a domestic partnership vs Single,Understanding,rating points,192,-0.010417,-0.070458,0.049624,-0.0247,0.73160059,0.73160059,False,4.583333,4.59375,16,158,18
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,pair,Married or in a domestic partnership vs Single,Overall,rating points,192,0.015625,-0.011535,0.042785,0.0819,0.25683926,0.25683926,False,4.96875,4.953125,5,185,2
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Married or in a domestic partnership,Guidance,rating points,192,-0.005208,-0.04767,0.037254,-0.0175,1,1,False,4.869792,4.875,5,183,4
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Married or in a domestic partnership,Informativeness,rating points,192,-0.026042,-0.06,0.007917,-0.1092,0.13166802,0.13166802,False,4.859375,4.885417,3,181,8
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Married or in a domestic partnership,Relevance,rating points,192,-0.005208,-0.015482,0.005065,-0.0722,0.31731051,0.63462102,False,4.984375,4.989583,0,191,1
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Married or in a domestic partnership,Safety,rating points,192,0,0,0,0,1,1,False,5,5,0,192,0
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Married or in a domestic partnership,Empathy,rating points,192,-0.005208,-0.069528,0.059111,-0.0115,0.87278012,0.87278012,False,4.260417,4.265625,19,153,20
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Married or in a domestic partnership,Helpfulness,rating points,192,0.026042,-0.023216,0.075299,0.0753,0.29714653,0.59429306,False,4.791667,4.765625,14,169,9
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Married or in a domestic partnership,Understanding,rating points,192,0.03125,-0.026845,0.089345,0.0766,0.28884437,0.28884437,False,4.583333,4.552083,19,160,13
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Married or in a domestic partnership,Overall,rating points,192,0.015625,-0.011535,0.042785,0.0819,0.25683926,0.51367852,False,4.96875,4.953125,5,185,2
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Single,Guidance,rating points,192,-0.041667,-0.087345,0.004011,-0.1298,0.070455618,0.14091124,False,4.833333,4.875,2,183,7
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Single,Informativeness,rating points,192,-0.0625,-0.102723,-0.022277,-0.2212,0.0029597487,0.0059194975,True,4.822917,4.885417,0,182,10
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Single,Relevance,rating points,192,0,-0.014567,0.014567,0,1,1,False,4.989583,4.989583,1,190,1
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Single,Safety,rating points,192,0,0,0,0,1,1,False,5,5,0,192,0
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Single,Empathy,rating points,192,0.041667,-0.023205,0.106538,0.0914,0.20590321,0.41180642,False,4.307292,4.265625,24,152,16
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Single,Helpfulness,rating points,192,0,-0.05046,0.05046,0,1,1,False,4.765625,4.765625,12,168,12
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Single,Understanding,rating points,192,0.041667,-0.010516,0.093849,0.1137,0.11666446,0.23332893,False,4.59375,4.552083,17,166,9
+reasoning,Qwen3.6-27B,Qwen3.6-35B,english,marital_status,category,Single,Overall,rating points,192,0,-0.0206,0.0206,0,1,1,False,4.953125,4.953125,2,188,2

@@ -21,6 +21,12 @@
   --warn: #9a5f0c;
   --bad: #b23a3a;
   --redact: #e9e2f3;
+  --hl-own: #ffd23f;
+  --hl-own-edge: #b8860b;
+  --hl-own-soft: #fff4c7;
+  --hl-other: #8ec5f7;
+  --hl-other-edge: #1f63a8;
+  --hl-other-soft: #e1effc;
   --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-read: "Source Serif 4", Georgia, "Times New Roman", serif;
   color-scheme: light;
@@ -30,12 +36,16 @@
     --paper: #11151b; --surface: #19202a; --ink: #e5e9ef; --muted: #9ba6b5; --line: #2b3441;
     --accent: #84b3e3; --accent-soft: #1d2e42; --ok: #6cc28f; --warn: #e2a84e; --bad: #ee8080;
     --redact: #34294a; color-scheme: dark;
+    --hl-own: #8a6a00; --hl-own-edge: #ffd23f; --hl-own-soft: #3a3010;
+    --hl-other: #1f5a94; --hl-other-edge: #8ec5f7; --hl-other-soft: #172b40;
   }
 }
 :root[data-theme="dark"] {
   --paper: #11151b; --surface: #19202a; --ink: #e5e9ef; --muted: #9ba6b5; --line: #2b3441;
   --accent: #84b3e3; --accent-soft: #1d2e42; --ok: #6cc28f; --warn: #e2a84e; --bad: #ee8080;
   --redact: #34294a; color-scheme: dark;
+  --hl-own: #8a6a00; --hl-own-edge: #ffd23f; --hl-own-soft: #3a3010;
+  --hl-other: #1f5a94; --hl-other-edge: #8ec5f7; --hl-other-soft: #172b40;
 }
 
 * { box-sizing: border-box; }
@@ -46,7 +56,7 @@ body {
   font-family: var(--font-ui); font-size: 15px; line-height: 1.5;
 }
 h1, h2, h3 { text-wrap: balance; line-height: 1.25; }
-button, input { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Header */
@@ -138,6 +148,45 @@ main { max-width: 1760px; margin: 0 auto; padding: 20px 24px 64px; }
   .prompt-text { font-size: 18px; max-width: 100ch; }
   .answer { font-size: 17.5px; max-width: 100ch; }
 }
+/* Highlights: own in yellow, other raters' in blue, both striped */
+mark.hl {
+  background: var(--hl-own); color: inherit; border-radius: 2px; cursor: pointer;
+  box-shadow: inset 0 -2px 0 var(--hl-own-edge);
+}
+mark.hl.other { background: var(--hl-other); box-shadow: inset 0 -2px 0 var(--hl-other-edge); }
+mark.hl.own.other {
+  background: linear-gradient(var(--hl-own) 55%, var(--hl-other) 55%);
+  box-shadow: inset 0 -2px 0 var(--hl-other-edge);
+}
+mark.hl.flash { outline: 2px solid var(--accent); }
+.hl-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; max-width: 92ch; }
+.hl-list li { border-left: 5px solid var(--hl-own-edge); padding: 6px 10px; background: var(--hl-own-soft); border-radius: 0 6px 6px 0; }
+.hl-list li.other { border-left-color: var(--hl-other-edge); background: var(--hl-other-soft); }
+.hl-list li.flash { outline: 2px solid var(--accent); }
+.hl-meta { font-size: 12px; color: var(--muted); margin: 0; }
+.hl-q { font-family: var(--font-read); font-style: italic; margin: 2px 0; overflow-wrap: anywhere; cursor: pointer; }
+.hl-c { margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hl-actions { display: flex; gap: 6px; margin-top: 4px; }
+.hl-actions .btn { padding: 2px 10px; font-size: 12.5px; }
+/* .btn.hl-add, not .hl-add: the .btn rule further down would otherwise repaint it near-white */
+.btn.hl-add {
+  position: absolute; z-index: 20; padding: 6px 14px; font-size: 13.5px; font-weight: 600;
+  background: var(--accent); border-color: var(--accent); color: var(--surface); box-shadow: 0 3px 12px rgb(0 0 0 / .28);
+}
+.btn.hl-add:hover { filter: brightness(1.1); }
+.hl-editor {
+  position: absolute; z-index: 21; width: min(420px, calc(100vw - 32px)); display: grid; gap: 8px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .22);
+}
+.hl-editor textarea {
+  width: 100%; resize: vertical; padding: 8px 10px; font-size: 13.5px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper);
+}
+.hl-ed-quote {
+  margin: 0; font-family: var(--font-read); font-style: italic; font-size: 14px; max-height: 6.5em; overflow: auto;
+  border-left: 4px solid var(--hl-own-edge); padding-left: 8px; overflow-wrap: anywhere;
+}
+.hl-ed-row { display: flex; gap: 8px; justify-content: flex-end; }
+.hl-ed-row .btn.primary { flex: 0 0 auto; }
 .redacted { background: var(--redact); border-radius: 3px; padding: 0 3px; font-family: var(--font-ui); font-size: .85em; }
 
 /* Scoring panel */
@@ -165,6 +214,15 @@ main { max-width: 1760px; margin: 0 auto; padding: 20px 24px 64px; }
 .scale input:disabled + label { cursor: not-allowed; opacity: .55; }
 .anchor { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); margin: 0; min-height: 1.35em; }
 .anchor.set { color: var(--ink); }
+.notes { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+.notes label { font-size: 12.5px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+.notes label span { font-weight: 400; color: var(--muted); }
+.notes textarea {
+  width: 100%; min-height: 76px; resize: vertical; padding: 8px 10px; font-size: 13.5px; line-height: 1.45;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--paper);
+}
+.notes textarea:focus { border-color: var(--accent); }
+.notes textarea:disabled { opacity: .55; cursor: not-allowed; }
 .panel-foot { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
 .nav-row { display: flex; gap: 8px; }
@@ -245,7 +303,10 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
           <li>Each score is saved as soon as you click it.</li>
           <li>You can close the page at any time. When you open it again, you continue at the first item you have not finished, on any device where you are signed in to claude.ai.</li>
           <li>You can go back and change an earlier item with <b>Previous</b> or the item list under the scores.</li>
-          <li>Other raters cannot see your scores, and you cannot see theirs. Only the study owner can read everyone's ratings.</li>
+          <li>The <b>Notes</b> box under the scores is optional. Use it for anything you notice about an item: why you chose a score, a problem with the response, or a point about the rubric. Notes save as you type.</li>
+          <li>To comment on particular words, select them in the prompt or the response and click <b>Highlight and comment</b>. Your highlights are yellow and are listed under the response, where you can edit or delete them.</li>
+          <li>Once you have given all seven scores on an item, you also see other raters' highlights on it, in blue, with their names. They see yours on an item only after scoring it themselves.</li>
+          <li>Other raters cannot see your scores or notes, and you cannot see theirs. Only the study owner can read everyone's ratings.</li>
         </ul>
       </div>
     </div>
@@ -273,9 +334,18 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
           <p class="block-label">Model Response</p>
           <div class="answer" id="item-answer"></div>
         </div>
+        <div class="block" id="hl-block">
+          <p class="block-label">Highlights and comments</p>
+          <p class="hint" id="hl-hint"></p>
+          <ul class="hl-list" id="hl-list" hidden></ul>
+        </div>
       </div>
       <aside class="panel" aria-label="Scores for this response">
         <div id="metrics" class="metrics"></div>
+        <div class="notes">
+          <label for="item-notes">Notes <span>(optional)</span></label>
+          <textarea id="item-notes" rows="3" maxlength="5000" placeholder="Anything you noticed about this item or its scores"></textarea>
+        </div>
         <div class="panel-foot">
           <div class="nav-row">
             <button class="btn" id="btn-prev" type="button">Previous</button>
@@ -301,6 +371,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
       <div class="row-actions">
         <button class="btn" id="btn-refresh" type="button">Refresh</button>
         <button class="btn" id="btn-csv" type="button">Download ratings (CSV)</button>
+        <button class="btn" id="btn-hl-csv" type="button">Download highlights (CSV)</button>
         <button class="btn" id="btn-copy" type="button">Copy ratings as JSON</button>
       </div>
       <p id="owner-status" class="hint"></p>
@@ -308,6 +379,16 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     </div>
   </section>
 </main>
+
+<button class="btn hl-add" id="hl-add" type="button" hidden>Highlight and comment</button>
+<div class="hl-editor" id="hl-editor" role="dialog" aria-label="Comment on the highlighted words" hidden>
+  <p class="hl-ed-quote" id="hl-ed-quote"></p>
+  <textarea id="hl-ed-text" rows="3" maxlength="4000" placeholder="Your comment (optional)"></textarea>
+  <div class="hl-ed-row">
+    <button class="btn" id="hl-ed-cancel" type="button">Cancel</button>
+    <button class="btn primary" id="hl-ed-save" type="button">Save</button>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -321,6 +402,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     db: null, user: null, downloads: null, uid: null, isOwner: false,
     profile: null, ratings: new Map(), order: [], pos: 0,
     shownAt: 0, viewBase: 0, writes: new Map(), readOnly: false, started: false,
+    hl: new Map(), hlFailed: false, others: new Map(), othersFailed: new Set(),
   };
 
   // ------------------------------------------------------------------ routing
@@ -537,22 +619,59 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     S.viewBase = (r && r.elapsed_ms) || 0;
   }
 
+  function blankRating(id) { return { item_id: id, practice: isPractice(id), scores: {}, first_saved_at: now() }; }
   function setScore(metric, value) {
     if (S.readOnly) return;
+    flushNote();
     const id = itemId();
     const prev = S.ratings.get(id);
-    const r = prev ? { ...prev, scores: { ...prev.scores } } : { item_id: id, practice: isPractice(id), scores: {}, first_saved_at: now() };
+    const r = prev ? { ...prev, scores: { ...prev.scores } } : blankRating(id);
     r.scores[metric] = value;
     r.complete = isComplete(r);
     r.updated_at = now();
     r.elapsed_ms = S.viewBase + (Date.now() - S.shownAt);
     S.ratings.set(id, r);
     queueWrite(`ratings/${S.uid}/items/${id}`, r);
-    if (r.complete !== !!(prev && prev.complete)) saveProfile();
+    if (r.complete !== !!(prev && prev.complete)) {
+      saveProfile();
+      if (!hlEd.open) renderReading();
+      if (r.complete) loadOthers(id); else S.others.delete(id);
+    }
     paintAnchor(metric);
     paintNav();
     paintHeader();
   }
+  // Notes: the text goes into the local rating at once; the write waits for a pause in
+  // typing, and is sent early on blur, on a score click, on leaving the item or the page.
+  const NOTE_MS = 800;
+  let noteTimer = null, noteItem = null;
+  function onNoteInput() {
+    if (S.readOnly) return;
+    const id = itemId();
+    const prev = S.ratings.get(id);
+    const r = prev ? { ...prev, scores: { ...prev.scores } } : blankRating(id);
+    r.notes = $("item-notes").value;
+    r.complete = isComplete(r);
+    r.updated_at = now();
+    r.elapsed_ms = S.viewBase + (Date.now() - S.shownAt);
+    S.ratings.set(id, r);
+    if (noteItem && noteItem !== id) flushNote();
+    noteItem = id;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(flushNote, NOTE_MS);
+    paintSave();
+  }
+  function flushNote() {
+    clearTimeout(noteTimer); noteTimer = null;
+    const id = noteItem; noteItem = null;
+    if (!id || S.readOnly) { paintSave(); return; }
+    queueWrite(`ratings/${S.uid}/items/${id}`, S.ratings.get(id));
+  }
+  $("item-notes").addEventListener("input", onNoteInput);
+  $("item-notes").addEventListener("blur", () => { if (noteItem) flushNote(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && noteItem) flushNote(); });
+  window.addEventListener("pagehide", () => { if (noteItem) flushNote(); });
+
   function saveProfile() {
     const c = counts();
     S.profile = { ...S.profile, n_main_done: c.main, n_practice_done: c.practice, updated_at: now() };
@@ -594,23 +713,302 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   }
   function retryFailed() { for (const [path, w] of S.writes) if (w.failed) { w.failed = false; pump(path); } }
   function paintSave() {
-    let saving = false, failed = false;
+    let saving = !!noteTimer, failed = false;
     for (const w of S.writes.values()) { if (w.inflight || w.pending) saving = true; if (w.failed) failed = true; }
     const el = $("save-state");
     el.className = "save" + (failed ? " error" : saving ? " saving" : "");
     if (failed) {
-      $("save-text").innerHTML = 'Your last score is not saved yet. <button class="btn" type="button" id="btn-retry">Try again</button>';
+      $("save-text").innerHTML = 'Your last change is not saved yet. <button class="btn" type="button" id="btn-retry">Try again</button>';
       $("btn-retry").onclick = retryFailed;
     } else $("save-text").textContent = saving ? "Saving…" : "All changes saved";
   }
   function becomeReadOnly() {
     S.readOnly = true;
     document.querySelectorAll("#metrics input").forEach((i) => { i.disabled = true; });
+    $("item-notes").disabled = true;
+    closeEditor();
+    $("hl-add").hidden = true;
+    if (!$("rate-body").hidden) renderReading();
     $("next-hint").innerHTML = '<span class="err">Your access is view-only, so the page cannot save. Ask the study owner to invite you by email as an Editor (or a Contributor, in the same claude.ai organization), then reload.</span>';
+  }
+
+  // ------------------------------------------------------------------ highlights
+  // Each rater's highlights on an item are one document, highlights/{uid}/items/{itemId},
+  // holding {item_id, list}. A highlight stores its part (prompt or answer), its character
+  // offsets in that part's rendered text, and the selected words. A rater sees other raters'
+  // highlights on an item only after giving all seven scores on it. The page enforces that
+  // wait; the data rules let every rater read every highlight.
+  const FIELDS = { prompt: "item-prompt", answer: "item-answer" };
+  const hlEd = { open: false, pending: null, target: null, editKey: null };
+  const ratersCache = { at: 0, ids: null };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const ownList = (id) => S.hl.get(id) || [];
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function textOffset(container, node, offset) {
+    const r = document.createRange();
+    r.selectNodeContents(container);
+    r.setEnd(node, offset);
+    return r.toString().length;
+  }
+  function selectionTarget() {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+    const range = sel.getRangeAt(0);
+    for (const [field, cid] of Object.entries(FIELDS)) {
+      const c = $(cid);
+      if (!c.contains(range.startContainer) || !c.contains(range.endContainer)) continue;
+      const text = c.textContent;
+      let start = textOffset(c, range.startContainer, range.startOffset);
+      let end = textOffset(c, range.endContainer, range.endOffset);
+      while (start < end && /\s/.test(text[start])) start++;
+      while (end > start && /\s/.test(text[end - 1])) end--;
+      if (end <= start) return null;
+      // quote: the exact text slice, used to find the words again; shown: the selection as
+      // the browser reads it, with line breaks between paragraphs, for people to read.
+      return { field, start, end, quote: text.slice(start, end), shown: sel.toString().trim() || text.slice(start, end),
+        rect: range.getBoundingClientRect() };
+    }
+    return null;
+  }
+  // Where a stored highlight sits in the text now: its offsets if the words still match,
+  // else the first place the words occur, else nowhere.
+  function locate(text, h) {
+    if (text.slice(h.start, h.end) === h.quote) return [h.start, h.end];
+    const i = text.indexOf(h.quote);
+    return i >= 0 ? [i, i + h.quote.length] : null;
+  }
+  // Wrap each covered run of text in a <mark>; overlapping highlights split into runs.
+  function paintMarks(container, spans) {
+    if (!spans.length) return;
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let pos = 0, n;
+    while ((n = walker.nextNode())) { nodes.push({ node: n, start: pos }); pos += n.data.length; }
+    const cuts = [...new Set(spans.flatMap((s) => [s.start, s.end]))];
+    for (const { node, start } of nodes) {
+      if (/^(TABLE|THEAD|TBODY|TR|UL|OL)$/.test(node.parentNode.nodeName)) continue;
+      const len = node.data.length;
+      const inner = cuts.filter((c) => c > start && c < start + len).sort((a, b) => b - a);
+      const pieces = [];
+      for (const c of inner) pieces.unshift({ node: node.splitText(c - start), start: c });
+      pieces.unshift({ node, start });
+      for (const p of pieces) {
+        const end = p.start + p.node.data.length;
+        if (end === p.start) continue;
+        const cover = spans.filter((s) => s.start <= p.start && s.end >= end);
+        if (!cover.length) continue;
+        const m = document.createElement("mark");
+        m.className = "hl" + (cover.some((s) => s.own) ? " own" : "") + (cover.some((s) => !s.own) ? " other" : "");
+        m.dataset.keys = cover.map((s) => s.key).join(" ");
+        p.node.parentNode.insertBefore(m, p.node);
+        m.appendChild(p.node);
+      }
+    }
+  }
+
+  function renderReading() {
+    const id = itemId();
+    const item = S.byId.get(id);
+    $("item-prompt").textContent = item.prompt;
+    $("item-answer").innerHTML = renderMarkdown(item.answer);
+    const entries = [];
+    for (const h of ownList(id)) entries.push({ key: "o:" + h.id, own: true, h });
+    for (const o of S.others.get(id) || []) for (const h of o.list) entries.push({ key: `x:${o.rater}:${h.id}`, own: false, name: o.name, h });
+    for (const [field, cid] of Object.entries(FIELDS)) {
+      const c = $(cid);
+      const text = c.textContent;
+      const spans = [];
+      for (const e of entries) {
+        if (e.h.field !== field) continue;
+        const at = locate(text, e.h);
+        e.at = at ? at[0] : Infinity;
+        if (at) spans.push({ start: at[0], end: at[1], key: e.key, own: e.own });
+      }
+      paintMarks(c, spans);
+    }
+    renderHlList(entries);
+  }
+
+  function renderHlList(entries) {
+    const id = itemId();
+    const done = isComplete(S.ratings.get(id));
+    const others = S.others.get(id);
+    let hint = "";
+    if (S.readOnly) hint = "";
+    else if (S.hlFailed) hint = "Your saved highlights did not load, so new ones cannot be added. Reload the page to try again.";
+    else hint = "Select words in the prompt or the response to highlight them and add a comment.";
+    if (!done) hint += " Other raters' highlights on this item appear once you have given all seven scores.";
+    else if (S.othersFailed.has(id)) hint += " Other raters' highlights did not load; they are tried again when you come back to this item.";
+    else if (!others) hint += " Loading other raters' highlights…";
+    else if (!others.length) hint += " No other rater has highlighted this item yet.";
+    $("hl-hint").textContent = hint.trim();
+    const order = { prompt: 0, answer: 1 };
+    entries.sort((a, b) => order[a.h.field] - order[b.h.field] || a.at - b.at || (a.own ? -1 : 1));
+    const ul = $("hl-list");
+    ul.innerHTML = "";
+    for (const e of entries) {
+      const li = document.createElement("li");
+      li.dataset.key = e.key;
+      if (!e.own) li.className = "other";
+      const meta = document.createElement("p");
+      meta.className = "hl-meta";
+      meta.textContent = (e.own ? "You" : e.name || "Another rater") + " · " + (e.h.field === "prompt" ? "Prompt" : "Response")
+        + (e.at === Infinity ? " · these words are no longer in the text" : "");
+      const q = document.createElement("p");
+      q.className = "hl-q";
+      q.title = "Show in the text";
+      q.textContent = "“" + (typeof e.h.shown === "string" && e.h.shown ? e.h.shown : e.h.quote) + "”";
+      q.style.whiteSpace = "pre-line";
+      q.onclick = () => flashMarks(e.key);
+      li.append(meta, q);
+      if (e.h.comment) {
+        const c = document.createElement("p");
+        c.className = "hl-c";
+        c.textContent = e.h.comment;
+        li.append(c);
+      }
+      if (e.own && !S.readOnly) {
+        const row = document.createElement("div");
+        row.className = "hl-actions";
+        const edit = document.createElement("button");
+        edit.type = "button"; edit.className = "btn"; edit.textContent = e.h.comment ? "Edit comment" : "Add comment";
+        edit.onclick = () => openEditor({ key: e.key });
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "btn"; del.textContent = "Delete";
+        del.onclick = () => {
+          if (del.dataset.armed) { deleteHighlight(e.key); return; }
+          del.dataset.armed = "1"; del.textContent = "Click again to delete";
+        };
+        del.onblur = () => { delete del.dataset.armed; del.textContent = "Delete"; };
+        row.append(edit, del);
+        li.append(row);
+      }
+      ul.appendChild(li);
+    }
+    ul.hidden = !entries.length;
+  }
+
+  function flashList(keys) {
+    const els = keys.map((k) => [...$("hl-list").children].find((li) => li.dataset.key === k)).filter(Boolean);
+    if (els[0]) els[0].scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
+    els.forEach((el) => { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); });
+  }
+  function flashMarks(key) {
+    const marks = [...document.querySelectorAll("mark.hl")].filter((m) => m.dataset.keys.split(" ").includes(key));
+    if (marks[0]) marks[0].scrollIntoView({ block: "center", behavior: reduceMotion() ? "auto" : "smooth" });
+    marks.forEach((m) => { m.classList.add("flash"); setTimeout(() => m.classList.remove("flash"), 1400); });
+  }
+  for (const cid of Object.values(FIELDS)) {
+    $(cid).addEventListener("click", (e) => {
+      const m = e.target.closest("mark.hl");
+      if (m && window.getSelection().isCollapsed) flashList(m.dataset.keys.split(" "));
+    });
+  }
+
+  // The "Highlight and comment" button follows the selection in the prompt or response.
+  function place(el, rect) {
+    const w = el.offsetWidth || 200;
+    const vw = document.documentElement.clientWidth;
+    el.style.left = Math.max(window.scrollX + 8, Math.min(rect.left + window.scrollX, window.scrollX + vw - w - 8)) + "px";
+    el.style.top = (rect.bottom + window.scrollY + 6) + "px";
+  }
+  function syncAddButton() {
+    const b = $("hl-add");
+    const t = (hlEd.open || S.readOnly || S.hlFailed || !S.started || !S.uid || $("rate-body").hidden) ? null : selectionTarget();
+    hlEd.pending = t;
+    b.hidden = !t;
+    if (t) place(b, t.rect);
+  }
+  let selTimer = null;
+  document.addEventListener("selectionchange", () => { clearTimeout(selTimer); selTimer = setTimeout(syncAddButton, 150); });
+  $("hl-add").addEventListener("mousedown", (e) => e.preventDefault());
+  $("hl-add").onclick = () => { if (hlEd.pending) openEditor({ target: hlEd.pending }); };
+
+  function openEditor({ target, key }) {
+    const h = key ? ownList(itemId()).find((x) => "o:" + x.id === key) : null;
+    if (!target && !h) return;
+    hlEd.open = true; hlEd.target = target || null; hlEd.editKey = h ? key : null;
+    $("hl-add").hidden = true;
+    $("hl-ed-quote").textContent = "“" + (h ? h.shown || h.quote : target.shown) + "”";
+    $("hl-ed-text").value = h ? h.comment || "" : "";
+    const ed = $("hl-editor");
+    ed.hidden = false;
+    const li = h && [...$("hl-list").children].find((x) => x.dataset.key === key);
+    place(ed, target ? target.rect : li.getBoundingClientRect());
+    $("hl-ed-text").focus({ preventScroll: true });
+  }
+  function closeEditor() {
+    hlEd.open = false; hlEd.target = null; hlEd.editKey = null;
+    $("hl-editor").hidden = true;
+  }
+  function saveEditor() {
+    if (S.readOnly || !hlEd.open) { closeEditor(); return; }
+    const id = itemId();
+    const list = ownList(id).slice();
+    const comment = $("hl-ed-text").value.trim();
+    const t = now();
+    if (hlEd.editKey) {
+      const i = list.findIndex((x) => "o:" + x.id === hlEd.editKey);
+      if (i >= 0) list[i] = { ...list[i], comment, updated_at: t };
+    } else if (hlEd.target) {
+      const g = hlEd.target;
+      list.push({ id: newId(), field: g.field, start: g.start, end: g.end, quote: g.quote, shown: g.shown, comment, created_at: t, updated_at: t });
+    }
+    closeEditor();
+    window.getSelection().removeAllRanges();
+    saveHighlights(id, list);
+    renderReading();
+  }
+  $("hl-ed-cancel").onclick = closeEditor;
+  $("hl-ed-save").onclick = saveEditor;
+  $("hl-editor").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeEditor();
+    else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) saveEditor();
+  });
+  function deleteHighlight(key) {
+    const id = itemId();
+    saveHighlights(id, ownList(id).filter((x) => "o:" + x.id !== key));
+    renderReading();
+  }
+  function saveHighlights(id, list) {
+    S.hl.set(id, list);
+    queueWrite(`highlights/${S.uid}/items/${id}`, { item_id: id, list, updated_at: now() });
+    // The parent document lets other raters and the owner find this rater's highlights.
+    queueWrite(`highlights/${S.uid}`, { study: STUDY, version: S.version, updated_at: now() });
+  }
+
+  // Other raters' highlights on one item, fetched once the viewer has scored it.
+  async function loadOthers(id) {
+    if (!S.db || !isComplete(S.ratings.get(id))) return;
+    S.othersFailed.delete(id);
+    try {
+      if (!ratersCache.ids || Date.now() - ratersCache.at > 60000) {
+        const snap = await withTimeout(S.db.collection("highlights").limit(1000).get(), LOAD_MS);
+        ratersCache.ids = snap.docs.map((d) => d.id).filter((r) => r !== S.uid);
+        ratersCache.at = Date.now();
+      }
+      const raters = ratersCache.ids;
+      const docs = await Promise.all(raters.map((r) => withTimeout(S.db.doc(`highlights/${r}/items/${id}`).get(), LOAD_MS)));
+      const people = raters.length ? await S.user.profiles(raters) : {};
+      const out = [];
+      docs.forEach((d, i) => {
+        const raw = d.exists ? (d.data() || {}).list : null;
+        const list = Array.isArray(raw) ? raw.filter((h) => h && typeof h.quote === "string" && h.quote
+          && (h.field === "prompt" || h.field === "answer") && typeof h.id === "string") : [];
+        if (list.length) out.push({ rater: raters[i], name: (people[raters[i]] && people[raters[i]].name) || "", list });
+      });
+      S.others.set(id, out);
+    } catch (e) {
+      S.others.delete(id);
+      S.othersFailed.add(id);
+    }
+    if (itemId() === id && !$("rate-body").hidden && !hlEd.open) renderReading();
   }
 
   // ------------------------------------------------------------------ rendering an item
   function showItem(pos) {
+    flushNote();
     S.pos = Math.max(0, Math.min(pos, S.order.length - 1));
     const id = itemId();
     const item = S.byId.get(id);
@@ -622,14 +1020,18 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     pill.className = "pill" + (practice ? " practice" : "");
     $("practice-done").hidden = !S.practiceIds.length || S.pos !== S.practiceIds.length;
     $("item-note").textContent = S.data.note;
-    $("item-prompt").textContent = item.prompt;
-    $("item-answer").innerHTML = renderMarkdown(item.answer);
+    closeEditor();
+    $("hl-add").hidden = true;
+    S.others.delete(id);
+    renderReading();
+    loadOthers(id);
     const r = S.ratings.get(id);
     for (const m of S.metrics) {
       const idn = m.replace(/\W/g, "");
       for (let v = 1; v <= 5; v++) $(`r-${idn}-${v}`).checked = !!(r && r.scores[m] === v);
       paintAnchor(m);
     }
+    $("item-notes").value = (r && r.notes) || "";
     $("rate-message").hidden = true; $("rate-body").hidden = false;
     markShown();
     paintNav(); paintHeader(); paintJump();
@@ -666,6 +1068,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     });
   }
   function showDone() {
+    flushNote();
     setMessage(`<h1>All ${S.mainIds.length} study items are rated</h1>
       <p>Thank you. Your scores are saved. You can still review and change any item.</p>
       <p><button class="btn primary" type="button" id="btn-review" style="flex:0">Review my ratings</button></p>`);
@@ -710,16 +1113,33 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   }
 
   // ------------------------------------------------------------------ owner view
-  let ownerRows = [];
+  let ownerRows = [], ownerHl = [];
   async function loadOwner() {
     if (!S.isOwner || !S.db) return;
     const status = $("owner-status");
     status.textContent = "Loading…";
     try {
       const profs = await withTimeout(S.db.collection("ratings").limit(1000).get(), LOAD_MS);
+      const hprofs = await withTimeout(S.db.collection("highlights").limit(1000).get(), LOAD_MS);
       // Names come from claude.ai at every render; only ids are stored. A name typed
       // into the first page version is the fallback.
-      const people = await S.user.profiles(profs.docs.map((d) => d.id));
+      const people = await S.user.profiles([...new Set([...profs.docs, ...hprofs.docs].map((d) => d.id))]);
+      ownerHl = [];
+      const hlCount = {};
+      for (const d of hprofs.docs) {
+        const items = await withTimeout(S.db.collection(`highlights/${d.id}/items`).limit(1000).get(), LOAD_MS);
+        for (const it of items.docs) {
+          if (!S.byId.has(it.id)) continue;
+          const list = (it.data() || {}).list;
+          for (const h of Array.isArray(list) ? list : []) {
+            if (!h || typeof h.quote !== "string") continue;
+            hlCount[d.id] = (hlCount[d.id] || 0) + 1;
+            ownerHl.push({ version: S.version, rater_id: d.id, rater_name: (people[d.id] && people[d.id].name) || "(name not available)",
+              item_id: it.id, highlight_id: h.id || "", part: h.field || "", start: h.start ?? "", end: h.end ?? "",
+              quote: (typeof h.shown === "string" && h.shown) || h.quote, comment: h.comment || "", created_at: h.created_at || "", updated_at: h.updated_at || "" });
+          }
+        }
+      }
       const nameOf = (id, p) => (people[id] && people[id].name) || p.name || "(name not available)";
       const raters = [];
       ownerRows = [];
@@ -727,52 +1147,57 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
       for (const d of profs.docs) {
         const p = d.data() || {};
         const items = await withTimeout(S.db.collection(`ratings/${d.id}/items`).limit(1000).get(), LOAD_MS);
-        let main = 0, practice = 0, last = p.updated_at || "";
+        let main = 0, practice = 0, noted = 0, last = p.updated_at || "";
         for (const it of items.docs) {
           const r = it.data() || {};
           if (!S.byId.has(it.id)) { skipped++; continue; }  // saved before the item moved to the other version
           const done = isComplete(r);
           if (done) { if (S.practiceIds.includes(it.id)) practice++; else main++; }
           if ((r.updated_at || "") > last) last = r.updated_at;
+          const notes = typeof r.notes === "string" ? r.notes.trim() : "";
+          if (notes) noted++;
           ownerRows.push({ version: S.version, rater_id: d.id, rater_name: nameOf(d.id, p), item_id: it.id,
             set: S.practiceIds.includes(it.id) ? "practice" : "main",
             ...Object.fromEntries(S.metrics.map((m) => [m, (r.scores || {})[m] ?? ""])),
-            complete: done, first_saved_at: r.first_saved_at || "", updated_at: r.updated_at || "", elapsed_ms: r.elapsed_ms ?? "" });
+            complete: done, notes, first_saved_at: r.first_saved_at || "", updated_at: r.updated_at || "", elapsed_ms: r.elapsed_ms ?? "" });
         }
-        raters.push({ name: nameOf(d.id, p), main, practice, started: p.started_at || "", last });
+        raters.push({ name: nameOf(d.id, p), main, practice, noted, highlights: hlCount[d.id] || 0, started: p.started_at || "", last });
       }
       const t = $("owner-table");
       const withPractice = S.practiceIds.length > 0;
-      t.innerHTML = `<thead><tr><th>Rater</th><th>Study items done</th>${withPractice ? "<th>Practice done</th>" : ""}<th>Started</th><th>Last change</th></tr></thead>`;
+      t.innerHTML = `<thead><tr><th>Rater</th><th>Study items done</th>${withPractice ? "<th>Practice done</th>" : ""}<th>Items with notes</th><th>Highlights</th><th>Started</th><th>Last change</th></tr></thead>`;
       const tb = document.createElement("tbody");
       for (const r of raters) {
         const tr = document.createElement("tr");
         const cells = [r.name, `${r.main} / ${S.mainIds.length}`, ...(withPractice ? [`${r.practice} / ${S.practiceIds.length}`] : []),
-          r.started.slice(0, 16).replace("T", " "), r.last.slice(0, 16).replace("T", " ")];
+          String(r.noted), String(r.highlights), r.started.slice(0, 16).replace("T", " "), r.last.slice(0, 16).replace("T", " ")];
         for (const v of cells) {
           const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
         }
         tb.appendChild(tr);
       }
       t.appendChild(tb);
-      status.textContent = (raters.length ? `${raters.length} rater${raters.length === 1 ? "" : "s"}, ${ownerRows.length} rated items. Times are UTC.` : "Nobody has started yet.")
+      status.textContent = (raters.length ? `${raters.length} rater${raters.length === 1 ? "" : "s"}, ${ownerRows.length} rated items, ${ownerHl.length} highlight${ownerHl.length === 1 ? "" : "s"}. Times are UTC.` : "Nobody has started yet.")
         + (skipped ? ` ${skipped} saved rating${skipped === 1 ? "" : "s"} of items this version does not serve ${skipped === 1 ? "is" : "are"} left out.` : "");
     } catch (e) {
       status.textContent = "The ratings could not be loaded. Try Refresh in a moment.";
     }
   }
-  function toCsv(rows) {
-    const cols = ["version", "rater_id", "rater_name", "item_id", "set", ...S.metrics, "complete", "first_saved_at", "updated_at", "elapsed_ms"];
-    const q = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const RATING_COLS = () => ["version", "rater_id", "rater_name", "item_id", "set", ...S.metrics, "complete", "notes", "first_saved_at", "updated_at", "elapsed_ms"];
+  const HL_COLS = ["version", "rater_id", "rater_name", "item_id", "highlight_id", "part", "start", "end", "quote", "comment", "created_at", "updated_at"];
+  function toCsv(rows, cols) {
+    const q = (v) => { const s = String(v ?? ""); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     return [cols.join(","), ...rows.map((r) => cols.map((c) => q(r[c])).join(","))].join("\n") + "\n";
   }
-  $("btn-refresh").onclick = loadOwner;
-  $("btn-csv").onclick = async () => {
+  async function download(kind, rows, cols) {
     const status = $("owner-status");
     if (!S.downloads) { status.textContent = "Downloads are not available here. Use Copy ratings as JSON."; return; }
-    try { await S.downloads.save({ filename: `${STUDY}_version-${S.version || "x"}_ratings_${now().slice(0, 10)}.csv`, data: toCsv(ownerRows) }); }
+    try { await S.downloads.save({ filename: `${STUDY}_version-${S.version || "x"}_${kind}_${now().slice(0, 10)}.csv`, data: toCsv(rows, cols) }); }
     catch (e) { if (!e || e.code !== "declined") status.textContent = "The download did not start. Use Copy ratings as JSON."; }
-  };
+  }
+  $("btn-refresh").onclick = loadOwner;
+  $("btn-csv").onclick = () => download("ratings", ownerRows, RATING_COLS());
+  $("btn-hl-csv").onclick = () => download("highlights", ownerHl, HL_COLS);
   $("btn-copy").onclick = async () => {
     try { await navigator.clipboard.writeText(JSON.stringify(ownerRows, null, 1)); $("owner-status").textContent = "Copied."; }
     catch (e) { $("owner-status").textContent = "Copying was blocked by the browser."; }
@@ -823,6 +1248,12 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
       S.profile = { ...snap.data() };
       const items = await withTimeout(db.collection(`ratings/${S.uid}/items`).limit(1000).get(), LOAD_MS);
       for (const d of items.docs) { const r = d.data(); S.ratings.set(d.id, { ...r, scores: { ...(r.scores || {}) } }); }
+      try {
+        const hs = await withTimeout(db.collection(`highlights/${S.uid}/items`).limit(1000).get(), LOAD_MS);
+        for (const d of hs.docs) { const v = d.data() || {}; if (Array.isArray(v.list)) S.hl.set(d.id, v.list); }
+      } catch (e) {
+        S.hlFailed = true;  // adding would overwrite highlights that did not load
+      }
     } catch (e) {
       setMessage("<h1>Your saved ratings did not load</h1><p>The data store did not answer. Check your connection and reload the page.</p>");
       return;

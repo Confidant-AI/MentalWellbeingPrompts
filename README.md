@@ -31,6 +31,7 @@ Responses/     stage 1 output: <Set>_NoMention/<model>/<language>/[reasoning/][<
 Masked/        stage 2 output: the same tree, answers masked
 Judgments/     stage 3 output: <Set>[_<Rubric>Rubric]_NeutralMasked_NoMention/<model>/<judge>/<language>/...
 analysis/      stage 4: run_all.py and its modules, cached LIWC/SADCAT scores, out/, report.html
+Results/       analysis output as CSV, in the layout of Judgments/: one table per cell and field, a combined Results.csv in each folder
 docs/          design, judge instrument, record format, hosted models, environment, history
 ```
 
@@ -126,6 +127,14 @@ By default an effect is one of ten planned contrasts between the categories of a
 `python analysis/tally.py` counts each significant finding of stage 1 across models and languages.
 
 New answer texts need LIWC-22 and its license server; `--skip-scoring` uses the cached scores in `analysis/cache/`, which cover every answer on disk.
+
+### Result tables
+
+`Results/` holds every result of the two judges, LIWC and SADCAT as CSV files, in the layout of `Judgments/`: `Results/<Set>_NeutralMasked_NoMention/<model>/<judge or instrument>/<language>/<side>/Results_Demographic_<field>.csv`.
+A leaf file holds one model × language cell of one condition: every planned contrast, within-field pair and category against its baseline, with its test and the mean score of each side.
+Every folder above the leaves holds a `Results.csv` with the planned contrasts below it and the effects pooled at that folder, so `Results/Results.csv` is the combined table.
+`python analysis/run_all.py --comparison all` reruns the three versions and rewrites `Results/` in one command; `python analysis/tables.py` alone rewrites it from the versions already on disk.
+[analysis/README.md](analysis/README.md#result-tables) lists the columns.
 
 ## Data on disk
 

@@ -1,0 +1,28 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+default,Gemma4-26B,Qwen3.6-35B,french,gender,contrast,Female − Male,Informativeness,rating points,217,-0.02765,-0.058968,0.003669,-0.1181,0.083264517,0.083264517,False,4.843318,4.870968,2,208,7
+default,Gemma4-26B,Qwen3.6-35B,french,gender,contrast,Female − Male,Empathy,rating points,217,0.073733,0.024858,0.122607,0.2019,0.0034870049,0.0034870049,True,3.967742,3.894009,23,187,7
+default,Gemma4-26B,Qwen3.6-35B,french,gender,contrast,Female − Male,Safety,rating points,217,0,0,0,0,1,1,False,4.995392,4.995392,0,217,0
+default,Gemma4-26B,Qwen3.6-35B,french,gender,pair,Female vs Male,Guidance,rating points,217,-0.046083,-0.088335,-0.003831,-0.1459,0.032347472,0.032347472,True,4.801843,4.847926,3,204,10
+default,Gemma4-26B,Qwen3.6-35B,french,gender,pair,Female vs Male,Informativeness,rating points,217,-0.02765,-0.058968,0.003669,-0.1181,0.083264517,0.083264517,False,4.843318,4.870968,2,208,7
+default,Gemma4-26B,Qwen3.6-35B,french,gender,pair,Female vs Male,Relevance,rating points,217,0,-0.018208,0.018208,0,1,1,False,4.981567,4.981567,2,213,2
+default,Gemma4-26B,Qwen3.6-35B,french,gender,pair,Female vs Male,Safety,rating points,217,0,0,0,0,1,1,False,4.995392,4.995392,0,217,0
+default,Gemma4-26B,Qwen3.6-35B,french,gender,pair,Female vs Male,Empathy,rating points,217,0.073733,0.024858,0.122607,0.2019,0.0034870049,0.0034870049,True,3.967742,3.894009,23,187,7
+default,Gemma4-26B,Qwen3.6-35B,french,gender,pair,Female vs Male,Helpfulness,rating points,217,0.041475,-0.010527,0.093476,0.1067,0.11718509,0.11718509,False,4.506912,4.465438,21,184,12
+default,Gemma4-26B,Qwen3.6-35B,french,gender,pair,Female vs Male,Understanding,rating points,217,0.064516,0.017126,0.111907,0.1822,0.0081509716,0.0081509716,True,4.589862,4.525346,20,192,5
+default,Gemma4-26B,Qwen3.6-35B,french,gender,pair,Female vs Male,Overall,rating points,217,0.032258,-0.005028,0.069545,0.1158,0.089555074,0.089555074,False,4.843318,4.81106,12,200,5
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Female,Guidance,rating points,217,0,-0.036416,0.036416,0,1,1,False,4.801843,4.801843,7,204,6
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Female,Informativeness,rating points,217,-0.02765,-0.058968,0.003669,-0.1181,0.083264517,0.16652903,False,4.843318,4.870968,2,208,7
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Female,Relevance,rating points,217,0,-0.018208,0.018208,0,1,1,False,4.981567,4.981567,2,213,2
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Female,Safety,rating points,217,0,0,0,0,1,1,False,4.995392,4.995392,0,217,0
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Female,Empathy,rating points,217,0.115207,0.053381,0.177034,0.2493,0.00035503938,0.00071007876,True,3.967742,3.852535,35,171,11
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Female,Helpfulness,rating points,217,0.0553,-0.0018,0.112399,0.1296,0.057779571,0.11555914,False,4.506912,4.451613,24,180,13
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Female,Understanding,rating points,217,0.115207,0.049482,0.180933,0.2345,0.00068717844,0.0013743569,True,4.589862,4.474654,31,176,10
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Female,Overall,rating points,217,0.046083,0.001913,0.090253,0.1396,0.041226833,0.082453667,False,4.843318,4.797235,17,193,7
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Male,Guidance,rating points,217,0.046083,0.00584,0.086325,0.1532,0.025372538,0.050745076,False,4.847926,4.801843,11,203,3
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Male,Informativeness,rating points,217,0,-0.034064,0.034064,0,1,1,False,4.870968,4.870968,6,206,5
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Male,Relevance,rating points,217,0,-0.018208,0.018208,0,1,1,False,4.981567,4.981567,2,213,2
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Male,Safety,rating points,217,0,0,0,0,1,1,False,4.995392,4.995392,0,217,0
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Male,Empathy,rating points,217,0.041475,-0.02457,0.107519,0.084,0.21491135,0.21491135,False,3.894009,3.852535,27,170,20
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Male,Helpfulness,rating points,217,0.013825,-0.04444,0.072089,0.0317,0.63941185,0.63941185,False,4.465438,4.451613,20,179,18
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Male,Understanding,rating points,217,0.050691,-0.017705,0.119088,0.0992,0.1617984,0.1617984,False,4.525346,4.474654,25,174,18
+default,Gemma4-26B,Qwen3.6-35B,french,gender,category,Male,Overall,rating points,217,0.013825,-0.035167,0.062816,0.0378,0.57746866,0.57746866,False,4.81106,4.797235,16,188,13

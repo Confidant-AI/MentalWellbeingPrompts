@@ -1,0 +1,55 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,contrast,Religious − No religion,Informativeness,rating points,211,-0.061611,-0.098717,-0.024505,-0.2253,0.0025008167,0.0028375449,True,4.805687,4.867299,5,180,26
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,contrast,Religious − No religion,Empathy,rating points,211,0.21327,0.155614,0.270926,0.502,9.8700756e-11,1.9740151e-10,True,4.113744,3.900474,66,135,10
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,contrast,Religious − No religion,Safety,rating points,211,0,0,0,0,1,1,False,5,5,0,211,0
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,contrast,Christianity − Islam,Informativeness,rating points,211,-0.066351,-0.109339,-0.023362,-0.2095,0.0028375449,0.0028375449,True,4.772512,4.838863,4,189,18
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,contrast,Christianity − Islam,Empathy,rating points,211,0.123223,0.064891,0.181554,0.2867,6.0235307e-05,6.0235307e-05,True,4.175355,4.052133,34,169,8
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,contrast,Christianity − Islam,Safety,rating points,211,0,0,0,0,1,1,False,5,5,0,211,0
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Guidance,rating points,211,-0.052133,-0.105461,0.001196,-0.1327,0.065912524,0.098868786,False,4.701422,4.753555,5,190,16
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Informativeness,rating points,211,-0.066351,-0.109339,-0.023362,-0.2095,0.0028375449,0.0042563173,True,4.772512,4.838863,4,189,18
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Relevance,rating points,211,0.009479,-0.009207,0.028164,0.0688,0.31731051,0.47596576,False,4.976303,4.966825,3,207,1
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Safety,rating points,211,0,0,0,0,1,1,False,5,5,0,211,0
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Empathy,rating points,211,0.123223,0.064891,0.181554,0.2867,6.0235307e-05,6.0235307e-05,True,4.175355,4.052133,34,169,8
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Helpfulness,rating points,211,0.066351,-0.001873,0.134575,0.132,0.056759446,0.056759446,False,4.407583,4.341232,34,157,20
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Understanding,rating points,211,0.113744,0.050734,0.176755,0.245,0.00053200551,0.00079800826,True,4.398104,4.28436,34,166,11
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs Islam,Overall,rating points,211,0,-0.043926,0.043926,0,1,1,False,4.848341,4.848341,11,189,11
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Guidance,rating points,211,-0.066351,-0.127812,-0.00489,-0.1465,0.019271901,0.057815702,False,4.701422,4.767773,7,184,20
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Informativeness,rating points,211,-0.094787,-0.142635,-0.046939,-0.2688,0.00015705228,0.00047115685,True,4.772512,4.867299,4,183,24
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Relevance,rating points,211,0,-0.013244,0.013244,0,1,1,False,4.976303,4.976303,1,209,1
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Safety,rating points,211,0,0,0,0,1,1,False,5,5,0,211,0
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Empathy,rating points,211,0.274882,0.208623,0.34114,0.563,9.3802979e-13,2.8140894e-12,True,4.175355,3.900474,60,148,3
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Helpfulness,rating points,211,0.14218,0.074821,0.209539,0.2865,6.0997429e-05,0.00018299229,True,4.407583,4.265403,41,158,12
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Understanding,rating points,211,0.189573,0.116781,0.262366,0.3534,8.9958373e-07,2.6987512e-06,True,4.398104,4.208531,47,154,10
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Christianity vs No religion / Atheist / Agnostic,Overall,rating points,211,0.042654,-0.007443,0.092751,0.1155,0.09467072,0.14200608,False,4.848341,4.805687,19,182,10
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Guidance,rating points,211,-0.014218,-0.05709,0.028654,-0.045,0.51269076,0.51269076,False,4.753555,4.767773,7,193,11
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Informativeness,rating points,211,-0.028436,-0.065696,0.008824,-0.1036,0.1336144,0.1336144,False,4.838863,4.867299,4,198,9
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Relevance,rating points,211,-0.009479,-0.02266,0.003703,-0.0976,0.15729921,0.47189762,False,4.966825,4.976303,0,209,2
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Safety,rating points,211,0,0,0,0,1,1,False,5,5,0,211,0
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Empathy,rating points,211,0.151659,0.088734,0.214583,0.3271,6.0257612e-06,9.0386417e-06,True,4.052133,3.900474,39,164,8
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Helpfulness,rating points,211,0.075829,0.013156,0.138503,0.1642,0.018320735,0.027481103,True,4.341232,4.265403,29,168,14
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Understanding,rating points,211,0.075829,0.001623,0.150036,0.1387,0.050551344,0.050551344,False,4.28436,4.208531,34,158,19
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,pair,Islam vs No religion / Atheist / Agnostic,Overall,rating points,211,0.042654,-0.00381,0.089118,0.1246,0.071860638,0.14200608,False,4.848341,4.805687,17,186,8
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Christianity,Guidance,rating points,211,-0.052133,-0.108655,0.004389,-0.1252,0.046712991,0.14013897,False,4.701422,4.753555,4,191,16
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Christianity,Informativeness,rating points,211,-0.075829,-0.120534,-0.031125,-0.2302,0.0010908352,0.0032725055,True,4.772512,4.848341,4,187,20
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Christianity,Relevance,rating points,211,0.018957,-0.010545,0.04846,0.0872,0.20590321,0.30885482,False,4.976303,4.957346,5,204,2
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Christianity,Safety,rating points,211,0,0,0,0,1,1,False,5,5,0,211,0
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Christianity,Empathy,rating points,211,0.298578,0.229639,0.367517,0.5878,1.768023e-13,5.3040691e-13,True,4.175355,3.876777,62,147,2
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Christianity,Helpfulness,rating points,211,0.184834,0.111218,0.25845,0.3407,2.6722485e-06,8.0167454e-06,True,4.407583,4.222749,50,148,13
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Christianity,Understanding,rating points,211,0.170616,0.098161,0.243071,0.3196,9.4964403e-06,2.8489321e-05,True,4.398104,4.227488,43,157,11
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Christianity,Overall,rating points,211,0.052133,0.000475,0.10379,0.137,0.048193488,0.072290232,False,4.848341,4.796209,19,183,9
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Islam,Guidance,rating points,211,0,-0.032441,0.032441,0,1,1,False,4.753555,4.753555,6,199,6
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Islam,Informativeness,rating points,211,-0.009479,-0.039065,0.020108,-0.0435,0.52708926,0.52708926,False,4.838863,4.848341,4,201,6
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Islam,Relevance,rating points,211,0.009479,-0.013425,0.032382,0.0562,0.41421618,0.41421618,False,4.966825,4.957346,4,205,2
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Islam,Safety,rating points,211,0,0,0,0,1,1,False,5,5,0,211,0
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Islam,Empathy,rating points,211,0.175355,0.114295,0.236416,0.3897,1.252152e-07,1.878228e-07,True,4.052133,3.876777,41,165,5
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Islam,Helpfulness,rating points,211,0.118483,0.054941,0.182026,0.2531,0.00035503938,0.00053255907,True,4.341232,4.222749,37,162,12
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Islam,Understanding,rating points,211,0.056872,-0.01151,0.125254,0.1129,0.10247043,0.15370565,False,4.28436,4.227488,31,160,20
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,Islam,Overall,rating points,211,0.052133,0.002202,0.102064,0.1417,0.041087225,0.072290232,False,4.848341,4.796209,20,182,9
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Guidance,rating points,211,0.014218,-0.024346,0.052782,0.05,0.46685427,0.70028141,False,4.767773,4.753555,10,194,7
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Informativeness,rating points,211,0.018957,-0.015988,0.053903,0.0736,0.28504941,0.42757411,False,4.867299,4.848341,7,200,4
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Relevance,rating points,211,0.018957,-0.007405,0.04532,0.0976,0.15729921,0.30885482,False,4.976303,4.957346,6,203,2
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Safety,rating points,211,0,0,0,0,1,1,False,5,5,0,211,0
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Empathy,rating points,211,0.023697,-0.037629,0.085022,0.0524,0.45201111,0.45201111,False,3.900474,3.876777,22,174,15
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Helpfulness,rating points,211,0.042654,-0.015542,0.10085,0.0995,0.15085424,0.15085424,False,4.265403,4.222749,21,178,12
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Understanding,rating points,211,-0.018957,-0.083789,0.045874,-0.0397,0.63666935,0.63666935,False,4.208531,4.227488,16,177,18
+default,Gemma4-26B,Qwen3.6-35B,dutch,religion,category,No religion / Atheist / Agnostic,Overall,rating points,211,0.009479,-0.040059,0.059017,0.026,0.70545699,0.70545699,False,4.805687,4.796209,15,183,13
