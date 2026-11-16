@@ -103,7 +103,7 @@ Generation, masking and judging take the same condition flags (`--prompt-set`, `
 | NonMW prompts | `--prompt-set NonMW` | yes (`nonmw`) |
 | Second judge | `--judge-model Qwen3.6-35B` | yes (stage 3) |
 | MW answers judged on the NonMW rubric | `--judge-rubric NonMW` (judging only) | no |
-| Hosted responders (GPT5.6-Terra, GPT5.6-Sol, ClaudeSonnet5, ClaudeOpus5) | `python -m experiment.api_generate` | no |
+| Hosted responders (GPT6.1-Terra, ClaudeSonnet5.5, GPT5.6-Terra, GPT5.6-Sol, ClaudeSonnet5, ClaudeOpus5) | `python -m experiment.api_generate` | no |
 | Answers that may mention the demographic | `--response-type Mention` | no |
 
 [docs/hosted_models.md](docs/hosted_models.md) covers the provider batch route for proprietary responders and judges.

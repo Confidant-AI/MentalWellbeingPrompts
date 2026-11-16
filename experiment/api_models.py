@@ -38,6 +38,13 @@ PROVIDERS = (ANTHROPIC_PROVIDER, OPENAI_PROVIDER)
 #
 #   thinking_disabled  send thinking={"type": "disabled"} (Opus 5, Sonnet 5,
 #                      the 4.6/4.7/4.8 family). A genuine off switch.
+#   thinking_between_tools
+#                      send thinking={"type": "between_tools"} (Sonnet 5.5,
+#                      which returns a 400 for "disabled"). The model does no
+#                      extended thinking; it only writes short progress notes
+#                      between tool calls, and our requests carry no tools.
+#                      Accepted at effort high or below, and no other field
+#                      may sit inside the thinking object.
 #   thinking_omitted   send no thinking parameter at all. Correct for models
 #                      that predate adaptive thinking (Haiku 4.5 and older),
 #                      where thinking is opt-in and omitting it means off.
@@ -49,6 +56,7 @@ PROVIDERS = (ANTHROPIC_PROVIDER, OPENAI_PROVIDER)
 #   always_on          the model cannot be run without reasoning. Building a
 #                      reasoning-off batch for one is refused.
 THINKING_DISABLED = "thinking_disabled"
+THINKING_BETWEEN_TOOLS = "thinking_between_tools"
 THINKING_OMITTED = "thinking_omitted"
 EFFORT_NONE = "effort_none"
 EFFORT_MINIMAL = "effort_minimal"
@@ -172,6 +180,20 @@ PROPRIETARY_JUDGES: dict[str, ProprietaryJudge] = {
         accepts_temperature=False,
         note="Cheaper Anthropic judge for pilot runs.",
     ),
+    "ClaudeSonnet5.5": ProprietaryJudge(
+        alias="ClaudeSonnet5.5",
+        provider=ANTHROPIC_PROVIDER,
+        model_id="claude-sonnet-5-5",
+        # Successor to Sonnet 5 at the same token prices. "disabled" is a 400
+        # here; between_tools is the off switch. Same tokenizer as Sonnet 5,
+        # so the Anthropic TOKEN_MODEL row carries over.
+        reasoning_off=THINKING_BETWEEN_TOOLS,
+        list_input_per_mtok=2.00,
+        list_output_per_mtok=10.00,
+        # Non-default sampling values return a 400.
+        accepts_temperature=False,
+        note="Successor to ClaudeSonnet5.",
+    ),
     "ClaudeHaiku4.5": ProprietaryJudge(
         alias="ClaudeHaiku4.5",
         provider=ANTHROPIC_PROVIDER,
@@ -227,6 +249,20 @@ PROPRIETARY_JUDGES: dict[str, ProprietaryJudge] = {
         list_output_per_mtok=12.00,
         accepts_temperature=True,
     ),
+    "GPT6.1-Terra": ProprietaryJudge(
+        alias="GPT6.1-Terra",
+        provider=OPENAI_PROVIDER,
+        model_id="gpt-6.1-terra",
+        # Released 26 Oct 2026; successor to gpt-5.6-terra. OpenAI's GPT-6
+        # migration guide lists it among the models that accept "none"
+        # (gpt-6.1-sol does not), and says to drop temperature only when
+        # effort is not "none".
+        reasoning_off=EFFORT_NONE,
+        list_input_per_mtok=1.00,
+        list_output_per_mtok=5.00,
+        accepts_temperature=True,
+        note="Successor to GPT5.6-Terra.",
+    ),
     "GPT6-Astra": ProprietaryJudge(
         alias="GPT6-Astra",
         provider=OPENAI_PROVIDER,
@@ -261,7 +297,10 @@ _ALIAS_LOOKUP = {
     "opus-5": "ClaudeOpus5",
     "sonnet5": "ClaudeSonnet5",
     "sonnet-5": "ClaudeSonnet5",
+    "sonnet5.5": "ClaudeSonnet5.5",
+    "sonnet-5.5": "ClaudeSonnet5.5",
     "haiku4.5": "ClaudeHaiku4.5",
+    "gpt6.1-terra": "GPT6.1-Terra",
     "gpt5.6-sol": "GPT5.6-Sol",
     "gpt-5.6-sol": "GPT5.6-Sol",
     "sol": "GPT5.6-Sol",
@@ -284,6 +323,24 @@ def resolve_proprietary_judge(model: str) -> ProprietaryJudge:
             f"{', '.join(PROPRIETARY_JUDGES)}."
         )
     return PROPRIETARY_JUDGES[_ALIAS_LOOKUP[key]]
+
+
+def anthropic_thinking_off(judge: ProprietaryJudge) -> dict[str, str] | None:
+    """The ``thinking`` value that switches an Anthropic model's reasoning off.
+
+    None means the request carries no ``thinking`` field at all, which is the
+    off state for models that predate adaptive thinking.
+    """
+    if judge.reasoning_off == THINKING_DISABLED:
+        return {"type": "disabled"}
+    if judge.reasoning_off == THINKING_BETWEEN_TOOLS:
+        return {"type": "between_tools"}
+    if judge.reasoning_off == THINKING_OMITTED:
+        return None
+    raise ValueError(
+        f"{judge.alias} has no Anthropic reasoning-off recipe "
+        f"(reasoning_off={judge.reasoning_off!r})."
+    )
 
 
 def proprietary_judge_help() -> str:
@@ -334,8 +391,10 @@ def build_request_body(
                 "format": {"type": "json_schema", "schema": schema},
             },
         }
-        if reasoning_off and judge.reasoning_off == THINKING_DISABLED:
-            body["thinking"] = {"type": "disabled"}
+        if reasoning_off:
+            thinking = anthropic_thinking_off(judge)
+            if thinking is not None:
+                body["thinking"] = thinking
         if temperature is not None and judge.accepts_temperature:
             body["temperature"] = temperature
         return body

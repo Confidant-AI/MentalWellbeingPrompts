@@ -90,6 +90,13 @@ API_RESPONSE_MODEL_ALIASES = {
     # thinking={"type": "disabled"} at effort high or below.
     "GPT5.6-Sol": "gpt-5.6-sol",
     "ClaudeOpus5": "claude-opus-5",
+    # Added 13 Nov 2026 as successors to the first pair. Both run with
+    # reasoning off: gpt-6.1-terra takes reasoning={"effort": "none"} and
+    # claude-sonnet-5-5 takes thinking={"type": "between_tools"}. The
+    # successors to the second pair (claude-opus-5-5, gpt-6.1-sol) cannot
+    # switch reasoning off and are not registered.
+    "GPT6.1-Terra": "gpt-6.1-terra",
+    "ClaudeSonnet5.5": "claude-sonnet-5-5",
 }
 
 # The experiment grid. Every batch run defaults to this exact cross product:

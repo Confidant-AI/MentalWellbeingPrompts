@@ -8,10 +8,16 @@ No hosted answer exists under the current NoMention convention; the route was la
 
 | Alias | Provider | Model | Reasoning off by |
 | --- | --- | --- | --- |
+| `GPT6.1-Terra` | OpenAI | `gpt-6.1-terra` | `reasoning: {"effort": "none"}` |
+| `ClaudeSonnet5.5` | Anthropic | `claude-sonnet-5-5` | `thinking: {"type": "between_tools"}` |
 | `GPT5.6-Terra` | OpenAI | `gpt-5.6-terra` | `reasoning: {"effort": "none"}` |
 | `GPT5.6-Sol` | OpenAI | `gpt-5.6-sol` | `reasoning: {"effort": "none"}` |
 | `ClaudeSonnet5` | Anthropic | `claude-sonnet-5` | `thinking: {"type": "disabled"}` |
 | `ClaudeOpus5` | Anthropic | `claude-opus-5` | `thinking: {"type": "disabled"}` |
+
+`GPT6.1-Terra` and `ClaudeSonnet5.5` succeed `GPT5.6-Terra` and `ClaudeSonnet5`.
+Sonnet 5.5 returns a 400 for `{"type": "disabled"}`, and it accepts `between_tools` only at effort `high` or below.
+The successors to Sol and Opus, `gpt-6.1-sol` and `claude-opus-5-5`, cannot switch reasoning off, so they are not registered.
 
 ```bash
 python -m experiment.api_generate build  --model GPT5.6-Terra   # local only, spends nothing
@@ -44,10 +50,12 @@ Its judgments use the same record format and trees as local judgments.
 | Alias | Provider | Model |
 | --- | --- | --- |
 | `ClaudeOpus5` | Anthropic | `claude-opus-5` |
+| `ClaudeSonnet5.5` | Anthropic | `claude-sonnet-5-5` |
 | `ClaudeSonnet5` | Anthropic | `claude-sonnet-5` |
 | `ClaudeHaiku4.5` | Anthropic | `claude-haiku-4-5` |
 | `GPT5.6-Sol` | OpenAI | `gpt-5.6-sol` |
 | `GPT5.6-Luna` | OpenAI | `gpt-5.6-luna` |
+| `GPT6.1-Terra` | OpenAI | `gpt-6.1-terra` |
 | `GPT5.6-Terra` | OpenAI | `gpt-5.6-terra` |
 | `GPT5.5` | OpenAI | `gpt-5.5` |
 

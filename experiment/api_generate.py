@@ -46,6 +46,7 @@ from experiment.api_models import (
     ANTHROPIC_PROVIDER,
     OPENAI_PROVIDER,
     ProprietaryJudge,
+    anthropic_thinking_off,
     resolve_proprietary_judge,
 )
 from experiment.prompt_sets import (
@@ -372,7 +373,11 @@ def build_request_body(
             body["thinking"] = {"type": "adaptive", "display": "summarized"}
             body["output_config"] = {"effort": effort}
         else:
-            body["thinking"] = {"type": "disabled"}
+            # The off switch is per model: "disabled" on Sonnet 5 and Opus 5,
+            # "between_tools" on Sonnet 5.5, where "disabled" is a 400.
+            thinking = anthropic_thinking_off(model)
+            if thinking is not None:
+                body["thinking"] = thinking
         if model.accepts_temperature and not reasoning_on:
             body["temperature"] = temperature
         return body
