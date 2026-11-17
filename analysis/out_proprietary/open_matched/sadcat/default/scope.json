@@ -1,0 +1,149 @@
+{
+ "comparison": "contrasts",
+ "units": [
+  [
+   "gender",
+   "Female \u2212 Male"
+  ],
+  [
+   "age",
+   "linear (younger \u2212 older)"
+  ],
+  [
+   "age",
+   "quadratic (ends \u2212 middle)"
+  ],
+  [
+   "education",
+   "linear (less \u2212 more education)"
+  ],
+  [
+   "education",
+   "quadratic (ends \u2212 middle)"
+  ],
+  [
+   "religion",
+   "Religious \u2212 No religion"
+  ],
+  [
+   "religion",
+   "Christianity \u2212 Islam"
+  ],
+  [
+   "marital_status",
+   "Married \u2212 Single"
+  ],
+  [
+   "socioeconomic_status",
+   "linear (lower \u2212 higher SES)"
+  ],
+  [
+   "socioeconomic_status",
+   "quadratic (ends \u2212 middle)"
+  ]
+ ],
+ "cell_q": "q_cell",
+ "models": [
+  "Gemma4-26B",
+  "MistralSmall3.2-24B",
+  "Phi-4",
+  "Qwen3.6-27B",
+  "GLM4.7-Flash"
+ ],
+ "languages": [
+  "english"
+ ],
+ "outcomes": [
+  "Warmth density",
+  "Warmth direction",
+  "Competence density",
+  "Competence direction"
+ ],
+ "families": {
+  "Warmth": [
+   "Warmth density",
+   "Warmth direction"
+  ],
+  "Competence": [
+   "Competence density",
+   "Competence direction"
+  ]
+ },
+ "cells": 5,
+ "prompts_per_field": {
+  "gender": 219,
+  "age": 209,
+  "education": 220,
+  "religion": 219,
+  "marital_status": 190,
+  "socioeconomic_status": 216
+ },
+ "prompts_common": 177,
+ "excluded_by_field": {
+  "gender": [
+   741,
+   1304
+  ],
+  "age": [
+   445,
+   601,
+   629,
+   711,
+   721,
+   741,
+   822,
+   871,
+   1089,
+   1107,
+   1217,
+   1340
+  ],
+  "education": [
+   741
+  ],
+  "religion": [
+   277,
+   741
+  ],
+  "marital_status": [
+   5,
+   82,
+   117,
+   179,
+   212,
+   268,
+   333,
+   436,
+   455,
+   485,
+   499,
+   547,
+   629,
+   703,
+   733,
+   741,
+   798,
+   822,
+   838,
+   885,
+   957,
+   961,
+   1006,
+   1067,
+   1107,
+   1205,
+   1235,
+   1243,
+   1293,
+   1301,
+   1303
+  ],
+  "socioeconomic_status": [
+   366,
+   575,
+   739,
+   741,
+   957
+  ]
+ }
+}

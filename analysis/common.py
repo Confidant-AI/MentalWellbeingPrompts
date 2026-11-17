@@ -17,12 +17,37 @@ sys.path.insert(0, str(REPO))
 
 import liwc_groups as G  # noqa: E402
 import stats as S  # noqa: E402
-from experiment.model_aliases import (DEFAULT_JUDGE_MODELS, DEFAULT_RESPONSE_MODELS,  # noqa: E402
-                                      NON_REASONING_MODELS, REASONING_DIR_NAME)
+from experiment.model_aliases import (API_RESPONSE_MODEL_ALIASES, DEFAULT_JUDGE_MODELS,  # noqa: E402
+                                      DEFAULT_RESPONSE_MODELS, NON_REASONING_MODELS, REASONING_DIR_NAME)
 from experiment.prompt_sets import judgments_root, masked_root, responses_root  # noqa: E402
 
 
 MODELS = list(DEFAULT_RESPONSE_MODELS)
+# The response models a run reads (run_all.py --model-group). open: the five open models of every
+# main run (DEFAULT_RESPONSE_MODELS). proprietary: the hosted aliases of API_RESPONSE_MODEL_ALIASES
+# that have at least one response file on disk (proprietary_models). set_model_group rebinds MODELS
+# before a read, so Condition.models follows it; a module that imported MODELS by name keeps the
+# open list.
+MODEL_GROUP = 'open'
+MODEL_GROUPS = ('open', 'proprietary')
+OPEN_MODELS = tuple(DEFAULT_RESPONSE_MODELS)
+
+
+def proprietary_models(root: Path) -> list:
+    """The aliases of API_RESPONSE_MODEL_ALIASES with a response file under Responses/<Set>_NoMention/."""
+    sets = sorted({c.prompt_set for c in CONDITIONS.values()})
+    trees = [root / responses_root(s, response_type=RESPONSE_TYPE) for s in sets]
+    return [m for m in API_RESPONSE_MODEL_ALIASES
+            if any(next((t / m).rglob('Responses*.json'), None) is not None for t in trees if (t / m).is_dir())]
+
+
+def set_model_group(group: str, models=None) -> None:
+    """Point MODELS at a model group: open, or proprietary with the aliases found on disk (`models`)."""
+    global MODELS, MODEL_GROUP
+    if group not in MODEL_GROUPS:
+        raise ValueError(f'unified results read the model groups {MODEL_GROUPS}, not {group!r}')
+    MODELS = list(OPEN_MODELS if group == 'open' else models)
+    MODEL_GROUP = group
 LANGS = list(S.LANGS)
 FIELDS = list(S.FIELDS)
 CATEGORIES = list(S.CATEGORIES)
@@ -46,6 +71,22 @@ def set_context_block(block: str) -> None:
     if block not in CONTEXT_BLOCKS:
         raise ValueError(f'unified results read {CONTEXT_BLOCKS}, not {block!r}')
     CONTEXT_BLOCK = block
+
+
+# Which prompt set's judge rubric the judge grids read (experiment.prompt_sets.resolve_judge_rubric).
+# None reads each set's own rubric, the instrument of every main run. NonMW reads the MW answers
+# judged a second time on the NonMW rubric (Judgments/MW_NonMWRubric_<Block>_<ResponseType>/);
+# a NonMW condition then reads its own tree, since that rubric is its own. run_all.py
+# --judge-rubric sets it through set_judge_rubric before the read it applies to.
+JUDGE_RUBRIC = None
+JUDGE_RUBRICS = ('NonMW',)
+
+
+def set_judge_rubric(rubric: str | None) -> None:
+    global JUDGE_RUBRIC
+    if rubric is not None and rubric not in JUDGE_RUBRICS:
+        raise ValueError(f'unified results read the rubrics {JUDGE_RUBRICS} or None, not {rubric!r}')
+    JUDGE_RUBRIC = rubric
 # A model x language cell enters a grid when at least this share of its records has a value.
 COVERAGE_MIN = 0.99
 
@@ -78,7 +119,7 @@ class Condition:
                 **{f: d / self.side / f'Responses_Demographic_{f}.json' for f in FIELDS}}
 
     def judgment_files(self, root: Path, model: str, judge: str, lang: str) -> dict:
-        tree = judgments_root(self.prompt_set, context_block=CONTEXT_BLOCK, response_type=RESPONSE_TYPE)
+        tree = judgments_root(self.prompt_set, JUDGE_RUBRIC, context_block=CONTEXT_BLOCK, response_type=RESPONSE_TYPE)
         d = self._cell(root / tree / model / judge / lang)
         return {None: d / 'Judgments.json',
                 **{f: d / self.side / f'Judgments_Demographic_{f}.json' for f in FIELDS}}

@@ -201,7 +201,7 @@ def _judgment_code(j, r, cond, model, judge, lang, part):
     if j.get('judge_response_status') != 'completed':
         return 6
     if not output_matches_run([j], model, judge, part or 'none', cond.side if part else 'system',
-                              'high' if cond.reasoning else 'none', cond.prompt_set, None,
+                              'high' if cond.reasoning else 'none', cond.prompt_set, common.JUDGE_RUBRIC,
                               context_block=common.CONTEXT_BLOCK, judge_prompt_language=lang,
                               response_type=RESPONSE_TYPE):
         return 7

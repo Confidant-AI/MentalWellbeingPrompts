@@ -159,6 +159,54 @@ The grids read the `neutral_masked` judgments (`Judgments/<Set>_NeutralMasked_No
 LIWC and SADCAT score the unmasked answers.
 `--judge-context-block blind` or `conversation` reads an earlier judge view instead, when its judgments are present, and writes `out_blind/` or `out_conversation/`.
 
+## Judge rubric
+
+```bash
+python analysis/run_all.py --judge-rubric NonMW --comparison all --skip-scoring
+```
+
+The default condition's MW answers were judged a second time on the NonMW rubric (`Judgments/MW_NonMWRubric_NeutralMasked_NoMention/`), so that MW and NonMW can be compared on one rubric.
+`--judge-rubric NonMW` reads those judgments for the two judges and writes `out_rubric/` (contrasts) and `out_rubric_within/` (pairs), each with three parts per judge:
+
+| Folder | Content |
+| --- | --- |
+| `mw/<judge>/` | the stage-1 tables of the MW answers on the NonMW rubric |
+| `nonmw_vs_mw/<judge>/` | NonMW against MW, both on the NonMW rubric; different prompts, so the comparison is unpaired and power-matched |
+| `rubric_effect/<judge>/` | the same MW answers, MW rubric against NonMW rubric; paired, with the difference-in-differences test |
+
+`grids._judgment_code` checks a judgment against the rubric the run reads (`common.JUDGE_RUBRIC`, `None` by default), so the main run reads as before.
+The user-side and reasoning answers have no NonMW-rubric judgments; the run reports them as absent.
+
+## Model group
+
+```bash
+python analysis/run_all.py --model-group proprietary --comparison all --skip-scoring
+```
+
+`--model-group open` (the default) is the main run on the five open response models.
+`--model-group proprietary` reads the hosted response models of `experiment.model_aliases.API_RESPONSE_MODEL_ALIASES` that have response files on disk, and writes `out_proprietary/` and `out_proprietary_within/`.
+The usual rules decide which cells and prompts enter.
+LIWC and SADCAT values are standardized against the open models' default baselines, so the unit matches the main run.
+`open_matched/` holds the open models restricted to the proprietary group's languages, for a side-by-side view; no test compares the two groups.
+`00_inventory/status.csv` counts responses, masked answers and judgments per model × condition × language as soon as one response file exists.
+`analysis/site/build_proprietary.py` turns these folders into the results page's data (`analysis/site/PROPRIETARY.md`).
+
+## Results page
+
+`analysis/site/` builds the results page "Mental Wellbeing Prompts", a static page plus JSON published as a claude.ai artifact.
+It replaces `report.html` as the place to read the results; `report.py` is kept.
+
+```bash
+python analysis/site/build.py           # out*/ and Results/ -> analysis/site/dist/
+python analysis/site/check.py           # every number on the page against its source CSV
+python analysis/site/examples.py        # the Samples tab's response samples (reads Responses/ and Judgments/)
+python analysis/site/check_examples.py
+```
+
+`analysis/site/README.md` holds the data contract and the publish steps; `EXAMPLES.md` the format of the samples.
+`docs/report_redesign_plan.md` records the page's design and the owner's decisions; `docs/report_redesign_management.md` the build status.
+`dist/` is the build output and is not tracked.
+
 ## Files
 
 | File | Contents |
@@ -175,3 +223,4 @@ LIWC and SADCAT score the unmasked answers.
 | `tally.py` | the cross-model count of findings |
 | `tables.py` | the result tables in `Results/` |
 | `human_eval/` | the human evaluation of the GPT-OSS-120B judge: sample, rating page, export |
+| `site/` | the results page: data build, checks, samples, page source |

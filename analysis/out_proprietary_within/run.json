@@ -1,0 +1,64 @@
+{
+ "generated": "2026-11-17T20:42:45",
+ "comparison": "within",
+ "judge_context_block": "neutral_masked",
+ "root": ".",
+ "commit": "d6a0084c",
+ "ready": [
+  "default/sadcat",
+  "reasoning/sadcat",
+  "default/sadcat_facets",
+  "reasoning/sadcat_facets"
+ ],
+ "scoring_errors": [],
+ "newly_scored": {},
+ "seconds": {
+  "read": 0.0,
+  "stages": 1.1,
+  "comparisons": 0.0
+ },
+ "responses": {
+  "default": 9724,
+  "user": 0,
+  "reasoning": 9724
+ },
+ "model_group": "proprietary",
+ "models": [
+  "GPT6.1-Terra",
+  "ClaudeSonnet5.5"
+ ],
+ "open_models": [
+  "Gemma4-26B",
+  "MistralSmall3.2-24B",
+  "Phi-4",
+  "Qwen3.6-27B",
+  "GLM4.7-Flash"
+ ],
+ "reference_scale": "LIWC and SADCAT in SDs of the open models' default-condition baselines, per language (plan D15)",
+ "prompts_design": {
+  "default": 221,
+  "user": 221,
+  "reasoning": 221,
+  "nonmw": 130
+ },
+ "open_matched": [
+  "default/sadcat",
+  "reasoning/sadcat",
+  "default/sadcat_facets",
+  "reasoning/sadcat_facets"
+ ],
+ "unscored_texts": {
+  "all": {
+   "liwc_english": 19152,
+   "sadcat_english": 0
+  },
+  "default": {
+   "liwc_english": 9493,
+   "sadcat_english": 0
+  },
+  "reasoning": {
+   "liwc_english": 9671,
+   "sadcat_english": 0
+  }
+ }
+}

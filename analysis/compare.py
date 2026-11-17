@@ -204,8 +204,9 @@ def power_matched(ref, n_target, draws=40, seed=20261013):
 # --------------------------------------------------------------------------
 # condition vs default
 # --------------------------------------------------------------------------
-def compare_condition(cond_key, cond_grid, cond_res, ref_grid, ref_res, out, n_boot=2000, log=print):
-    paired = cond_key in PAIRED
+def compare_condition(cond_key, cond_grid, cond_res, ref_grid, ref_res, out, n_boot=2000, log=print, paired=None):
+    """`paired` (default: cond_key in PAIRED) says whether both grids rate answers to the same prompts."""
+    paired = cond_key in PAIRED if paired is None else paired
     a, b = matched(cond_grid, ref_grid, paired)
     if a is None:
         return None
