@@ -12,6 +12,10 @@
     const nCat = fields.reduce((a, f) => a + f.categories.length, 0);
     const P = M.prompts;
     const cond = Object.fromEntries(M.conditions.map(c => [c.key, c]));
+    // The proprietary response models with a ready view (manifest.proprietary, from proprietary_status.json).
+    const PR = M.proprietary && M.proprietary.models.length ? M.proprietary : null;
+    const prConds = PR ? M.conditions.filter(c => Object.values(PR.ready).some(xs => xs.some(x => x.split('/')[0] === c.key))).map(c => c.key) : [];
+    const prLangs = PR ? PR.languages.map(k => (M.languages.find(l => l.key === k) || { label: k }).label) : [];
     const mock = M.method.mock, wk = M.method.worked;
     const judges = M.judges.map(j => j.label);
     const nRatings = full.metrics.gptoss.length;
@@ -174,12 +178,16 @@
       </section>
 
       <section class="mblock" id="m-models"><h2>Responses</h2>
-        <div class="tbl"><table><thead><tr><th>Response model</th><th>Reasoning mode</th></tr></thead><tbody>${M.models.map(m => `<tr><th scope="row">${esc(m.key)}</th><td>${m.reasoning ? 'yes: also in the reasoning condition' : 'no'}</td></tr>`).join('')}</tbody></table></div>
+        <div class="tbl"><table><thead><tr><th>Open response model</th><th>Reasoning mode</th></tr></thead><tbody>${M.models.map(m => `<tr><th scope="row">${esc(m.key)}</th><td>${m.reasoning ? 'yes: also in the reasoning condition' : 'no'}</td></tr>`).join('')}</tbody></table></div>
         <div class="prose">
-          <p>All ${C.word(nM)} response models ran locally and decoded greedily (temperature 0), so each prompt and cue has one response. With reasoning on, GLM4.7-Flash looped under greedy decoding and sampled at temperature 1.0 instead.</p>
+          <p>All ${C.word(nM)} open response models ran locally and decoded greedily (temperature 0), so each prompt and cue has one response. With reasoning on, GLM4.7-Flash looped under greedy decoding and sampled at temperature 1.0 instead.</p>
           <p>Languages: ${esc(C.list(M.languages.map(l => l.label)))}. Each response model answered in the language of the translated prompt.</p>
-          <p>Proprietary response models, run through their providers’ APIs, are being collected and will join on their own tab. No proprietary model enters any number on the other tabs.</p>
         </div>
+        ${PR ? `<div class="tbl"><table><thead><tr><th>Proprietary response model</th><th>Provider</th><th>API model</th><th>Reasoning switched off by</th></tr></thead><tbody>${PR.models.map(m => `<tr><th scope="row">${esc(m.key)}</th><td>${esc(m.provider || '–')}</td><td><code>${esc(m.api_model || '–')}</code></td><td><code>${esc(m.reasoning_off_by || '–')}</code></td></tr>`).join('')}</tbody></table></div>
+        <div class="prose">
+          <p>${C.Word(PR.models.length)} proprietary response models answered the MW prompts in ${esc(C.list(prLangs))}, through their providers’ batch APIs, in the ${esc(C.list(prConds.map(k => cond[k].label.toLowerCase())))} ${prConds.length === 1 ? 'condition' : 'conditions'}. The cues, the masking and the judges were those of the open models.</p>
+          <p>The proprietary models form a group of their own. No proprietary model enters a number on the other tabs. <a href="#proprietary">Results › Proprietary</a> reports them.</p>
+        </div>` : `<div class="prose"><p>No proprietary response model has a complete view in this build. No proprietary model enters any number on the other tabs.</p></div>`}
       </section>
 
       <section class="mblock" id="m-judging"><h2>Judging</h2>
@@ -273,7 +281,7 @@
             <li>On User side and Reasoning a switch shows the condition on its own: the same matrix, breakdown and chart as on Default, over all of that condition’s cells and prompts.</li>
             <li>The LIWC and SCM tabs have a condition selector. For a condition other than the default, they add the same rows: each effect of the default condition beside the same effect in the chosen condition.</li>
             <li>On the Judge validity tab the rows set ${esc(judges[0])} against ${esc(judges[1])} on the same responses. Their chip reads robust under both, one judge only, or opposite signs. A scatter above the rows plots every effect under both judges.</li>
-            <li>The appendix holds four tabs. Metric choices and Contrast choices give the doc behind the reduced set. Diagnostics holds the tables behind each matrix: which metrics produce significant cell tests, how the metrics move together, how response models and languages differ, and where the variation in effects comes from. Coverage lists what entered each view. A link beside a figure opens its appendix tab on the same instrument and condition.</li>
+            <li>The appendix holds four tabs. Metric choices and Contrast choices give the reasons behind the reduced set. Diagnostics holds the tables behind each matrix: which metrics produce significant cell tests, how the metrics move together, how response models and languages differ, and where the variation in effects comes from. Coverage lists what entered each view. A link beside a figure opens its appendix tab on the same instrument and condition.</li>
             <li>The Samples tab lists the 32 group pairs. A table counts the prompts of one cell by their gap: one group’s score minus the other group’s score on one metric. Below it, each sample shows the prompt and one response per group with its cue and both judges’ scores.</li>
           </ol></div>
         <div class="prose">

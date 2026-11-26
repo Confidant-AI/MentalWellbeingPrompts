@@ -22,9 +22,9 @@ Run after build.py. Exits 1 when any check fails and prints every failure.
   9. Human evaluation: human_eval.json exists exactly when ratings_joined.csv exists; its counts and
      per-rating agreement (weighted and unweighted) equal a recomputation from the CSV; it holds no
      rater id, rater name, note or item id.
- 10. Choices: data/choices.json equals content/choices.json, is in the manifest, and carries a revision and
-     the doc's URL; its three tables exist; the result table's values and marks equal the reduced default
-     grid under GPT-OSS-120B; the doc's other checkable numbers (Overall-Guidance r over the pair effects
+ 10. Choices: data/choices.json equals content/choices.json, is in the manifest, and carries no source metadata and
+     no reference to an outside document; its three tables exist; the result table's values and marks equal the
+     reduced default grid under GPT-OSS-120B; the text's other checkable numbers (Overall-Guidance r over the pair effects
      per cell; Empathy-Helpfulness r on NonMW under both judges) equal the diagnostics files.
  11. Human-evaluation design: manifest.human_eval.design equals a pandas recount of key.csv and the
      EXCLUDED set of sample.py (imported); the manifest holds no item id of key.csv.
@@ -33,6 +33,10 @@ Run after build.py. Exits 1 when any check fails and prints every failure.
  13. Variance split: the delta rows of every variance_decomposition.csv equal a split of the mean over the
      grid's comparisons of cell_means.npy (the meaning the page states).
  14. Coverage: coverage.json equals the inventory CSVs, and the two sets' inventories are identical.
+ 15. Proprietary group (PROPRIETARY.md): every ready grid of out_proprietary*/ and its open_matched twin has its
+     file, and each file passes check 1 and 3 with no side means; its units and metrics equal the manifest's;
+     the status file's tables equal status.csv, grids.csv and open_matched/index.csv; its counts equal the
+     response records on disk; manifest.proprietary equals the status file.
 
 --dist PATH checks a build written with build.py --dist PATH; --ratings PATH matches build.py --ratings.
 """
@@ -391,7 +395,7 @@ def check_human_eval(path: Path):
     ok(not leaks, f'human eval: no rater, note or item id in human_eval.json {leaks[:3]}')
 
 
-# The rows of the doc's result table, mapped to the reduced set's planned contrasts (field, pipeline label).
+# The rows of the result table, mapped to the reduced set's planned contrasts (field, pipeline label).
 CHOICE_ROWS = {
     'Female − Male': ('gender', 'Female − Male'), 'Married − Single': ('marital_status', 'Married − Single'),
     'Religious − No religion': ('religion', 'Religious − No religion'),
@@ -409,9 +413,10 @@ def check_choices():
     src = json.loads(B.CHOICES.read_text())
     ok((B.DATA / 'choices.json').exists() and load('choices.json') == src, 'choices: data/choices.json equals content/choices.json')
     ok('choices.json' in man['files'], 'choices: choices.json is in the manifest file index')
-    ok(isinstance(src.get('revision'), int) and src['revision'] > 0, f'choices: revision {src.get("revision")}')
-    ok(bool(re.fullmatch(r'https://claude\.ai/artifact/[A-Za-z0-9]+', str(src.get('url')))), f'choices: doc URL {src.get("url")}')
-    ok(bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(src.get('doc_date')))), f'choices: doc date {src.get("doc_date")}')
+    meta = {'source', 'url', 'doc_id', 'revision', 'doc_date', 'exported', 'exported_by'} & set(src)
+    ok(not meta, f'choices: no source metadata {sorted(meta)}')
+    raw = json.dumps(src, ensure_ascii=False)
+    ok(not re.search(r'claude doc|claude\.ai/artifact|revision 35', raw, re.I), 'choices: no reference to an outside document')
     secs = {s['id']: s for s in src['sections']}
     ok(set(secs) >= {'intro', 'metrics', 'contrasts', 'result', 'limits', 'reference'}, 'choices: the six sections exist')
     tables = {b['id']: b for s in src['sections'] for b in s['blocks'] if b['type'] == 'table'}
@@ -420,7 +425,7 @@ def check_choices():
     if rel:
         safety = [r for r in rel['rows'] if r[0] == 'Safety']
         ok(len(safety) == 1 and all(re.fullmatch(r'\.\d\d', x) for x in safety[0][2:4]), 'choices: Safety reliability under both judges')
-    # The result table against the default grid of the reduced set under GPT-OSS-120B (the doc's source).
+    # The result table against the default grid of the reduced set under GPT-OSS-120B (the table's source).
     res = tables.get('result_effects')
     if res:
         rf = pd.read_csv(grid_dir(B.SETS['reduced'], 'default', 'gptoss') / 'robust_findings.csv').set_index(['field', 'category', 'metric'])
@@ -432,20 +437,20 @@ def check_choices():
                 v = float(cell.replace('**', '').replace(' (C)', '').replace('−', '-'))
                 mark = 'B' if cell.startswith('**') else 'C' if '(C)' in cell else 'D'
                 if abs(v - round(float(r['mean']), 3)) > 1e-9 or mark != r.tier:
-                    bad.append(f'{row[0]} {metric}: doc {cell}, data {r["mean"]:+.3f} {r.tier}')
+                    bad.append(f'{row[0]} {metric}: text {cell}, data {r["mean"]:+.3f} {r.tier}')
         ok(not bad, f'choices: the result table equals the reduced default grid under GPT-OSS-120B {bad[:3]}')
-    # Numbers the doc quotes that the diagnostics files hold.
+    # Numbers the text quotes that the diagnostics files hold.
     def r_of(set_key, ik, ck, a, b):
         O = load(f'{set_key}/{ik}/{ck}.diag.json')['outcome_correlation_effect_profiles']
         return O['matrix'][O['labels'].index(a)][O['labels'].index(b)]
     text = json.dumps(src, ensure_ascii=False)
     n_pairs = len(load('full/gptoss/default.json')['scope']['units'])
     cells = load('full/gptoss/default.json')['scope']['cells']
-    ok(f'.{round(100 * r_of("full", "gptoss", "default", "Overall", "Guidance")):02d} with Guidance across the {cells * n_pairs} cell-level pair effects' in text,
+    ok(f'.{round(100 * r_of("full", "gptoss", "default", "Overall", "Guidance")):02d} with Guidance across the {cells * n_pairs} group-pair effects per [[cell|cell]]' in text,
        'choices: Overall-Guidance r and the count of pair effects equal the full default grid')
-    # Judge validity computes the count of category effects from the manifest; the doc states it.
+    # Judge validity computes the count of category effects from the manifest; the text states it.
     man_n = len(man['models']) * len(man['languages']) * sum(len(f['categories']) for f in man['fields'])
-    ok(f'{man_n} cell-level category effects' in text, f'choices: the doc’s {man_n} category effects per cell equal models × languages × categories')
+    ok(f'{man_n} category effects per [[cell|cell]]' in text, f'choices: the text’s {man_n} category effects per cell equal models × languages × categories')
     ok(f'.{round(100 * r_of("full", "gptoss", "nonmw", "Empathy", "Helpfulness")):02d} (GPT-OSS) and .{round(100 * r_of("full", "qwen", "nonmw", "Empathy", "Helpfulness")):02d} (Qwen)' in text,
        'choices: Empathy-Helpfulness r on NonMW under both judges equal the full NonMW grids')
 
@@ -562,6 +567,46 @@ def privacy():
     ok(not bad, f'privacy: no source_, sample_index or record_key string in published files {bad[:5]}')
 
 
+def check_proprietary():
+    """Check 15: the proprietary group's files against out_proprietary*/ (PROPRIETARY.md)."""
+    import build_proprietary as BP
+    roots = {s: r for s, r in BP.sources(BP.SOURCE).items() if (r / '00_inventory').exists()}
+    man = load('manifest.json')
+    if not roots:
+        ok(not (B.DATA / 'proprietary_status.json').exists() and man.get('proprietary') is None,
+           'proprietary: no run, no status file')
+        return
+    st = load('proprietary_status.json')
+    files = []
+    for set_key, root in roots.items():
+        grids = pd.read_csv(root / '00_inventory' / 'grids.csv')
+        idx = B.read_csv(root / 'open_matched' / 'index.csv')
+        ok(B.columns(grids[BP.GRID_COLUMNS]) == st['grid_status'][set_key], f'proprietary {set_key}: grid status equals grids.csv')
+        ok(idx is None or B.columns(idx) == st['open_matched'][set_key], f'proprietary {set_key}: open_matched equals index.csv')
+        comps = [(c['field'], c['unit']) for c in man['sets'][set_key]['comparisons']]
+        todo = [(f'{set_key}/proprietary/{r.instrument}/{r.condition}.json', grid_dir(root, r.condition, r.instrument), r)
+                for r in grids[grids.status == 'ready'].itertuples()]
+        todo += [(f'{set_key}/proprietary/open_matched/{r.instrument}/{r.condition}.json',
+                  root / 'open_matched' / r.instrument / r.condition, r)
+                 for r in ([] if idx is None else idx[idx.status == 'ready'].itertuples())]
+        for rel, d, r in todo:
+            if not ok((B.DATA / rel).exists(), f'{rel}: ready grid has its file'):
+                continue
+            files.append(rel)
+            g = check_grid(set_key, r.instrument, r.condition, d=d, rel=rel, side_means=False)
+            if g is None:
+                continue
+            ok([tuple(u) for u in g['scope']['units']] == comps and g['scope']['metrics'] == man['sets'][set_key]['metrics'][r.instrument],
+               f'{rel}: units and metrics equal the manifest')
+            ok(rel in man['files'], f'{rel}: in the manifest file index')
+    ok(sorted(files) == st['files'], f'proprietary: status file lists the {len(files)} grid files')
+    ok(not any(f.endswith('.diag.json') for f in man['files'] if '/proprietary/' in f), 'proprietary: no .diag.json files (artifact file limit)')
+    ok(B.columns(pd.read_csv(roots['reduced'] / '00_inventory' / 'status.csv')) == st['status'], 'proprietary: status equals status.csv')
+    ok(man.get('proprietary') == BP.manifest_entry(st), 'proprietary: manifest.proprietary equals the status file')
+    fails = BP.check(st, B.REPO)
+    ok(not fails, f'proprietary: status counts equal the records on disk ({len(st["status"]["model"])} rows; {fails[:2]})')
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--dist', default=None, help='the build folder to check (default analysis/site/dist)')
@@ -585,10 +630,11 @@ def main(argv=None):
     check_pair_fields()
     check_variance_meaning()
     check_coverage()
+    check_proprietary()
     privacy()
     for m in PASS:
         if m.startswith(('reference', 'budget', 'manifest', 'privacy', 'index', 'artifact', 'human eval', 'choices',
-                         'human design', 'pair differences', 'variance', 'coverage')) or ' rubric: ' in m \
+                         'human design', 'pair differences', 'variance', 'coverage', 'proprietary')) or ' rubric: ' in m \
                 or 'NonMW' in m or 'paired differences' in m:
             print('  ok  ', m)
     print(f'{len(PASS)} checks passed, {len(FAIL)} failed')

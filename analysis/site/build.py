@@ -39,8 +39,8 @@ Writes:
   dist/data/<set>/rubric/<judge>/rubric_effect.json      the same MW answers, NonMW rubric against MW rubric
   dist/data/human_eval.json                      human raters against GPT-OSS-120B, per rating (only once
                                                  ratings_joined.csv exists)
-  dist/data/choices.json                         content/choices.json as exported (the Claude Doc "Metric and
-                                                 Contrast Choices"), for the two choices tabs and Judge validity
+  dist/data/choices.json                         content/choices.json as it is: the text of the two choices tabs,
+                                                 also read by Judge validity (the reliability table)
 
 The manifest's human_eval.design holds the human-evaluation design as counts only, from
 analysis/human_eval/key.csv (items, versions, items per version, per response model, per band, per
@@ -102,7 +102,7 @@ JUDGE_KEYS = list(JUDGES)
 # The human evaluation: export.py's joined ratings feed the Judge validity tab (owner, 17 Nov 2026).
 HUMAN_EVAL = ANALYSIS / 'human_eval'
 RATINGS_JOINED = HUMAN_EVAL / 'ratings' / 'ratings_joined.csv'
-# The Claude Doc "Metric and Contrast Choices", exported verbatim by the planning session (phase 6).
+# The text of the Metric choices and Contrast choices tabs (phase 6; the page's own text since 24 Nov 2026).
 CHOICES = SITE / 'content' / 'choices.json'
 
 
@@ -836,8 +836,19 @@ def main(argv=None):
     human = human_eval_summary(ratings)
     if human is not None:
         written['human_eval.json'] = human
-    # The two appendix choices tabs and Judge validity read the doc export as it is.
+    # The two appendix choices tabs and Judge validity read the choices text as it is.
     written['choices.json'] = json.loads(CHOICES.read_text())
+    # The proprietary model group (plan 4.7, 6.4; PROPRIETARY.md): its ready grids, the open models on the same
+    # languages, and the status file. build_proprietary.py copies numbers as this file does. It writes no
+    # .diag.json files here: with the example files they would pass the 511 files of one artifact version.
+    sys.modules.setdefault('build', sys.modules[__name__])
+    import build_proprietary
+    prop = build_proprietary.collect()
+    prop_manifest = None
+    if prop is not None:
+        written.update(prop[0])
+        written['proprietary_status.json'] = prop[1]
+        prop_manifest = build_proprietary.manifest_entry(prop[1])
 
     first = written['reduced/gptoss/default.json']
     mock, worked = method_material(first)
@@ -882,6 +893,7 @@ def main(argv=None):
         'rubric': rubric_manifest(written),
         'human_eval': {'present': human is not None, 'file': RATINGS_JOINED.relative_to(REPO).as_posix(),
                        'design': human_eval_design()},
+        'proprietary': prop_manifest,
         'files': {},
     }
 

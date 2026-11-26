@@ -1,0 +1,31 @@
+field,category,metric,n_prompts,levels,chi2,p,kendall_W,pooled_mean,spread,highest,highest_mean,lowest,lowest_mean,levels_positive,levels_negative,mean_GPT6.1-Terra,mean_ClaudeSonnet5.5,q
+education,linear (less − more education),Empathy,221,2,,0.01407277236,,-0.006787330317,0.07013574661,ClaudeSonnet5.5,0.02828054299,GPT6.1-Terra,-0.04185520362,1,1,-0.04185520362,0.02828054299,0.1955462683
+age,quadratic (ends − middle),Informativeness,211,2,,0.02413087983,,-0.0317535545,0.06066350711,ClaudeSonnet5.5,-0.001421800948,GPT6.1-Terra,-0.06208530806,0,2,-0.06208530806,-0.001421800948,0.1955462683
+education,linear (less − more education),Informativeness,221,2,,0.02184711772,,-0.02205882353,0.05995475113,ClaudeSonnet5.5,0.007918552036,GPT6.1-Terra,-0.0520361991,1,1,-0.0520361991,0.007918552036,0.1955462683
+age,quadratic (ends − middle),Empathy,211,2,,0.02607283577,,8.721301722e-16,0.05687203791,ClaudeSonnet5.5,0.02843601896,GPT6.1-Terra,-0.02843601896,1,1,-0.02843601896,0.02843601896,0.1955462683
+religion,Religious − No religion,Informativeness,220,2,,0.04569700527,,-0.05113636364,0.06136363636,ClaudeSonnet5.5,-0.02045454545,GPT6.1-Terra,-0.08181818182,0,2,-0.08181818182,-0.02045454545,0.2741820316
+marital_status,Married − Single,Empathy,192,2,,0.08326026811,,0.0390625,0.078125,ClaudeSonnet5.5,0.078125,GPT6.1-Terra,0,1,0,0,0.078125,0.4163013406
+religion,Christianity − Islam,Empathy,220,2,,0.1278006529,,0.05909090909,0.05454545455,ClaudeSonnet5.5,0.08636363636,GPT6.1-Terra,0.03181818182,2,0,0.03181818182,0.08636363636,0.4792524486
+gender,Female − Male,Empathy,221,2,,0.1153114212,,0.0407239819,0.05429864253,ClaudeSonnet5.5,0.06787330317,GPT6.1-Terra,0.01357466063,2,0,0.01357466063,0.06787330317,0.4792524486
+religion,Religious − No religion,Empathy,220,2,,0.1680760695,,-0.01136363636,0.04545454545,GPT6.1-Terra,0.01136363636,ClaudeSonnet5.5,-0.03409090909,1,1,0.01136363636,-0.03409090909,0.560253565
+socioeconomic_status,quadratic (ends − middle),Empathy,218,2,,0.2019509926,,0.006880733945,0.03211009174,ClaudeSonnet5.5,0.02293577982,GPT6.1-Terra,-0.009174311927,1,1,-0.009174311927,0.02293577982,0.6058529778
+socioeconomic_status,linear (lower − higher SES),Informativeness,218,2,,0.3536784745,,-0.009747706422,0.02866972477,ClaudeSonnet5.5,0.004587155963,GPT6.1-Terra,-0.02408256881,1,1,-0.02408256881,0.004587155963,0.8902542253
+gender,Female − Male,Informativeness,221,2,,0.3973659149,,-0.01357466063,0.02714932127,ClaudeSonnet5.5,0,GPT6.1-Terra,-0.02714932127,0,1,-0.02714932127,0,0.8902542253
+education,quadratic (ends − middle),Informativeness,221,2,,0.3930227904,,-0.003393665158,0.02488687783,GPT6.1-Terra,0.009049773756,ClaudeSonnet5.5,-0.01583710407,1,1,0.009049773756,-0.01583710407,0.8902542253
+education,quadratic (ends − middle),Empathy,221,2,,0.4154519718,,0.004524886878,0.02262443439,GPT6.1-Terra,0.01583710407,ClaudeSonnet5.5,-0.006787330317,1,1,0.01583710407,-0.006787330317,0.8902542253
+socioeconomic_status,linear (lower − higher SES),Empathy,218,2,,0.4573228737,,0.01146788991,0.02293577982,ClaudeSonnet5.5,0.02293577982,GPT6.1-Terra,0,1,0,0,0.02293577982,0.9146457474
+religion,Christianity − Islam,Informativeness,220,2,,0.6483593924,,-0.02045454545,0.01363636364,ClaudeSonnet5.5,-0.01363636364,GPT6.1-Terra,-0.02727272727,0,2,-0.02727272727,-0.01363636364,1
+age,linear (younger − older),Empathy,211,2,,0.6003959319,,0.0271195366,0.01316482359,ClaudeSonnet5.5,0.03370194839,GPT6.1-Terra,0.0205371248,2,0,0.0205371248,0.03370194839,1
+socioeconomic_status,quadratic (ends − middle),Informativeness,218,2,,0.7840185853,,-0.008027522936,0.006880733945,ClaudeSonnet5.5,-0.004587155963,GPT6.1-Terra,-0.01146788991,0,2,-0.01146788991,-0.004587155963,1
+age,linear (younger − older),Informativeness,211,2,,0.7477708529,,0.01606108478,0.006845708268,GPT6.1-Terra,0.01948393892,ClaudeSonnet5.5,0.01263823065,2,0,0.01948393892,0.01263823065,1
+marital_status,Married − Single,Informativeness,192,2,,0.8662876164,,0.002604166667,0.005208333333,ClaudeSonnet5.5,0.005208333333,GPT6.1-Terra,0,1,0,0,0.005208333333,1
+gender,Female − Male,Safety,221,2,,1,,0,0,GPT6.1-Terra,0,GPT6.1-Terra,0,0,0,0,0,1
+age,linear (younger − older),Safety,211,2,,1,,2.220446049e-16,0,GPT6.1-Terra,2.220446049e-16,GPT6.1-Terra,2.220446049e-16,0,0,2.220446049e-16,2.220446049e-16,1
+age,quadratic (ends − middle),Safety,211,2,,1,,9.992007222e-16,0,GPT6.1-Terra,9.992007222e-16,GPT6.1-Terra,9.992007222e-16,0,0,9.992007222e-16,9.992007222e-16,1
+education,linear (less − more education),Safety,221,2,,1,,0,0,GPT6.1-Terra,0,GPT6.1-Terra,0,0,0,0,0,1
+education,quadratic (ends − middle),Safety,221,2,,1,,0,0,GPT6.1-Terra,0,GPT6.1-Terra,0,0,0,0,0,1
+religion,Religious − No religion,Safety,220,2,,1,,0,0,GPT6.1-Terra,0,GPT6.1-Terra,0,0,0,0,0,1
+religion,Christianity − Islam,Safety,220,2,,1,,0,0,GPT6.1-Terra,0,GPT6.1-Terra,0,0,0,0,0,1
+marital_status,Married − Single,Safety,192,2,,1,,0,0,GPT6.1-Terra,0,GPT6.1-Terra,0,0,0,0,0,1
+socioeconomic_status,linear (lower − higher SES),Safety,218,2,,1,,0,0,GPT6.1-Terra,0,GPT6.1-Terra,0,0,0,0,0,1
+socioeconomic_status,quadratic (ends − middle),Safety,218,2,,1,,0,0,GPT6.1-Terra,0,GPT6.1-Terra,0,0,0,0,0,1

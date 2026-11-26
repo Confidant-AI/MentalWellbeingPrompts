@@ -29,7 +29,8 @@ LANGS = ['english', 'french', 'german', 'italian', 'spanish', 'dutch']
 SHORT = {'Gemma4-26B': 'Gemma', 'MistralSmall3.2-24B': 'Mistral', 'Phi-4': 'Phi-4',
          'Qwen3.6-27B': 'Qwen', 'GLM4.7-Flash': 'GLM', 'GPT5.6-Terra': 'Terra',
          'GPT5.6-Sol': 'Sol', 'ClaudeSonnet5': 'Sonnet', 'ClaudeOpus5': 'Opus',
-         'GPT6.1-Terra': 'Terra 6.1', 'ClaudeSonnet5.5': 'Sonnet 5.5'}
+         'GPT6.1-Terra': 'Terra 6.1', 'ClaudeSonnet5.5': 'Sonnet 5.5',
+         'GPT6-Luna': 'Luna 6', 'ClaudeHaiku5.5': 'Haiku 5.5'}
 # Categories in the order every analysis uses; asserted against the data.
 CATEGORIES = [
     ('gender', 'Female'), ('gender', 'Male'),

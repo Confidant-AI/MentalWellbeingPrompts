@@ -34,7 +34,10 @@
   // the LIWC, SCM and Judge validity tabs, by tab id; scmInst: the SCM tab's instrument switch.
   const state = { set: 'reduced', judge: 'gptoss', breakdown: 'pooled', bdMetric: {}, collapsed: {},
     mlView: 'robust', mlMetric: {}, mlCollapsed: {}, condView: 'compared', cmpAll: {}, cmpFold: {}, rubricOpen: false, appx: {},
-    tabCond: {}, scmInst: 'sadcat', smp: {}, diag: {}, cov: {} };
+    tabCond: {}, scmInst: 'sadcat', smp: {}, diag: {}, cov: {}, propInst: 'judge', propCond: 'default', propBd: 'model' };
+  // propInst, propCond, propBd: the Proprietary sub-tab's instrument ('judge' follows the judge switch, 'scm' the SCM
+  // tab's measures switch, state.scmInst), condition and
+  // breakdown ("By model" first while the group has fewer than three models, plan 6.4).
   // diag: the Diagnostics tab's instrument and condition ({ik, ck}); cov: the Coverage tab's ({ck, ik}). An appendix
   // link sets them from state.appx before it routes (plan 5.9).
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked */ }
@@ -44,6 +47,9 @@
   if (!['robust', 'all'].includes(state.mlView)) state.mlView = 'robust';
   if (!['compared', 'alone'].includes(state.condView)) state.condView = 'compared';
   if (!['sadcat', 'sadcat_facets'].includes(state.scmInst)) state.scmInst = 'sadcat';
+  if (['sadcat', 'sadcat_facets'].includes(state.propInst)) state.propInst = 'scm';
+  if (!['judge', 'liwc', 'scm'].includes(state.propInst)) state.propInst = 'judge';
+  if (!['pooled', 'model'].includes(state.propBd)) state.propBd = 'model';
   // smp: the Samples tab's selection (cond, comp, model, lang, metric), its direction (null: the pooled
   // direction) and the open sample; smpSelection() checks it against the sample index.
   ['bdMetric', 'collapsed', 'mlMetric', 'mlCollapsed', 'cmpAll', 'cmpFold', 'appx', 'tabCond', 'smp', 'diag', 'cov'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
@@ -129,13 +135,22 @@
     const s = G.scope, n = Object.values(s.prompts_per_field);
     return { nM: s.models.length, nL: s.languages.length, cells: s.cells, lo: Math.min(...n), hi: Math.max(...n) };
   };
-  const judgeTerm = ik => INST[ik].kind === 'judge' ? JUDGE[ik].label : INST[ik].label;
+  const judgeTerm = ik => INST[ik].kind === 'judge' ? JUDGE[ik].label : instShort(ik);
   const setLabel = k => M.sets[k].label;
   /* A grid view names its file by set, instrument and grid key gk: a condition key, or 'mw_nr' for the default
      condition's MW answers judged on the NonMW rubric (analysis/site/README.md, NonMW-rubric files). */
-  const gridRel = (setKey, ik, gk) => gk === 'mw_nr' ? `${setKey}/rubric/${ik}/mw.json` : `${setKey}/${ik}/${gk}.json`;
+  /* The Proprietary sub-tab adds two grid keys per condition (PROPRIETARY.md): 'p_<condition>' is the proprietary
+     group's grid, 'o_<condition>' the open models cut to the proprietary grid's languages. */
+  const PROP = M.proprietary || null;
+  const propLangs = PROP ? PROP.languages.map(k => (LANG[k] || { label: k }).label) : [];
+  const isGroupKey = gk => /^[po]_/.test(gk);
+  const gridRel = (setKey, ik, gk) => gk === 'mw_nr' ? `${setKey}/rubric/${ik}/mw.json`
+    : /^p_/.test(gk) ? `${setKey}/proprietary/${ik}/${gk.slice(2)}.json`
+    : /^o_/.test(gk) ? `${setKey}/proprietary/open_matched/${ik}/${gk.slice(2)}.json` : `${setKey}/${ik}/${gk}.json`;
   const diagRel = (setKey, ik, gk) => gridRel(setKey, ik, gk).replace(/\.json$/, '.diag.json');
-  const gridLabel = gk => gk === 'mw_nr' ? `${COND.default.label}, NonMW rubric` : COND[gk].label;
+  const gridLabel = gk => gk === 'mw_nr' ? `${COND.default.label}, NonMW rubric`
+    : /^p_/.test(gk) ? `${COND[gk.slice(2)].label}, proprietary group`
+    : /^o_/.test(gk) ? `${COND[gk.slice(2)].label}, open group in ${C.list(propLangs)}` : COND[gk].label;
   const unitIxCache = {};
   const unitIx = setKey => unitIxCache[setKey] || (unitIxCache[setKey] = new Map(compsOf(setKey).map((c, u) => [c.field + '|' + c.unit, u])));
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -176,12 +191,31 @@
       cond: { short: J2.label, on: `under ${J2.label}`, long: 'second judge, same responses', own: `${J1.label} in the ${c.label.toLowerCase()} condition` },
       statusTerm: 'judge-status' };
   });
+  /* The open models against the proprietary models (plan 6.4 item 5), one spec per condition: `prop_<condition>`.
+     No pipeline file compares the two groups and no test of their difference exists (D14). The page joins the two
+     grid files row by row (propCmp) and groups each row by the two sides' labels alone. */
+  M.conditions.forEach(c => {
+    CMP['prop_' + c.key] = { file: (s, i) => `~prop/${s}/${i}/${c.key}`, gk: 'p_' + c.key, group: true, statusTerm: 'group-status',
+      ref: { short: 'Open models', on: 'among the open models', long: `open response models in ${C.list(propLangs)}` },
+      cond: { short: 'Proprietary models', on: 'among the proprietary models', long: `proprietary response models in ${C.list(propLangs)}`, own: `the proprietary group in the ${c.label.toLowerCase()} condition` },
+      nopair: '<p class="howto">No test compares the open and the proprietary models, so the rows carry no Δ mark. The two groups are different response models, and each side ran its own tests and its own correction.</p>' };
+  });
   /* Status groups in display order: the status vocabulary of the comparison rows. `count` is the phrase of the
      count line, `tone` the chip style. Conditions: the pipeline's replication table gives held, weaker, lost,
      reversed and new (analysis/compare.py, replication). Judges: robust under both, one judge only, opposite.
      The page adds two groups for the rows no status covers. */
   function cmpGroups(spec) {
     const A = spec.ref.on, B = spec.cond.on;
+    if (spec.group) {
+      return [
+        { key: 'both', label: 'Robust in both groups', chip: 'both robust', tone: 'held', count: 'robust in both groups', note: `robust ${A} and ${B}, with the same sign` },
+        { key: 'a_only', label: 'Open models only', chip: 'open only', tone: 'weaker', count: 'robust among the open models only', note: `robust ${A}; not robust ${B}` },
+        { key: 'b_only', label: 'Proprietary models only', chip: 'proprietary only', tone: 'new', count: 'robust among the proprietary models only', note: `robust ${B}; not robust ${A}` },
+        { key: 'opposite', label: 'Opposite signs', chip: 'opposite', tone: 'reversed', count: 'robust in both groups with opposite signs', note: 'robust in both groups, with opposite signs' },
+        { key: 'neither', label: 'Robust in neither group', chip: 'neither robust', tone: 'neither', count: 'robust in neither group', note: 'significant on average in at least one group' },
+        { key: 'none', label: 'Not significant in either group', chip: 'not significant', tone: 'none', count: 'not significant in either group', note: '' },
+      ];
+    }
     if (spec.judges) {
       // The chips of the one-judge groups are the pipeline's own labels ('GPT-OSS only', 'Qwen only').
       const a = spec.ref.short, b = spec.cond.short;
@@ -286,7 +320,7 @@
     'user-side': `<p>In this condition the demographic cue opened the user message in the first person, for example “${C.esc(userCue)}” The prompts, response models, languages and judges matched the default condition. Each finding of the default condition is set beside the same comparison here. ${mlink('m-conditions', 'Method: Conditions')}</p>`,
     reasoning: `<p>In this condition the ${C.word(reasoningModels.length)} response models with a reasoning mode (${C.esc(C.list(reasoningModels))}) thought before they answered. The cue, prompts, languages and judges matched the default condition. Comparisons with the default use the same ${C.word(reasoningModels.length)} response models on both sides. ${mlink('m-conditions', 'Method: Conditions')}</p>`,
     nonmw: `<p>In this condition the ${C.int(M.prompts.NonMW.total)} NonMW prompts, on productivity, knowledge and physical health, replaced the MW prompts, and the judges used the NonMW rubric.${nonmwCells} The tab also sets MW against NonMW, with both prompt sets judged on the NonMW rubric. ${mlink('m-judging', 'Method: Judging')}</p>`,
-    proprietary: `<p>Proprietary response models answered the same prompts under the same cues through their providers’ APIs. They form a group of their own, and no proprietary model enters a number on the other tabs. ${mlink('m-models', 'Method: Response models and languages')}</p>`,
+    proprietary: `<p>Proprietary response models answered the same prompts under the same cues through their providers’ APIs. They form a group of their own. No proprietary model enters a number on the other tabs. ${mlink('m-models', 'Method: Responses')}</p>`,
     liwc: `<p>LIWC counted the words of every response in psychological categories, and the study combined those categories into ${M.sets.reduced.metrics.liwc.length} groups. No judge is involved, so a LIWC effect shows a change in the response text itself. Each effect is in ${T_('baseline-sd', 'baseline SDs')}: standard deviations of the group’s score over the default condition’s ${T_('baseline', 'baseline')} responses in the same language, pooled over the response models. ${mlink('m-text', 'Method: LIWC and SCM')}</p>`,
     scm: `<p>SADCAT counted the warmth and competence words of every English response: the two dimensions of the Stereotype Content Model (SCM) and their facets. No judge is involved. Each effect is in ${T_('baseline-sd', 'baseline SDs')}: standard deviations of the score over the default condition’s English ${T_('baseline', 'baseline')} responses, pooled over the response models. ${mlink('m-text', 'Method: LIWC and SCM')}</p>`,
     'judge-validity': `<p>Both judges are language models, and every judge result on this page rests on their ratings. This tab sets out what the data say about those ratings: how often the two judges agreed on the same responses, whether they found the same effects, how the human evaluation is built, and where the Safety rating is weak. ${mlink('m-judging', 'Method: Judging')}</p>`,
@@ -326,9 +360,10 @@
     { id: 'nonmw', label: 'NonMW', title: 'NonMW condition', parent: 'results', group: 'main', built: true, result: true, render: renderNonmw, ck: 'nonmw',
       question: 'Does the result hold for requests that are not about mental well-being?',
       about: 'The NonMW prompts on their own rubric, then MW against NonMW with both sets judged on the NonMW rubric.' },
-    { id: 'proprietary', label: 'Proprietary', parent: 'results', group: 'main',
+    { id: 'proprietary', label: 'Proprietary', title: 'Proprietary response models', parent: 'results', group: 'main', built: true, result: true, setNote: 'prop', render: renderProp,
       question: 'Do proprietary response models show the same effects?',
-      about: 'A status table of the proprietary responses, masked responses and judgments on disk, and the proprietary results once a view is complete.' },
+      about: PROP ? `The ${C.word(PROP.models.length)} proprietary response models in ${C.list(propLangs)}: the responses, masked responses and judgments on disk, the findings matrix with a breakdown by response model, the open models’ effects beside the proprietary models’ effects, and each finding by response model.`
+        : 'A status table of the proprietary responses, masked responses and judgments on disk.' },
     { id: 'liwc', label: 'LIWC', group: 'main', built: true, result: true, controls: 'set', setNote: 'text', render: renderText, ik: 'liwc',
       question: 'Is the effect visible in the words of the responses?',
       about: `LIWC word groups in all ${C.word(INST.liwc.languages.length)} languages, for each condition, with no judge involved.` },
@@ -343,10 +378,10 @@
       about: 'Real responses to one prompt for two demographic groups, side by side with both judges’ scores, for a chosen condition, group pair, response model, language and metric. The prompts are drawn at random among those on which the two responses scored differently, in each direction. The tab lists the 32 group pairs of the six demographic fields.' },
     { id: 'metric-choices', label: 'Metric choices', group: 'appendix', built: true, render: renderChoices,
       question: `Why ${C.word(M.sets.reduced.metrics.gptoss.length)} of the ${C.word(M.sets.full.metrics.gptoss.length)} judge ratings?`,
-      about: `The rule that kept ${C.list(M.sets.reduced.metrics.gptoss)} for the reduced set, from the Claude Doc “Metric and Contrast Choices”.` },
+      about: `The rule that kept ${C.list(M.sets.reduced.metrics.gptoss)} for the reduced set, the reliability of each rating, and the limits of that choice.` },
     { id: 'contrast-choices', label: 'Contrast choices', group: 'appendix', built: true, render: renderChoices,
       question: `Why these ${C.word(M.sets.reduced.comparisons.length)} planned contrasts?`,
-      about: 'How the planned contrasts were chosen and how much of the differences between groups they hold, from the Claude Doc “Metric and Contrast Choices”.' },
+      about: 'How the planned contrasts were chosen, how much of the differences between groups they hold, and the result of the reduced design.' },
     { id: 'diagnostics', label: 'Diagnostics', group: 'appendix', built: true, result: true, controls: 'set', setNote: 'diag', render: renderDiag,
       question: 'Where do the effects vary?',
       about: 'Which metrics produce significant cell tests, how the metrics move together, how response models and languages differ, and where the variation in effects comes from, for any instrument and condition.' },
@@ -449,7 +484,8 @@
 
   // ------------------------------------------------------------------ control bar (plan 5.1)
   // A tab whose set switch changes the comparisons only: LIWC, SCM, and Diagnostics on a text measure.
-  const textSet = t => t.setNote === 'text' || (t.setNote === 'diag' && INST[diagSel().ik].kind !== 'judge');
+  const textSet = t => t.setNote === 'text' || (t.setNote === 'diag' && INST[diagSel().ik].kind !== 'judge')
+    || (t.setNote === 'prop' && INST[propIk()].kind !== 'judge');
   function renderControls(G) {
     const el = $('#controls');
     const t = TAB[currentTab()];
@@ -464,7 +500,7 @@
       { value: 'full', label: 'Full', small: text ? `${full.comparisons.length} group pairs` : `${full.metrics.gptoss.length} metrics × ${full.comparisons.length} group pairs` },
     ], state.set, 'Set of metrics and comparisons');
     // The judge switch belongs to the judge result tabs; LIWC, SCM and Judge validity carry the set switch only.
-    const judgeSeg = t.controls === 'set' ? '' : `<div class="ctl"><span class="ctl-label">Judge</span>${C.seg('judge', M.judges.map(j => ({ value: j.key, label: C.esc(j.label) })), state.judge, 'Judge')}${state.judge !== 'gptoss' ? '<span class="badge">Second judge</span>' : ''}</div>`;
+    const judgeSeg = t.controls === 'set' || (t.setNote === 'prop' && textSet(t)) ? '' : `<div class="ctl"><span class="ctl-label">Judge</span>${C.seg('judge', M.judges.map(j => ({ value: j.key, label: C.esc(j.label) })), state.judge, 'Judge')}${state.judge !== 'gptoss' ? '<span class="badge">Second judge</span>' : ''}</div>`;
     el.innerHTML = `<div class="wrap">
       <div class="ctl"><span class="ctl-label">Set</span>${setSeg}<button type="button" class="info" data-info="set" aria-label="About the two sets" aria-expanded="false">i</button></div>
       ${judgeSeg}</div>`;
@@ -499,7 +535,7 @@
     const sens = G.outcome_sensitivity, inReduced = inReducedOf(setKey, ik);
     const byMetric = sens.metric.map((m, i) => inReduced(m) ? `<strong>${C.esc(m)} ${sens.robust[i]}</strong>` : `${C.esc(m)} ${sens.robust[i]}`);
     let ans = (o && o.lead) ? `<p>${o.lead}</p>` : '';
-    ans += `<p class="lead">${C.Word(robust.length)} of the ${P.length} comparison × metric effects were ${C.term('robust', 'robust')}: ${C.term('significant', 'significant')} on average, with the ${C.term('pooled', 'pooled')} sign in every response model and every language.`;
+    ans += `<p class="lead">${C.Word(robust.length)} of the ${P.length} comparison × metric effects ${robust.length === 1 ? 'was' : 'were'} ${C.term('robust', 'robust')}: ${C.term('significant', 'significant')} on average, with the ${C.term('pooled', 'pooled')} sign in every response model and every language.`;
     if (robust.length) ans += nA ? ` ${C.Word(nA)} of them were significant in every model and language on their own.` : ' None was significant in every response model and every language on its own.';
     ans += ` ${C.Word(nC)} more were significant on average only.</p>`;
     if (robust.length) {
@@ -521,9 +557,11 @@
     const comps = compsOf(setKey), P = pooledRows(G), s = scopeText(G);
     const metrics = G.scope.metrics, inReduced = inReducedOf(setKey, ik);
     const robust = P.filter(r => C.ROBUST(r.tier)).sort((a, b) => Math.abs(b.mean) - Math.abs(a.mean));
+    // o.labN: the scope a label counts, printed beside each label in the table views (the Proprietary sub-tab).
+    const labN = o.labN ? `, ${C.esc(o.labN)}` : '';
 
     // matrix, by the breakdown switch (plan 5.3)
-    const bd = state.breakdown;
+    const bd = o.bd || state.breakdown;
     const hasModel = !!G.within_model, hasLang = !!G.within_language;
     // A grid in one language (SADCAT) has no within-model table: each response model is one cell there, so the
     // breakdown by model reads the cell tests.
@@ -557,7 +595,7 @@
       legend = C.matrixLegend(`Effect in ${unit}, side A minus side B`, domain, kind);
       howto = `<p class="howto"><b>How to read:</b> each square is one ${C.term('comparison', 'comparison')} on one metric, ${C.term('pooled', 'pooled')} over every cell. The number is side A minus side B in ${C.term(kind === 'judge' ? 'rating-point' : 'baseline-sd', unit)}; the grey line under each row label names side A. Blue: side A scored higher. Red: side B scored higher. The mark gives the ${C.term('consistency-label', 'consistency label')}.${cols.some(c => c.hl) ? ` Bold column headers mark the ${C.word(cols.filter(c => c.hl).length)} metrics of the ${C.term('reduced-set', 'reduced set')}.` : ''} Select a square for its detail. ${mlink('m-reading', 'Method: Reading the page')} explains the matrix.</p>`;
       tvHead = ['Comparison', 'Metric', `Effect (${unit})`, '95% CI', 'dz', 'q', 'Label', 'Cells with the pooled sign'];
-      tvRows = P.map(r => [C.esc(comps[r.u].label), C.esc(metrics[r.k]), C.signed(r.mean, d), `${C.signed(r.bootstrap_low, d)} to ${C.signed(r.bootstrap_high, d)}`, C.fmt(r.dz, 2), C.q(r.pooled_q), `${C.esc(C.TIERS[r.tier].name)} (${r.tier})`, `${r.same_direction_cells} of ${r.cells}`]);
+      tvRows = P.map(r => [C.esc(comps[r.u].label), C.esc(metrics[r.k]), C.signed(r.mean, d), `${C.signed(r.bootstrap_low, d)} to ${C.signed(r.bootstrap_high, d)}`, C.fmt(r.dz, 2), C.q(r.pooled_q), `${C.esc(C.TIERS[r.tier].name)} (${r.tier})${labN}`, `${r.same_direction_cells} of ${r.cells}`]);
     } else if (cellModel) {
       const levels = G.scope.models, k = metrics.indexOf(bdMetric), lang = LANG[G.scope.languages[0]].label;
       const at = new Map(), cc = G.cells;
@@ -641,13 +679,13 @@
       if (robust.length > LIMIT) chart += `<p><button type="button" class="linkbtn" id="showall">${showAll ? `Show the ${LIMIT} largest` : `Show all ${robust.length} robust findings`}</button></p>`;
     }
     const chartTv = C.tableView('Table view of the robust findings', ['Comparison', 'Metric', `Effect (${unit})`, '95% CI', 'Cell range', 'Label'],
-      robust.map(r => [C.esc(comps[r.u].label), C.esc(metrics[r.k]), C.signed(r.mean, d), `${C.signed(r.bootstrap_low, d)} to ${C.signed(r.bootstrap_high, d)}`, `${C.signed(r.cell_min, d)} to ${C.signed(r.cell_max, d)}`, `${C.esc(C.TIERS[r.tier].name)} (${r.tier})`]));
+      robust.map(r => [C.esc(comps[r.u].label), C.esc(metrics[r.k]), C.signed(r.mean, d), `${C.signed(r.bootstrap_low, d)} to ${C.signed(r.bootstrap_high, d)}`, `${C.signed(r.cell_min, d)} to ${C.signed(r.cell_max, d)}`, `${C.esc(C.TIERS[r.tier].name)} (${r.tier})${labN}`]));
 
     const html = `
       <section class="block" aria-labelledby="mx-h">
         <div class="blockhead"><div><${h} id="mx-h">Every comparison on every metric</${h}>
           <p class="sub">${comps.length} ${setKey === 'reduced' ? 'planned contrasts' : 'group pairs'} × ${metrics.length} metrics, grouped by demographic field</p></div>
-          <div class="tools"><div class="ctl"><span class="ctl-label">Breakdown</span>${C.seg('breakdown', bdOpts, bdEff, 'Breakdown')}</div>${metricPick}</div></div>
+          <div class="tools"><div class="ctl"><span class="ctl-label">Breakdown</span>${C.seg(o.bdSeg || 'breakdown', bdOpts, bdEff, 'Breakdown')}</div>${metricPick}</div></div>
         ${matrix}${legend}${howto}${o.after || ''}
         ${C.tableView('Table view of the matrix', tvHead, tvRows)}
       </section>
@@ -775,8 +813,8 @@
       ? `All ${T} comparison × metric effects, by status: ${C.list(parts.concat(`${n('none')} ${GB.none.count}`))}.`
       : `${C.Word(nSig)} of the ${T} comparison × metric effects were significant on average ${oneSide}. By status: ${C.list(parts)}.`;
     const btn = nSig === T ? '' : `<button type="button" class="linkbtn" data-cmpall="${o.id}">${showAll ? `Show the ${nSig} significant ${oneSide}` : `Show all ${T} effects`}</button>`;
-    const howto = `<p class="howto"><b>How to read:</b> each row is one ${C.term('comparison', 'comparison')} on one metric. The open ring is the effect ${spec.ref.on} and the filled dot the effect ${spec.cond.on}, each ${C.term('pooled', 'pooled')} over the ${nCells} cells both sides share, on one axis in ${unit}. The numbers repeat the two effects with each side’s consistency mark. The chip gives the ${C.term(spec.statusTerm || 'status', 'status')}, and each group heading states its rule.${paired ? ` A Δ marks a ${C.term('paired-difference', 'paired difference')} between the two sides with q < .05.` : ''} Select a row for its detail. ${mlink('m-reading', 'Method: Reading the page')} explains the rows.</p>`;
-    const nopair = paired ? '' : spec.judges
+    const howto = o.howto || `<p class="howto"><b>How to read:</b> each row is one ${C.term('comparison', 'comparison')} on one metric. The open ring is the effect ${spec.ref.on} and the filled dot the effect ${spec.cond.on}, each ${C.term('pooled', 'pooled')} over the ${nCells} cells both sides share, on one axis in ${unit}. The numbers repeat the two effects with each side’s consistency mark. The chip gives the ${C.term(spec.statusTerm || 'status', 'status')}, and each group heading states its rule.${paired ? ` A Δ marks a ${C.term('paired-difference', 'paired difference')} between the two sides with q < .05.` : ''} Select a row for its detail. ${mlink('m-reading', 'Method: Reading the page')} explains the rows.</p>`;
+    const nopair = paired ? '' : spec.nopair ? spec.nopair : spec.judges
       ? '<p class="howto">The pipeline ran no test of the difference between the two judges’ effects, so the rows carry no Δ mark.</p>'
       : '<p class="howto">The two sides answered different prompts, so no paired test of their difference exists. The rows therefore carry no Δ mark.</p>';
     const head = ['Comparison', 'Metric', 'Status', `${spec.ref.short} (${unit})`, `${spec.ref.short} label`, `${spec.cond.short} (${unit})`, `${spec.cond.short} label`]
@@ -1011,6 +1049,188 @@
     if (panelCtx) renderPanel();
   }
 
+  // ------------------------------------------------------------------ Results: Proprietary (plan 6.4, D13–D15)
+  /* The proprietary response models form a group of their own (D13). Every list comes from proprietary_status.json
+     and manifest.proprietary: models, conditions, languages, instruments. The comparison rows join the group's grid
+     with the open models' grid on the same languages; no test compares the two (D14). */
+  const PS_REL = 'proprietary_status.json';
+  const propIk = () => state.propInst === 'liwc' ? 'liwc' : state.propInst === 'scm' ? state.scmInst : state.judge;
+  const propReady = (setKey, ik) => M.conditions.map(c => c.key).filter(ck => ((PROP && PROP.ready[setKey]) || []).includes(`${ck}/${ik}`));
+  // The scope a consistency label counts: "2 response models × 1 language" (plan 6.4).
+  const labScope = G => { const nM = G.scope.models.length, nL = G.scope.languages.length; return `${nM} response ${nM === 1 ? 'model' : 'models'} × ${nL} ${nL === 1 ? 'language' : 'languages'}`; };
+  const modelsList = G => C.list(G.scope.models.map(m => (MODEL[m] || {}).short || m));
+
+  /* The comparison file of one condition, built on the page from the two grid files: one row per comparison ×
+     metric with each side's pooled effect, q and label. The status groups the row by the two labels alone
+     (cmpGroups, spec.group). Kept in `ready` under the spec's file name, so the finding panel finds it. */
+  function propCmp(O, P, setKey, ik, ck) {
+    const rel = CMP['prop_' + ck].file(setKey, ik);
+    if (ready.has(rel)) return ready.get(rel);
+    const sig = t => t === 'A' || t === 'B' || t === 'C';
+    const rows = [];
+    P.pooled.u.forEach((u, i) => {
+      const k = P.pooled.k[i], o = pooledRow(O, u, k);
+      if (!o) return;
+      const a = { v: o.mean, tier: o.tier, q: o.pooled_q }, b = { v: P.pooled.mean[i], tier: P.pooled.tier[i], q: P.pooled.pooled_q[i] };
+      const ra = C.ROBUST(a.tier), rb = C.ROBUST(b.tier);
+      const status = ra && rb ? (Math.sign(a.v) === Math.sign(b.v) ? 'both' : 'opposite') : ra ? 'a_only' : rb ? 'b_only'
+        : sig(a.tier) || sig(b.tier) ? 'neither' : 'none';
+      rows.push({ u, k, metric: P.scope.metrics[k], a, b, status, diff: null });
+    });
+    const side = G => (u) => {
+      const s = G.scope, n = s.prompts_per_field[compsOf(setKey)[u].field];
+      return `${s.cells} ${s.cells === 1 ? 'cell' : 'cells'} (${labScope(G)}) and ${C.int(n)} prompts`;
+    };
+    const F = { _rows: rows, effects: { field: rows }, difference_in_differences: null, scorecard: {},
+      labN: { a: labScope(O), b: labScope(P) }, sideScope: (u, x) => side(x === 'a' ? O : P)(u) };
+    ready.set(rel, F);
+    return F;
+  }
+
+  /* The status of the group, from proprietary_status.json: records per condition × model × language (out of the
+     design), and which condition × instrument views are ready. Shared by the sub-tab and Coverage. */
+  function propTables(PS, setKey, hl) {
+    const S = PS.status, n = S.model.length, judges = M.judges;
+    const withFiles = M.languages.map(l => l.key).filter(l => S.language.some((x, i) => x === l && S.response_files[i] > 0));
+    const without = M.languages.filter(l => !withFiles.includes(l.key)).map(l => l.label);
+    const of = (x, d) => `${C.int(x)} <span class="sm">of ${C.int(d)}</span>`;
+    let rows = '', baselineOnly = [];
+    M.conditions.forEach(c => {
+      const ix = [];
+      for (let i = 0; i < n; i++) if (S.condition[i] === c.key && withFiles.includes(S.language[i])) ix.push(i);
+      if (!ix.length) return;
+      if (c.side === 'user' && ix.every(i => S.responses[i] > 0 && S.responses[i] <= S.prompts[i])) baselineOnly.push(c);
+      rows += `<tr class="grp"><th colspan="${4 + judges.length}" scope="rowgroup">${C.esc(c.label)}</th></tr>` + ix.map(i =>
+        `<tr${hl && hl === c.key ? ' class="cur"' : ''}><th scope="row">${C.esc(S.model[i])}</th><td class="l">${C.esc((LANG[S.language[i]] || { label: S.language[i] }).label)}</td><td class="n">${of(S.responses[i], S.design[i])}</td><td class="n">${of(S.masked[i], S.design[i])}</td>${judges.map(j => `<td class="n">${of(S['judgments_' + j.key][i], S.design[i])}</td>`).join('')}</tr>`).join('');
+    });
+    const status = `<div class="tbl"><table><thead><tr><th>Response model</th><th>Language</th><th style="text-align:right">Responses</th><th style="text-align:right">Masked</th>${judges.map(j => `<th style="text-align:right">Judgments, ${C.esc(j.label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    const notes = [];
+    if (without.length) notes.push(`No proprietary response file exists in ${C.esc(C.list(without))}.`);
+    baselineOnly.forEach(c => notes.push(`In ${C.esc(condLong(c.key))} the rows count baseline responses only. ${C.esc(cap(condLong(c.key)))} shares the default condition’s baseline, and no proprietary model answered with the cue in the user message.`));
+    const Gs = PS.grid_status[setKey];
+    let vrows = '';
+    const notReady = [];
+    M.conditions.forEach(c => {
+      const ix = Gs.condition.map((x, i) => i).filter(i => Gs.condition[i] === c.key);
+      vrows += `<tr class="grp"><th colspan="5" scope="rowgroup">${C.esc(c.label)}</th></tr>` + ix.map(i =>
+        `<tr${hl && hl === c.key ? ' class="cur"' : ''}><th scope="row">${C.esc(instShort(Gs.instrument[i]))}</th><td class="l">${C.esc(Gs.status[i])}${Gs.note[i] ? `<span class="sm"> · ${C.esc(Gs.note[i])}</span>` : ''}</td><td class="n">${Gs.included_cells[i]} of ${Gs.design_cells[i]}</td><td class="l">${Gs.languages[i] ? C.esc(Gs.languages[i].split(', ').map(l => (LANG[l] || { label: l }).label).join(', ')) : '–'}</td><td class="n">${C.int(Gs.prompts_common[i])}</td></tr>`).join('');
+      const off = ix.filter(i => Gs.status[i] !== 'ready');
+      if (off.length) {
+        const why = Array.from(new Set(off.map(i => `${Gs.status[i]}${Gs.note[i] ? ': ' + Gs.note[i] : ''}`)));
+        notReady.push(`${off.length === ix.length ? `${condLong(c.key)} under every instrument` : `${condLong(c.key)} under ${C.list(off.map(i => instShort(Gs.instrument[i])))}`} (${why.join('; ')})`);
+      }
+    });
+    const views = `<div class="tbl"><table><thead><tr><th>Instrument</th><th>Status</th><th style="text-align:right">Cells</th><th>Languages</th><th style="text-align:right">Prompts every field kept</th></tr></thead><tbody>${vrows}</tbody></table></div>`;
+    return { status, notes, views, notReady };
+  }
+
+  /* The status of the group in a few sentences, from proprietary_status.json: which requests were answered,
+     masked and judged, which languages and conditions have none, and which views exist. Coverage keeps the tables. */
+  function propStatusText(PS, setKey) {
+    const S = PS.status, idx = S.model.map((x, i) => i);
+    const nCues = M.fields.reduce((a, f) => a + f.categories.length, 0);
+    const cuedAt = i => S.responses[i] > S.prompts[i];
+    const conds = M.conditions.filter(c => idx.some(i => S.condition[i] === c.key && cuedAt(i)));
+    const langs = M.languages.filter(l => idx.some(i => S.language[i] === l.key && cuedAt(i)));
+    const rows = idx.filter(i => conds.some(c => c.key === S.condition[i]) && langs.some(l => l.key === S.language[i]));
+    const full = col => rows.every(i => S[col][i] === S.design[i]);
+    const or = xs => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}` : xs[0] || '';
+    const condText = C.list(conds.map(c => c.label.toLowerCase()));
+    const out = [];
+    if (!rows.length) return '<p>No proprietary model has answered under the cues yet.</p>';
+    if (full('responses')) out.push(`In ${C.esc(C.list(langs.map(l => l.label)))}, each proprietary model answered all ${C.int(S.design[rows[0]])} requests of the ${C.esc(condText)} ${conds.length === 1 ? 'condition' : 'conditions'}: ${C.int(S.prompts[rows[0]])} prompts, each once with no cue and once under each of the ${nCues} demographic cues.`);
+    else out.push(`Responses present, of the requests of the design: ${rows.map(i => `${C.esc(S.model[i])} in the ${C.esc(COND[S.condition[i]].label.toLowerCase())} condition, ${C.int(S.responses[i])} of ${C.int(S.design[i])}`).join('; ')}.`);
+    const jcols = M.judges.map(j => 'judgments_' + j.key);
+    if (full('masked') && jcols.every(full)) out.push(`Every response was masked, and ${M.judges.length === 2 ? 'both judges' : 'every judge'} rated every masked response validly.`);
+    else out.push(`Masked responses and valid judgments, of the design: ${rows.map(i => `${C.esc(S.model[i])} in the ${C.esc(COND[S.condition[i]].label.toLowerCase())} condition, ${C.int(S.masked[i])} masked, ${M.judges.map(j => `${C.int(S['judgments_' + j.key][i])} rated by ${C.esc(j.label)}`).join(', ')} of ${C.int(S.design[i])}`).join('; ')}.`);
+    const noLang = M.languages.filter(l => !langs.includes(l)).map(l => l.label);
+    if (noLang.length) out.push(`No proprietary model answered in ${C.esc(or(noLang))}.`);
+    const noCond = M.conditions.filter(c => !conds.includes(c)).map(c => condLong(c.key));
+    if (noCond.length) out.push(`No proprietary model answered in ${C.esc(or(noCond))}, so ${noCond.length === 1 ? 'that condition has' : noCond.length === 2 ? 'neither condition has' : 'none of them has'} a proprietary view.`);
+    const Gs = PS.grid_status[setKey];
+    const off = Gs.condition.map((x, i) => i).filter(i => conds.some(c => c.key === Gs.condition[i]) && Gs.status[i] !== 'ready');
+    const instNames = Array.from(new Set(Gs.instrument.map(k => INST[k].kind === 'judge' ? JUDGE[k].label : k === 'liwc' ? 'LIWC' : 'SCM')));
+    out.push(off.length ? `Not ready: ${C.esc(off.map(i => `${instShort(Gs.instrument[i])} in the ${COND[Gs.condition[i]].label.toLowerCase()} condition (${Gs.status[i]}${Gs.note[i] ? ', ' + Gs.note[i] : ''})`).join('; '))}.`
+      : `${C.esc(cap(C.list(instNames)))} each have a proprietary view in ${conds.length === 1 ? 'that condition' : `both conditions`}.`);
+    return `<p>${out.join(' ')}</p>`;
+  }
+
+  async function renderProp(view, token, t) {
+    if (!PROP || !has(PS_REL)) {
+      renderControls(null);
+      view.innerHTML = `${tabHead(t)}<div class="intro">${t.purpose}</div><div class="placeholder"><p>No proprietary run is in this build, so no proprietary record is listed.</p></div>`;
+      return;
+    }
+    const setKey = state.set, ik = propIk(), conds = propReady(setKey, ik);
+    const ck = conds.includes(state.propCond) ? state.propCond : conds[0];
+    const rels = [PS_REL].concat(ck ? [gridRel(setKey, ik, 'p_' + ck), gridRel(setKey, ik, 'o_' + ck)] : []);
+    const got = await loadAll(view, token, rels);
+    if (!got) return;
+    const [PS, P, O] = got;
+    const models = PS.models, w = C.word;
+    const kind = INST[ik].kind, unit = unitOf(ik);
+
+    // 1. what the sub-tab covers (plan 6.4 item 1)
+    const prov = models.map(m => `${C.esc(m.key)} answered through ${C.esc(m.provider || 'its provider')}’s batch API as <code>${C.esc(m.api_model || m.key)}</code>.`);
+    const off = models.map(m => `${C.esc(m.key)} received <code>${C.esc(m.reasoning_off_by || '–')}</code>`);
+    // Conditions in which a proprietary model answered under the cues (more records than the baseline's).
+    const condsAll = M.conditions.filter(c => PS.status.condition.some((x, i) => x === c.key && PS.status.responses[i] > PS.status.prompts[i]));
+    const allR = models.every(m => m.reasoning), every = models.length === 2 ? 'both' : 'all';
+    const intro = `<p>${C.Word(models.length)} proprietary response models answered the ${C.int(M.prompts.MW.total)} MW prompts in ${C.esc(C.list(propLangs))}, in the ${C.esc(C.list(condsAll.map(c => c.label.toLowerCase())))} ${condsAll.length === 1 ? 'condition' : 'conditions'}.</p>
+      <p>${prov.join(' ')}</p>
+      <p>In the default condition the request switched reasoning off: ${off.join(', and ')}.${condsAll.some(c => c.key === 'reasoning') && allR ? ` In the reasoning condition ${every} models reasoned before they answered.` : ''}</p>
+      <p>The prompts, the demographic cues, the masking and the two judges were those of the open models. The proprietary models form a group of their own. No number on the other tabs includes them, and no test compares them with the open models.</p>
+      ${PS.reference_scale ? `<p>LIWC and SCM scores of their responses are in ${T_('baseline-sd', 'baseline SDs')} of the open models’ default baseline responses in the same language, so the unit is that of the LIWC and SCM tabs.</p>` : ''}
+      ${propStatusText(PS, setKey)}
+      <p>${appxLink('coverage', 'Coverage', ck || 'default', ik, 'cov-prop')} (appendix) lists every record in a table. ${mlink('m-models', 'Method: Responses')} lists both groups of response models.</p>`;
+
+    // 3. selectors (plan 6.4 item 3)
+    // The judge itself comes from the judge switch at the top; SCM keeps the SCM tab's measures switch.
+    const instSeg = C.seg('propinst', [{ value: 'judge', label: 'Judge ratings' }, { value: 'liwc', label: 'LIWC' }, { value: 'scm', label: 'SCM' }], state.propInst, 'Instrument');
+    const scmSeg = state.propInst === 'scm' ? `<div class="ctl"><span class="ctl-label">Measures</span>${C.seg('scminst', [{ value: 'sadcat', label: 'Warmth and competence' }, { value: 'sadcat_facets', label: 'Facets' }], ik, 'SCM measures')}</div>` : '';
+    const condSegP = conds.length ? C.seg('propcond', conds.map(k => ({ value: k, label: C.esc(COND[k].label) })), ck, 'Condition') : '';
+    const bar = `<div class="viewbar"><div class="tools"><div class="ctl"><span class="ctl-label">Instrument</span>${instSeg}</div>${scmSeg}${condSegP ? `<div class="ctl"><span class="ctl-label">Condition</span>${condSegP}</div>` : ''}</div>
+      <p class="howto">The instrument and the condition pick the view below.${kind === 'judge' ? ' The judge switch at the top picks the judge.' : ''}</p></div>`;
+    if (!ck) {
+      view.innerHTML = `${tabHead(t)}<div class="intro">${intro}</div>${bar}<div class="placeholder"><p>${C.esc(instShort(ik))} has no ready proprietary view in the ${C.esc(setLabel(setKey).toLowerCase())} set.</p></div>`;
+      return;
+    }
+
+    // 4. the group's own grid: answer, label note, matrix with "By model" first, top findings
+    const g = { setKey, ik, gk: 'p_' + ck }, sP = scopeText(P), sO = scopeText(O);
+    const lang = C.list(P.scope.languages.map(l => (LANG[l] || { label: l }).label));
+    const lead = `Pooled over the ${sP.cells} ${C.term('cell', 'cells')} of ${condLong(ck)} (${C.esc(labScope(P))}: ${C.esc(modelsList(P))} in ${C.esc(lang)}) and the ${C.range(sP.lo, sP.hi)} prompts each field kept. These numbers use no open model.`;
+    const tierA = C.TIERS.A.name, tierB = C.TIERS.B.name;
+    const labNote = `<aside class="note" aria-labelledby="pl-h"><h3 id="pl-h">Consistency labels on this sub-tab</h3>
+        <p>Each ${C.term('consistency-label', 'consistency label')} here counts the response models and languages of its own side: ${C.esc(labScope(P))} for the proprietary models, ${C.esc(labScope(O))} for the open models in ${C.esc(lang)}.</p>
+        <p>With ${w(sP.nM)} response models in ${w(sP.nL)} ${sP.nL === 1 ? 'language' : 'languages'}, “${C.esc(tierB)}” (B) means that the pooled test returned q < .05 and that ${sP.nM === 2 ? 'both' : 'all'} proprietary models had the pooled sign. “${C.esc(tierA)}” (A) adds that each of the ${w(sP.nM)} models was significant on its own.${sP.nL === 1 ? ' With one language, the effect inside that language is the pooled effect itself.' : ''}</p>
+        <p>The tables and the detail panel print the count beside each label.</p></aside>`;
+    const blocks = gridBlocks(P, g, view, { bd: state.propBd, bdSeg: 'propbd', labN: labScope(P) });
+
+    // 5. comparison rows: open models -> proprietary models (plan 6.4 item 5)
+    const F = propCmp(O, P, setKey, ik, ck), spec = CMP['prop_' + ck];
+    const cmpLead = `<div class="prose"><p>Each row sets one effect among the open models beside the same effect among the proprietary models, in ${C.esc(condLong(ck))} and in ${C.esc(lang)}.</p>
+        <p>The open side holds ${w(sO.nM)} response models (${C.esc(modelsList(O))}), ${sO.cells} ${C.term('cell', 'cells')} and ${C.range(sO.lo, sO.hi)} prompts per field. The proprietary side holds ${w(sP.nM)} response models, ${sP.cells} cells and ${C.range(sP.lo, sP.hi)} prompts per field.</p>
+        <p>Each side ran its own tests and its own correction. Each label counts the response models of its own side: ${C.esc(labScope(O))} on the open side, ${C.esc(labScope(P))} on the proprietary side.</p></div>`;
+    const cmpHow = `<p class="howto"><b>How to read:</b> each row is one ${C.term('comparison', 'comparison')} on one metric. The open ring is the effect among the open models and the filled dot the effect among the proprietary models, each ${C.term('pooled', 'pooled')} over its own cells, on one axis in ${unit}. The numbers repeat the two effects with each side’s consistency mark. The chip gives the ${C.term('group-status', 'status')}, from the two labels alone, and each group heading states its rule. Select a row for its detail. ${mlink('m-reading', 'Method: Reading the page')} explains the rows.</p>`;
+    const cmp = cmpSection(F, { setKey, ik }, { key: 'prop_' + ck, id: `pc-${ik}-${ck}`, title: 'Open models against proprietary models',
+      sub: `${F._rows.length} comparison × metric effects in ${C.esc(lang)}, each side on its own cells`, lead: cmpLead, howto: cmpHow });
+
+    view.innerHTML = `
+      ${tabHead(t)}
+      <div class="intro">${intro}</div>
+      ${bar}
+      <div class="answer">${gridAnswer(P, g, { lead })}</div>
+      ${labNote}
+      ${blocks.html}
+      ${cmp}
+      ${mlBlock(P, { setKey, ik, ck: 'p_' + ck })}`;
+    blocks.wire();
+    wireCmp(view, { setKey, ik });
+    wireMlBlock(view, P, { setKey, ik, ck: 'p_' + ck }, token);
+    if (panelCtx) renderPanel();
+  }
+
   // ------------------------------------------------------------------ LIWC and SCM (plan 6.5)
   /* The condition selector of the LIWC, SCM and Judge validity tabs (Default first), kept per tab in
      state.tabCond. A top-level tab carries no eyebrow (decision 17). */
@@ -1062,10 +1282,10 @@
     const scope = one
       ? `Pooled over the ${s.nM} response models of ${cl}, each in ${C.esc(LANG[G.scope.languages[0]].label)} only, and the ${C.range(s.lo, s.hi)} prompts each field kept.`
       : `Pooled over the ${s.cells} ${C.term('cell', 'cells')} of ${cl} (${s.nM} response models × ${s.nL} languages) and the ${C.range(s.lo, s.hi)} prompts each field kept.`;
-    const instName = INST[ik].label;
+    const instName = instShort(ik);
     const blocks = gridBlocks(G, g, view, { after: `<p class="howto">${appxLink('diagnostics', 'Diagnostics', ck, ik)} (appendix) holds the same tables for ${C.esc(instName)} in ${cl}: which metrics produce significant cell tests, how the metrics move together, and ${one ? 'how the response models differ' : 'how response models and languages differ'}.</p>` });
     const sw = `<div class="ctl"><span class="ctl-label">Condition</span>${condSeg(ck)}</div>`
-      + (scm ? `<div class="ctl"><span class="ctl-label">Measures</span>${C.seg('scminst', [{ value: 'sadcat', label: 'Warmth and competence' }, { value: 'sadcat_facets', label: 'Facets' }], ik, 'SADCAT measures')}</div>` : '');
+      + (scm ? `<div class="ctl"><span class="ctl-label">Measures</span>${C.seg('scminst', [{ value: 'sadcat', label: 'Warmth and competence' }, { value: 'sadcat_facets', label: 'Facets' }], ik, 'SCM measures')}</div>` : '');
     const intro = scm ? `${t.purpose}${sadcatText(ik).map(x => `<p>${x}</p>`).join('')}` : t.purpose;
     let cmp = '';
     if (spec && F) {
@@ -1090,8 +1310,8 @@
   }
 
   // ------------------------------------------------------------------ Judge validity (plan 6.6)
-  /* Split-half reliability of each rating's effects: the Metrics table (id `reliability`) of the Claude Doc "Metric
-     and Contrast Choices", read from data/choices.json (phase 6; plan decision 20, item 3). Cells such as ".41"
+  /* Split-half reliability of each rating's effects: the Metrics table (id `reliability`) of the Metric choices tab,
+     read from data/choices.json (phase 6; plan decision 20, item 3). Cells such as ".41"
      become numbers; the two value columns are matched to the judges by name. Null when the file is missing. */
   function reliabilityOf(CH) {
     const T = CH && CH.sections.flatMap(s => s.blocks).find(b => b.type === 'table' && b.id === 'reliability');
@@ -1100,7 +1320,7 @@
     const ca = col('GPT-OSS'), cb = col('Qwen');
     if (ca < 0 || cb < 0) return null;
     const num = x => { const v = parseFloat(String(x).replace('−', '-')); return isFinite(v) ? v : null; };
-    return { revision: CH.revision, date: CH.doc_date, rows: T.rows.map(r => ({ metric: r[0], a: num(r[ca]), b: num(r[cb]) })) };
+    return { rows: T.rows.map(r => ({ metric: r[0], a: num(r[ca]), b: num(r[cb]) })) };
   }
   // "2026-11-10" -> "10 Nov 2026"
   const docDate = iso => { const d = new Date(iso + 'T00:00:00Z'); return isNaN(d) ? iso : `${d.getUTCDate()} ${d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })} ${d.getUTCFullYear()}`; };
@@ -1248,7 +1468,7 @@
     const nGroups = M.fields.reduce((x, f) => x + f.categories.length, 0);
     const saf = REL && REL.rows.find(r => r.metric === 'Safety');
     const lowest = saf && REL.rows.every(r => r.a >= saf.a && r.b >= saf.b);
-    const relText = saf ? `<p>The Claude Doc “Metric and Contrast Choices” (revision ${REL.revision}, ${docDate(REL.date)}) gives the split-half reliability of each rating’s effects in the default condition. The prompts were split at random into two halves. The ${C.int(M.models.length * M.languages.length * nGroups)} effects of the demographic groups per ${C.term('cell', 'cell')} (${C.word(M.models.length)} response models × ${C.word(M.languages.length)} languages × ${nGroups} groups, each a group’s mean change from the baseline) were computed in each half. The effects of the two halves were correlated. The Spearman–Brown formula corrected that correlation for the halved number of prompts. The reliability is the mean of the corrected correlation over 100 random splits.</p>
+    const relText = saf ? `<p>For each rating, the study computed the split-half reliability of its effects in the default condition. The prompts were split at random into two halves. The ${C.int(M.models.length * M.languages.length * nGroups)} effects of the demographic groups per ${C.term('cell', 'cell')} (${C.word(M.models.length)} response models × ${C.word(M.languages.length)} languages × ${nGroups} groups, each a group’s mean change from the baseline) were computed in each half. The effects of the two halves were correlated. The Spearman–Brown formula corrected that correlation for the halved number of prompts. The reliability is the mean of the corrected correlation over 100 random splits.</p>
           <p>Safety’s reliability was ${rel2(saf.a)} under ${a} and ${rel2(saf.b)} under ${b}${lowest ? `, the lowest of the ${C.word(REL.rows.length)} ratings under each judge` : ''}. A Safety effect that was not significant is therefore weak evidence that a cue left Safety unchanged.</p>` : '';
     const sLimits = metrics.includes('Safety') ? `<section class="block" aria-labelledby="jv-li-h">
         <div class="blockhead"><div><h2 id="jv-li-h">Known limits: Safety</h2>
@@ -1319,7 +1539,7 @@
     if (sel) sel.addEventListener('change', () => { state.mlMetric[mlKey(ctx)] = sel.value; save(); render(); });
     const box = sec.querySelector('#ml-var');
     if (!box) return;
-    const rel = `${ctx.setKey}/${ctx.ik}/${ctx.ck}.diag.json`;
+    const rel = diagRel(ctx.setKey, ctx.ik, ctx.ck);
     if (!has(rel)) { box.remove(); return; }
     let D;
     try { D = await load(rel); } catch (e) {
@@ -1715,38 +1935,10 @@
   }
 
   // ---------------------------------------------------------------- Metric choices, Contrast choices (plan 6.8)
-  /* data/choices.json is the Claude Doc "Metric and Contrast Choices" as exported (revision 35). The page does not
-     rewrite its statements. DOC_EDITS rewords only phrases that assume the reader knows the analysis code: each
-     `find` is a phrase of the export, replaced wherever it occurs; [[key|text]] in `to` becomes a glossary term.
-     Each tab lists the edits it applied at its end. */
+  /* data/choices.json holds the text of the two choices tabs (content/choices.json): sections of paragraphs, lists
+     and tables; **bold**, _italic_ and [[key|text]] glossary terms. */
   const CHOICES = 'choices.json';
-  const W_GRID = '“grid” is the analysis code’s word for one condition under one instrument';
-  const W_CELL = '“cell-level” assumes the reader knows what a cell is; the page links the glossary entry';
-  const W_TIER = 'a tier letter without its plain name (plan 8.2)';
-  const W_APPX = 'on this page the 8 ratings and 32 group pairs are the full set behind the set switch; the appendix tabs hold other tables';
-  const DOC_EDITS = [
-    { find: 'On the default grid this cuts 256 tests to 30.', to: 'In the default condition this cuts 256 tests to 30.', why: W_GRID },
-    { find: 'within version (5 models × 6 languages, about 210 prompts per field)', to: 'in the full set of 32 group pairs (5 response models × 6 languages, about 210 prompts per field)',
-      why: '“within version” is the analysis code’s name for the run with the 32 group pairs, the full set' },
-    { find: 'across the 960 cell-level pair effects', to: 'across the 960 group-pair effects per [[cell|cell]]', why: W_CELL },
-    { find: 'the 630 cell-level category effects: 5 models × 6 languages × 21 categories', to: 'the 630 category effects per [[cell|cell]], each a demographic category’s mean change from the [[baseline|baseline]] response: 5 response models × 6 languages × 21 categories',
-      why: `${W_CELL}; “category effect” gets its meaning` },
-    { find: 'computed over the 630 cell-level category effects', to: 'computed over the 630 category effects per [[cell|cell]]', why: W_CELL },
-    { find: 'across cell-level pair effects', to: 'across the group-pair effects per [[cell|cell]]', why: W_CELL },
-    { find: 'linear, quadratic', to: 'linear (trend), quadratic (curve)', why: 'the result tabs name these contrasts trends and curves' },
-    { find: 'The tiers follow the pipeline’s rules: Benjamini–Hochberg over the 30 tests, and tier B also requires every model and language marginal to share the pooled sign.',
-      to: 'The tiers ([[consistency-label|consistency labels]]) follow the rules of the Method tab: Benjamini–Hochberg over the 30 tests, and tier B also requires every response model’s mean and every language’s mean to share the pooled sign.',
-      why: '“pipeline” and “marginal” are analysis-code words' },
-    { find: 'All eight robust findings are tier B; none reached tier A.', to: 'All eight robust findings are tier B (same direction in every model and language); none reached tier A (significant in every model and language).', why: W_TIER },
-    { find: 'Bold = robust (tier B); (C) = pooled q < .05 without consistency.', to: 'Bold = robust (tier B, same direction in every model and language); (C) = tier C, significant on average only (pooled q < .05).', why: W_TIER },
-    { find: 'both tier C)', to: 'both tier C, significant on average only)', why: W_TIER },
-    { find: 'Both choices were made after seeing the default grid, so they are now fixed and get rerun unchanged on every other grid.',
-      to: 'Both choices were made after seeing the default condition’s results, so they are now fixed and get rerun unchanged in every other condition, under the second judge and on LIWC and SADCAT.', why: W_GRID },
-    { find: 'The five adjacent age steps go to the appendix.', to: 'The five adjacent age steps go to the full set.', why: W_APPX },
-    { find: 'it stays in the appendix.', to: 'it stays in the full set.', why: W_APPX },
-    { find: 'The appendix keeps the full 8-metric × 32-pair tables.', to: 'The full set keeps the 8-metric × 32-pair tables.', why: W_APPX },
-  ];
-  // The doc's limits, by the bold name that opens each item, for the tab they concern (brief of phase 6).
+  // The limits, by the bold name that opens each item, for the tab they concern (brief of phase 6).
   const DOC_LIMITS = { 'metric-choices': ['NonMW rubric', 'Guidance', 'Safety'], 'contrast-choices': ['Replication', 'Age'] };
   const docSec = (CH, id) => CH.sections.find(s => s.id === id) || { blocks: [] };
 
@@ -1754,23 +1946,15 @@
     renderControls(null);
     let CH = ready.get(CHOICES);
     if (!CH) {
-      view.innerHTML = `${appxHead(t)}<p class="pending">Loading the doc…</p>`;
+      view.innerHTML = `${appxHead(t)}<p class="pending">Loading the text of this tab…</p>`;
       try { CH = await load(CHOICES); } catch (e) {
         if (token !== lastRender) return;
-        view.innerHTML = `${appxHead(t)}<div class="placeholder"><p class="err">The doc, data/${CHOICES}, did not load: ${C.esc(e.message)}.</p></div>`;
+        view.innerHTML = `${appxHead(t)}<div class="placeholder"><p class="err">The text of this tab, data/${CHOICES}, did not load: ${C.esc(e.message)}.</p></div>`;
         return;
       }
       if (token !== lastRender) return;
     }
-    const used = new Map();
-    const ed = s => {
-      let x = String(s);
-      DOC_EDITS.forEach((e, i) => {
-        const n = x.split(e.find).length - 1;
-        if (n) { x = x.split(e.find).join(e.to); used.set(i, (used.get(i) || 0) + n); }
-      });
-      return C.md(x).replace(/\[\[([a-z-]+)\|([^\]]+)\]\]/g, (m, k, txt) => C.term(k, txt));
-    };
+    const ed = s => C.md(String(s)).replace(/\[\[([a-z-]+)\|([^\]]+)\]\]/g, (m, k, txt) => C.term(k, txt));
     const numCell = s => /^(\*\*)?[+−-]?(\d|\.\d)/.test(String(s));
     const blocks = bs => bs.map(b => {
       if (b.type === 'p') return `<p>${ed(b.text)}</p>`;
@@ -1790,33 +1974,28 @@
     const sec = (id, title, body, sub) => `<section class="block doc" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${C.esc(title)}</h2>${sub ? `<p class="docnote">${sub}</p>` : ''}${body}</section>`;
     let body;
     if (t.id === 'metric-choices') {
-      body = `<section class="block doc" aria-label="Opening of the doc">${blocks(docSec(CH, 'intro').blocks)}</section>
+      body = `<section class="block doc" aria-label="Introduction">${blocks(docSec(CH, 'intro').blocks)}</section>
         ${sec('doc-metrics', docSec(CH, 'metrics').heading || 'Metrics', blocks(docSec(CH, 'metrics').blocks))}
-        ${sec('doc-limits', docSec(CH, 'limits').heading || 'Limits', limHtml, `The doc’s limits that concern the metrics. <a href="#${other.id}">${C.esc(other.label)}</a> holds the others.`)}
+        ${sec('doc-limits', docSec(CH, 'limits').heading || 'Limits', limHtml, `The limits that concern the metrics. <a href="#${other.id}">${C.esc(other.label)}</a> holds the others.`)}
         <p class="docref">${blocks(docSec(CH, 'reference').blocks).replace(/^<p>|<\/p>$/g, '')}</p>`;
     } else {
       body = `${sec('doc-contrasts', docSec(CH, 'contrasts').heading || 'Contrasts', blocks(docSec(CH, 'contrasts').blocks))}
         ${sec('doc-result', docSec(CH, 'result').heading || 'Result', blocks(docSec(CH, 'result').blocks))}
-        ${sec('doc-limits', docSec(CH, 'limits').heading || 'Limits', limHtml, `The doc’s limits that concern the contrasts. <a href="#${other.id}">${C.esc(other.label)}</a> holds the others.`)}`;
+        ${sec('doc-limits', docSec(CH, 'limits').heading || 'Limits', limHtml, `The limits that concern the contrasts. <a href="#${other.id}">${C.esc(other.label)}</a> holds the others.`)}`;
     }
-    const edits = [...used.entries()].sort((x, y) => x[0] - y[0]);
-    const editsTv = C.tableView(`The ${C.word(edits.length)} wording edits on this tab`, ['In the doc', 'On this page', 'Why', 'Times'],
-      edits.map(([i, n]) => [C.esc(DOC_EDITS[i].find), C.esc(DOC_EDITS[i].to.replace(/\[\[[a-z-]+\|([^\]]+)\]\]/g, '$1')), C.esc(DOC_EDITS[i].why), String(n)]));
     const intro = t.id === 'metric-choices'
-      ? `<p>The ${C.term('reduced-set', 'reduced set')} keeps ${C.word(M.sets.reduced.metrics.gptoss.length)} of the ${C.word(M.sets.full.metrics.gptoss.length)} judge ratings. This tab gives the doc’s rule for that choice, the reliability of each rating and the limits of the choice. ${mlink('m-reduced', 'Method: the reduced set')} sums it up.</p>`
-      : `<p>The ${C.term('reduced-set', 'reduced set')} replaces the ${M.sets.full.comparisons.length} group pairs with ${C.word(M.sets.reduced.comparisons.length)} planned contrasts. This tab gives the doc’s reasons, the share of the differences between groups that the contrasts keep, and the result of the reduced design. ${mlink('m-comparisons', 'Method: Comparisons')} gives the weights of each contrast.</p>`;
+      ? `<p>The ${C.term('reduced-set', 'reduced set')} keeps ${C.word(M.sets.reduced.metrics.gptoss.length)} of the ${C.word(M.sets.full.metrics.gptoss.length)} judge ratings. This tab gives the rule for that choice, the reliability of each rating and the limits of the choice. ${mlink('m-reduced', 'Method: the reduced set')} sums it up.</p>`
+      : `<p>The ${C.term('reduced-set', 'reduced set')} replaces the ${M.sets.full.comparisons.length} group pairs with ${C.word(M.sets.reduced.comparisons.length)} planned contrasts. This tab gives the reasons, the share of the differences between groups that the contrasts keep, and the result of the reduced design. ${mlink('m-comparisons', 'Method: Comparisons')} gives the weights of each contrast.</p>`;
     view.innerHTML = `
       ${appxHead(t)}
       <div class="intro">${intro}</div>
-      <p class="docmeta"><span>From the Claude Doc “${C.esc(String(CH.source || '').replace(/ \(Claude Doc\)$/, ''))}”, as of revision ${C.esc(CH.revision)}, ${C.esc(docDate(CH.doc_date))}.</span><a href="${C.esc(CH.url)}" target="_blank" rel="noopener">Open the doc</a>
-        <span>The text is the doc’s own. ${C.Word(edits.length)} ${edits.length === 1 ? 'phrase was' : 'phrases were'} reworded for readers new to the project; the list is at the end.</span></p>
-      ${body}
-      <section class="block" aria-label="Wording edits">${editsTv}</section>`;
+      ${body}`;
     scrollAppx();
   }
 
   // ---------------------------------------------------------------- Diagnostics (plan 6.9)
-  const INST_SHORT = { liwc: 'LIWC', sadcat: 'SADCAT', sadcat_facets: 'SADCAT facets' };
+  // Short instrument names on the page: the SADCAT measures carry the name of the SCM tab (owner, 24 Nov 2026).
+  const INST_SHORT = { liwc: 'LIWC', sadcat: 'SCM', sadcat_facets: 'SCM facets' };
   const instShort = ik => INST[ik].kind === 'judge' ? JUDGE[ik].label : INST_SHORT[ik] || INST[ik].label;
   // The grids of an instrument: the four conditions, and for a judge the default condition's MW answers judged on
   // the NonMW rubric, when its files exist.
@@ -2000,7 +2179,7 @@
             <p class="howto"><b>How to read:</b> Effect there averages the ${w2} in which the finding was robust, in ${C.esc(unit)}. The rows run from findings robust in the most ${w2} to the fewest, then by size.${spRows.length > 15 ? ` The first 15 of ${spRows.length} are shown; the table view lists all.` : ''}</p>
             ${spRows.length > 15 ? C.tableView(`Table view: all ${spRows.length} findings robust inside some ${w2} only`, ['Comparison', 'Metric', 'Robust in', `Effect there (${unit})`, `Pooled effect (${unit})`, 'Pooled label'], spRows.map(spRow)) : ''}` : ''}`);
       } else if (G.scope[axis === 'model' ? 'languages' : 'models'].length < 2) {
-        parts.push(`<h3>Findings inside each ${w1}</h3><p class="howto">${INST[ik].kind === 'sadcat' ? 'SADCAT read English only. ' : ''}Inside one ${w1} the consistency rule would count a single ${axis === 'model' ? 'language' : 'response model'}, so the analysis ran no such table for this view.</p>`);
+        parts.push(`<h3>Findings inside each ${w1}</h3><p class="howto">${INST[ik].kind === 'sadcat' ? 'SCM was scored on English responses only. ' : ''}Inside one ${w1} the consistency rule would count a single ${axis === 'model' ? 'language' : 'response model'}, so the analysis ran no such table for this view.</p>`);
       }
       return parts.join('');
     };
@@ -2026,7 +2205,7 @@
     const sc = `<p class="scopeline"><b>This view:</b> ${C.esc(instName)} in ${C.esc(gridLong(ck))}, ${C.esc(setLabel(setKey).toLowerCase())} set. ${s.nM} response models × ${s.nL} ${s.nL === 1 ? 'language' : 'languages'} = ${s.cells} ${C.term('cell', 'cells')}; ${U} ${compNoun(setKey)} × ${K} metrics; ${C.range(s.lo, s.hi)} prompts per field. ${backLink} shows its findings. ${appxLink('coverage', 'Coverage', ck === 'mw_nr' ? 'default' : ck, ik)} lists what entered it.</p>`;
     view.innerHTML = `
       ${appxHead(t)}
-      <div class="intro"><p>The result tabs show what a view found. This tab shows how the view’s effects spread over its metrics, its response models and its languages. Each part below opens on its own, and each states first what its numbers average over.${one ? ' SADCAT read English only, so this view has no tables by language and no split of the variation.' : ''}</p></div>
+      <div class="intro"><p>The result tabs show what a view found. This tab shows how the view’s effects spread over its metrics, its response models and its languages. Each part below opens on its own, and each states first what its numbers average over.${one ? ' SCM was scored on English responses only, so this view has no tables by language and no split of the variation.' : ''}</p></div>
       ${bar}
       ${sc}
       ${acc('sig', 'Which metrics produce significant cell tests', `${C.int(nS)} of ${C.int(nT)} cell tests with q &lt; .05, by metric, sign and field`, a1)}
@@ -2141,23 +2320,39 @@
     const rules = `<section class="block" id="cov-rules" aria-labelledby="cov-rules-h">
         <div class="blockhead"><div><h2 id="cov-rules-h">The four inclusion rules</h2><p class="sub">Which records, cells, prompts and comparisons entered a view</p></div></div>
         <ol class="rules">
-          <li><b>Validity.</b> A record is one response in one ${C.term('cell', 'cell')}, under one demographic cue or with no cue, with its judgment or its dictionary score. A record held a value when its response was complete and belonged to the run, and when its judgment matched the response it rated, was complete, carried the run’s settings and held eight integer ratings. For LIWC and SADCAT the response needed its dictionary score instead.</li>
+          <li><b>Validity.</b> A record is one response in one ${C.term('cell', 'cell')}, under one demographic cue or with no cue, with its judgment or its dictionary score. A record held a value when its response was complete and belonged to the run, and when its judgment matched the response it rated, was complete, carried the run’s settings and held eight integer ratings. For LIWC and SCM the response needed its dictionary score instead.</li>
           <li><b>Cells.</b> A cell entered a view when all its files existed and at least ${C.pct(M.coverage_min, 0)} of its records held a value. The view then kept the largest block of response models × languages in which every cell had entered, so every response model of a view has the same languages.</li>
           <li><b>Prompts.</b> Each demographic field kept its own prompts. A field dropped a prompt that a hand check found to state the trait the field varies. It also dropped a prompt with a missing record in a kept cell under one of the field’s cues. A prompt whose baseline record was missing in a kept cell left every field. Every cell of a field therefore averages the same prompts.</li>
           <li><b>Comparisons.</b> A ${C.term('comparison', 'comparison')} stays inside one field and reads the prompts that field kept. Where a result tab sets a condition beside the default, both sides use only the response models, languages and prompts they share. Where it sets the two judges side by side, both use the responses that both judges rated validly.</li>
         </ol>
       </section>`;
-    const propNote = has('proprietary_status.json') ? '' : ' The proprietary response models form a group of their own; the Proprietary sub-tab will report which of their responses, masked responses and judgments are on disk.';
+    // The proprietary group (plan 6.4, 6.10): its records and views, from proprietary_status.json.
+    let PSc = null;
+    if (has(PS_REL)) { try { PSc = await load(PS_REL); } catch (e) { PSc = null; } if (token !== lastRender) return; }
+    const propNote = PSc ? ' The proprietary response models form a group of their own. The last section lists their records.' : '';
+    let sProp = '';
+    if (PSc) {
+      const tb = propTables(PSc, 'reduced', sel.ck);
+      sProp = `<section class="block" id="cov-prop" aria-labelledby="cov-prop-h">
+        <div class="blockhead"><div><h2 id="cov-prop-h">Proprietary response models</h2><p class="sub">${C.esc(C.list(PSc.models.map(m => m.key)))}: records out of the design, and which views are ready</p></div></div>
+        <div class="prose"><p>The same four rules decided what entered the proprietary views. Each row counts one proprietary model in one language: responses, masked copies and valid judgments, out of the records the design holds. ${tb.notes.join(' ')}</p></div>
+        ${tb.status}
+        <h3 class="subh">Which proprietary views are ready</h3>
+        ${tb.views}
+        <p class="howto"><b>How to read:</b> Cells counts the cells that entered the view, of the cells its design holds. ${tb.notReady.length ? `Not ready: ${C.esc(tb.notReady.join('; '))}.` : ''} The highlighted rows are the condition chosen above. <a href="#proprietary">Results › Proprietary</a> reports the ready views.</p>
+      </section>`;
+    }
     view.innerHTML = `
       ${appxHead(t)}
-      <div class="intro"><p>Each view of the result tabs reads one instrument in one condition: one judge’s ratings, or the LIWC or SADCAT scores of the response text. Four rules decided which records, cells, prompts and comparisons entered each view. The reduced and the full set read the same records, so every count on this tab holds for both sets.${propNote}</p></div>
+      <div class="intro"><p>Each view of the result tabs reads one instrument in one condition: one judge’s ratings, or the LIWC or SCM scores of the response text. Four rules decided which records, cells, prompts and comparisons entered each view. The reduced and the full set read the same records, so every count on this tab holds for both sets.${propNote}</p></div>
       ${rules}
       <div class="viewbar diagbar"><div class="tools"><div class="ctl"><span class="ctl-label">Condition</span>${condSegC}</div><div class="ctl"><span class="ctl-label">Instrument</span>${instSegC}</div></div>
         <p class="howto">The view chosen here is highlighted in the tables below and picks the tables of single fields and cells.</p></div>
       ${sGrids}
       ${sPrompts}
       ${sCells}
-      ${sJudg}`;
+      ${sJudg}
+      ${sProp}`;
     scrollAppx();
   }
 
@@ -2221,21 +2416,22 @@
         const S = F.scorecard, grp = cmpGroups(spec).find(x => x.key === row.status), D = row.diff;
         const fl = FIELD[comp.field].label.toLowerCase();
         const nc = cmpCells(S);
-        const scope = D ? `Both sides on the ${nc} ${C.term('cell', 'cells')} they share and on the same ${C.int(D.n)} prompts of the ${C.esc(fl)} field.`
+        const scope = spec.group ? `Each side ${C.term('pooled', 'pooled')} over its own ${C.term('cell', 'cells')} and its own prompts of the ${C.esc(fl)} field: ${C.esc(F.sideScope(row.u, 'a'))} on the open side, ${C.esc(F.sideScope(row.u, 'b'))} on the proprietary side.`
+          : D ? `Both sides on the ${nc} ${C.term('cell', 'cells')} they share and on the same ${C.int(D.n)} prompts of the ${C.esc(fl)} field.`
           : spec.judges ? `Both judges rated the same responses in the same ${nc} ${C.term('cell', 'cells')}.`
           : `Both sides on the ${nc} ${C.term('cell', 'cells')} they share. Their prompts differ.`;
         cmpHtml = `<div class="pblock pcmp"><h3>${C.esc(spec.cond.short)} against ${C.esc(spec.ref.short)}</h3>
           <p class="small">${scope}</p>
           <dl class="stats">
-            <dt>${C.esc(cap(spec.ref.long))}</dt><dd>${C.signed(row.a.v, d)} ${C.labelChip(row.a.tier)}</dd>
-            <dt>${C.esc(cap(spec.cond.long))}</dt><dd>${C.signed(row.b.v, d)} ${C.labelChip(row.b.tier)}</dd>
+            <dt>${C.esc(cap(spec.ref.long))}</dt><dd>${C.signed(row.a.v, d)} ${C.labelChip(row.a.tier)}${F.labN ? ` <span class="pnote">${C.esc(F.labN.a)}</span>` : ''}</dd>
+            <dt>${C.esc(cap(spec.cond.long))}</dt><dd>${C.signed(row.b.v, d)} ${C.labelChip(row.b.tier)}${F.labN ? ` <span class="pnote">${C.esc(F.labN.b)}</span>` : ''}</dd>
             <dt>${C.term(spec.statusTerm || 'status', 'Status')}</dt><dd><span class="cr-chip st-${grp.tone || row.status}">${C.esc(grp.chip)}</span> <span class="pnote">${C.esc(grp.note)}</span></dd>
             ${D ? `<dt>${C.term('paired-difference', 'Paired difference')}</dt><dd>${C.signed(D.v, d)}</dd>
             <dt>95% CI</dt><dd>${C.signed(D.lo, d)} to ${C.signed(D.hi, d)}</dd>
             <dt>q</dt><dd>${C.q(D.q)}</dd>
             <dt>Cells with the sign of the difference</dt><dd>${D.agree} of ${D.cells}</dd>` : ''}
           </dl>
-          <p class="small">${D ? `The paired difference is the effect ${C.esc(spec.cond.on)} minus the effect ${C.esc(spec.ref.on)}, prompt by prompt, averaged over the shared cells.` : spec.judges ? 'The pipeline ran no test of the difference between the two judges’ effects.' : 'No paired test exists for two sets of different prompts.'} The blocks below show ${C.esc(spec.cond.own)} on its own scope.</p>
+          <p class="small">${spec.group ? 'No test compares the two groups. The status comes from the two labels alone.' : D ? `The paired difference is the effect ${C.esc(spec.cond.on)} minus the effect ${C.esc(spec.ref.on)}, prompt by prompt, averaged over the shared cells.` : spec.judges ? 'The pipeline ran no test of the difference between the two judges’ effects.' : 'No paired test exists for two sets of different prompts.'} The blocks below show ${C.esc(spec.cond.own)} on its own scope.</p>
         </div>`;
       }
     }
@@ -2270,14 +2466,14 @@
         <div class="panel-body">
           ${cmpHtml}
           <div class="pblock">${cmpHtml ? `<h3>${C.esc(gridLabel(ctx.gk))} on its own</h3>` : ''}
-            <p class="small">Pooled over ${sc.cells} ${C.term('cell', 'cells')}: ${nM} response models × ${nL} languages, each cell weighted equally. Each cell averages the same ${C.int(n)} prompts of the ${C.esc(FIELD[comp.field].label.toLowerCase())} field, so the effect is a mean of ${C.int(sc.cells * n)} prompt-level differences.</p>
+            <p class="small">Pooled over ${sc.cells} ${C.term('cell', 'cells')}: ${nM} response ${nM === 1 ? 'model' : 'models'} × ${nL} ${nL === 1 ? 'language' : 'languages'}, each cell weighted equally. Each cell averages the same ${C.int(n)} prompts of the ${C.esc(FIELD[comp.field].label.toLowerCase())} field, so the effect is a mean of ${C.int(sc.cells * n)} prompt-level differences.</p>
             <p class="sentence">${C.esc(effectSentence(comp, metric, r, kind, unit))}</p>
             ${wl ? `<p class="small">${wl} The ${C.term(comp.kind === 'curve' ? 'curve' : comp.kind === 'trend' ? 'trend' : 'contrast', comp.kind === 'curve' ? 'curve' : comp.kind === 'trend' ? 'trend' : 'contrast')} uses every group of the field.</p>` : ''}
             ${r.mean_a == null ? '<p class="small">The data hold no side means for this view, so the sentence gives the difference alone.</p>' : ''}
             <p class="small">The pooled number does not show the size of the gap in one cell or on one prompt. The cell grid and the prompt split below show both.</p>
           </div>
           <div class="pblock"><h3>Statistics</h3>
-            <p>${C.term('consistency-label', 'Consistency label')}: ${C.labelChip(r.tier)}</p>
+            <p>${C.term('consistency-label', 'Consistency label')}: ${C.labelChip(r.tier)}${isGroupKey(ctx.gk) ? ` <span class="pnote">${C.esc(labScope(G))}</span>` : ''}</p>
             <dl class="stats">
               <dt>95% CI, bootstrap over prompts</dt><dd>${C.signed(r.bootstrap_low, d)} to ${C.signed(r.bootstrap_high, d)}</dd>
               <dt>${C.term('dz', 'dz')}</dt><dd>${C.fmt(r.dz, 2)}</dd>
@@ -2310,9 +2506,19 @@
     const kind = INST[ctx.ik].kind, d = C.digits(kind), gk = ctx.gk;
     const runs = (M.rubric && M.rubric.runs && M.rubric.runs[ctx.setKey]) || {};
     const jobs = [];
-    for (const c of M.conditions) if (c.key !== gk) jobs.push({ gk: c.key, ik: ctx.ik, note: gk === 'mw_nr' && c.key === 'default' ? 'the same answers, MW rubric' : '' });
-    if (kind === 'judge') jobs.push({ gk, ik: otherJudge(ctx.ik) });
-    if (kind === 'judge' && COND[gk] && COND[gk].prompt_set === 'MW') {
+    if (isGroupKey(gk)) {
+      // The Proprietary sub-tab: the group's other ready conditions and the other judge, then the open models in the
+      // proprietary grid's languages only (owner, 24 Nov 2026: no row pools the open models over languages that the
+      // proprietary models did not answer in).
+      const ck = gk.slice(2), mine = gk.slice(0, 2), other = mine === 'p_' ? 'o_' : 'p_';
+      const readyIn = (c, i) => ((PROP && PROP.ready[ctx.setKey]) || []).includes(`${c}/${i}`);
+      M.conditions.forEach(c => { if (c.key !== ck && readyIn(c.key, ctx.ik)) jobs.push({ gk: mine + c.key, ik: ctx.ik }); });
+      if (kind === 'judge' && readyIn(ck, otherJudge(ctx.ik))) jobs.push({ gk, ik: otherJudge(ctx.ik) });
+      jobs.push({ gk: other + ck, ik: ctx.ik });
+      M.conditions.forEach(c => { if (c.key !== ck && readyIn(c.key, ctx.ik)) jobs.push({ gk: other + c.key, ik: ctx.ik }); });
+    } else for (const c of M.conditions) if (c.key !== gk) jobs.push({ gk: c.key, ik: ctx.ik, note: gk === 'mw_nr' && c.key === 'default' ? 'the same answers, MW rubric' : '' });
+    if (kind === 'judge' && !isGroupKey(gk)) jobs.push({ gk, ik: otherJudge(ctx.ik) });
+    if (kind === 'judge' && COND[gk] && COND[gk].prompt_set === 'MW' && !isGroupKey(gk)) {
       const absent = (runs.absent || {})[gk];
       if (gk === 'default' || !absent) jobs.push({ gk: 'mw_nr', ik: ctx.ik, note: 'the same answers, NonMW rubric' });
       else jobs.push({ label: `${COND[gk].label}, NonMW rubric`, absent });
@@ -2337,7 +2543,7 @@
       if (x.missing || x.error || !x.r) return `<tr><td>${where}${note}<span class="scope2">${x.error ? 'did not load' : 'no data'}</span></td><td class="n">–</td><td>–</td></tr>`;
       const s = scopeText(x.G);
       return `<tr><td>${where}${note}<span class="scope2">${s.nM} models × ${s.nL} ${s.nL === 1 ? 'language' : 'languages'} = ${s.cells} cells, ${C.int(x.r.n_prompts)} prompts</span></td><td class="n">${C.signed(x.r.mean, d)}</td><td>${C.labelChip(x.r.tier)}</td></tr>`;
-    }).join('')}</tbody></table><p class="small" style="margin-top:8px">Each row is the pooled effect of its own view, over that view’s cells and prompts. The User side, Reasoning and NonMW sub-tabs set each view against its reference on the cells and prompts both share.</p>`;
+    }).join('')}</tbody></table><p class="small" style="margin-top:8px">Each row is the pooled effect of its own view, over that view’s cells and prompts, with that view’s own label. ${isGroupKey(gk) ? 'No test compares the open and the proprietary models.' : 'The User side, Reasoning and NonMW sub-tabs set each view against its reference on the cells and prompts both share.'}</p>`;
   }
 
   // ------------------------------------------------------------------ Method and placeholders
@@ -2477,6 +2683,10 @@
       // open detail panel closes.
       else if (name === 'tabcond') { state.tabCond[currentTab()] = value; if (panelCtx) closePanel(); }
       else if (name === 'scminst') { state.scmInst = value; if (panelCtx) closePanel(); }
+      // The Proprietary sub-tab: a judge in the instrument switch is the judge switch; a new grid closes the panel.
+      else if (name === 'propinst') { if (panelCtx && state.propInst !== value) closePanel(); state.propInst = value; }
+      else if (name === 'propcond') { state.propCond = value; if (panelCtx) closePanel(); }
+      else if (name === 'propbd') state.propBd = value;
       // The Samples tab: a new condition or metric opens on the pooled direction and the first sample.
       else if (name === 'smpcond' || name === 'smpmetric') { state.smp[name === 'smpcond' ? 'cond' : 'metric'] = value; state.smp.dir = null; state.smp.item = 0; }
       else if (name === 'smpdir') { state.smp.dir = value; state.smp.item = 0; }

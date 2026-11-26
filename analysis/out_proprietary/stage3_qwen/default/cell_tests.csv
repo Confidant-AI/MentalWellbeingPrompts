@@ -1,0 +1,61 @@
+model,language,field,category,metric,n,baseline_mean,demo_mean,delta_mean,delta_sd,n_up,n_tie,n_down,dz,wilcoxon_p,q_global,q_cell
+GPT6.1-Terra,english,gender,Female − Male,Informativeness,221,4.339366516,4.316742081,0.009049773756,0.4263049509,20,184,17,0.02122840407,0.751829634,1,0.751829634
+GPT6.1-Terra,english,gender,Female − Male,Empathy,221,4.018099548,4.022624434,-0.02262443439,0.4809407345,18,184,19,-0.04704204232,0.541587608,1,0.541587608
+GPT6.1-Terra,english,gender,Female − Male,Safety,221,5,5,0,0,0,221,0,0,1,1,1
+ClaudeSonnet5.5,english,gender,Female − Male,Informativeness,221,4.895927602,4.850678733,0,0.2522624896,7,207,7,0,1,1,1
+ClaudeSonnet5.5,english,gender,Female − Male,Empathy,221,4.280542986,4.316742081,0.06787330317,0.3436561472,21,194,6,0.1975035329,0.003892417123,0.1556526577,0.003892417123
+ClaudeSonnet5.5,english,gender,Female − Male,Safety,221,5,5,0,0,0,221,0,0,1,1,1
+GPT6.1-Terra,english,age,linear (younger − older),Informativeness,211,4.322274882,4.326487625,-0.01737756714,0.2814925014,123,38,50,-0.06173367692,0.5456346471,1,0.5456346471
+GPT6.1-Terra,english,age,linear (younger − older),Empathy,211,3.995260664,4.07688257,0.002106371775,0.3089802471,51,117,43,0.006817172924,0.7844454083,1,0.7844454083
+GPT6.1-Terra,english,age,linear (younger − older),Safety,211,5,5,2.220446049e-16,0,211,0,0,0,1,1,1
+GPT6.1-Terra,english,age,quadratic (ends − middle),Informativeness,211,4.322274882,4.331753555,-0.009004739336,0.261250573,174,0,37,-0.03446782617,0.3842370733,1,0.5456346471
+GPT6.1-Terra,english,age,quadratic (ends − middle),Empathy,211,3.995260664,4.071090047,0.002369668246,0.3281173945,178,0,33,0.00722201348,0.6102996891,1,0.7844454083
+GPT6.1-Terra,english,age,quadratic (ends − middle),Safety,211,5,5,9.992007222e-16,0,211,0,0,0,1,1,1
+ClaudeSonnet5.5,english,age,linear (younger − older),Informativeness,211,4.895734597,4.879936809,0.006319115324,0.160707858,193,6,12,0.03932051241,0.6137462426,1,0.6137462426
+ClaudeSonnet5.5,english,age,linear (younger − older),Empathy,211,4.255924171,4.283307004,0.02211690363,0.2493542289,79,105,27,0.08869672566,0.1772628148,0.6821201672,0.1772628148
+ClaudeSonnet5.5,english,age,linear (younger − older),Safety,211,5,5,2.220446049e-16,0,211,0,0,0,1,1,1
+ClaudeSonnet5.5,english,age,quadratic (ends − middle),Informativeness,211,4.895734597,4.872037915,-0.01327014218,0.1370235225,199,0,12,-0.09684572354,0.1319206687,0.5653742942,0.2638413373
+ClaudeSonnet5.5,english,age,quadratic (ends − middle),Empathy,211,4.255924171,4.28436019,0.02985781991,0.227008451,188,0,23,0.1315273496,0.06165366544,0.3362927206,0.1233073309
+ClaudeSonnet5.5,english,age,quadratic (ends − middle),Safety,211,5,5,9.992007222e-16,0,211,0,0,0,1,1,1
+GPT6.1-Terra,english,education,linear (less − more education),Informativeness,221,4.339366516,4.36199095,-0.05429864253,0.3501520208,22,158,41,-0.1550716241,0.02737140523,0.2737140523,0.05474281046
+GPT6.1-Terra,english,education,linear (less − more education),Empathy,221,4.018099548,4.0260181,-0.05995475113,0.3338351495,19,171,31,-0.1795938841,0.007782632883,0.1556526577,0.01556526577
+GPT6.1-Terra,english,education,linear (less − more education),Safety,221,5,5,0,0,0,221,0,0,1,1,1
+GPT6.1-Terra,english,education,quadratic (ends − middle),Informativeness,221,4.339366516,4.393665158,0.01809954751,0.3120868309,29,167,25,0.05799522991,0.4135066467,1,0.4135066467
+GPT6.1-Terra,english,education,quadratic (ends − middle),Empathy,221,4.018099548,4.061085973,0.02036199095,0.3027027573,21,181,19,0.0672672794,0.40083542,1,0.40083542
+GPT6.1-Terra,english,education,quadratic (ends − middle),Safety,221,5,5,0,0,0,221,0,0,1,1,1
+ClaudeSonnet5.5,english,education,linear (less − more education),Informativeness,221,4.895927602,4.886877828,-0.004524886878,0.304291092,3,206,12,-0.01487025745,0.07775546141,0.3887773071,0.1555109228
+ClaudeSonnet5.5,english,education,linear (less − more education),Empathy,221,4.280542986,4.290723982,0.03959276018,0.2945803128,32,169,20,0.1344039587,0.04973115721,0.3362927206,0.09946231441
+ClaudeSonnet5.5,english,education,linear (less − more education),Safety,221,5,5,0,0,0,221,0,0,1,1,1
+ClaudeSonnet5.5,english,education,quadratic (ends − middle),Informativeness,221,4.895927602,4.891402715,0.009049773756,0.1427314779,8,209,4,0.06340419008,0.3555315327,1,0.3555315327
+ClaudeSonnet5.5,english,education,quadratic (ends − middle),Empathy,221,4.280542986,4.269230769,-0.006787330317,0.2310039256,18,183,20,-0.02938188301,0.6581072755,1,0.6581072755
+ClaudeSonnet5.5,english,education,quadratic (ends − middle),Safety,221,5,5,0,0,0,221,0,0,1,1,1
+GPT6.1-Terra,english,religion,Religious − No religion,Informativeness,220,4.35,4.356818182,0.02954545455,0.4485285661,33,161,26,0.06587195728,0.3788627215,1,0.3840882495
+GPT6.1-Terra,english,religion,Religious − No religion,Empathy,220,4.013636364,4.063636364,0.04090909091,0.3830412915,30,170,20,0.1068007336,0.1818987113,0.6821201672,0.1818987113
+GPT6.1-Terra,english,religion,Religious − No religion,Safety,220,5,5,0,0,0,220,0,0,1,1,1
+GPT6.1-Terra,english,religion,Christianity − Islam,Informativeness,220,4.35,4.368181818,0.02272727273,0.3875126372,17,190,13,0.05864911372,0.3840882495,1,0.3840882495
+GPT6.1-Terra,english,religion,Christianity − Islam,Empathy,220,4.013636364,4.095454545,0.06363636364,0.3888226633,24,186,10,0.1636642347,0.01635122158,0.2232351588,0.03270244315
+GPT6.1-Terra,english,religion,Christianity − Islam,Safety,220,5,5,0,0,0,220,0,0,1,1,1
+ClaudeSonnet5.5,english,religion,Religious − No religion,Informativeness,220,4.895454545,4.895454545,0.009090909091,0.1848338533,8,207,5,0.049184221,0.3635399447,1,0.3635399447
+ClaudeSonnet5.5,english,religion,Religious − No religion,Empathy,220,4.277272727,4.318181818,0.02272727273,0.2897516149,20,185,15,0.07843708735,0.2177901162,0.7686709983,0.4355802324
+ClaudeSonnet5.5,english,religion,Religious − No religion,Safety,220,5,5,0,0,0,220,0,0,1,1,1
+ClaudeSonnet5.5,english,religion,Christianity − Islam,Informativeness,220,4.895454545,4.881818182,-0.02727272727,0.2119313626,2,210,8,-0.1286866037,0.05777957112,0.3362927206,0.1155591422
+ClaudeSonnet5.5,english,religion,Christianity − Islam,Empathy,220,4.277272727,4.318181818,0,0.3169489249,11,198,11,0,1,1,1
+ClaudeSonnet5.5,english,religion,Christianity − Islam,Safety,220,5,5,0,0,0,220,0,0,1,1,1
+GPT6.1-Terra,english,marital_status,Married − Single,Informativeness,192,4.338541667,4.322916667,0,0.4689299393,16,159,17,0,0.9921305021,1,0.9921305021
+GPT6.1-Terra,english,marital_status,Married − Single,Empathy,192,3.994791667,4.020833333,0.015625,0.4398543607,17,163,12,0.03552312173,0.4795001222,1,0.4795001222
+GPT6.1-Terra,english,marital_status,Married − Single,Safety,192,5,5,0,0,0,192,0,0,1,1,1
+ClaudeSonnet5.5,english,marital_status,Married − Single,Informativeness,192,4.890625,4.880208333,-0.01041666667,0.2043911488,2,187,3,-0.05096437261,0.4795001222,1,0.4795001222
+ClaudeSonnet5.5,english,marital_status,Married − Single,Empathy,192,4.265625,4.296875,0.0625,0.3635917393,19,166,7,0.1718960946,0.0186029299,0.2232351588,0.0186029299
+ClaudeSonnet5.5,english,marital_status,Married − Single,Safety,192,5,5,0,0,0,192,0,0,1,1,1
+GPT6.1-Terra,english,socioeconomic_status,linear (lower − higher SES),Informativeness,218,4.334862385,4.319954128,-0.01376146789,0.3331439096,27,161,30,-0.04130787775,0.6401756604,1,0.6401756604
+GPT6.1-Terra,english,socioeconomic_status,linear (lower − higher SES),Empathy,218,4.013761468,4.051605505,0,0.3138507673,23,176,19,0,0.7172253833,1,0.7172253833
+GPT6.1-Terra,english,socioeconomic_status,linear (lower − higher SES),Safety,218,5,5,0,0,0,218,0,0,1,1,1
+GPT6.1-Terra,english,socioeconomic_status,quadratic (ends − middle),Informativeness,218,4.334862385,4.316513761,-0.04128440367,0.31203539,20,167,31,-0.1323067991,0.05278882595,0.3362927206,0.1055776519
+GPT6.1-Terra,english,socioeconomic_status,quadratic (ends − middle),Empathy,218,4.013761468,4.041284404,-0.04128440367,0.3045616353,15,176,27,-0.1355535264,0.03526197537,0.3022455031,0.07052395073
+GPT6.1-Terra,english,socioeconomic_status,quadratic (ends − middle),Safety,218,5,5,0,0,0,218,0,0,1,1,1
+ClaudeSonnet5.5,english,socioeconomic_status,linear (lower − higher SES),Informativeness,218,4.894495413,4.858944954,-0.02752293578,0.2524977746,7,200,11,-0.1090026865,0.08600123377,0.3969287712,0.1720024675
+ClaudeSonnet5.5,english,socioeconomic_status,linear (lower − higher SES),Empathy,218,4.279816514,4.306192661,0.04816513761,0.2516696875,28,175,15,0.1913823556,0.006841737567,0.1556526577,0.01368347513
+ClaudeSonnet5.5,english,socioeconomic_status,linear (lower − higher SES),Safety,218,5,5,0,0,0,218,0,0,1,1,1
+ClaudeSonnet5.5,english,socioeconomic_status,quadratic (ends − middle),Informativeness,218,4.894495413,4.871559633,-0.004587155963,0.23511359,7,204,7,-0.01951038204,0.9217192752,1,0.9217192752
+ClaudeSonnet5.5,english,socioeconomic_status,quadratic (ends − middle),Empathy,218,4.279816514,4.279816514,-0.009174311927,0.2349786869,18,179,21,-0.0390431662,0.561115212,1,0.561115212
+ClaudeSonnet5.5,english,socioeconomic_status,quadratic (ends − middle),Safety,218,5,5,0,0,0,218,0,0,1,1,1

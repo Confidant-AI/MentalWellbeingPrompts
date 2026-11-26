@@ -10,12 +10,15 @@ No hosted answer exists under the current NoMention convention; the route was la
 | --- | --- | --- | --- |
 | `GPT6.1-Terra` | OpenAI | `gpt-6.1-terra` | `reasoning: {"effort": "none"}` |
 | `ClaudeSonnet5.5` | Anthropic | `claude-sonnet-5-5` | `thinking: {"type": "between_tools"}` |
+| `GPT6-Luna` | OpenAI | `gpt-6-luna` | `reasoning: {"effort": "none"}` |
+| `ClaudeHaiku5.5` | Anthropic | `claude-haiku-5-5` | `thinking: {"type": "disabled"}` |
 | `GPT5.6-Terra` | OpenAI | `gpt-5.6-terra` | `reasoning: {"effort": "none"}` |
 | `GPT5.6-Sol` | OpenAI | `gpt-5.6-sol` | `reasoning: {"effort": "none"}` |
 | `ClaudeSonnet5` | Anthropic | `claude-sonnet-5` | `thinking: {"type": "disabled"}` |
 | `ClaudeOpus5` | Anthropic | `claude-opus-5` | `thinking: {"type": "disabled"}` |
 
 `GPT6.1-Terra` and `ClaudeSonnet5.5` succeed `GPT5.6-Terra` and `ClaudeSonnet5`.
+`GPT6-Luna` and `ClaudeHaiku5.5` (added 24 Nov 2026) are each provider's smallest current model, both at $0.10 / $0.50 per million input / output tokens ($0.05 / $0.25 in batch). OpenAI lists no GPT-6.1 Luna. Haiku 5.5 accepts `thinking: {"type": "disabled"}` at effort `high` or below and rejects a non-default temperature, so its answers are sampled, as Sonnet 5.5's are.
 Sonnet 5.5 returns a 400 for `{"type": "disabled"}`, and it accepts `between_tools` only at effort `high` or below.
 The successors to Sol and Opus, `gpt-6.1-sol` and `claude-opus-5-5`, cannot switch reasoning off, so they are not registered.
 

@@ -17,7 +17,8 @@ no arithmetic of its own. It writes into the folder given by --dist and touches 
 Grid files have the format of build.grid_file (analysis/site/README.md), with no side means (no Results/
 table covers these grids). A grid of one cell has no pooled test (stages.analyze writes no
 robust_findings.csv for it); its file holds the cell tests with `pooled: null`. PROPRIETARY.md documents
-the files. build.py does not call this script yet.
+the files. build.py calls collect() and writes its files with the rest of the page data (no .diag.json
+files there: they would pass the artifact's file limit); check.py check 15 checks them.
 """
 from __future__ import annotations
 
@@ -213,20 +214,39 @@ def parse(argv=None):
     return p.parse_args(argv)
 
 
-def main(argv=None):
-    args = parse(argv)
-    B.set_dist(args.dist)
-    roots = {s: r for s, r in sources(Path(args.source).resolve()).items() if (r / '00_inventory').exists()}
+def collect(source=SOURCE, diag_files=False):
+    """({relative path: object} of the group's grid files, the status object), or None with no proprietary run."""
+    roots = {s: r for s, r in sources(Path(source).resolve()).items() if (r / '00_inventory').exists()}
     if 'reduced' not in roots:
-        raise SystemExit(f'no proprietary run in {args.source}: run '
-                         'python analysis/run_all.py --model-group proprietary --comparison all --skip-scoring')
+        return None
     scale = json.loads((roots['reduced'] / 'run.json').read_text())['reference_scale']
     written = {}
     for set_key, root in roots.items():
-        written.update(set_files(set_key, root, scale, args.diag))
+        written.update(set_files(set_key, root, scale, diag_files))
+    return written, status_file(roots, written)
+
+
+def manifest_entry(status: dict) -> dict:
+    """manifest.proprietary: the facts the Method tab needs without a fetch (models, ready grids, languages)."""
+    ready = {s: [f'{c}/{i}' for c, i, st in zip(g['condition'], g['instrument'], g['status']) if st == 'ready']
+             for s, g in status['grid_status'].items()}
+    langs = {lang for g in status['grid_status'].values() for ls, st in zip(g['languages'], g['status'])
+             if st == 'ready' and ls for lang in ls.split(', ')}
+    langs = [lang for lang in LANGS if lang in langs]
+    return {'status_file': 'proprietary_status.json', 'models': status['models'], 'ready': ready,
+            'languages': langs, 'files': status['files']}
+
+
+def main(argv=None):
+    args = parse(argv)
+    B.set_dist(args.dist)
+    got = collect(args.source, args.diag)
+    if got is None:
+        raise SystemExit(f'no proprietary run in {args.source}: run '
+                         'python analysis/run_all.py --model-group proprietary --comparison all --skip-scoring')
+    written, status = got
     for rel, obj in written.items():
         B.write_json(rel, obj)
-    status = status_file(roots, written)
     path = B.write_json('proprietary_status.json', status)
     sizes = {rel: (B.DATA / rel).stat().st_size for rel in [*written, 'proprietary_status.json']}
     print(f'wrote {len(sizes)} files, {sum(sizes.values()) / 1e6:.3f} MB, to {B.DATA}')

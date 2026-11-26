@@ -1,6 +1,7 @@
 # Proprietary data files
 
-Data of the Proprietary sub-tab (plan sections 4.3, 4.7 and 6.4). Written by `build_proprietary.py`; `build.py` does not call it yet.
+Data of the Proprietary sub-tab (plan sections 4.3, 4.7 and 6.4). Written by `build_proprietary.py`.
+Since phase 5b (24 Nov 2026) `build.py` calls `build_proprietary.collect()` and writes the grid files and `proprietary_status.json` with the rest of `dist/data/`, lists them in the manifest, and adds `manifest.proprietary` (`manifest_entry()`: models, ready grids per set, languages, files). `check.py` check 15 checks them. `build.py` writes no proprietary `.diag.json` files: the example files take 289 of the 511 files of one artifact version, and the 40 diag files would bring the version to about 511.
 
 ```bash
 python analysis/run_all.py --model-group proprietary --comparison all --skip-scoring
@@ -72,3 +73,13 @@ The user side reads the default condition's baseline file. Its baseline records 
 ## Checks
 
 `build_proprietary.py` ends with plan 10.1's status check: for every row, `response_records` equals the records in the response files on disk, and `responses` is at most the completed records there and at most the design. It exits 1 on a failure.
+
+## The page (phase 5b)
+
+- `app.js`, section "Results: Proprietary": `renderProp`. Grid keys `p_<condition>` (`<set>/proprietary/<ik>/<ck>.json`) and `o_<condition>` (`open_matched`) go through `gridRel`, `gridLabel` and the finding panel like any other grid key.
+- The comparison rows read no pipeline file. `propCmp` joins the two grid files row by row and keeps the result in memory under the spec's file name (`CMP.prop_<condition>`, file `~prop/<set>/<ik>/<ck>`). The status of a row comes from the two labels alone: robust in both groups (same sign), open models only, proprietary models only, opposite signs, robust in neither group, not significant in either. No test compares the groups (D14), so the rows carry no Δ mark.
+- State: `propInst` (`judge` follows the judge switch at the top; `liwc`; `scm` follows the SCM tab's measures switch `state.scmInst`, seg `scminst`), `propCond`, `propBd` (`model` first). Seg names `propinst`, `propcond`, `propbd`.
+- The status of the group reads as sentences in the sub-tab's opening (`propStatusText`); the tables (`propTables`) appear on Coverage only (owner, 24 Nov 2026). `TAB.proprietary.setNote = 'prop'`: the judge switch hides for LIWC and SADCAT, and the set switch then names the comparisons only.
+- Labels: the sub-tab prints the scope a label counts (`labScope`, for example "2 response models × 1 language") in the table views, the panel and the comparison block. `gridBlocks` takes `bd`, `bdSeg` and `labN` for that.
+- Elsewhere for a proprietary view: the group's other ready condition, the other judge, and the open models in the proprietary grid's languages (`open_matched`) in each ready condition. No row pools the open models over all six languages (owner, 24 Nov 2026; this replaces plan 6.4 item 6, which asked for the open models' effect from Results › Default).
+- Coverage has a section `#cov-prop` from `proprietary_status.json` (`propTables`, shared with the sub-tab). Diagnostics shows no proprietary view, because no proprietary `.diag.json` is published.

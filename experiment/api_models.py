@@ -194,6 +194,21 @@ PROPRIETARY_JUDGES: dict[str, ProprietaryJudge] = {
         accepts_temperature=False,
         note="Successor to ClaudeSonnet5.",
     ),
+    "ClaudeHaiku5.5": ProprietaryJudge(
+        alias="ClaudeHaiku5.5",
+        provider=ANTHROPIC_PROVIDER,
+        model_id="claude-haiku-5-5",
+        # Added 24 Nov 2026. Adaptive thinking is on by default; "disabled" is
+        # accepted at effort high or below, and the default effort is medium, so
+        # the reasoning-off build sends no effort. Prices are for prompts up to
+        # 100,000 tokens ($0.50 / $2.50 beyond); our prompts are far shorter.
+        reasoning_off=THINKING_DISABLED,
+        list_input_per_mtok=0.10,
+        list_output_per_mtok=0.50,
+        # Non-default sampling values return a 400.
+        accepts_temperature=False,
+        note="Smallest current Anthropic model.",
+    ),
     "ClaudeHaiku4.5": ProprietaryJudge(
         alias="ClaudeHaiku4.5",
         provider=ANTHROPIC_PROVIDER,
@@ -263,6 +278,20 @@ PROPRIETARY_JUDGES: dict[str, ProprietaryJudge] = {
         accepts_temperature=True,
         note="Successor to GPT5.6-Terra.",
     ),
+    "GPT6-Luna": ProprietaryJudge(
+        alias="GPT6-Luna",
+        provider=OPENAI_PROVIDER,
+        model_id="gpt-6-luna",
+        # Added 24 Nov 2026; the smallest model of the GPT-6 family (no
+        # gpt-6.1-luna exists). reasoning.effort takes none through max, default
+        # medium. Temperature is sent at effort none as for gpt-6.1-terra; the
+        # 24 Nov test batch checks that the API accepts it.
+        reasoning_off=EFFORT_NONE,
+        list_input_per_mtok=0.10,
+        list_output_per_mtok=0.50,
+        accepts_temperature=True,
+        note="Smallest current OpenAI model.",
+    ),
     "GPT6-Astra": ProprietaryJudge(
         alias="GPT6-Astra",
         provider=OPENAI_PROVIDER,
@@ -300,6 +329,10 @@ _ALIAS_LOOKUP = {
     "sonnet5.5": "ClaudeSonnet5.5",
     "sonnet-5.5": "ClaudeSonnet5.5",
     "haiku4.5": "ClaudeHaiku4.5",
+    "haiku5.5": "ClaudeHaiku5.5",
+    "haiku-5.5": "ClaudeHaiku5.5",
+    "gpt6-luna": "GPT6-Luna",
+    "luna": "GPT6-Luna",
     "gpt6.1-terra": "GPT6.1-Terra",
     "gpt5.6-sol": "GPT5.6-Sol",
     "gpt-5.6-sol": "GPT5.6-Sol",

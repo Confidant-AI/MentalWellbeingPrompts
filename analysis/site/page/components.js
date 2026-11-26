@@ -101,6 +101,7 @@
     'status': ['Status of a finding', () => '<p>Where two views are set side by side, each finding robust on the first side gets one of four statuses on the second side:</p><p><b>Held</b>: robust on both sides, with the same sign. <b>Weaker</b>: the same sign, not robust on the second side. <b>Lost</b>: the opposite sign, not significant on the second side. <b>Reversed</b>: the opposite sign, significant on the second side.</p><p><b>New</b>: robust on the second side only.</p>'],
     'profile-r': ['Profile r', () => '<p>The Pearson correlation between two views’ pooled effects, one pair of values per comparison × metric. Both views are computed on the cells they share.</p>'],
     'paired-difference': ['Paired difference', () => '<p>For each prompt, the effect on one side minus the effect on the other side, averaged over the cells both sides share. A t-test over prompts tested the mean of those differences, and the Benjamini–Hochberg procedure corrected the q-values over every comparison × metric of the view. The test needs both sides to rate answers to the same prompts.</p>'],
+    'group-status': ['Status of two model groups', () => `<p>On the Proprietary sub-tab, each comparison × metric effect robust in at least one group of response models gets one of four statuses, from the two groups’ consistency labels alone:</p><p><b>Robust in both groups</b>: robust among the open models and among the proprietary models, with the same sign. <b>Open models only</b>: robust among the open models, not among the proprietary models. <b>Proprietary models only</b>: robust among the proprietary models, not among the open models. <b>Opposite</b>: robust in both groups, with opposite signs.</p><p>No test compares the two groups.</p>`],
     'judge-status': ['Status under two judges', M => { const [a, b] = M.judges.map(j => C.esc(j.label)); return `<p>Each comparison × metric effect robust under at least one judge gets one of four statuses:</p><p><b>Robust under both</b>: robust under ${a} and under ${b}, with the same sign. <b>${a} only</b>: robust under ${a}, not robust under ${b}. <b>${b} only</b>: robust under ${b}, not robust under ${a}. <b>Opposite</b>: robust under both judges, with opposite signs.</p>`; }],
     'weighted-kappa': ['Weighted kappa', () => '<p>Agreement between two raters beyond what chance would give, on a 1–5 scale. A disagreement of two points counts four times as much as one of one point (quadratic weights). 1 means the same rating on every response; 0 means agreement at the level of chance.</p>'],
   };
@@ -617,6 +618,6 @@
     return `<div class="sbars" role="list" aria-label="${C.esc(o.label)}">${rows}</div>${key}`;
   };
 
-  /* The markup of the doc export: **bold** and _italic_, on escaped text. */
+  /* The markup of choices.json: **bold** and _italic_, on escaped text. */
   C.md = s => C.esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])_([^_]+?)_(?=[\s.,;:)]|$)/g, '$1<em>$2</em>');
 })();

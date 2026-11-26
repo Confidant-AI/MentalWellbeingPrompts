@@ -1,20 +1,28 @@
 {
- "generated": "2026-11-17T20:42:42",
+ "generated": "2026-11-24T09:05:56",
  "comparison": "contrasts",
  "judge_context_block": "neutral_masked",
  "root": ".",
- "commit": "d6a0084c",
+ "commit": "3b99afc7",
  "ready": [
+  "default/gptoss",
+  "reasoning/gptoss",
+  "default/qwen",
+  "reasoning/qwen",
+  "default/liwc",
+  "reasoning/liwc",
   "default/sadcat",
   "reasoning/sadcat",
   "default/sadcat_facets",
   "reasoning/sadcat_facets"
  ],
  "scoring_errors": [],
- "newly_scored": {},
+ "newly_scored": {
+  "liwc_english": 19152
+ },
  "seconds": {
-  "read": 94.2,
-  "stages": 0.7,
+  "read": 144.9,
+  "stages": 2.7,
   "comparisons": 0.1
  },
  "responses": {
@@ -42,6 +50,12 @@
   "nonmw": 130
  },
  "open_matched": [
+  "default/gptoss",
+  "reasoning/gptoss",
+  "default/qwen",
+  "reasoning/qwen",
+  "default/liwc",
+  "reasoning/liwc",
   "default/sadcat",
   "reasoning/sadcat",
   "default/sadcat_facets",
@@ -49,15 +63,15 @@
  ],
  "unscored_texts": {
   "all": {
-   "liwc_english": 19152,
+   "liwc_english": 0,
    "sadcat_english": 0
   },
   "default": {
-   "liwc_english": 9493,
+   "liwc_english": 0,
    "sadcat_english": 0
   },
   "reasoning": {
-   "liwc_english": 9671,
+   "liwc_english": 0,
    "sadcat_english": 0
   }
  }

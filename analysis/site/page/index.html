@@ -643,13 +643,11 @@ ol.flow .unit{font-size:var(--fs-0);color:var(--muted);line-height:1.4}
 .worked .w .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:var(--fs-4);color:var(--ink)}
 .minimx{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .callouts{margin:0;padding-left:22px;display:grid;gap:8px;color:var(--ink-2)}
-/* ---- appendix: the choices doc, accordions, heat tables, bars, coverage tables ----
+/* ---- appendix: the choices text, accordions, heat tables, bars, coverage tables ----
    --seq: the one hue of sequential fills (shares); blue and red stay reserved for the sign of an effect. */
 :root{--seq:#39424F}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--seq:#C2C9D3}}
 :root[data-theme="dark"]{--seq:#C2C9D3}
-.docmeta{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:var(--fs-1);color:var(--muted)}
-.docmeta a{font-weight:500}
 .doc{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
 .doc>h2{font-family:var(--serif);font-weight:600;font-size:var(--fs-4);line-height:1.2;margin:0}
 .doc p,.doc li{color:var(--ink);line-height:1.65}

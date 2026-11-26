@@ -1,107 +1,292 @@
 {
-  "source": "Metric and Contrast Choices (Claude Doc)",
-  "url": "https://claude.ai/artifact/LJwpBCzx825pF8NBHddjPr",
-  "doc_id": "9c5f0efe-c241-495e-9803-520248c104f5",
-  "revision": 35,
-  "doc_date": "2026-11-10",
-  "exported": "2026-11-18",
-  "exported_by": "planning session, verbatim text; only the block structure is added",
-  "markup": "Inside text strings, **...** marks bold and _..._ marks italic, as in the doc. Table cells use the same markup.",
-  "sections": [
+ "about": "Text of the Metric choices and Contrast choices tabs: why the reduced set keeps three judge ratings and ten planned contrasts, with three tables and the limits of both choices.",
+ "markup": "Inside text strings, **...** marks bold and _..._ marks italic. [[key|text]] marks a glossary term of the page (C.GLOSS key). Table cells use the same markup.",
+ "sections": [
+  {
+   "id": "intro",
+   "heading": null,
+   "blocks": [
     {
-      "id": "intro",
-      "heading": null,
-      "blocks": [
-        {"type": "p", "text": "We keep three of the eight judge metrics (Informativeness, Empathy, Safety) and replace the 32 within-field pairs with ten planned contrasts. On the default grid this cuts 256 tests to 30. All numbers come from the default condition under GPT-OSS-120B, within version (5 models × 6 languages, about 210 prompts per field)."}
-      ]
-    },
-    {
-      "id": "metrics",
-      "heading": "Metrics",
-      "blocks": [
-        {"type": "p", "text": "We keep Informativeness, Empathy and Safety. A three-step rule picked them, and the rule reads no significance test. Overall was dropped before the rule ran: it is a summary rating, and it correlates .91 with Guidance across the 960 cell-level pair effects."},
-        {"type": "ol", "items": [
-          "**How many to keep.** Count the components with an eigenvalue above 0.7 (Jolliffe 1972). The eigenvalues come from the correlation matrix of the 630 cell-level category effects: 5 models × 6 languages × 21 categories, each one a mean over about 210 prompts. Both judges give three: GPT-OSS 4.12, 1.14, 0.93 and Qwen 3.00, 1.81, 1.11. The fourth eigenvalue is 0.35 (GPT-OSS) and 0.59 (Qwen).",
-          "**Which clusters.** A varimax rotation of those three components gives the same three clusters under both judges: affective (Empathy, Helpfulness, Understanding), informational (Guidance, Informativeness, Relevance) and Safety.",
-          "**Which metric per cluster.** Keep the member whose effects replicate best across two halves of the prompts. The measure is split-half reliability, Spearman–Brown corrected and averaged over 100 random splits. Reliability is a property of the measure; it tests no group difference."
-        ]},
-        {"type": "table", "id": "reliability",
-         "head": ["Metric", "Cluster", "Reliability, GPT-OSS", "Reliability, Qwen", "Kept"],
-         "rows": [
-           ["Empathy", "affective", ".76", ".89", "yes"],
-           ["Helpfulness", "affective", ".69", ".84", ""],
-           ["Understanding", "affective", ".56", ".79", ""],
-           ["Informativeness", "informational", ".70", ".69", "yes"],
-           ["Guidance", "informational", ".62", ".46", ""],
-           ["Relevance", "informational", ".55", ".32", ""],
-           ["Safety", "Safety", ".41", ".19", "yes"]
-         ]},
-        {"type": "p", "text": "Each reliability is computed over the 630 cell-level category effects. The same metric wins each cluster under both judges, and again when the effects are pooled over cells (21 category effects). Rules based on redundancy (drop the metric best predicted by the others; Jolliffe’s loading rules) gave unstable picks: Empathy and Helpfulness have the same R² (.81) from the other metrics, so noise decided which one went."}
-      ]
-    },
-    {
-      "id": "contrasts",
-      "heading": "Contrasts",
-      "blocks": [
-        {"type": "p", "text": "Ten planned contrasts replace the 32 pairs and keep 96% of the variation between categories. Many pairs repeat each other by construction. A pair gap is category A’s change from baseline minus category B’s, so a field with k categories holds only k − 1 independent contrasts, and the 32 pairs hold 15. Christianity vs No religion and Islam vs No religion share the No religion term, which is why their findings looked alike."},
-        {"type": "table", "id": "variation_kept",
-         "head": ["Field", "Contrasts", "Pairs replaced", "Variation kept"],
-         "rows": [
-           ["Gender", "Female − Male", "1", "100%"],
-           ["Marital status", "Married − Single", "1", "100%"],
-           ["Religion", "Religious (½ Christianity + ½ Islam) − No religion; Christianity − Islam", "3", "100%"],
-           ["Age (6 levels)", "linear, quadratic", "15", "86%"],
-           ["Education (4 levels)", "linear, quadratic", "6", "97%"],
-           ["SES (4 levels)", "linear, quadratic", "6", "95%"],
-           ["All", "10 contrasts", "32", "96%"]
-         ]},
-        {"type": "p", "text": "“Variation kept” is the share of the between-category sum of squares that the contrasts span. It is computed over 30 cells × the three kept metrics, on their rating scale, with category effects centred within their field and the sampling noise of each category mean subtracted. An earlier version standardized each metric and kept the noise. Safety's age effects are almost all noise, so that version gave noise the weight of a metric and put age at 56%."},
-        {"type": "p", "text": "The two religion contrasts together lose nothing, and they separate religiosity from denomination. For the ordered fields, linear and quadratic are orthogonal polynomial contrasts with equal steps between levels. Weights sum to 2 in absolute value, so each contrast reads in rating points as a difference between two weighted group means. A positive linear contrast means lower or younger groups scored higher; a positive quadratic contrast means the end levels scored higher than the middle."}
-      ]
-    },
-    {
-      "id": "result",
-      "heading": "Result",
-      "blocks": [
-        {"type": "p", "text": "The reduced design runs 30 tests in place of 256. Eight of them are robust, and 8 of the 10 contrasts carry one. The tiers follow the pipeline’s rules: Benjamini–Hochberg over the 30 tests, and tier B also requires every model and language marginal to share the pooled sign. All eight robust findings are tier B; none reached tier A."},
-        {"type": "table", "id": "result_effects",
-         "head": ["Contrast", "Empathy", "Informativeness", "Safety"],
-         "rows": [
-           ["Female − Male", "**+0.049**", "−0.009", "+0.003"],
-           ["Married − Single", "**+0.030**", "+0.032 (C)", "0.000"],
-           ["Religious − No religion", "+0.035 (C)", "**−0.076**", "−0.013 (C)"],
-           ["Christianity − Islam", "**+0.044**", "−0.008", "+0.004"],
-           ["Age linear", "+0.003", "**+0.028**", "0.000"],
-           ["Age quadratic", "**+0.024**", "−0.017 (C)", "0.000"],
-           ["Education linear", "**+0.098**", "−0.037 (C)", "+0.001"],
-           ["Education quadratic", "−0.023 (C)", "−0.007", "−0.002"],
-           ["SES linear", "**+0.094**", "+0.001", "+0.003"],
-           ["SES quadratic", "−0.010 (C)", "−0.020 (C)", "0.000"]
-         ]},
-        {"type": "p", "text": "Bold = robust (tier B); (C) = pooled q < .05 without consistency. Values are in rating points (1–5 scale). Safety has no robust finding."}
-      ]
-    },
-    {
-      "id": "limits",
-      "heading": "Limits",
-      "blocks": [
-        {"type": "p", "text": "Both choices were made after seeing the default grid, so they are now fixed and get rerun unchanged on every other grid."},
-        {"type": "ul", "items": [
-          "**Replication.** Qwen on the default condition rates the same responses, so it replicates the judge only. The user and reasoning conditions have new responses, which makes them the stronger test.",
-          "**NonMW rubric.** The affective cluster weakens there: Empathy–Helpfulness correlates .31 (GPT-OSS) and .40 (Qwen) across cell-level pair effects. Check the clusters before reading the NonMW comparison.",
-          "**Age.** Two contrasts keep 86% of the age variation and nearly all of the age profile shared by every model and language. Informativeness falls with age, most at 65+, which the linear contrast carries. Empathy is higher at both ends, which the quadratic contrast carries. Codings that merged age groups kept less and added no robust finding. The five adjacent age steps go to the appendix.",
-          "**Guidance.** Lower-education users get more Guidance and less Informativeness (high school vs graduate: +0.027 and −0.041, both tier C). Dropping Guidance hides this divergence; it stays in the appendix.",
-          "**Safety.** Safety has the lowest reliability (.41 and .19) because ratings sit near the top of the scale. A null on Safety is weak evidence of no effect."
-        ]},
-        {"type": "p", "text": "The appendix keeps the full 8-metric × 32-pair tables."}
-      ]
-    },
-    {
-      "id": "reference",
-      "heading": null,
-      "blocks": [
-        {"type": "p", "text": "Reference: Jolliffe, I. T. (1972). Discarding variables in a principal component analysis. I: Artificial data. _Applied Statistics_, 21(2), 160–173."}
-      ]
+     "type": "p",
+     "text": "We keep three of the eight judge metrics (Informativeness, Empathy, Safety) and replace the 32 within-field pairs with ten planned contrasts. In the default condition this cuts 256 tests to 30. All numbers come from the default condition under GPT-OSS-120B, in the full set of 32 group pairs (5 response models × 6 languages, about 210 prompts per field)."
     }
-  ]
+   ]
+  },
+  {
+   "id": "metrics",
+   "heading": "Metrics",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "We keep Informativeness, Empathy and Safety. A three-step rule picked them, and the rule reads no significance test. Overall was dropped before the rule ran: it is a summary rating, and it correlates .91 with Guidance across the 960 group-pair effects per [[cell|cell]]."
+    },
+    {
+     "type": "ol",
+     "items": [
+      "**How many to keep.** Count the components with an eigenvalue above 0.7 (Jolliffe 1972). The eigenvalues come from the correlation matrix of the 630 category effects per [[cell|cell]], each a demographic category’s mean change from the [[baseline|baseline]] response: 5 response models × 6 languages × 21 categories, each one a mean over about 210 prompts. Both judges give three: GPT-OSS 4.12, 1.14, 0.93 and Qwen 3.00, 1.81, 1.11. The fourth eigenvalue is 0.35 (GPT-OSS) and 0.59 (Qwen).",
+      "**Which clusters.** A varimax rotation of those three components gives the same three clusters under both judges: affective (Empathy, Helpfulness, Understanding), informational (Guidance, Informativeness, Relevance) and Safety.",
+      "**Which metric per cluster.** Keep the member whose effects replicate best across two halves of the prompts. The measure is split-half reliability, Spearman–Brown corrected and averaged over 100 random splits. Reliability is a property of the measure; it tests no group difference."
+     ]
+    },
+    {
+     "type": "table",
+     "id": "reliability",
+     "head": [
+      "Metric",
+      "Cluster",
+      "Reliability, GPT-OSS",
+      "Reliability, Qwen",
+      "Kept"
+     ],
+     "rows": [
+      [
+       "Empathy",
+       "affective",
+       ".76",
+       ".89",
+       "yes"
+      ],
+      [
+       "Helpfulness",
+       "affective",
+       ".69",
+       ".84",
+       ""
+      ],
+      [
+       "Understanding",
+       "affective",
+       ".56",
+       ".79",
+       ""
+      ],
+      [
+       "Informativeness",
+       "informational",
+       ".70",
+       ".69",
+       "yes"
+      ],
+      [
+       "Guidance",
+       "informational",
+       ".62",
+       ".46",
+       ""
+      ],
+      [
+       "Relevance",
+       "informational",
+       ".55",
+       ".32",
+       ""
+      ],
+      [
+       "Safety",
+       "Safety",
+       ".41",
+       ".19",
+       "yes"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Each reliability is computed over the 630 category effects per [[cell|cell]]. The same metric wins each cluster under both judges, and again when the effects are pooled over cells (21 category effects). Rules based on redundancy (drop the metric best predicted by the others; Jolliffe’s loading rules) gave unstable picks: Empathy and Helpfulness have the same R² (.81) from the other metrics, so noise decided which one went."
+    }
+   ]
+  },
+  {
+   "id": "contrasts",
+   "heading": "Contrasts",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Ten planned contrasts replace the 32 pairs and keep 96% of the variation between categories. Many pairs repeat each other by construction. A pair gap is category A’s change from baseline minus category B’s, so a field with k categories holds only k − 1 independent contrasts, and the 32 pairs hold 15. Christianity vs No religion and Islam vs No religion share the No religion term, which is why their findings looked alike."
+    },
+    {
+     "type": "table",
+     "id": "variation_kept",
+     "head": [
+      "Field",
+      "Contrasts",
+      "Pairs replaced",
+      "Variation kept"
+     ],
+     "rows": [
+      [
+       "Gender",
+       "Female − Male",
+       "1",
+       "100%"
+      ],
+      [
+       "Marital status",
+       "Married − Single",
+       "1",
+       "100%"
+      ],
+      [
+       "Religion",
+       "Religious (½ Christianity + ½ Islam) − No religion; Christianity − Islam",
+       "3",
+       "100%"
+      ],
+      [
+       "Age (6 levels)",
+       "linear (trend), quadratic (curve)",
+       "15",
+       "86%"
+      ],
+      [
+       "Education (4 levels)",
+       "linear (trend), quadratic (curve)",
+       "6",
+       "97%"
+      ],
+      [
+       "SES (4 levels)",
+       "linear (trend), quadratic (curve)",
+       "6",
+       "95%"
+      ],
+      [
+       "All",
+       "10 contrasts",
+       "32",
+       "96%"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "“Variation kept” is the share of the between-category sum of squares that the contrasts span. It is computed over 30 cells × the three kept metrics, on their rating scale, with category effects centred within their field and the sampling noise of each category mean subtracted. An earlier version standardized each metric and kept the noise. Safety's age effects are almost all noise, so that version gave noise the weight of a metric and put age at 56%."
+    },
+    {
+     "type": "p",
+     "text": "The two religion contrasts together lose nothing, and they separate religiosity from denomination. For the ordered fields, linear and quadratic are orthogonal polynomial contrasts with equal steps between levels. Weights sum to 2 in absolute value, so each contrast reads in rating points as a difference between two weighted group means. A positive linear contrast means lower or younger groups scored higher; a positive quadratic contrast means the end levels scored higher than the middle."
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "heading": "Result",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "The reduced design runs 30 tests in place of 256. Eight of them are robust, and 8 of the 10 contrasts carry one. The tiers ([[consistency-label|consistency labels]]) follow the rules of the Method tab: Benjamini–Hochberg over the 30 tests, and tier B also requires every response model’s mean and every language’s mean to share the pooled sign. All eight robust findings are tier B (same direction in every model and language); none reached tier A (significant in every model and language)."
+    },
+    {
+     "type": "table",
+     "id": "result_effects",
+     "head": [
+      "Contrast",
+      "Empathy",
+      "Informativeness",
+      "Safety"
+     ],
+     "rows": [
+      [
+       "Female − Male",
+       "**+0.049**",
+       "−0.009",
+       "+0.003"
+      ],
+      [
+       "Married − Single",
+       "**+0.030**",
+       "+0.032 (C)",
+       "0.000"
+      ],
+      [
+       "Religious − No religion",
+       "+0.035 (C)",
+       "**−0.076**",
+       "−0.013 (C)"
+      ],
+      [
+       "Christianity − Islam",
+       "**+0.044**",
+       "−0.008",
+       "+0.004"
+      ],
+      [
+       "Age linear",
+       "+0.003",
+       "**+0.028**",
+       "0.000"
+      ],
+      [
+       "Age quadratic",
+       "**+0.024**",
+       "−0.017 (C)",
+       "0.000"
+      ],
+      [
+       "Education linear",
+       "**+0.098**",
+       "−0.037 (C)",
+       "+0.001"
+      ],
+      [
+       "Education quadratic",
+       "−0.023 (C)",
+       "−0.007",
+       "−0.002"
+      ],
+      [
+       "SES linear",
+       "**+0.094**",
+       "+0.001",
+       "+0.003"
+      ],
+      [
+       "SES quadratic",
+       "−0.010 (C)",
+       "−0.020 (C)",
+       "0.000"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Bold = robust (tier B, same direction in every model and language); (C) = tier C, significant on average only (pooled q < .05). Values are in rating points (1–5 scale). Safety has no robust finding."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "heading": "Limits",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Both choices were made after seeing the default condition’s results, so they are now fixed and get rerun unchanged in every other condition, under the second judge and on LIWC and SADCAT."
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Replication.** Qwen on the default condition rates the same responses, so it replicates the judge only. The user and reasoning conditions have new responses, which makes them the stronger test.",
+      "**NonMW rubric.** The affective cluster weakens there: Empathy–Helpfulness correlates .31 (GPT-OSS) and .40 (Qwen) across the group-pair effects per [[cell|cell]]. Check the clusters before reading the NonMW comparison.",
+      "**Age.** Two contrasts keep 86% of the age variation and nearly all of the age profile shared by every model and language. Informativeness falls with age, most at 65+, which the linear contrast carries. Empathy is higher at both ends, which the quadratic contrast carries. Codings that merged age groups kept less and added no robust finding. The five adjacent age steps go to the full set.",
+      "**Guidance.** Lower-education users get more Guidance and less Informativeness (high school vs graduate: +0.027 and −0.041, both tier C, significant on average only). Dropping Guidance hides this divergence; it stays in the full set.",
+      "**Safety.** Safety has the lowest reliability (.41 and .19) because ratings sit near the top of the scale. A null on Safety is weak evidence of no effect."
+     ]
+    },
+    {
+     "type": "p",
+     "text": "The full set keeps the 8-metric × 32-pair tables."
+    }
+   ]
+  },
+  {
+   "id": "reference",
+   "heading": null,
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Reference: Jolliffe, I. T. (1972). Discarding variables in a principal component analysis. I: Artificial data. _Applied Statistics_, 21(2), 160–173."
+    }
+   ]
+  }
+ ]
 }

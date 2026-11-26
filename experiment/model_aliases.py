@@ -97,6 +97,12 @@ API_RESPONSE_MODEL_ALIASES = {
     # switch reasoning off and are not registered.
     "GPT6.1-Terra": "gpt-6.1-terra",
     "ClaudeSonnet5.5": "claude-sonnet-5-5",
+    # Added 24 Nov 2026: the smallest current model of each provider, at the
+    # same price ($0.10 / $0.50 per MTok). Both run with reasoning off:
+    # gpt-6-luna takes reasoning={"effort": "none"} and claude-haiku-5-5 takes
+    # thinking={"type": "disabled"} at effort high or below.
+    "GPT6-Luna": "gpt-6-luna",
+    "ClaudeHaiku5.5": "claude-haiku-5-5",
 }
 
 # The experiment grid. Every batch run defaults to this exact cross product:
