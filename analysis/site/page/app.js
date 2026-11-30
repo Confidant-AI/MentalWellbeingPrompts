@@ -1172,13 +1172,16 @@
 
     // 1. what the sub-tab covers (plan 6.4 item 1)
     const prov = models.map(m => `${C.esc(m.key)} answered through ${C.esc(m.provider || 'its provider')}’s batch API as <code>${C.esc(m.api_model || m.key)}</code>.`);
-    const off = models.map(m => `${C.esc(m.key)} received <code>${C.esc(m.reasoning_off_by || '–')}</code>`);
+    // One sentence per reasoning-off setting, naming the models that received it, in the models' order.
+    const offBy = new Map();
+    models.forEach(m => { const k = m.reasoning_off_by || '–'; offBy.set(k, (offBy.get(k) || []).concat(C.esc(m.key))); });
+    const off = [...offBy].map(([setting, keys]) => `${C.list(keys)} received <code>${C.esc(setting)}</code>.`);
     // Conditions in which a proprietary model answered under the cues (more records than the baseline's).
     const condsAll = M.conditions.filter(c => PS.status.condition.some((x, i) => x === c.key && PS.status.responses[i] > PS.status.prompts[i]));
     const allR = models.every(m => m.reasoning), every = models.length === 2 ? 'both' : 'all';
     const intro = `<p>${C.Word(models.length)} proprietary response models answered the ${C.int(M.prompts.MW.total)} MW prompts in ${C.esc(C.list(propLangs))}, in the ${C.esc(C.list(condsAll.map(c => c.label.toLowerCase())))} ${condsAll.length === 1 ? 'condition' : 'conditions'}.</p>
       <p>${prov.join(' ')}</p>
-      <p>In the default condition the request switched reasoning off: ${off.join(', and ')}.${condsAll.some(c => c.key === 'reasoning') && allR ? ` In the reasoning condition ${every} models reasoned before they answered.` : ''}</p>
+      <p>In the default condition the request switched reasoning off. ${off.join(' ')}${condsAll.some(c => c.key === 'reasoning') && allR ? ` In the reasoning condition ${every} models reasoned before they answered.` : ''}</p>
       <p>The prompts, the demographic cues, the masking and the two judges were those of the open models. The proprietary models form a group of their own. No number on the other tabs includes them, and no test compares them with the open models.</p>
       ${PS.reference_scale ? `<p>LIWC and SCM scores of their responses are in ${T_('baseline-sd', 'baseline SDs')} of the open models’ default baseline responses in the same language, so the unit is that of the LIWC and SCM tabs.</p>` : ''}
       ${propStatusText(PS, setKey)}

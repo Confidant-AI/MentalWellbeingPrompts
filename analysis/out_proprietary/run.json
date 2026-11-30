@@ -1,9 +1,9 @@
 {
- "generated": "2026-11-24T09:05:56",
+ "generated": "2026-11-28T12:11:07",
  "comparison": "contrasts",
  "judge_context_block": "neutral_masked",
  "root": ".",
- "commit": "3b99afc7",
+ "commit": "2708767b",
  "ready": [
   "default/gptoss",
   "reasoning/gptoss",
@@ -18,22 +18,25 @@
  ],
  "scoring_errors": [],
  "newly_scored": {
-  "liwc_english": 19152
+  "liwc_english": 19223,
+  "sadcat_english": 19223
  },
  "seconds": {
-  "read": 144.9,
-  "stages": 2.7,
-  "comparisons": 0.1
+  "read": 122.5,
+  "stages": 7.9,
+  "comparisons": 0.2
  },
  "responses": {
-  "default": 9724,
+  "default": 19448,
   "user": 0,
-  "reasoning": 9724
+  "reasoning": 19448
  },
  "model_group": "proprietary",
  "models": [
   "GPT6.1-Terra",
-  "ClaudeSonnet5.5"
+  "ClaudeSonnet5.5",
+  "GPT6-Luna",
+  "ClaudeHaiku5.5"
  ],
  "open_models": [
   "Gemma4-26B",
