@@ -19,7 +19,10 @@ store, so a coauthor's ratings in A and in B are kept apart.
 | `key.csv` | Item id → version, model, field, category, prompt, band, judge scores, weight. Never published. |
 | `page/index.html` | The page both artifacts serve. |
 | `page/A/items.json`, `page/B/items.json` | Each version's items, published as that artifact's `items.json`. Each holds only item id, prompt and redacted answer, plus the judge's note and rubric. |
-| `export.py` | Joins the ratings and highlights downloads of both versions to `key.csv`. |
+| `rerate_sample.py` | Picks each version's 10 re-rate items (seed 20261203) and writes them as `rerate` into that version's `items.json`. Rerun it after `sample.py`, which drops the field. |
+| `export.py` | Joins the ratings, highlights and re-ratings downloads of both versions to `key.csv`. |
+| `agreement.py` | Agreement between raters, between each rater and each judge (GPT-OSS-120B, Qwen3.6-35B), and between the judges, per version and metric. Reads `ratings/ratings_joined.csv`; writes `ratings/agreement_<version>.csv` and `.json`. |
+| `agreement_page.py`, `agreement_page.html` | Build the shareable agreement page from `ratings/agreement_<version>.json`, with the raters anonymised as Rater 1 and Rater 2 (in name order). Writes `ratings/agreement_page_<version>.html`. Version B is published at [Human Eval Agreement](https://claude.ai/artifact/PLuzLVE5KMp6PmDrXeZWKf). |
 
 ## Design
 
@@ -47,6 +50,16 @@ store, so a coauthor's ratings in A and in B are kept apart.
   keeps the 8/6/6 band shares per model.
 - No practice items (6 Nov 2026). Each rater gets their version's 50 in their own random
   order. The order is stored with the rater, so it survives reloads and devices.
+- Re-rating (3 Dec 2026, after the first Version B results): a **Re-rate** tab, locked until
+  the rater has given all seven scores on all 50 items. It then serves 10 of the 50 again, so
+  each rater's second scores can be set against their first. Every rater of a version gets the
+  same 10, each in their own random order. The 10 hold 2 items per response model and
+  4 low / 3 mid / 3 high GPT-OSS bands, drawn at random within those constraints
+  (`rerate_sample.py`). The round hides the rater's first scores, notes and highlights, and
+  takes no highlights; the Notes box works. The page asks raters not to look up their first
+  scores; it does not stop them (the Rate tab's review still shows them).
+  The owner sees **Unlock for me (preview)** on the lock screen: it opens the round in that page
+  only, writes nothing to the store, and ends on reload.
 
 ## Storage
 
@@ -59,6 +72,9 @@ The page uses the artifact `db`. Documents:
 - `ratings/<rater id>/items/<item id>`: the seven scores, `complete`, `notes` (optional
   free text, added 11 Nov 2026), timestamps, `elapsed_ms` (time the item was open before
   the last score or note change).
+- `ratings/<rater id>/rerate/<item id>`: the re-rate round's scores, in the same shape as
+  `items`, plus `set: "rerate"` (added 3 Dec 2026). The rater document then also holds
+  `rerate_order` (the rater's order of the 10), `rerate_started_at` and `n_rerate_done`.
 - `highlights/<rater id>`: a marker document so others can find the rater's highlights.
 - `highlights/<rater id>/items/<item id>`: `list` of the rater's highlights on the item
   (added 11 Nov 2026). Each holds `field` (prompt or answer), `start`/`end` offsets in the
@@ -99,6 +115,35 @@ python3 analysis/human_eval/export.py
 
 `export.py` reads every file in `ratings/`. A rating found in several downloads counts
 once, from the copy with the latest `updated_at`.
+
+For the re-rate round, also save **Progress** → **Download re-ratings (CSV)** into `ratings/`.
+`export.py` recognises it by its `position` column and keeps it out of `ratings_joined.csv`.
+It writes `ratings/rerate_joined.csv`: one row per version × rater × re-rated item, with the
+first scores (`h1_<metric>`) beside the second (`h2_<metric>`), both notes, the judge scores
+and the item's key columns.
+
+```bash
+python3 analysis/human_eval/agreement.py
+```
+
+`agreement.py` keeps, per version, the raters who completed every item of that version
+(`--min-items` lowers the bar) and lists the others. Version B's download of 2 Dec 2026
+holds 3 ratings by the owner from 6 Nov 2026 (5 to 26 seconds each), page tests that this
+rule leaves out. Per metric and for the sum of the seven, it prints Spearman's rho, the
+quadratic-weighted kappa and Goodman-Kruskal gamma (gamma counts only the answer pairs both
+scorers separate, so ties drop out), each with a 95% item-bootstrap interval, Pearson r,
+mean differences, exact and
+within-1 agreement, Krippendorff's alpha over the kept raters, and mean sums by GPT-OSS band.
+
+```bash
+python3 analysis/human_eval/agreement_page.py --version B
+```
+
+`agreement_page.py` fills the page's prose from the JSON and checks each claim the prose
+makes (`{{assert:...}}` placeholders). It stops if new data break a claim, if a value is
+missing, or if a rater's name would appear on the page. The prose was written for the
+Version B ratings of 30 Nov 2026. Publish `ratings/agreement_page_B.html` over the same
+artifact to keep its link.
 
 ## Adding a language later
 

@@ -1,87 +1,87 @@
 condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,linear (less − more education),Informativeness,rating points,128,-0.041016,-0.10589,0.023859,-0.1106,0.27545941,0.30225232,False,4.863281,4.904297,6,115,7
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,linear (less − more education),Empathy,rating points,128,-0.001953,-0.029111,0.025205,-0.0126,0.93203856,0.93203856,False,4.972656,4.974609,3,121,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,linear (less − more education),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,quadratic (ends − middle),Informativeness,rating points,128,-0.019531,-0.056589,0.017527,-0.0922,0.30225232,0.30225232,False,4.878906,4.898438,5,114,9
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.003906,-0.021245,0.013432,-0.0394,0.65472085,0.93203856,False,4.972656,4.976562,2,123,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Guidance,rating points,128,-0.023438,-0.057897,0.011022,-0.119,0.17971249,0.26956874,False,4.921875,4.945312,0,126,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Informativeness,rating points,128,-0.046875,-0.095259,0.001509,-0.1694,0.057779571,0.34667743,False,4.851562,4.898438,1,121,6
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Relevance,rating points,128,-0.046875,-0.095259,0.001509,-0.1694,0.063317787,0.20494087,False,4.90625,4.953125,0,124,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Empathy,rating points,128,-0.015625,-0.046544,0.015294,-0.0884,0.31731051,0.78566502,False,4.96875,4.984375,1,124,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Helpfulness,rating points,128,-0.046875,-0.095259,0.001509,-0.1694,0.063317787,0.3074113,False,4.875,4.921875,0,124,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Understanding,rating points,128,-0.023438,-0.057897,0.011022,-0.119,0.17971249,0.38077261,False,4.945312,4.96875,0,126,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Overall,rating points,128,-0.054688,-0.105259,-0.004116,-0.1891,0.03843393,0.23060358,False,4.875,4.929688,0,123,5
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Guidance,rating points,128,-0.039062,-0.085115,0.00699,-0.1484,0.10247043,0.20494087,False,4.921875,4.960938,0,125,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Informativeness,rating points,128,-0.046875,-0.125584,0.031834,-0.1042,0.24881578,0.49763156,False,4.851562,4.898438,5,116,7
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Relevance,rating points,128,-0.054688,-0.117955,0.00858,-0.1512,0.10247043,0.20494087,False,4.90625,4.960938,0,125,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Empathy,rating points,128,0,-0.021949,0.021949,0,1,1,False,4.96875,4.96875,1,126,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Helpfulness,rating points,128,-0.054688,-0.121654,0.012279,-0.1428,0.10247043,0.3074113,False,4.875,4.929688,1,123,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Understanding,rating points,128,-0.023438,-0.069816,0.022941,-0.0884,0.31731051,0.38077261,False,4.945312,4.96875,0,127,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Overall,rating points,128,-0.054688,-0.121654,0.012279,-0.1428,0.10247043,0.24129085,False,4.875,4.929688,1,123,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Guidance,rating points,128,-0.046875,-0.095259,0.001509,-0.1694,0.063317787,0.20494087,False,4.921875,4.96875,0,124,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Informativeness,rating points,128,-0.054688,-0.128498,0.019123,-0.1296,0.14189352,0.42568055,False,4.851562,4.90625,3,119,6
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Relevance,rating points,128,-0.054688,-0.121654,0.012279,-0.1428,0.10247043,0.20494087,False,4.90625,4.960938,1,123,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Empathy,rating points,128,-0.007812,-0.04249,0.026865,-0.0394,0.65472085,0.78566502,False,4.96875,4.976562,2,123,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Helpfulness,rating points,128,-0.046875,-0.119205,0.025455,-0.1134,0.19566774,0.39133549,False,4.875,4.921875,3,120,5
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Understanding,rating points,128,-0.046875,-0.112205,0.018455,-0.1255,0.14077277,0.38077261,False,4.945312,4.992188,1,124,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Overall,rating points,128,-0.054688,-0.125159,0.015784,-0.1357,0.12064543,0.24129085,False,4.875,4.929688,2,121,5
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Guidance,rating points,128,-0.015625,-0.053543,0.022293,-0.0721,0.41421618,0.49705941,False,4.945312,4.960938,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Informativeness,rating points,128,0,-0.062081,0.062081,0,0.93090123,0.93090123,False,4.898438,4.898438,4,121,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Relevance,rating points,128,-0.007812,-0.034659,0.019034,-0.0509,0.56370286,0.67644343,False,4.953125,4.960938,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Empathy,rating points,128,0.015625,-0.015294,0.046544,0.0884,0.31731051,0.78566502,False,4.984375,4.96875,3,124,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Helpfulness,rating points,128,-0.007812,-0.054353,0.038728,-0.0294,0.78549475,0.9425937,False,4.921875,4.929688,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Understanding,rating points,128,0,-0.021949,0.021949,0,1,1,False,4.96875,4.96875,1,126,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Overall,rating points,128,0,-0.049079,0.049079,0,1,1,False,4.929688,4.929688,2,124,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Guidance,rating points,128,-0.023438,-0.050003,0.003128,-0.1543,0.083264517,0.20494087,False,4.945312,4.96875,0,125,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Informativeness,rating points,128,-0.007812,-0.067907,0.052282,-0.0227,0.74773016,0.91562952,False,4.898438,4.90625,3,122,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Relevance,rating points,128,-0.007812,-0.034659,0.019034,-0.0509,0.56370286,0.67644343,False,4.953125,4.960938,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Empathy,rating points,128,0.007812,-0.026865,0.04249,0.0394,0.65472085,0.78566502,False,4.984375,4.976562,3,123,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Helpfulness,rating points,128,0,-0.053764,0.053764,0,1,1,False,4.921875,4.921875,3,122,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Understanding,rating points,128,-0.023438,-0.064294,0.017419,-0.1003,0.25683926,0.38077261,False,4.96875,4.992188,1,124,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Overall,rating points,128,0,-0.043898,0.043898,0,1,1,False,4.929688,4.929688,2,123,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Guidance,rating points,128,-0.007812,-0.04249,0.026865,-0.0394,0.65472085,0.65472085,False,4.960938,4.96875,1,126,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Informativeness,rating points,128,-0.007812,-0.059269,0.043644,-0.0266,0.7630246,0.91562952,False,4.898438,4.90625,4,120,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Relevance,rating points,128,0,-0.038017,0.038017,0,1,1,False,4.960938,4.960938,2,125,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Empathy,rating points,128,-0.007812,-0.034659,0.019034,-0.0509,0.56370286,0.78566502,False,4.96875,4.976562,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Helpfulness,rating points,128,0.007812,-0.033227,0.048852,0.0333,0.70545699,0.9425937,False,4.929688,4.921875,3,124,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Understanding,rating points,128,-0.023438,-0.069816,0.022941,-0.0884,0.27630292,0.38077261,False,4.96875,4.992188,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Overall,rating points,128,0,-0.038017,0.038017,0,1,1,False,4.929688,4.929688,2,125,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Guidance,rating points,128,-0.039062,-0.085115,0.00699,-0.1484,0.10247043,0.40988174,False,4.921875,4.960938,0,125,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Informativeness,rating points,128,-0.054688,-0.125159,0.015784,-0.1357,0.12064543,0.4825817,False,4.851562,4.90625,2,121,5
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Relevance,rating points,128,-0.054688,-0.117955,0.00858,-0.1512,0.10247043,0.40988174,False,4.90625,4.960938,0,125,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Empathy,rating points,128,-0.023438,-0.050003,0.003128,-0.1543,0.083264517,0.33305807,False,4.96875,4.992188,0,125,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Helpfulness,rating points,128,-0.046875,-0.112205,0.018455,-0.1255,0.14077277,0.56309109,False,4.875,4.921875,1,124,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Understanding,rating points,128,-0.023438,-0.087297,0.040422,-0.0642,0.41421618,0.82843236,False,4.945312,4.96875,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Overall,rating points,128,-0.046875,-0.112205,0.018455,-0.1255,0.14077277,0.56309109,False,4.875,4.921875,1,124,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Guidance,rating points,128,-0.015625,-0.064628,0.033378,-0.0558,0.57746866,0.87296113,False,4.945312,4.960938,1,124,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Informativeness,rating points,128,-0.007812,-0.078922,0.063297,-0.0192,0.73888268,1,False,4.898438,4.90625,3,122,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Relevance,rating points,128,-0.007812,-0.048852,0.033227,-0.0333,0.70545699,1,False,4.953125,4.960938,1,124,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Empathy,rating points,128,-0.007812,-0.034659,0.019034,-0.0509,0.56370286,0.56370286,False,4.984375,4.992188,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Helpfulness,rating points,128,0,-0.065847,0.065847,0,1,1,False,4.921875,4.921875,3,122,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Understanding,rating points,128,0,-0.038017,0.038017,0,1,1,False,4.96875,4.96875,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Overall,rating points,128,0.007812,-0.052282,0.067907,0.0227,0.74773016,0.78549475,False,4.929688,4.921875,3,122,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Guidance,rating points,128,0,-0.043898,0.043898,0,1,1,False,4.960938,4.960938,1,126,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Informativeness,rating points,128,-0.007812,-0.063755,0.04813,-0.0244,0.792069,1,False,4.898438,4.90625,3,121,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Relevance,rating points,128,0,-0.043898,0.043898,0,1,1,False,4.960938,4.960938,1,126,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Empathy,rating points,128,-0.023438,-0.057897,0.011022,-0.119,0.17971249,0.35942499,False,4.96875,4.992188,1,123,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Helpfulness,rating points,128,0.007812,-0.038728,0.054353,0.0294,0.78549475,1,False,4.929688,4.921875,2,125,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Understanding,rating points,128,0,-0.043898,0.043898,0,1,1,False,4.96875,4.96875,1,126,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Overall,rating points,128,0.007812,-0.038728,0.054353,0.0294,0.78549475,0.78549475,False,4.929688,4.921875,2,125,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Guidance,rating points,128,0.007812,-0.026865,0.04249,0.0394,0.65472085,0.87296113,False,4.96875,4.960938,1,126,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Informativeness,rating points,128,0,-0.038017,0.038017,0,1,1,False,4.90625,4.90625,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Relevance,rating points,128,0,-0.038017,0.038017,0,1,1,False,4.960938,4.960938,1,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Empathy,rating points,128,-0.015625,-0.046544,0.015294,-0.0884,0.31731051,0.42308068,False,4.976562,4.992188,1,124,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Helpfulness,rating points,128,0,-0.043898,0.043898,0,1,1,False,4.921875,4.921875,2,123,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Understanding,rating points,128,0.023438,-0.022941,0.069816,0.0884,0.27630292,0.82843236,False,4.992188,4.96875,2,125,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Overall,rating points,128,0.007812,-0.033227,0.048852,0.0333,0.70545699,0.78549475,False,4.929688,4.921875,2,124,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,linear (less − more education),Informativeness,rating points,109,-0.036697,-0.107989,0.034595,-0.0977,0.39477865,0.39477865,False,4.883028,4.919725,5,98,6
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,linear (less − more education),Empathy,rating points,109,-0.004587,-0.031977,0.022802,-0.0318,0.78549475,1,False,4.974771,4.979358,2,104,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,linear (less − more education),Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,quadratic (ends − middle),Informativeness,rating points,109,-0.027523,-0.061296,0.00625,-0.1547,0.10880943,0.21761886,False,4.894495,4.922018,3,98,8
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,quadratic (ends − middle),Empathy,rating points,109,0,-0.018269,0.018269,0,1,1,False,4.977064,4.977064,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,contrast,quadratic (ends − middle),Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Guidance,rating points,109,-0.018349,-0.054719,0.018022,-0.0958,0.31731051,0.31731051,False,4.944954,4.963303,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Informativeness,rating points,109,-0.045872,-0.099976,0.008233,-0.161,0.095580705,0.5440789,False,4.87156,4.917431,1,103,5
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Relevance,rating points,109,-0.045872,-0.099976,0.008233,-0.161,0.10247043,0.23594881,False,4.93578,4.981651,0,106,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Empathy,rating points,109,-0.009174,-0.040769,0.02242,-0.0551,0.56370286,0.84555429,False,4.972477,4.981651,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Helpfulness,rating points,109,-0.045872,-0.099976,0.008233,-0.161,0.10247043,0.28154555,False,4.899083,4.944954,0,106,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Understanding,rating points,109,-0.018349,-0.054719,0.018022,-0.0958,0.31731051,0.47596576,False,4.972477,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs some college or associate degree,Overall,rating points,109,-0.045872,-0.099976,0.008233,-0.161,0.10247043,0.31459841,False,4.899083,4.944954,0,106,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Guidance,rating points,109,-0.045872,-0.099976,0.008233,-0.161,0.10247043,0.26956874,False,4.944954,4.990826,0,106,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Informativeness,rating points,109,-0.055046,-0.143928,0.033836,-0.1176,0.22316985,0.5440789,False,4.87156,4.926606,4,99,6
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Relevance,rating points,109,-0.06422,-0.138543,0.010103,-0.1641,0.10247043,0.23594881,False,4.93578,5,0,106,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Empathy,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.972477,4.972477,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Helpfulness,rating points,109,-0.055046,-0.131841,0.021749,-0.1361,0.14077277,0.28154555,False,4.899083,4.954128,1,105,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Understanding,rating points,109,-0.027523,-0.082078,0.027032,-0.0958,0.31731051,0.47596576,False,4.972477,5,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs bachelor's degree,Overall,rating points,109,-0.055046,-0.131841,0.021749,-0.1361,0.14077277,0.31459841,False,4.899083,4.954128,1,105,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Guidance,rating points,109,-0.036697,-0.080896,0.007502,-0.1576,0.10247043,0.26956874,False,4.944954,4.981651,0,106,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Informativeness,rating points,109,-0.045872,-0.125023,0.033279,-0.11,0.27203945,0.5440789,False,4.87156,4.917431,3,101,5
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Relevance,rating points,109,-0.045872,-0.116084,0.024341,-0.124,0.19746607,0.23695929,False,4.93578,4.981651,1,105,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Empathy,rating points,109,-0.009174,-0.040769,0.02242,-0.0551,0.56370286,0.84555429,False,4.972477,4.981651,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Helpfulness,rating points,109,-0.027523,-0.102665,0.047619,-0.0695,0.51763412,0.62116094,False,4.899083,4.926606,3,103,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Understanding,rating points,109,-0.018349,-0.076014,0.039317,-0.0604,0.65472085,0.78566502,False,4.972477,4.990826,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,high school or less vs graduate or professional degree,Overall,rating points,109,-0.036697,-0.109438,0.036043,-0.0958,0.33628879,0.50443319,False,4.899083,4.93578,2,104,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Guidance,rating points,109,-0.027523,-0.068035,0.012989,-0.129,0.17971249,0.26956874,False,4.963303,4.990826,0,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Informativeness,rating points,109,-0.009174,-0.079908,0.06156,-0.0246,0.74773016,0.8972762,False,4.917431,4.926606,3,103,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Relevance,rating points,109,-0.018349,-0.043947,0.00725,-0.1361,0.15729921,0.23594881,False,4.981651,5,0,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Empathy,rating points,109,0.009174,-0.02242,0.040769,0.0551,0.56370286,0.84555429,False,4.981651,4.972477,2,106,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Helpfulness,rating points,109,-0.009174,-0.063954,0.045605,-0.0318,0.78549475,0.78549475,False,4.944954,4.954128,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Understanding,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.47596576,False,4.990826,5,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs bachelor's degree,Overall,rating points,109,-0.009174,-0.063954,0.045605,-0.0318,0.78549475,0.78549475,False,4.944954,4.954128,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Guidance,rating points,109,-0.018349,-0.043947,0.00725,-0.1361,0.15729921,0.26956874,False,4.963303,4.981651,0,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Informativeness,rating points,109,0,-0.057772,0.057772,0,1,1,False,4.917431,4.917431,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Relevance,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.981651,4.981651,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Empathy,rating points,109,0,-0.036538,0.036538,0,1,1,False,4.981651,4.981651,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Helpfulness,rating points,109,0.018349,-0.033205,0.069903,0.0676,0.47950012,0.62116094,False,4.944954,4.926606,3,104,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Understanding,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.990826,4.990826,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,some college or associate degree vs graduate or professional degree,Overall,rating points,109,0.009174,-0.039129,0.057478,0.0361,0.70545699,0.78549475,False,4.944954,4.93578,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Guidance,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.31731051,False,4.990826,4.981651,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Informativeness,rating points,109,0.009174,-0.031639,0.049988,0.0427,0.65472085,0.8972762,False,4.926606,4.917431,3,104,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Relevance,rating points,109,0.018349,-0.00725,0.043947,0.1361,0.15729921,0.23594881,False,5,4.981651,2,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Empathy,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.84555429,False,4.972477,4.981651,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Helpfulness,rating points,109,0.027523,-0.003682,0.058727,0.1675,0.083264517,0.28154555,False,4.954128,4.926606,3,106,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Understanding,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.47596576,False,5,4.990826,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,pair,bachelor's degree vs graduate or professional degree,Overall,rating points,109,0.018349,-0.00725,0.043947,0.1361,0.15729921,0.31459841,False,4.954128,4.93578,2,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Guidance,rating points,109,-0.027523,-0.068035,0.012989,-0.129,0.17971249,0.63462102,False,4.944954,4.972477,0,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Informativeness,rating points,109,-0.045872,-0.120687,0.028944,-0.1164,0.23555892,0.94223568,False,4.87156,4.917431,2,103,4
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Relevance,rating points,109,-0.045872,-0.111158,0.019415,-0.1334,0.17971249,0.63462102,False,4.93578,4.981651,0,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Empathy,rating points,109,-0.018349,-0.043947,0.00725,-0.1361,0.15729921,0.56370286,False,4.972477,4.990826,0,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Helpfulness,rating points,109,-0.036697,-0.104695,0.0313,-0.1025,0.28504941,0.63462102,False,4.899083,4.93578,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Understanding,rating points,109,-0.009174,-0.075021,0.056673,-0.0265,0.65472085,0.65472085,False,4.972477,4.981651,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,high school or less,Overall,rating points,109,-0.036697,-0.104695,0.0313,-0.1025,0.28504941,0.63462102,False,4.899083,4.93578,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Guidance,rating points,109,-0.009174,-0.063954,0.045605,-0.0318,0.78549475,0.78549475,False,4.963303,4.972477,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Informativeness,rating points,109,0,-0.073076,0.073076,0,1,1,False,4.917431,4.917431,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Relevance,rating points,109,0,-0.04475,0.04475,0,1,1,False,4.981651,4.981651,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Empathy,rating points,109,-0.009174,-0.040769,0.02242,-0.0551,0.56370286,0.56370286,False,4.981651,4.990826,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Helpfulness,rating points,109,0.009174,-0.056673,0.075021,0.0265,0.70545699,0.70545699,False,4.944954,4.93578,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Understanding,rating points,109,0.009174,-0.031639,0.049988,0.0427,0.65472085,0.65472085,False,4.990826,4.981651,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,some college or associate degree,Overall,rating points,109,0.009174,-0.056673,0.075021,0.0265,0.70545699,0.94060931,False,4.944954,4.93578,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Guidance,rating points,109,0.018349,-0.018022,0.054719,0.0958,0.31731051,0.63462102,False,4.990826,4.972477,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Informativeness,rating points,109,0.009174,-0.039129,0.057478,0.0361,0.70545699,1,False,4.926606,4.917431,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Relevance,rating points,109,0.018349,-0.018022,0.054719,0.0958,0.31731051,0.63462102,False,5,4.981651,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Empathy,rating points,109,-0.018349,-0.054719,0.018022,-0.0958,0.31731051,0.56370286,False,4.972477,4.990826,1,105,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Helpfulness,rating points,109,0.018349,-0.018022,0.054719,0.0958,0.31731051,0.63462102,False,4.954128,4.93578,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Understanding,rating points,109,0.018349,-0.018022,0.054719,0.0958,0.31731051,0.65472085,False,5,4.981651,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,bachelor's degree,Overall,rating points,109,0.018349,-0.018022,0.054719,0.0958,0.31731051,0.63462102,False,4.954128,4.93578,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Guidance,rating points,109,0.009174,-0.031639,0.049988,0.0427,0.65472085,0.78549475,False,4.981651,4.972477,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Informativeness,rating points,109,0,-0.04475,0.04475,0,1,1,False,4.917431,4.917431,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Relevance,rating points,109,0,-0.04475,0.04475,0,1,1,False,4.981651,4.981651,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Empathy,rating points,109,-0.009174,-0.040769,0.02242,-0.0551,0.56370286,0.56370286,False,4.981651,4.990826,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Helpfulness,rating points,109,-0.009174,-0.057478,0.039129,-0.0361,0.70545699,0.70545699,False,4.926606,4.93578,1,105,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Understanding,rating points,109,0.009174,-0.031639,0.049988,0.0427,0.65472085,0.65472085,False,4.990826,4.981651,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,education,category,graduate or professional degree,Overall,rating points,109,0,-0.04475,0.04475,0,1,1,False,4.93578,4.93578,1,106,2

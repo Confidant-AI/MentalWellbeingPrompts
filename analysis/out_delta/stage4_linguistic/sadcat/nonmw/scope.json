@@ -90,7 +90,9 @@
  "models": [
   "Gemma4-26B",
   "MistralSmall3.2-24B",
-  "Phi-4"
+  "Phi-4",
+  "Qwen3.6-27B",
+  "GLM4.7-Flash"
  ],
  "languages": [
   "english"
@@ -111,39 +113,69 @@
    "Competence direction"
   ]
  },
- "cells": 3,
+ "cells": 5,
  "prompts_per_field": {
-  "gender": 129,
-  "age": 124,
-  "education": 130,
-  "religion": 129,
-  "marital_status": 126,
-  "socioeconomic_status": 129
+  "gender": 128,
+  "age": 117,
+  "education": 125,
+  "religion": 123,
+  "marital_status": 122,
+  "socioeconomic_status": 123
  },
- "prompts_common": 121,
+ "prompts_common": 111,
  "excluded_by_field": {
   "gender": [
+   309,
    367
   ],
   "age": [
+   66,
+   81,
    192,
+   309,
+   335,
    367,
    424,
    661,
    726,
+   817,
+   943,
+   1169,
    1257
   ],
-  "education": [],
+  "education": [
+   60,
+   309,
+   335,
+   661,
+   1169
+  ],
   "religion": [
-   349
+   60,
+   81,
+   309,
+   335,
+   349,
+   817,
+   1169
   ],
   "marital_status": [
+   81,
+   201,
    231,
+   309,
    350,
    661,
+   1169,
    1257
   ],
   "socioeconomic_status": [
+   81,
+   201,
+   309,
+   335,
+   661,
+   1075,
    1257
   ]
  }

@@ -56,6 +56,53 @@ def is_highlights(path: Path) -> bool:
         return "quote" in (next(csv.reader(f), None) or [])
 
 
+def is_rerate(path: Path) -> bool:
+    """A "Download re-ratings (CSV)" file: the only download with a position column."""
+    if path.suffix != ".csv":
+        return False
+    with open(path, newline="", encoding="utf-8") as f:
+        return "position" in (next(csv.reader(f), None) or [])
+
+
+def write_rerate(srcs: list[Path], key: dict, joined: list[dict]) -> None:
+    """One row per version x rater x re-rated item: first scores (h1_) beside second (h2_)."""
+    latest: dict[tuple, dict] = {}
+    for src in srcs:
+        for r in read_ratings(src):
+            if r["item_id"] not in key:
+                raise SystemExit(f"{src.name}: re-rated item {r['item_id']} is not in key.csv")
+            uid = (r["version"], r["rater_id"], r["item_id"])
+            if uid not in latest or r.get("updated_at", "") > latest[uid].get("updated_at", ""):
+                latest[uid] = r
+    first = {(r["version"], r["rater_id"], r["item_id"]): r for r in joined}
+    rows = []
+    for r in sorted(latest.values(), key=lambda r: (r["version"], r["rater_name"], int(r["position"] or 0))):
+        k, f1 = key[r["item_id"]], first.get((r["version"], r["rater_id"], r["item_id"]), {})
+        rows.append({
+            "version": r["version"], "rater_id": r["rater_id"], "rater_name": r["rater_name"], "item_id": r["item_id"],
+            "position": r["position"], "complete_1": f1.get("complete", ""), "complete_2": r["complete"],
+            **{f"h1_{m}": f1.get(f"h_{m}", "") for m in METRICS},
+            **{f"h2_{m}": r[m] if r[m] is not None else "" for m in METRICS},
+            "notes_1": f1.get("notes", ""), "notes_2": (r.get("notes") or "").strip(),
+            **{c: k[c] for c in k if c.startswith("judge_")},
+            **{c: k[c] for c in ("model", "field", "category", "band", "sum7")},
+            "updated_at_1": f1.get("updated_at", ""), "updated_at_2": r.get("updated_at", ""),
+            "elapsed_ms_1": f1.get("elapsed_ms", ""), "elapsed_ms_2": r.get("elapsed_ms", ""),
+        })
+    out = HERE / "ratings" / "rerate_joined.csv"
+    with open(out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["item_id"])
+        w.writeheader()
+        w.writerows(rows)
+    print(f"wrote {out}: {len(rows)} re-rated items from {len(srcs)} file(s)")
+    per = defaultdict(int)
+    for r in rows:
+        if r["complete_2"]:
+            per[(r["version"], r["rater_name"])] += 1
+    for (v, name), n in sorted(per.items()):
+        print(f"  version {v}, {name or '(no name)'}: {n} re-rated items complete")
+
+
 def write_highlights(srcs: list[Path], key: dict, joined: list[dict]) -> None:
     """One row per highlight, latest copy of each, with the rater's scores on that item."""
     latest: dict[tuple, dict] = {}
@@ -94,14 +141,16 @@ def main() -> None:
         srcs = [Path(a) for a in sys.argv[1:]]
     else:
         srcs = sorted(p for p in (HERE / "ratings").glob("*") if p.suffix in (".csv", ".json")
-                      and p.name not in ("ratings_joined.csv", "highlights_joined.csv")) if (HERE / "ratings").is_dir() else []
+                      and p.name not in ("ratings_joined.csv", "highlights_joined.csv", "rerate_joined.csv")
+                      and not p.name.startswith("agreement_")) if (HERE / "ratings").is_dir() else []
         if not srcs:
             raise SystemExit("No ratings file: download one from each version's Progress tab into ratings/.")
 
     with open(HERE / "key.csv", newline="", encoding="utf-8") as f:
         key = {r["item_id"]: r for r in csv.DictReader(f)}
     hl_srcs = [s for s in srcs if is_highlights(s)]
-    srcs = [s for s in srcs if s not in hl_srcs]
+    re_srcs = [s for s in srcs if is_rerate(s)]
+    srcs = [s for s in srcs if s not in hl_srcs and s not in re_srcs]
     ratings = [r for s in srcs for r in read_ratings(s)]
     unknown = sorted({r["item_id"] for r in ratings} - set(key))
     if unknown:
@@ -155,6 +204,8 @@ def main() -> None:
     print(f"{n_notes} of {len(joined)} rated items carry a note")
     if hl_srcs:
         write_highlights(hl_srcs, key, joined)
+    if re_srcs:
+        write_rerate(re_srcs, key, joined)
     print("\nCompletion (study items" + (" / practice items" if n_practice else "") + "):")
     for (v, _, name), (m, p) in sorted(per_rater.items(), key=lambda x: (x[0][0], x[0][2])):
         print(f"  version {v}, {name or '(no name)'}: {m}/{n_main[v]}" + (f", {p}/{n_practice}" if n_practice else ""))

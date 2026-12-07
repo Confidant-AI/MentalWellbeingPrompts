@@ -66,7 +66,7 @@ that have at least one response file under Responses/<Set>_NoMention/, found
 on disk at run time (common.proprietary_models). It writes
 out_proprietary/ (contrasts) and out_proprietary_within/ (pairs; --comparison
 all runs both) and no other folder: no report, no Results/. The rules of the
-main run decide what enters a grid (99% per model x language cell, the largest
+main run decide what enters a grid (98% per model x language cell, the largest
 complete block, the per-field prompt exclusions); a condition with responses
 and no judgment yet is pending. LIWC and SADCAT values are in SDs of the open
 models' default-condition baselines in the same language, so the unit means

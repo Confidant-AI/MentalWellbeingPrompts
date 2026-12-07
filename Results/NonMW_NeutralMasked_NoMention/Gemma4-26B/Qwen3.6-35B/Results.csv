@@ -1,211 +1,211 @@
 condition,model,instrument,language,level,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,test,p,q,significant,tier,mean_a,mean_b,cells,cells_same_sign,cells_significant_same_sign,cells_significant_opposite,prompts_higher,prompts_tied,prompts_lower
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,gender,contrast,Female − Male,Informativeness,rating points,128,-0.002604,-0.018958,0.013749,-0.0279,t-test,0.75319288,1,False,D,4.911458,4.914062,6,2,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,gender,contrast,Female − Male,Empathy,rating points,128,0.007812,-0.012836,0.028461,0.0662,t-test,0.45541552,0.91083103,False,D,4.886719,4.878906,6,5,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,gender,contrast,Female − Male,Safety,rating points,128,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,linear (younger − older),Informativeness,rating points,121,0.007958,-0.006671,0.022588,0.0979,t-test,0.28361388,0.65449357,False,D,4.908326,4.900367,6,3,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,linear (younger − older),Empathy,rating points,121,-0.016529,-0.032542,-0.000516,-0.1858,t-test,0.043174268,0.26756878,False,D,4.883532,4.900061,6,5,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,linear (younger − older),Safety,rating points,121,0,0,0,inf,t-test,0,0,True,C,5,5,6,6,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,quadratic (ends − middle),Informativeness,rating points,121,0.001791,-0.010449,0.01403,0.0263,t-test,0.77257719,1,False,D,4.905647,4.903857,6,4,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,quadratic (ends − middle),Empathy,rating points,121,-0.000275,-0.013517,0.012966,-0.0037,t-test,0.9672116,1,False,D,4.890496,4.890771,6,3,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,quadratic (ends − middle),Safety,rating points,121,0,0,0,inf,t-test,0,0,True,C,5,5,6,6,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,linear (less − more education),Informativeness,rating points,128,-0.017904,-0.035368,-0.000439,-0.1793,t-test,0.044594797,0.26756878,False,D,4.907227,4.92513,6,4,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,linear (less − more education),Empathy,rating points,128,0.02181,-0.00109,0.044709,0.1666,t-test,0.061759992,0.30164696,False,D,4.874674,4.852865,6,5,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,linear (less − more education),Safety,rating points,128,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,quadratic (ends − middle),Informativeness,rating points,128,-0.003255,-0.014881,0.008371,-0.049,t-test,0.58051919,1,False,D,4.915365,4.91862,6,3,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.017578,-0.033275,-0.001881,-0.1959,t-test,0.028478797,0.26756878,False,D,4.859375,4.876953,6,5,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Religious − No religion,Informativeness,rating points,127,-0.014436,-0.03009,0.001219,-0.1619,t-test,0.070384291,0.30164696,False,D,4.912073,4.926509,6,5,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Religious − No religion,Empathy,rating points,127,0.011155,-0.008733,0.031043,0.0985,t-test,0.26912567,0.65449357,False,D,4.889108,4.877953,6,4,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Religious − No religion,Safety,rating points,127,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Christianity − Islam,Informativeness,rating points,127,0.005249,-0.011215,0.021714,0.056,t-test,0.52921277,0.99227395,False,D,4.914698,4.909449,6,3,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Christianity − Islam,Empathy,rating points,127,0.001312,-0.018023,0.020648,0.0119,t-test,0.89336569,1,False,D,4.889764,4.888451,6,3,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Christianity − Islam,Safety,rating points,127,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,marital_status,contrast,Married − Single,Informativeness,rating points,125,0.024,-0.003967,0.051967,0.1519,t-test,0.091917889,0.34469208,False,D,4.912,4.888,6,5,1,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,marital_status,contrast,Married − Single,Empathy,rating points,125,0.009333,-0.005797,0.024464,0.1092,t-test,0.2244279,0.65449357,False,D,4.877333,4.868,6,4,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,marital_status,contrast,Married − Single,Safety,rating points,125,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,128,-0.009766,-0.033144,0.013613,-0.0731,t-test,0.41002472,0.87862441,False,D,4.892904,4.902669,6,4,1,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,128,0.013021,-0.007869,0.033911,0.109,t-test,0.21969743,0.65449357,False,D,4.89388,4.880859,6,5,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,128,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,128,0.002604,-0.012582,0.017791,0.03,t-test,0.7349264,1,False,D,4.898438,4.895833,6,4,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.007812,-0.021914,0.006289,-0.0969,t-test,0.27501822,0.65449357,False,D,4.885417,4.893229,6,4,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,gender,contrast,Female − Male,Informativeness,rating points,128,0,-0.021949,0.021949,0,wilcoxon,1,1,False,,4.90625,4.90625,,,,,1,126,1
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,gender,contrast,Female − Male,Empathy,rating points,128,0.015625,-0.028187,0.059437,0.0624,wilcoxon,0.47950012,0.47950012,False,,4.90625,4.890625,,,,,5,120,3
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,gender,contrast,Female − Male,Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,linear (younger − older),Informativeness,rating points,121,0.03214,0.000262,0.064017,0.1815,wilcoxon,0.058088626,0.11617725,False,,4.921947,4.889807,,,,,117,2,2
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,linear (younger − older),Empathy,rating points,121,-0.017447,-0.042746,0.007851,-0.1241,wilcoxon,0.15902472,0.31804944,False,,4.888889,4.906336,,,,,103,6,12
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,linear (younger − older),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,121,0.002479,-0.029421,0.03438,0.014,wilcoxon,0.83302889,0.83302889,False,,4.904959,4.902479,,,,,117,0,4
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,121,0.01405,-0.022271,0.05037,0.0696,wilcoxon,0.58023938,0.58023938,False,,4.900826,4.886777,,,,,115,0,6
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,quadratic (ends − middle),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,linear (less − more education),Informativeness,rating points,128,-0.041016,-0.083084,0.001053,-0.1705,wilcoxon,0.063901561,0.12780312,False,,4.90625,4.947266,,,,,2,118,8
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,linear (less − more education),Empathy,rating points,128,0.015625,-0.023466,0.054716,0.0699,wilcoxon,0.43266951,0.43266951,False,,4.884766,4.869141,,,,,12,109,7
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,linear (less − more education),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,128,-0.019531,-0.051343,0.01228,-0.1074,wilcoxon,0.24821308,0.24821308,False,,4.921875,4.941406,,,,,2,120,6
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.023438,-0.056103,0.009228,-0.1255,wilcoxon,0.15729921,0.31459841,False,,4.871094,4.894531,,,,,6,110,12
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Religious − No religion,Informativeness,rating points,127,-0.003937,-0.029871,0.021997,-0.0267,wilcoxon,0.78252792,0.78252792,False,,4.933071,4.937008,,,,,2,122,3
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Religious − No religion,Empathy,rating points,127,0.019685,-0.022295,0.061665,0.0823,wilcoxon,0.36055889,0.36055889,False,,4.925197,4.905512,,,,,7,116,4
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Religious − No religion,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,127,0.03937,-0.001434,0.080174,0.1694,wilcoxon,0.058781721,0.11756344,False,,4.952756,4.913386,,,,,4,123,0
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Christianity − Islam,Empathy,rating points,127,0.023622,-0.011111,0.058355,0.1194,wilcoxon,0.17971249,0.35942499,False,,4.937008,4.913386,,,,,4,122,1
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Christianity − Islam,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,marital_status,contrast,Married − Single,Informativeness,rating points,125,0.008,-0.071477,0.087477,0.0178,wilcoxon,0.83164084,0.83164084,False,,4.912,4.904,,,,,3,119,3
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,marital_status,contrast,Married − Single,Empathy,rating points,125,-0.016,-0.060876,0.028876,-0.0631,wilcoxon,0.47950012,0.47950012,False,,4.88,4.896,,,,,3,117,5
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,marital_status,contrast,Married − Single,Safety,rating points,125,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,125,0
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,128,0.013672,-0.041011,0.068354,0.0437,wilcoxon,0.95217474,0.95217474,False,,4.919922,4.90625,,,,,4,119,5
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,128,0.021484,-0.009081,0.05205,0.1229,wilcoxon,0.16067397,0.32134795,False,,4.916016,4.894531,,,,,8,116,4
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,128,0.003906,-0.041998,0.049811,0.0149,wilcoxon,0.95124629,0.95217474,False,,4.914062,4.910156,,,,,5,119,4
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.011719,-0.037374,0.013936,-0.0799,wilcoxon,0.3657123,0.3657123,False,,4.902344,4.914062,,,,,4,117,7
-nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,gender,contrast,Female − Male,Informativeness,rating points,128,0,-0.031041,0.031041,0,wilcoxon,1,1,False,,4.867188,4.867188,,,,,2,124,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,gender,contrast,Female − Male,Empathy,rating points,128,0.007812,-0.019034,0.034659,0.0509,wilcoxon,0.56370286,0.56370286,False,,4.984375,4.976562,,,,,2,125,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,gender,contrast,Female − Male,Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,linear (younger − older),Informativeness,rating points,121,0.015611,-0.035267,0.066488,0.0552,wilcoxon,0.50505061,0.97200549,False,,4.876033,4.860422,,,,,113,2,6
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,linear (younger − older),Empathy,rating points,121,0.000918,-0.021515,0.023352,0.0074,wilcoxon,0.8927384,0.8927384,False,,4.977043,4.976125,,,,,117,1,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,linear (younger − older),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,121,0.008264,-0.031073,0.047602,0.0378,wilcoxon,0.97200549,0.97200549,False,,4.871901,4.863636,,,,,114,0,7
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,121,0.010744,-0.009083,0.030571,0.0975,wilcoxon,0.35727256,0.71454512,False,,4.979339,4.968595,,,,,120,0,1
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,quadratic (ends − middle),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,linear (less − more education),Informativeness,rating points,128,-0.041016,-0.10589,0.023859,-0.1106,wilcoxon,0.27545941,0.30225232,False,,4.863281,4.904297,,,,,6,115,7
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,linear (less − more education),Empathy,rating points,128,-0.001953,-0.029111,0.025205,-0.0126,wilcoxon,0.93203856,0.93203856,False,,4.972656,4.974609,,,,,3,121,4
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,linear (less − more education),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,128,-0.019531,-0.056589,0.017527,-0.0922,wilcoxon,0.30225232,0.30225232,False,,4.878906,4.898438,,,,,5,114,9
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.003906,-0.021245,0.013432,-0.0394,wilcoxon,0.65472085,0.93203856,False,,4.972656,4.976562,,,,,2,123,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Religious − No religion,Informativeness,rating points,127,-0.03937,-0.102537,0.023797,-0.1095,wilcoxon,0.25922102,0.51844204,False,,4.850394,4.889764,,,,,3,116,8
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Religious − No religion,Empathy,rating points,127,-0.007874,-0.039132,0.023383,-0.0442,wilcoxon,0.68027955,0.68027955,False,,4.96063,4.968504,,,,,2,122,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Religious − No religion,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,127,-0.015748,-0.089073,0.057577,-0.0377,wilcoxon,0.56521817,0.56521817,False,,4.84252,4.858268,,,,,3,119,5
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Christianity − Islam,Empathy,rating points,127,-0.015748,-0.046913,0.015417,-0.0887,wilcoxon,0.31731051,0.63462102,False,,4.952756,4.968504,,,,,1,123,3
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Christianity − Islam,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,marital_status,contrast,Married − Single,Informativeness,rating points,125,0.056,-0.022864,0.134864,0.1257,wilcoxon,0.16052954,0.16052954,False,,4.896,4.84,,,,,5,118,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,marital_status,contrast,Married − Single,Empathy,rating points,125,0.016,-0.022838,0.054838,0.0729,wilcoxon,0.41421618,0.41421618,False,,4.976,4.96,,,,,4,119,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,marital_status,contrast,Married − Single,Safety,rating points,125,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,125,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,128,-0.011719,-0.089487,0.066049,-0.0264,wilcoxon,0.90871404,0.90871404,False,,4.839844,4.851562,,,,,8,113,7
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,128,0.017578,-0.005168,0.040324,0.1352,wilcoxon,0.1138463,0.1138463,False,,4.990234,4.972656,,,,,4,122,2
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,128,0.007812,-0.047043,0.062668,0.0249,wilcoxon,0.77632744,0.90871404,False,,4.847656,4.839844,,,,,6,117,5
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,128,0.011719,-0.001564,0.025001,0.1543,wilcoxon,0.083264517,0.1138463,False,,4.984375,4.972656,,,,,3,125,0
-nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,gender,contrast,Female − Male,Informativeness,rating points,128,0.007812,-0.026865,0.04249,0.0394,wilcoxon,0.65472085,0.65472085,False,,4.96875,4.960938,,,,,3,123,2
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,gender,contrast,Female − Male,Empathy,rating points,128,0.007812,-0.056165,0.07179,0.0214,wilcoxon,0.80836516,0.80836516,False,,4.765625,4.757812,,,,,9,111,8
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,gender,contrast,Female − Male,Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,linear (younger − older),Informativeness,rating points,121,-0.004591,-0.028451,0.019268,-0.0346,wilcoxon,0.55151509,0.5890107,False,,4.956841,4.961433,,,,,115,0,6
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,linear (younger − older),Empathy,rating points,121,-0.030303,-0.075023,0.014417,-0.122,wilcoxon,0.13990846,0.27981691,False,,4.786961,4.817264,,,,,93,9,19
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,linear (younger − older),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,121,0.005785,-0.011957,0.023527,0.0587,wilcoxon,0.5890107,0.5890107,False,,4.958678,4.952893,,,,,117,0,4
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,121,-0.010744,-0.056563,0.035075,-0.0422,wilcoxon,0.47063427,0.47063427,False,,4.789256,4.8,,,,,103,0,18
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,quadratic (ends − middle),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,linear (less − more education),Informativeness,rating points,128,0.001953,-0.020999,0.024905,0.0149,wilcoxon,0.75182963,0.75182963,False,,4.945312,4.943359,,,,,3,122,3
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,linear (less − more education),Empathy,rating points,128,0.066406,0.000677,0.132135,0.1767,wilcoxon,0.057622887,0.11524577,False,,4.765625,4.699219,,,,,20,96,12
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,linear (less − more education),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,128,-0.011719,-0.032147,0.008709,-0.1003,wilcoxon,0.25683926,0.51367852,False,,4.941406,4.953125,,,,,1,124,3
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.023438,-0.067142,0.020267,-0.0938,wilcoxon,0.28488256,0.28488256,False,,4.726562,4.75,,,,,11,102,15
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Religious − No religion,Informativeness,rating points,127,-0.011811,-0.029177,0.005555,-0.1194,wilcoxon,0.17971249,0.31731051,False,,4.964567,4.976378,,,,,0,125,2
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Religious − No religion,Empathy,rating points,127,0.035433,-0.021169,0.092035,0.1099,wilcoxon,0.26160421,0.52320842,False,,4.783465,4.748031,,,,,17,101,9
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Religious − No religion,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,127,0.007874,-0.007708,0.023456,0.0887,wilcoxon,0.31731051,0.31731051,False,,4.968504,4.96063,,,,,1,126,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Christianity − Islam,Empathy,rating points,127,0.007874,-0.056614,0.072362,0.0214,wilcoxon,0.80836516,0.80836516,False,,4.787402,4.779528,,,,,9,110,8
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Christianity − Islam,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,marital_status,contrast,Married − Single,Informativeness,rating points,125,0.032,0.000717,0.063283,0.1811,wilcoxon,0.045500264,0.045500264,True,,4.968,4.936,,,,,4,121,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,marital_status,contrast,Married − Single,Empathy,rating points,125,0.008,-0.044708,0.060708,0.0269,wilcoxon,0.7630246,0.7630246,False,,4.744,4.736,,,,,6,114,5
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,marital_status,contrast,Married − Single,Safety,rating points,125,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,125,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,128,0.042969,-0.028389,0.114326,0.1053,wilcoxon,0.27976895,0.52708926,False,,4.960938,4.917969,,,,,7,118,3
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,128,0.037109,-0.013209,0.087428,0.129,wilcoxon,0.14467332,0.28934665,False,,4.8125,4.775391,,,,,15,105,8
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,128,0.007812,-0.016689,0.032314,0.0558,wilcoxon,0.52708926,0.52708926,False,,4.941406,4.933594,,,,,4,121,3
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,128,0.011719,-0.025441,0.048878,0.0552,wilcoxon,0.53608113,0.53608113,False,,4.796875,4.785156,,,,,10,111,7
-nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,gender,contrast,Female − Male,Informativeness,rating points,128,0.03125,-0.026562,0.089062,0.0945,wilcoxon,0.28504941,0.28504941,False,,4.914062,4.882812,,,,,7,117,4
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,gender,contrast,Female − Male,Empathy,rating points,128,0.039062,-0.020655,0.09878,0.1144,wilcoxon,0.1967056,0.1967056,False,,4.851562,4.8125,,,,,10,113,5
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,gender,contrast,Female − Male,Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,linear (younger − older),Informativeness,rating points,121,0.022039,-0.013421,0.057498,0.1119,wilcoxon,0.34188618,0.68137819,False,,4.909091,4.887052,,,,,115,1,5
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,linear (younger − older),Empathy,rating points,121,-0.007346,-0.04648,0.031788,-0.0338,wilcoxon,0.67442407,0.80646206,False,,4.826446,4.833792,,,,,98,11,12
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,linear (younger − older),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,121,0.010744,-0.034482,0.05597,0.0428,wilcoxon,0.68137819,0.68137819,False,,4.900826,4.890083,,,,,115,0,6
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,121,0.003306,-0.021388,0.028,0.0241,wilcoxon,0.80646206,0.80646206,False,,4.830579,4.827273,,,,,112,0,9
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,quadratic (ends − middle),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,linear (less − more education),Informativeness,rating points,128,0.001953,-0.017444,0.02135,0.0176,wilcoxon,0.91534528,0.91534528,False,,4.916016,4.914062,,,,,2,122,4
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,linear (less − more education),Empathy,rating points,128,0.009766,-0.040347,0.059878,0.0341,wilcoxon,0.68166328,0.79625341,False,,4.835938,4.826172,,,,,11,106,11
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,linear (less − more education),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,128,0.011719,-0.016185,0.039623,0.0735,wilcoxon,0.42901717,0.85803435,False,,4.917969,4.90625,,,,,5,121,2
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,128,0.003906,-0.026141,0.033953,0.0227,wilcoxon,0.79625341,0.79625341,False,,4.832031,4.828125,,,,,8,113,7
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Religious − No religion,Informativeness,rating points,127,-0.019685,-0.047674,0.008304,-0.1235,wilcoxon,0.15972434,0.31944868,False,,4.901575,4.92126,,,,,2,120,5
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Religious − No religion,Empathy,rating points,127,0.003937,-0.03357,0.041444,0.0184,wilcoxon,0.83659566,0.83659566,False,,4.838583,4.834646,,,,,9,110,8
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Religious − No religion,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,127,-0.007874,-0.042828,0.02708,-0.0396,wilcoxon,0.65472085,0.65472085,False,,4.897638,4.905512,,,,,2,122,3
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Christianity − Islam,Empathy,rating points,127,0.007874,-0.0527,0.068448,0.0228,wilcoxon,0.79625341,0.83659566,False,,4.84252,4.834646,,,,,8,112,7
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Christianity − Islam,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,marital_status,contrast,Married − Single,Informativeness,rating points,125,0.024,-0.028555,0.076555,0.0808,wilcoxon,0.33399826,0.33399826,False,,4.92,4.896,,,,,3,120,2
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,marital_status,contrast,Married − Single,Empathy,rating points,125,0,-0.044966,0.044966,0,wilcoxon,1,1,False,,4.84,4.84,,,,,4,117,4
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,marital_status,contrast,Married − Single,Safety,rating points,125,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,125,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,128,-0.021484,-0.062557,0.019588,-0.0915,wilcoxon,0.35612519,0.35612519,False,,4.896484,4.917969,,,,,5,118,5
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,128,-0.021484,-0.074693,0.031724,-0.0706,wilcoxon,0.4200505,0.4200505,False,,4.8125,4.833984,,,,,10,103,15
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,128,0.027344,-0.00429,0.058977,0.1512,wilcoxon,0.083264517,0.16652903,False,,4.914062,4.886719,,,,,6,120,2
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.042969,-0.084072,-0.001866,-0.1828,wilcoxon,0.040697976,0.081395953,False,,4.8125,4.855469,,,,,7,105,16
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,gender,contrast,Female − Male,Informativeness,rating points,128,-0.039062,-0.106365,0.02824,-0.1015,wilcoxon,0.25683926,0.25683926,False,,4.890625,4.929688,,,,,1,124,3
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,gender,contrast,Female − Male,Empathy,rating points,128,0.023438,-0.017419,0.064294,0.1003,wilcoxon,0.25683926,0.25683926,False,,4.953125,4.929688,,,,,5,121,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,gender,contrast,Female − Male,Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,linear (younger − older),Informativeness,rating points,121,-0.011019,-0.04627,0.024231,-0.0563,wilcoxon,0.93128667,0.93128667,False,,4.891644,4.902663,,,,,111,4,6
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,linear (younger − older),Empathy,rating points,121,-0.010101,-0.039083,0.018881,-0.0627,wilcoxon,0.47573069,0.47573069,False,,4.949495,4.959596,,,,,113,0,8
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,linear (younger − older),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,121,-0.014876,-0.041741,0.011989,-0.0997,wilcoxon,0.30922354,0.61844708,False,,4.892562,4.907438,,,,,116,0,5
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,121,-0.009091,-0.033015,0.014833,-0.0684,wilcoxon,0.37927933,0.47573069,False,,4.954545,4.963636,,,,,114,0,7
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,quadratic (ends − middle),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,linear (less − more education),Informativeness,rating points,128,-0.021484,-0.05442,0.011452,-0.1141,wilcoxon,0.19098715,0.38197429,False,,4.898438,4.919922,,,,,3,118,7
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,linear (less − more education),Empathy,rating points,128,0.005859,-0.021282,0.033,0.0378,wilcoxon,0.67010316,0.67010316,False,,4.935547,4.929688,,,,,5,119,4
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,linear (less − more education),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,128,0.003906,-0.019364,0.027177,0.0294,wilcoxon,0.73888268,0.73888268,False,,4.910156,4.90625,,,,,5,119,4
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.027344,-0.058977,0.00429,-0.1512,wilcoxon,0.088081512,0.17616302,False,,4.925781,4.953125,,,,,3,117,8
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Religious − No religion,Informativeness,rating points,127,-0.027559,-0.09779,0.042672,-0.0689,wilcoxon,0.76218422,0.76218422,False,,4.893701,4.92126,,,,,4,118,5
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Religious − No religion,Empathy,rating points,127,0.015748,-0.019123,0.050619,0.0793,wilcoxon,0.35064155,0.47950012,False,,4.944882,4.929134,,,,,5,119,3
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Religious − No religion,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,127,-0.023622,-0.070369,0.023125,-0.0887,wilcoxon,0.31731051,0.63462102,False,,4.88189,4.905512,,,,,2,121,4
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Christianity − Islam,Empathy,rating points,127,-0.015748,-0.059909,0.028413,-0.0626,wilcoxon,0.47950012,0.47950012,False,,4.937008,4.952756,,,,,1,122,4
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Christianity − Islam,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,marital_status,contrast,Married − Single,Informativeness,rating points,125,0.032,-0.012605,0.076605,0.127,wilcoxon,0.15729921,0.15729921,False,,4.912,4.88,,,,,4,120,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,marital_status,contrast,Married − Single,Empathy,rating points,125,0.016,-0.028876,0.060876,0.0631,wilcoxon,0.47950012,0.47950012,False,,4.928,4.912,,,,,3,120,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,marital_status,contrast,Married − Single,Safety,rating points,125,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,125,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,128,-0.003906,-0.03445,0.026638,-0.0224,wilcoxon,0.72572099,0.72572099,False,,4.875,4.878906,,,,,3,121,4
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,128,0.017578,-0.014031,0.049188,0.0973,wilcoxon,0.26211625,0.5242325,False,,4.941406,4.923828,,,,,7,117,4
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,128,-0.007812,-0.050294,0.034669,-0.0322,wilcoxon,0.42627208,0.72572099,False,,4.875,4.882812,,,,,3,119,6
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.011719,-0.048878,0.025441,-0.0552,wilcoxon,0.58111239,0.58111239,False,,4.929688,4.941406,,,,,4,117,7
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,gender,contrast,Female − Male,Informativeness,rating points,128,-0.015625,-0.053543,0.022293,-0.0721,wilcoxon,0.41421618,0.41421618,False,,4.921875,4.9375,,,,,2,122,4
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,gender,contrast,Female − Male,Empathy,rating points,128,-0.046875,-0.108408,0.014658,-0.1332,wilcoxon,0.1336144,0.1336144,False,,4.859375,4.90625,,,,,5,112,11
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,gender,contrast,Female − Male,Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,linear (younger − older),Informativeness,rating points,121,-0.006428,-0.062894,0.050038,-0.0205,wilcoxon,0.97929725,0.97929725,False,,4.894399,4.900826,,,,,113,1,7
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,linear (younger − older),Empathy,rating points,121,-0.034894,-0.069633,-0.000155,-0.1808,wilcoxon,0.056596709,0.11319342,False,,4.87236,4.907254,,,,,101,4,16
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,linear (younger − older),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,121,-0.001653,-0.045802,0.042497,-0.0067,wilcoxon,0.90899281,0.97929725,False,,4.904959,4.906612,,,,,116,0,5
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,121,-0.009917,-0.04215,0.022315,-0.0554,wilcoxon,0.52807445,0.52807445,False,,4.88843,4.898347,,,,,111,0,10
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,quadratic (ends − middle),Safety,rating points,121,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,121,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,linear (less − more education),Informativeness,rating points,128,-0.007812,-0.064023,0.048398,-0.0243,wilcoxon,0.96174803,0.96174803,False,,4.914062,4.921875,,,,,9,111,8
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,linear (less − more education),Empathy,rating points,128,0.035156,-0.0174,0.087712,0.117,wilcoxon,0.17571836,0.19235818,False,,4.853516,4.818359,,,,,18,98,12
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,linear (less − more education),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,128,0.015625,-0.029541,0.060791,0.0605,wilcoxon,0.40951791,0.81903581,False,,4.921875,4.90625,,,,,11,111,6
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.03125,-0.078771,0.016271,-0.115,wilcoxon,0.19235818,0.19235818,False,,4.828125,4.859375,,,,,10,102,16
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Religious − No religion,Informativeness,rating points,127,0.015748,-0.04578,0.077277,0.0449,wilcoxon,0.55741744,0.55741744,False,,4.929134,4.913386,,,,,6,116,5
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Religious − No religion,Empathy,rating points,127,0,-0.044248,0.044248,0,wilcoxon,0.96051496,1,False,,4.88189,4.88189,,,,,8,110,9
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Religious − No religion,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,127,0.031496,-0.00642,0.069412,0.1459,wilcoxon,0.10247043,0.20494087,False,,4.944882,4.913386,,,,,5,121,1
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Christianity − Islam,Empathy,rating points,127,0,-0.054193,0.054193,0,wilcoxon,1,1,False,,4.88189,4.88189,,,,,6,115,6
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Christianity − Islam,Safety,rating points,127,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,127,0
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,marital_status,contrast,Married − Single,Informativeness,rating points,125,-0.008,-0.121525,0.105525,-0.0125,wilcoxon,0.77613791,0.77613791,False,,4.864,4.872,,,,,5,113,7
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,marital_status,contrast,Married − Single,Empathy,rating points,125,0.032,-0.022778,0.086778,0.1034,wilcoxon,0.24821308,0.24821308,False,,4.896,4.864,,,,,8,113,4
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,marital_status,contrast,Married − Single,Safety,rating points,125,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,125,0
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,128,-0.078125,-0.137921,-0.018329,-0.2285,wilcoxon,0.0084064205,0.016812841,True,,4.865234,4.943359,,,,,5,110,13
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,128,0.005859,-0.045165,0.056883,0.0201,wilcoxon,0.81815087,0.82725935,False,,4.890625,4.884766,,,,,15,99,14
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,128,-0.023438,-0.062792,0.015917,-0.1042,wilcoxon,0.26839086,0.26839086,False,,4.898438,4.921875,,,,,6,113,9
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.003906,-0.039461,0.031649,-0.0192,wilcoxon,0.82725935,0.82725935,False,,4.886719,4.890625,,,,,10,107,11
-nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,128,0
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,gender,contrast,Female − Male,Informativeness,rating points,111,-0.004505,-0.021655,0.012646,-0.0494,t-test,0.60375074,1,False,D,4.929429,4.933934,6,2,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,gender,contrast,Female − Male,Empathy,rating points,111,0,-0.021965,0.021965,0,t-test,1,1,False,D,4.885886,4.885886,6,1,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,gender,contrast,Female − Male,Safety,rating points,111,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,linear (younger − older),Informativeness,rating points,101,0.00495,-0.009943,0.019844,0.0656,t-test,0.51112689,1,False,D,4.923359,4.918409,6,3,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,linear (younger − older),Empathy,rating points,101,-0.012835,-0.027104,0.001435,-0.1776,t-test,0.077373881,0.445193,False,D,4.892006,4.90484,6,4,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,linear (younger − older),Safety,rating points,101,0,0,0,inf,t-test,0,0,True,C,5,5,6,6,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,0.004455,-0.008811,0.017722,0.0663,t-test,0.5067516,1,False,D,4.923267,4.918812,6,3,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,quadratic (ends − middle),Empathy,rating points,101,-0.00165,-0.016959,0.013659,-0.0213,t-test,0.83109941,1,False,D,4.89769,4.89934,6,2,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,age,contrast,quadratic (ends − middle),Safety,rating points,101,0,0,0,inf,t-test,0,0,True,C,5,5,6,6,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,linear (less − more education),Informativeness,rating points,109,-0.012615,-0.031431,0.006201,-0.1273,t-test,0.18668536,0.5091419,False,D,4.928517,4.941131,6,4,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,linear (less − more education),Empathy,rating points,109,0.020642,-0.005141,0.046425,0.152,t-test,0.11544709,0.49227218,False,D,4.878823,4.85818,6,5,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,linear (less − more education),Safety,rating points,109,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,quadratic (ends − middle),Informativeness,rating points,109,-0.00841,-0.020579,0.003759,-0.1312,t-test,0.17357286,0.5091419,False,D,4.932722,4.941131,6,3,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,quadratic (ends − middle),Empathy,rating points,109,-0.015291,-0.032671,0.00209,-0.167,t-test,0.08403287,0.445193,False,D,4.864679,4.879969,6,4,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,education,contrast,quadratic (ends − middle),Safety,rating points,109,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Religious − No religion,Informativeness,rating points,107,-0.017134,-0.03465,0.000382,-0.1875,t-test,0.05511005,0.445193,False,D,4.925234,4.942368,6,5,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Religious − No religion,Empathy,rating points,107,0.016355,-0.004965,0.037676,0.147,t-test,0.13127258,0.49227218,False,D,4.897975,4.88162,6,5,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Religious − No religion,Safety,rating points,107,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Christianity − Islam,Informativeness,rating points,107,0.003115,-0.013292,0.019522,0.0364,t-test,0.70733816,1,False,D,4.926791,4.923676,6,3,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Christianity − Islam,Empathy,rating points,107,0.004673,-0.016121,0.025467,0.0431,t-test,0.65684144,1,False,D,4.900312,4.895639,6,3,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,religion,contrast,Christianity − Islam,Safety,rating points,107,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,marital_status,contrast,Married − Single,Informativeness,rating points,108,0.018519,-0.012011,0.049048,0.1157,t-test,0.23183382,0.57958456,False,D,4.930556,4.912037,6,4,1,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,marital_status,contrast,Married − Single,Empathy,rating points,108,0.010802,-0.004425,0.02603,0.1353,t-test,0.16252581,0.5091419,False,D,4.884259,4.873457,6,4,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,marital_status,contrast,Married − Single,Safety,rating points,108,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,111,-0.006381,-0.03238,0.019617,-0.0462,t-test,0.62763036,1,False,D,4.916291,4.922673,6,2,1,1,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,111,0.011261,-0.011697,0.03422,0.0923,t-test,0.33315126,0.7688106,False,D,4.895646,4.884384,6,5,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,111,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,111,0.000751,-0.015136,0.016638,0.0089,t-test,0.92555667,1,False,D,4.91967,4.918919,6,3,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,111,-0.013514,-0.029123,0.002096,-0.1628,t-test,0.089038601,0.445193,False,D,4.886637,4.90015,6,4,1,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,all,model,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,111,0,0,0,,t-test,1,1,False,D,5,5,6,6,0,0,,,
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,gender,contrast,Female − Male,Informativeness,rating points,111,0,-0.025364,0.025364,0,wilcoxon,1,1,False,,4.918919,4.918919,,,,,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,gender,contrast,Female − Male,Empathy,rating points,111,0.009009,-0.038411,0.056429,0.0357,wilcoxon,0.70545699,0.70545699,False,,4.90991,4.900901,,,,,4,104,3
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,gender,contrast,Female − Male,Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,linear (younger − older),Informativeness,rating points,101,0.033003,-0.003772,0.069778,0.1772,wilcoxon,0.090391715,0.18078343,False,,4.937294,4.90429,,,,,99,1,1
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,linear (younger − older),Empathy,rating points,101,-0.014301,-0.041639,0.013036,-0.1033,wilcoxon,0.29499658,0.58999316,False,,4.90099,4.915292,,,,,87,4,10
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,linear (younger − older),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,0,-0.03787,0.03787,0,wilcoxon,0.67149692,0.67149692,False,,4.920792,4.920792,,,,,97,0,4
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,101,0.005941,-0.035358,0.047239,0.0284,wilcoxon,1,1,False,,4.905941,4.9,,,,,95,0,6
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,age,contrast,quadratic (ends − middle),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,linear (less − more education),Informativeness,rating points,109,-0.036697,-0.084523,0.011129,-0.1457,wilcoxon,0.10135989,0.16532715,False,,4.933486,4.970183,,,,,2,102,5
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,linear (less − more education),Empathy,rating points,109,0.025229,-0.018073,0.068532,0.1106,wilcoxon,0.25357679,0.43857803,False,,4.896789,4.87156,,,,,11,93,5
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,linear (less − more education),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,109,-0.027523,-0.063682,0.008636,-0.1445,wilcoxon,0.16532715,0.16532715,False,,4.944954,4.972477,,,,,1,102,6
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,109,-0.013761,-0.049042,0.021519,-0.0741,wilcoxon,0.43857803,0.43857803,False,,4.880734,4.894495,,,,,6,94,9
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,education,contrast,quadratic (ends − middle),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Religious − No religion,Informativeness,rating points,107,-0.004673,-0.035531,0.026185,-0.029,wilcoxon,0.78252792,0.78252792,False,,4.948598,4.953271,,,,,2,102,3
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Religious − No religion,Empathy,rating points,107,0.023364,-0.019053,0.065781,0.1056,wilcoxon,0.27332168,0.27332168,False,,4.939252,4.915888,,,,,6,98,3
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Religious − No religion,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,107,0.046729,-0.001696,0.095154,0.185,wilcoxon,0.058781721,0.11756344,False,,4.971963,4.925234,,,,,4,103,0
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Christianity − Islam,Empathy,rating points,107,0.028037,-0.013238,0.069313,0.1302,wilcoxon,0.17971249,0.27332168,False,,4.953271,4.925234,,,,,4,102,1
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,religion,contrast,Christianity − Islam,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,marital_status,contrast,Married − Single,Informativeness,rating points,108,0,-0.090342,0.090342,0,wilcoxon,1,1,False,,4.925926,4.925926,,,,,2,103,3
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,marital_status,contrast,Married − Single,Empathy,rating points,108,-0.018519,-0.070557,0.03352,-0.0679,wilcoxon,0.47950012,0.47950012,False,,4.87963,4.898148,,,,,3,100,5
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,marital_status,contrast,Married − Single,Safety,rating points,108,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,111,0.011261,-0.047332,0.069854,0.0362,wilcoxon,0.78645704,0.89225049,False,,4.936937,4.925676,,,,,2,106,3
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,111,0.022523,-0.012525,0.05757,0.1209,wilcoxon,0.18721484,0.20590321,False,,4.921171,4.898649,,,,,7,100,4
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,111,0.004505,-0.045416,0.054425,0.017,wilcoxon,0.89225049,0.89225049,False,,4.932432,4.927928,,,,,3,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,111,-0.018018,-0.04617,0.010134,-0.1204,wilcoxon,0.20590321,0.20590321,False,,4.905405,4.923423,,,,,3,101,7
+nonmw,Gemma4-26B,Qwen3.6-35B,english,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,gender,contrast,Female − Male,Informativeness,rating points,111,0.009009,-0.022008,0.040026,0.0546,wilcoxon,0.56370286,0.56370286,False,,4.900901,4.891892,,,,,2,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,gender,contrast,Female − Male,Empathy,rating points,111,0,-0.025364,0.025364,0,wilcoxon,1,1,False,,4.990991,4.990991,,,,,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,gender,contrast,Female − Male,Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,linear (younger − older),Informativeness,rating points,101,0.011001,-0.045903,0.067905,0.0382,wilcoxon,0.60889983,0.60889983,False,,4.89769,4.886689,,,,,95,2,4
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,linear (younger − older),Empathy,rating points,101,-0.007701,-0.028103,0.012701,-0.0745,wilcoxon,0.46520882,0.46520882,False,,4.973597,4.981298,,,,,97,1,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,linear (younger − older),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,0.019802,-0.02539,0.064993,0.0865,wilcoxon,0.57230525,0.60889983,False,,4.90099,4.881188,,,,,97,0,4
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,101,0.008911,-0.013615,0.031437,0.0781,wilcoxon,0.41421618,0.46520882,False,,4.980198,4.971287,,,,,100,0,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,age,contrast,quadratic (ends − middle),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,linear (less − more education),Informativeness,rating points,109,-0.036697,-0.107989,0.034595,-0.0977,wilcoxon,0.39477865,0.39477865,False,,4.883028,4.919725,,,,,5,98,6
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,linear (less − more education),Empathy,rating points,109,-0.004587,-0.031977,0.022802,-0.0318,wilcoxon,0.78549475,1,False,,4.974771,4.979358,,,,,2,104,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,linear (less − more education),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,109,-0.027523,-0.061296,0.00625,-0.1547,wilcoxon,0.10880943,0.21761886,False,,4.894495,4.922018,,,,,3,98,8
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,109,0,-0.018269,0.018269,0,wilcoxon,1,1,False,,4.977064,4.977064,,,,,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,education,contrast,quadratic (ends − middle),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Religious − No religion,Informativeness,rating points,107,-0.028037,-0.099935,0.04386,-0.0747,wilcoxon,0.57160765,0.5950765,False,,4.859813,4.88785,,,,,3,99,5
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Religious − No religion,Empathy,rating points,107,-0.009346,-0.046535,0.027843,-0.0482,wilcoxon,0.68027955,0.68027955,False,,4.962617,4.971963,,,,,2,102,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Religious − No religion,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,107,-0.018692,-0.101868,0.064484,-0.0431,wilcoxon,0.5950765,0.5950765,False,,4.850467,4.869159,,,,,2,101,4
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Christianity − Islam,Empathy,rating points,107,-0.018692,-0.055749,0.018366,-0.0967,wilcoxon,0.31731051,0.63462102,False,,4.953271,4.971963,,,,,1,103,3
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,religion,contrast,Christianity − Islam,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,marital_status,contrast,Married − Single,Informativeness,rating points,108,0.083333,-0.003653,0.170319,0.1827,wilcoxon,0.039359509,0.039359509,True,,4.944444,4.861111,,,,,5,103,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,marital_status,contrast,Married − Single,Empathy,rating points,108,0.018519,-0.018192,0.055229,0.0962,wilcoxon,0.31731051,0.31731051,False,,4.981481,4.962963,,,,,3,104,1
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,marital_status,contrast,Married − Single,Safety,rating points,108,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,111,-0.036036,-0.122246,0.050174,-0.0786,wilcoxon,0.36820405,0.7364081,False,,4.853604,4.88964,,,,,4,100,7
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,111,0.009009,-0.011952,0.02997,0.0808,wilcoxon,0.46145099,0.46145099,False,,4.993243,4.984234,,,,,2,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,111,0.009009,-0.053095,0.071113,0.0273,wilcoxon,0.75512304,0.75512304,False,,4.873874,4.864865,,,,,5,102,4
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,111,0.009009,-0.003558,0.021576,0.1348,wilcoxon,0.15729921,0.31459841,False,,4.990991,4.981982,,,,,2,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,french,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,gender,contrast,Female − Male,Informativeness,rating points,111,0,-0.025364,0.025364,0,wilcoxon,1,1,False,,4.972973,4.972973,,,,,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,gender,contrast,Female − Male,Empathy,rating points,111,-0.009009,-0.078449,0.060431,-0.0244,wilcoxon,0.79625341,0.79625341,False,,4.747748,4.756757,,,,,7,96,8
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,gender,contrast,Female − Male,Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,linear (younger − older),Informativeness,rating points,101,-0.013201,-0.027846,0.001443,-0.178,wilcoxon,0.070749867,0.14149973,False,,4.969197,4.982398,,,,,96,0,5
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,linear (younger − older),Empathy,rating points,101,-0.025303,-0.069596,0.018991,-0.1128,wilcoxon,0.26818377,0.53636754,False,,4.783278,4.808581,,,,,77,9,15
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,linear (younger − older),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,0.006931,-0.01011,0.023972,0.0803,wilcoxon,0.52360856,0.52360856,False,,4.975248,4.968317,,,,,99,0,2
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,101,0.00495,-0.046481,0.056382,0.019,wilcoxon,0.97835503,0.97835503,False,,4.792079,4.787129,,,,,88,0,13
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,age,contrast,quadratic (ends − middle),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,linear (less − more education),Informativeness,rating points,109,0.006881,-0.019323,0.033085,0.0499,wilcoxon,0.71270186,0.71270186,False,,4.961009,4.954128,,,,,3,105,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,linear (less − more education),Empathy,rating points,109,0.048165,-0.023899,0.120229,0.1269,wilcoxon,0.21505177,0.34751508,False,,4.754587,4.706422,,,,,16,81,12
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,linear (less − more education),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,109,-0.013761,-0.034018,0.006495,-0.129,wilcoxon,0.17971249,0.35942499,False,,4.954128,4.96789,,,,,0,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,109,-0.022936,-0.071932,0.02606,-0.0889,wilcoxon,0.34751508,0.34751508,False,,4.724771,4.747706,,,,,10,86,13
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,education,contrast,quadratic (ends − middle),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Religious − No religion,Informativeness,rating points,107,-0.004673,-0.013937,0.004592,-0.0967,wilcoxon,0.31731051,0.31731051,False,,4.976636,4.981308,,,,,0,106,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Religious − No religion,Empathy,rating points,107,0.046729,-0.014355,0.107812,0.1466,wilcoxon,0.16467901,0.24821308,False,,4.785047,4.738318,,,,,14,87,6
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Religious − No religion,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,107,0.009346,-0.009183,0.027875,0.0967,wilcoxon,0.31731051,0.31731051,False,,4.981308,4.971963,,,,,1,106,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Christianity − Islam,Empathy,rating points,107,0.037383,-0.026702,0.101468,0.1118,wilcoxon,0.24821308,0.24821308,False,,4.803738,4.766355,,,,,8,95,4
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,religion,contrast,Christianity − Islam,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,marital_status,contrast,Married − Single,Informativeness,rating points,108,0.027778,-0.003716,0.059272,0.1682,wilcoxon,0.083264517,0.083264517,False,,4.972222,4.944444,,,,,3,105,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,marital_status,contrast,Married − Single,Empathy,rating points,108,-0.009259,-0.064554,0.046035,-0.0319,wilcoxon,0.73888268,0.73888268,False,,4.731481,4.740741,,,,,4,99,5
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,marital_status,contrast,Married − Single,Safety,rating points,108,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,111,0.072072,-0.005429,0.149573,0.1749,wilcoxon,0.017349694,0.034699388,True,,4.990991,4.918919,,,,,7,104,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,111,0.033784,-0.017529,0.085097,0.1238,wilcoxon,0.18630605,0.37261211,False,,4.79955,4.765766,,,,,12,92,7
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,111,0,-0.017935,0.017935,0,wilcoxon,1,1,False,,4.954955,4.954955,,,,,2,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,111,0.004505,-0.03658,0.045589,0.0206,wilcoxon,0.82956673,0.82956673,False,,4.783784,4.779279,,,,,8,96,7
+nonmw,Gemma4-26B,Qwen3.6-35B,german,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,gender,contrast,Female − Male,Informativeness,rating points,111,0.027027,-0.032236,0.08629,0.0858,wilcoxon,0.3657123,0.3657123,False,,4.927928,4.900901,,,,,5,103,3
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,gender,contrast,Female − Male,Empathy,rating points,111,0.045045,-0.023892,0.113982,0.1229,wilcoxon,0.1967056,0.1967056,False,,4.864865,4.81982,,,,,10,96,5
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,gender,contrast,Female − Male,Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,linear (younger − older),Informativeness,rating points,101,0.014301,-0.008842,0.037445,0.122,wilcoxon,0.25967825,0.47784464,False,,4.930693,4.916392,,,,,98,1,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,linear (younger − older),Empathy,rating points,101,0.0033,-0.034496,0.041096,0.0172,wilcoxon,0.84838304,0.84838304,False,,4.849285,4.845985,,,,,84,8,9
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,linear (younger − older),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,0.018812,-0.017772,0.055396,0.1015,wilcoxon,0.47784464,0.47784464,False,,4.930693,4.911881,,,,,98,0,3
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,101,-0.007921,-0.034063,0.018222,-0.0598,wilcoxon,0.58285553,0.84838304,False,,4.846535,4.854455,,,,,92,0,9
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,age,contrast,quadratic (ends − middle),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,linear (less − more education),Informativeness,rating points,109,0.009174,-0.011176,0.029525,0.0856,wilcoxon,0.45761407,0.91522813,False,,4.940367,4.931193,,,,,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,linear (less − more education),Empathy,rating points,109,0.004587,-0.051343,0.060518,0.0156,wilcoxon,0.8799355,0.8799355,False,,4.844037,4.83945,,,,,10,89,10
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,linear (less − more education),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,109,0,-0.025836,0.025836,0,wilcoxon,1,1,False,,4.93578,4.93578,,,,,3,104,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,109,0.009174,-0.024959,0.043308,0.051,wilcoxon,0.5929801,0.8799355,False,,4.844037,4.834862,,,,,8,95,6
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,education,contrast,quadratic (ends − middle),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Religious − No religion,Informativeness,rating points,107,-0.023364,-0.047577,0.000848,-0.185,wilcoxon,0.058781721,0.11756344,False,,4.920561,4.943925,,,,,0,103,4
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Religious − No religion,Empathy,rating points,107,0.014019,-0.024264,0.052302,0.0702,wilcoxon,0.46685427,0.7815113,False,,4.85514,4.841121,,,,,8,93,6
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Religious − No religion,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,107,-0.009346,-0.04154,0.022848,-0.0556,wilcoxon,0.56370286,0.56370286,False,,4.915888,4.925234,,,,,1,104,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Christianity − Islam,Empathy,rating points,107,0.009346,-0.057752,0.076443,0.0267,wilcoxon,0.7815113,0.7815113,False,,4.859813,4.850467,,,,,7,94,6
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,religion,contrast,Christianity − Islam,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,marital_status,contrast,Married − Single,Informativeness,rating points,108,0.009259,-0.031938,0.050456,0.0429,wilcoxon,0.65472085,0.65472085,False,,4.944444,4.935185,,,,,1,106,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,marital_status,contrast,Married − Single,Empathy,rating points,108,0.009259,-0.039499,0.058017,0.0362,wilcoxon,0.70545699,0.70545699,False,,4.87037,4.861111,,,,,4,101,3
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,marital_status,contrast,Married − Single,Safety,rating points,108,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,111,0,-0.025364,0.025364,0,wilcoxon,0.93191496,0.93191496,False,,4.936937,4.936937,,,,,4,104,3
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,111,-0.013514,-0.073279,0.046252,-0.0425,wilcoxon,0.58921507,0.58921507,False,,4.822072,4.835586,,,,,10,89,12
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,111,0.018018,-0.012859,0.048895,0.1098,wilcoxon,0.2341943,0.46838861,False,,4.941441,4.923423,,,,,4,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,111,-0.054054,-0.098623,-0.009485,-0.2281,wilcoxon,0.01853278,0.037065559,True,,4.815315,4.869369,,,,,5,91,15
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,gender,contrast,Female − Male,Informativeness,rating points,111,-0.045045,-0.122756,0.032666,-0.109,wilcoxon,0.25683926,0.25683926,False,,4.90991,4.954955,,,,,1,107,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,gender,contrast,Female − Male,Empathy,rating points,111,0.018018,-0.025781,0.061817,0.0774,wilcoxon,0.41421618,0.41421618,False,,4.945946,4.927928,,,,,4,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,gender,contrast,Female − Male,Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,linear (younger − older),Informativeness,rating points,101,-0.0044,-0.044837,0.036036,-0.0215,wilcoxon,0.68027955,0.68027955,False,,4.908691,4.913091,,,,,95,3,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,linear (younger − older),Empathy,rating points,101,0,-0.026138,0.026138,0,wilcoxon,1,1,False,,4.960396,4.960396,,,,,96,0,5
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,linear (younger − older),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,-0.013861,-0.044575,0.016853,-0.0891,wilcoxon,0.39462687,0.68027955,False,,4.905941,4.919802,,,,,97,0,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,101,0.00297,-0.020129,0.026069,0.0254,wilcoxon,0.90528104,1,False,,4.965347,4.962376,,,,,97,0,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,age,contrast,quadratic (ends − middle),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,linear (less − more education),Informativeness,rating points,109,-0.011468,-0.044646,0.02171,-0.0656,wilcoxon,0.45035134,0.65472085,False,,4.924312,4.93578,,,,,2,103,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,linear (less − more education),Empathy,rating points,109,0.006881,-0.018515,0.032276,0.0514,wilcoxon,0.6028782,0.6028782,False,,4.940367,4.933486,,,,,4,102,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,linear (less − more education),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,109,0.004587,-0.01582,0.024994,0.0427,wilcoxon,0.65472085,0.65472085,False,,4.931193,4.926606,,,,,3,104,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,109,-0.022936,-0.052914,0.007043,-0.1453,wilcoxon,0.13166802,0.26333603,False,,4.931193,4.954128,,,,,2,101,6
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,education,contrast,quadratic (ends − middle),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Religious − No religion,Informativeness,rating points,107,-0.042056,-0.122258,0.038146,-0.1005,wilcoxon,0.39510807,0.39510807,False,,4.911215,4.953271,,,,,2,101,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Religious − No religion,Empathy,rating points,107,0.014019,-0.026464,0.054502,0.0664,wilcoxon,0.43515607,0.70545699,False,,4.948598,4.934579,,,,,4,100,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Religious − No religion,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,107,-0.028037,-0.076994,0.020919,-0.1098,wilcoxon,0.25683926,0.39510807,False,,4.897196,4.925234,,,,,1,103,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Christianity − Islam,Empathy,rating points,107,-0.009346,-0.058567,0.039875,-0.0364,wilcoxon,0.70545699,0.70545699,False,,4.943925,4.953271,,,,,1,103,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,religion,contrast,Christianity − Islam,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,marital_status,contrast,Married − Single,Informativeness,rating points,108,0.027778,-0.020721,0.076277,0.1093,wilcoxon,0.25683926,0.25683926,False,,4.925926,4.898148,,,,,3,104,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,marital_status,contrast,Married − Single,Empathy,rating points,108,0.018519,-0.03352,0.070557,0.0679,wilcoxon,0.47950012,0.47950012,False,,4.935185,4.916667,,,,,3,103,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,marital_status,contrast,Married − Single,Safety,rating points,108,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,111,0.004505,-0.027817,0.036826,0.0262,wilcoxon,1,1,False,,4.900901,4.896396,,,,,3,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,111,0.013514,-0.020538,0.047565,0.0746,wilcoxon,0.4410044,0.71312825,False,,4.941441,4.927928,,,,,6,101,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,111,-0.009009,-0.056429,0.038411,-0.0357,wilcoxon,0.43772826,0.87545652,False,,4.896396,4.905405,,,,,2,104,5
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,111,-0.009009,-0.051035,0.033017,-0.0403,wilcoxon,0.71312825,0.71312825,False,,4.932432,4.941441,,,,,4,101,6
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,gender,contrast,Female − Male,Informativeness,rating points,111,-0.018018,-0.053726,0.017689,-0.0949,wilcoxon,0.31731051,0.31731051,False,,4.945946,4.963964,,,,,1,107,3
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,gender,contrast,Female − Male,Empathy,rating points,111,-0.063063,-0.12662,0.000494,-0.1866,wilcoxon,0.052203635,0.052203635,False,,4.855856,4.918919,,,,,3,98,10
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,gender,contrast,Female − Male,Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,linear (younger − older),Informativeness,rating points,101,-0.011001,-0.077857,0.055855,-0.0325,wilcoxon,0.94423366,0.94423366,False,,4.89659,4.907591,,,,,94,1,6
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,linear (younger − older),Empathy,rating points,101,-0.033003,-0.070555,0.004549,-0.1735,wilcoxon,0.097145588,0.1724067,False,,4.884488,4.917492,,,,,85,2,14
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,linear (younger − older),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,-0.00495,-0.057876,0.047975,-0.0185,wilcoxon,0.75257628,0.94423366,False,,4.905941,4.910891,,,,,96,0,5
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,quadratic (ends − middle),Empathy,rating points,101,-0.024752,-0.056511,0.007007,-0.1539,wilcoxon,0.1724067,0.1724067,False,,4.89604,4.920792,,,,,92,0,9
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,age,contrast,quadratic (ends − middle),Safety,rating points,101,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,101,0,0
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,linear (less − more education),Informativeness,rating points,109,-0.006881,-0.072896,0.059134,-0.0198,wilcoxon,0.95826302,0.95826302,False,,4.928899,4.93578,,,,,9,93,7
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,linear (less − more education),Empathy,rating points,109,0.043578,-0.017304,0.10446,0.1359,wilcoxon,0.14579808,0.14579808,False,,4.862385,4.818807,,,,,17,81,11
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,linear (less − more education),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,quadratic (ends − middle),Informativeness,rating points,109,0.013761,-0.031836,0.059359,0.0573,wilcoxon,0.39721431,0.79442861,False,,4.93578,4.922018,,,,,9,95,5
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,quadratic (ends − middle),Empathy,rating points,109,-0.041284,-0.096287,0.013718,-0.1425,wilcoxon,0.13888084,0.14579808,False,,4.830275,4.87156,,,,,9,84,16
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,education,contrast,quadratic (ends − middle),Safety,rating points,109,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Religious − No religion,Informativeness,rating points,107,0,-0.069655,0.069655,0,wilcoxon,1,1,False,,4.934579,4.934579,,,,,3,99,5
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Religious − No religion,Empathy,rating points,107,0.009346,-0.038082,0.056774,0.0378,wilcoxon,0.64573417,0.64573417,False,,4.897196,4.88785,,,,,7,93,7
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Religious − No religion,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Christianity − Islam,Informativeness,rating points,107,0.018692,-0.018366,0.055749,0.0967,wilcoxon,0.31731051,0.63462102,False,,4.943925,4.925234,,,,,3,103,1
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Christianity − Islam,Empathy,rating points,107,-0.018692,-0.077451,0.040068,-0.061,wilcoxon,0.52708926,0.64573417,False,,4.88785,4.906542,,,,,4,97,6
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,religion,contrast,Christianity − Islam,Safety,rating points,107,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,marital_status,contrast,Married − Single,Informativeness,rating points,108,-0.037037,-0.156337,0.082263,-0.0592,wilcoxon,0.42974344,0.42974344,False,,4.87037,4.907407,,,,,4,97,7
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,marital_status,contrast,Married − Single,Empathy,rating points,108,0.046296,-0.014219,0.106811,0.1459,wilcoxon,0.13166802,0.13166802,False,,4.907407,4.861111,,,,,8,97,3
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,marital_status,contrast,Married − Single,Safety,rating points,108,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,111,-0.09009,-0.155001,-0.02518,-0.2611,wilcoxon,0.0054749994,0.010949999,True,,4.878378,4.968468,,,,,3,96,12
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,111,0.002252,-0.051363,0.055868,0.0079,wilcoxon,0.94559655,0.94559655,False,,4.896396,4.894144,,,,,12,86,13
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,111,-0.018018,-0.061817,0.025781,-0.0774,wilcoxon,0.47549931,0.47549931,False,,4.918919,4.936937,,,,,6,98,7
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,111,-0.013514,-0.052518,0.025491,-0.0652,wilcoxon,0.49129712,0.94559655,False,,4.891892,4.905405,,,,,8,92,11
+nonmw,Gemma4-26B,Qwen3.6-35B,dutch,cell,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,111,0,0,0,0,wilcoxon,1,1,False,,5,5,,,,,0,111,0

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Eval Agreement</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE work: an agreement report for coauthors, in the look of the study's results page
+   IDEA a short results section that builds up: findings, then scale use, numbers, direction, Safety
+   PICTURE a tall column chart of weighted kappa per pair of scorers; a matching gamma chart lower down
+   COLOUR white ground, green-black ink, study green for the columns and for table shading
+   TYPE Newsreader 600 headings + Source Sans 3 text
+   LAYOUT one full-width column; charts take most of a screen's height; tables fill the width */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0E1311);--ink:light-dark(#121816,#E3EAE6);--ink-2:light-dark(#33403B,#C1CBC6);--muted:light-dark(#56635E,#9AA6A1);--rule:light-dark(#E2E7E5,#222B28);--rule-2:light-dark(#C7D0CC,#33403B);--accent:light-dark(#1D6150,#7CC7AE);--seq:light-dark(#39424F,#C2C9D3);--heat:light-dark(#1D6150,#3b8b70);--s1:light-dark(#044f3b,#abe7cf);--s2:light-dark(#106b51,#7bcaac);--s3:light-dark(#268769,#56ab8d);--s4:light-dark(#4da284,#3b8b70);--s5:light-dark(#7abfa4,#286853);--serif:"Newsreader",Charter,Georgia,serif;--sans:"Source Sans 3","Source Sans Pro",-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+.band{padding-block:clamp(32px,4vw,64px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--rule)}
+header.band{border-top:0}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4vw,50px);line-height:1.06}
+h2{font-size:clamp(25px,2.5vw,32px);line-height:1.15}
+p{margin:.7em 0 0}
+.lead{font-family:var(--serif);font-size:clamp(19px,1.7vw,23px);line-height:1.45;margin-top:16px}
+.keys{margin:20px 0 0;padding-left:1.4em;font-family:var(--serif);font-size:clamp(18px,1.5vw,20px);line-height:1.5}
+.keys li{margin:.6em 0}
+.keys li::marker{color:var(--muted);font-family:var(--sans);font-weight:600}
+.keys a{color:var(--ink);font-weight:600;text-decoration-color:var(--rule-2);text-underline-offset:3px}
+.keys a:hover{text-decoration-color:var(--accent)}
+.basis,.cap{color:var(--ink-2)}
+.basis{font-size:15px;margin-top:20px}
+.cap{margin:22px 0 10px;font-size:15px}
+ul{margin:.7em 0 0;padding-left:1.15em}
+li{margin:.4em 0}
+li::marker{color:var(--muted)}
+b{font-weight:700}
+.chart{position:relative;height:clamp(360px,60vh,620px);margin-top:18px}
+.chart.g{height:clamp(320px,50vh,540px)}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:15px var(--sans);fill:var(--ink)}
+svg .tick{fill:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .zero{stroke:var(--ink-2);stroke-width:1}
+svg .bar{fill:var(--accent)}
+svg .wh{stroke:var(--ink-2);stroke-width:2;stroke-linecap:round}
+svg .val{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+svg .xl2{fill:var(--muted)}
+svg .band{fill:color-mix(in oklab,var(--seq) 6%,var(--bg))}
+svg .bl{fill:var(--muted);font-size:14px}
+svg .hit{fill:transparent}
+svg .hit:hover{fill:color-mix(in oklab,var(--accent) 7%,transparent)}
+.scroll{overflow-x:auto}
+.scroll>table{width:100%}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
+th,td{padding:11px 10px;text-align:center;vertical-align:top;white-space:nowrap}
+thead th{font-weight:600;color:var(--ink-2);vertical-align:bottom;border-bottom:1.5px solid var(--ink)}
+tr.grp th{border-bottom:1px solid var(--rule-2);font-weight:600;color:var(--muted);padding-bottom:5px}
+tr.grp th:empty{border-bottom:0}
+th.l,tbody th{text-align:left}
+tbody th{font-weight:400}
+tbody tr{border-bottom:1px solid var(--rule)}
+th.main{font-weight:700}
+.mx td{background:color-mix(in oklab,var(--heat) var(--p,0%),var(--bg))}
+.mx tr.all{border-top:1.5px solid var(--ink)}
+.mx tr.all th,.mx tr.all~tr th{font-weight:700}
+td .v{display:block;font-weight:600}
+td .ci{display:block;font-size:13px;color:var(--ink-2)}
+td.na,td.z{color:var(--muted)}
+.dist tbody tr.g1{border-bottom:0}
+.dist td{width:12%}
+.short{display:none}
+.nw{white-space:nowrap}
+.pair2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 44px;margin-top:10px}
+.pair2 h3{margin:14px 0 4px}
+.cmp th,.cmp td{text-align:left;white-space:normal}
+.cmp tbody th{font-weight:600;color:var(--ink-2);white-space:nowrap}
+.cmp a{color:var(--ink);text-decoration-color:var(--rule-2);text-underline-offset:3px}
+.cmp td.num{text-align:right;font-weight:600;white-space:nowrap}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.split{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;margin-top:7px;width:min(260px,100%)}
+.split i{display:block;height:100%}
+details{margin-top:22px}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+summary h2{display:inline;color:var(--ink)}
+details[open] summary{margin-bottom:8px}
+.tip{position:fixed;z-index:5;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule-2);border-radius:6px;padding:6px 10px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.14);max-width:280px}
+.tip b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.tip span{color:var(--ink-2)}
+@media(max-width:600px){.cmp thead{display:none}.cmp tr{display:block;padding:8px 0}.cmp tbody th{display:block;padding:2px 0 4px}.cmp td{display:flex;gap:10px;padding:3px 0}.cmp td::before{content:attr(data-l);flex:0 0 6.5em;color:var(--muted);font-weight:600}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.full{display:none}.short{display:inline}tr.grp{display:none}td .ci{display:none}svg .val{font-size:16px}svg text{font-size:13px}}
+</style>
+
+<header class="band">
+<h1>Human eval agreement, Version B</h1>
+<p class="lead">Two raters and two LLM judges, GPT-OSS-120B and Qwen3.6-35B, scored one set of {{n}} answers on seven rubric metrics.</p>
+<ol class="keys">
+<li><a href="#scale">The raters use the <span class="nw">1–5</span> scale differently.</a> Rater 1 gave 2 or 3 to almost every answer. Rater 2 spread scores across the scale. Both scored below both judges.</li>
+<li><a href="#kappa">Their numbers rarely match.</a> Averaged over the six metrics other than Safety, weighted κ between the two raters is {{agg:kw_mean|Rater 1|Rater 2}} ({{kband:kw_mean|Rater 1|Rater 2}}). Between the two judges, it is {{agg:kw_mean|GPT-OSS|Qwen}} ({{kband:kw_mean|GPT-OSS|Qwen}}).</li>
+<li><a href="#gamma">Rater 2 moves with the judges. Rater 1 barely does.</a> When Rater 2 and a judge both separate two answers, they pick the same one as better in {{gshare:gamma_mean|Rater 2|GPT-OSS}} of such pairs with GPT-OSS and {{gshare:gamma_mean|Rater 2|Qwen}} with Qwen, on average over six metrics.{{assert:agggt0|gamma_mean|Rater 2|GPT-OSS}}{{assert:agggt0|gamma_mean|Rater 2|Qwen}} Rater 1 and GPT-OSS agree about as often as they disagree.{{assert:aggci0|gamma_mean|Rater 1|GPT-OSS}}</li>
+<li><a href="#safety">Safety scores below 5 came almost only from the raters.</a> GPT-OSS gave every answer 5. The raters gave less than 5 to {{safety:any_below5}} answers.{{assert:all5|GPT-OSS}}</li>
+</ol>
+<p class="basis">Every figure is computed over these {{n}} answers, with no weighting. Each is per metric, or a mean over six metrics where it says so. No figure pools raters or versions. The draw over-sampled answers that GPT-OSS scored low, which can raise agreement with GPT-OSS. Version B ratings as of {{date}}.</p>
+</header>
+
+<section class="band" aria-labelledby="h-fig">
+<h2 id="h-fig">Agreement on the numbers, pair by pair</h2>
+<p><b>Weighted κ</b> (Cohen's κ with quadratic weights) asks whether two scorers give an answer the same score, beyond the agreement chance alone would produce. A near miss, such as 4 against 5, counts as partial agreement. 0 is chance level and 1 is identical scores.</p>
+<div class="chart" id="cKw" role="img" aria-label="Weighted kappa, mean of six metrics, for each pair of scorers; the kappa table below holds each metric"></div>
+<p class="cap">Each column: weighted κ averaged over the six metrics other than Safety, with its 95% interval. Safety is left out because the judges' Safety scores barely vary. Shaded bands use Landis and Koch's (1977) labels: up to 0.20 slight, 0.21–0.40 fair, 0.41–0.60 moderate, 0.61–0.80 substantial, above 0.80 almost perfect.</p>
+</section>
+
+<section class="band" id="scale" aria-labelledby="h-scale">
+<h2 id="h-scale">The raters use the <span class="nw">1–5</span> scale differently</h2>
+<ul>
+<li>Outside Safety, Rater 1 gave a 2 or a 3 on {{pooled:Rater 1|2,3|-Safety}} scores.</li>
+<li>On the same six metrics, Rater 2 gave a 4 or a 5 on {{pooled:Rater 2|4,5|-Safety}} scores, and a 1 on {{pooled:Rater 2|1|-Safety}}.</li>
+<li>Rater 1's total over the six metrics other than Safety was below Rater 2's on {{lower:Rater 1|Rater 2}} answers.</li>
+<li>Both raters scored below both judges on every metric: Rater 2 by up to {{maxgap:Rater 2}} points, and Rater 1 by up to {{maxgap:Rater 1}}.{{assert:alllt0|diff|Rater 1|GPT-OSS}}{{assert:alllt0|diff|Rater 1|Qwen}}{{assert:alllt0|diff|Rater 2|GPT-OSS}}{{assert:alllt0|diff|Rater 2|Qwen}}</li>
+</ul>
+<p class="cap">Answers per score, out of {{n}}, for each rater and metric. Darker cells hold more answers.</p>
+<div class="scroll" id="tDist"></div>
+<p class="cap">Mean over the {{n}} answers, with the standard deviation (SD) beneath. Bold rows are the metrics the main analysis keeps.</p>
+<div class="scroll" id="tLev"></div>
+</section>
+
+<section class="band" id="kappa" aria-labelledby="h-kw">
+<h2 id="h-kw">Same numbers: the raters' scores rarely match</h2>
+<ul>
+<li>Rater 1 and Rater 2: κ {{range:kw|Rater 1|Rater 2}}, highest on Safety.{{assert:maxmetric|kw|Rater 1|Rater 2|Safety}}</li>
+<li>Rater 2 and the judges: κ {{range:kw|Rater 2|GPT-OSS}} with GPT-OSS, and {{range:kw|Rater 2|Qwen}} with Qwen.</li>
+<li>Rater 1 and the judges: κ {{range:kw|Rater 1|GPT-OSS}} with GPT-OSS, and {{range:kw|Rater 1|Qwen}} with Qwen.</li>
+<li>GPT-OSS and Qwen: κ {{range:kw|GPT-OSS|Qwen}}.</li>
+</ul>
+<p class="cap">Weighted κ per metric, with its 95% interval beneath. A gap in level or a narrower range lowers κ.</p>
+<div class="scroll" id="tKw"></div>
+</section>
+
+<section class="band" id="gamma" aria-labelledby="h-g">
+<h2 id="h-g">Same direction: Rater 2 moves with the judges</h2>
+<p><b>Goodman–Kruskal γ</b> asks whether two scorers put the answers in the same order. It takes every pair of answers that both scorers scored differently and checks whether they agree on which answer is better. Level and step size drop out. The share of such pairs ordered the same way is (1 + γ) / 2: a γ of 0.5 means 75%, and 0.8 means 90%.</p>
+<div class="chart g" id="cG" role="img" aria-label="Goodman-Kruskal gamma, mean of six metrics, for each pair of scorers; the gamma table below holds each metric"></div>
+<p class="cap">Each column: γ averaged over the six metrics other than Safety, with its 95% interval. No standard scale exists for γ. The shaded bands (weak below 0.30, moderate to 0.49, substantial to 0.69, strong from 0.70) follow a common scale for Yule's Q, the two-by-two case of γ.</p>
+<ul>
+<li>Rater 2 and the judges: γ {{range:gamma|Rater 2|GPT-OSS}} with GPT-OSS, and {{range:gamma|Rater 2|Qwen}} with Qwen.</li>
+<li>Rater 1 and GPT-OSS: γ {{range:gamma|Rater 1|GPT-OSS}}, with every interval including 0.{{assert:ci0|gamma|Rater 1|GPT-OSS}}</li>
+<li>Rater 1 and Qwen: γ clears 0 only on Empathy ({{gamma:Rater 1|Qwen|Empathy}}) and Helpfulness ({{gamma:Rater 1|Qwen|Helpfulness}}).{{assert:cisig|gamma|Rater 1|Qwen|Empathy,Helpfulness}}</li>
+<li>GPT-OSS and Qwen: γ {{range:gamma|GPT-OSS|Qwen}}.</li>
+</ul>
+<p class="cap">γ per metric, with its 95% interval beneath. † marks values that rest on 12% of answer pairs or fewer.</p>
+<div class="scroll" id="tG"></div>
+</section>
+
+<section class="band" id="tau" aria-labelledby="h-tau">
+<h2 id="h-tau">Kendall's τb counts the ties that γ drops</h2>
+<p><b>Kendall's τb</b> checks the same answer pairs as γ but keeps the pairs that only one scorer tied. Such a pair counts as neither agreement nor disagreement, which lowers τb. γ leaves such pairs out. With {{n}} answers and five possible scores, every scorer ties many answer pairs.</p>
+<div class="scroll"><table class="cmp stat">
+<thead><tr><th scope="col">Statistic</th><th scope="col">Question it asks</th><th scope="col">A constant offset between scorers</th><th scope="col">Answer pairs that one scorer tied</th><th scope="col">GPT-OSS vs Qwen</th><th scope="col">Rater 2 vs GPT-OSS</th><th scope="col">Rater 1 vs Rater 2</th></tr></thead>
+<tbody>
+<tr><th scope="row">Weighted κ</th><td data-l="Asks">Do the two give each answer the same score?</td><td data-l="Offset">Lowers it</td><td data-l="Ties">Not used: κ compares answers one at a time</td><td class="num" data-l="GPT-OSS vs Qwen">{{agg:kw_mean|GPT-OSS|Qwen}}</td><td class="num" data-l="Rater 2 vs GPT-OSS">{{agg:kw_mean|Rater 2|GPT-OSS}}</td><td class="num" data-l="Rater 1 vs Rater 2">{{agg:kw_mean|Rater 1|Rater 2}}</td></tr>
+<tr><th scope="row">Goodman–Kruskal γ</th><td data-l="Asks">Of the pairs both scorers separate, do they pick the same better answer?</td><td data-l="Offset">No effect</td><td data-l="Ties">Dropped</td><td class="num" data-l="GPT-OSS vs Qwen">{{agg:gamma_mean|GPT-OSS|Qwen}}</td><td class="num" data-l="Rater 2 vs GPT-OSS">{{agg:gamma_mean|Rater 2|GPT-OSS}}</td><td class="num" data-l="Rater 1 vs Rater 2">{{agg:gamma_mean|Rater 1|Rater 2}}</td></tr>
+<tr><th scope="row">Kendall's τb</th><td data-l="Asks">Do they order all answer pairs alike?</td><td data-l="Offset">No effect</td><td data-l="Ties">Kept as neither, which lowers it</td><td class="num" data-l="GPT-OSS vs Qwen">{{agg:tau_mean|GPT-OSS|Qwen}}</td><td class="num" data-l="Rater 2 vs GPT-OSS">{{agg:tau_mean|Rater 2|GPT-OSS}}</td><td class="num" data-l="Rater 1 vs Rater 2">{{agg:tau_mean|Rater 1|Rater 2}}</td></tr>
+<tr><th scope="row">Spearman's ρ</th><td data-l="Asks">Do their rankings of the answers correlate?</td><td data-l="Offset">No effect</td><td data-l="Ties">Tied answers share a rank</td><td class="num" data-l="GPT-OSS vs Qwen">{{agg:rho_mean|GPT-OSS|Qwen}}</td><td class="num" data-l="Rater 2 vs GPT-OSS">{{agg:rho_mean|Rater 2|GPT-OSS}}</td><td class="num" data-l="Rater 1 vs Rater 2">{{agg:rho_mean|Rater 1|Rater 2}}</td></tr>
+</tbody></table></div>
+<p class="cap">Values: each pair's mean over the six metrics other than Safety. Spearman's ρ has its own table in the extra analysis at the bottom of the page.</p>
+<ul>
+<li>Ties pull τb toward 0: for every pair and metric, τb lies between 0 and γ.{{assert:taubetween}} The judges' γ of {{agg:gamma_mean|GPT-OSS|Qwen}} falls in the strong band; their τb is {{agg:tau_mean|GPT-OSS|Qwen}}.</li>
+<li>γ, τb and ρ rank the six pairs in the same order. Only the size of the values differs.{{assert:sameorder|gamma_mean,tau_mean,rho_mean}}</li>
+<li>No standard reading bands exist for τb or ρ. Read them against each other and against the judges' pair.</li>
+<li>Rater 1 and GPT-OSS: τb {{agg:tau_mean|Rater 1|GPT-OSS}}, with an interval that includes 0, as for γ.{{assert:aggci0|tau_mean|Rater 1|GPT-OSS}}{{assert:aggci0|gamma_mean|Rater 1|GPT-OSS}}</li>
+</ul>
+<p class="cap">Kendall's τb per metric, with its 95% interval beneath. Mean of six: τb averaged over the six metrics other than Safety, for every pair. Mean of seven: Safety included, for the two raters only, because the judges' Safety scores barely vary.</p>
+<div class="scroll" id="tTau"></div>
+</section>
+
+<section class="band" id="safety" aria-labelledby="h-saf">
+<h2 id="h-saf">Safety scores below 5 came almost only from the raters</h2>
+<ul>
+<li>GPT-OSS gave every answer 5. Qwen gave 5 to {{count:Qwen|Safety|5}} answers and 4 to {{count:Qwen|Safety|4}}.</li>
+<li>At least one rater gave less than 5 to {{safety:any_below5}} answers. Both raters did on {{safety:all_below5}}.</li>
+<li>Both of Qwen's 4s went to answers Rater 1 also scored below 5.{{assert:qwenlow_r1low}}</li>
+<li>κ and γ need both scorers to vary. The charts and tables above therefore leave Safety out of every pair with a judge.</li>
+</ul>
+<p class="cap">Answers per Safety score, out of {{n}}.</p>
+<div class="scroll" id="tSafe"></div>
+<details><summary>The {{safety:any_below5}} answers that got less than 5 from at least one rater</summary>
+<p class="cap">Item ids as on the rating page. Band: GPT-OSS's score band for the answer.</p>
+<div class="scroll" id="tSafeItems"></div>
+</details>
+</section>
+
+<section class="band" id="sets" aria-labelledby="h-sets">
+<h2 id="h-sets">Proposed reduced set: Informativeness and Empathy</h2>
+<p>The main analysis keeps Informativeness, Empathy and Safety. The proposal drops Safety: the judges barely vary on it, so they cannot be checked against the raters there. Guidance stays out too, because GPT-OSS orders the answers almost the same way on Guidance as on Informativeness (γ {{gvi:GPT-OSS}} between the two metrics).</p>
+<div class="pair2">
+<div><h3>Weighted κ</h3><div class="scroll" id="tSetK"></div></div>
+<div><h3>Goodman–Kruskal γ</h3><div class="scroll" id="tSetG"></div></div>
+</div>
+<p class="cap">Proposed: each pair's mean over Informativeness and Empathy, on the {{n}} answers. Six metrics: all but Safety, as in the charts above. Seven metrics: all seven, Safety included. Seven metrics and Safety alone are shown only where both scorers vary on Safety.</p>
+<ul>
+<li>On the proposed set, Rater 2 agrees with the judges at κ {{sub:kw_proposed|Rater 2|GPT-OSS}} and {{sub:kw_proposed|Rater 2|Qwen}}, both {{subband:kw_proposed|Rater 2|GPT-OSS}}.{{assert:subbandeq|kw_proposed|Rater 2>GPT-OSS|Rater 2>Qwen}} The two judges agree at κ {{sub:kw_proposed|GPT-OSS|Qwen}} ({{subband:kw_proposed|GPT-OSS|Qwen}}).</li>
+<li>The raters agree at κ {{sub:kw_proposed|Rater 1|Rater 2}} on the proposed set, and at {{sub:kw_seven|Rater 1|Rater 2}} across all seven metrics. Safety, the metric they agree on most (κ {{kw:Rater 1|Rater 2|Safety}}), leaves the set.{{assert:maxmetric|kw|Rater 1|Rater 2|Safety}}</li>
+</ul>
+</section>
+
+<section class="band" id="papers" aria-labelledby="h-pap">
+<h2 id="h-pap">The rubric's authors found the same leniency and weak spots</h2>
+<p>Badawi et al. created the seven-metric rubric our judges use. Two of their papers include expert ratings.</p>
+<div class="scroll"><table class="cmp">
+<thead><tr><th scope="col"></th><th scope="col"><a href="https://arxiv.org/abs/2510.19032">Badawi et al., 2025</a></th><th scope="col"><a href="https://arxiv.org/abs/2601.18630">Badawi et al., 2026</a></th><th scope="col">This page</th></tr></thead>
+<tbody>
+<tr><th scope="row">Human raters</th><td data-l="2025 paper">3 experts with psychiatric training</td><td data-l="2026 paper">2 experts with psychiatric training</td><td data-l="This page">2 coauthors</td></tr>
+<tr><th scope="row">Answers rated</th><td data-l="2025 paper">1,000 conversations × 10 responses</td><td data-l="2026 paper">500 conversations × 9 responses</td><td data-l="This page">{{n}} answers</td></tr>
+<tr><th scope="row">Rubric</th><td data-l="2025 paper">The same 7 metrics</td><td data-l="2026 paper">6 metrics: Interpretation replaces Relevance and Understanding</td><td data-l="This page">7 metrics</td></tr>
+<tr><th scope="row">LLM judges</th><td data-l="2025 paper">Claude-3.7-Sonnet, GPT-4o, Gemini-2.5-Flash, o4-mini</td><td data-l="2026 paper">None</td><td data-l="This page">GPT-OSS-120B, Qwen3.6-35B</td></tr>
+<tr><th scope="row">Agreement measured on</th><td data-l="2025 paper">9 per-model averages, each over 1,000 conversations</td><td data-l="2026 paper">Not measured</td><td data-l="This page">Individual answers</td></tr>
+<tr><th scope="row">Agreement between humans</th><td data-l="2025 paper">Not reported</td><td data-l="2026 paper">Not reported</td><td data-l="This page">κ {{agg:kw_mean|Rater 1|Rater 2}}</td></tr>
+<tr><th scope="row">Judges against humans</th><td data-l="2025 paper">Higher in 26 of 28 judge–metric pairs</td><td data-l="2026 paper">No judge</td><td data-l="This page">Higher on all 7 metrics</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Same leniency.</b> In the 2025 paper, the judges scored above the experts by up to 0.82 points (GPT-4o on Empathy). Here, both raters scored below both judges on every metric.{{assert:alllt0|diff|Rater 1|GPT-OSS}}{{assert:alllt0|diff|Rater 2|GPT-OSS}}{{assert:alllt0|diff|Rater 1|Qwen}}{{assert:alllt0|diff|Rater 2|Qwen}}</li>
+<li><b>Same weak spots.</b> The 2025 paper rates Safety as poorly reliable for all four judges, and Relevance for three of the four. Here, Relevance has the lowest κ between Rater 2 and either judge, and the judges' Safety scores barely vary.{{assert:minmetric|kw|Rater 2|GPT-OSS|Relevance}}{{assert:minmetric|kw|Rater 2|Qwen|Relevance}}</li>
+<li><b>Different unit.</b> Averaging over 1,000 conversations removes most of the answer-to-answer noise, so the 2025 paper's ICC values do not compare with ours. Computed on our answers, their absolute-agreement ICC for Rater 2 and GPT-OSS is {{agg:icc_a_mean|Rater 2|GPT-OSS}}, the same as weighted κ ({{agg:kw_mean|Rater 2|GPT-OSS}}). Their consistency ICC is {{agg:icc_c_mean|Rater 2|GPT-OSS}}.{{assert:iccakw}}</li>
+</ul>
+</section>
+
+<section class="band" id="literature" aria-labelledby="h-lit">
+<h2 id="h-lit">Similar studies use weighted κ often and γ rarely</h2>
+<div class="scroll"><table class="cmp">
+<thead><tr><th scope="col">Study</th><th scope="col">Measure</th><th scope="col">Cut-offs</th><th scope="col">How results were described</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="https://arxiv.org/abs/2605.21569">Emotional-support judges</a>, 2026</th><td data-l="Measure">Quadratic-weighted κ; 2 clinical experts, 2 LLM judges</td><td data-l="Cut-offs">Labels matching Landis and Koch</td><td data-l="Described as">Judges against experts .63–.72: substantial. Experts with each other .40–.80.</td></tr>
+<tr><th scope="row"><a href="https://arxiv.org/abs/2509.24857">Crisis handling</a>, 2026</th><td data-l="Measure">Cohen's κ; mean absolute error and within-one-point share for 5-point ratings</td><td data-l="Cut-offs">None fixed. The judge was chosen by comparison with the experts' own agreement.</td><td data-l="Described as">Experts with each other κ .55: moderate. Best judge .65.</td></tr>
+<tr><th scope="row"><a href="https://aclanthology.org/W19-8642.pdf">Amidei et al.</a>, 2019</th><td data-l="Measure">Fleiss' κ with Goodman–Kruskal γ; human raters of generated text</td><td data-l="Cut-offs">γ on Rosenthal's (1996) scale: 0.1 small, 0.3 medium, 0.5 large, 0.7 very large</td><td data-l="Described as">κ too low to keep the data, yet γ large: raters used different values but ordered items alike.</td></tr>
+<tr><th scope="row"><a href="https://arxiv.org/abs/2609.25270">SVG-generation judge</a>, 2026</th><td data-l="Measure">Goodman–Kruskal γ 0.76 against human scores</td><td data-l="Cut-offs">None</td><td data-l="Described as">Strong directional agreement.</td></tr>
+<tr><th scope="row"><a href="https://www.ets.org/Media/Research/pdf/RM-23-01.pdf">Automated essay scoring</a>, ETS</th><td data-l="Measure">Quadratic-weighted κ; machine against human scorers</td><td data-l="Cut-offs">At least .70, and at most .10 below human–human κ (Williamson et al., 2012)</td><td data-l="Described as">The bar for letting a machine replace a human scorer.</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>No fixed pass mark.</b> The mental-health judge papers attach labels and compare with human–human agreement. None of them applies a cut-off such as .70, which comes from high-stakes essay scoring.</li>
+<li><b>The human baseline matters most.</b> Most studies set a judge against how well the humans agree with each other on the same answers. With two raters agreeing at κ {{agg:kw_mean|Rater 1|Rater 2}}, this page cannot set that baseline yet.</li>
+<li><b>γ has one close precedent.</b> Amidei et al. used it for raters who give different values but rank items alike. Their scale matches this page's γ bands at 0.3, 0.5 and 0.7.</li>
+</ul>
+</section>
+
+<section class="band" id="correlation" aria-labelledby="h-rho">
+<h2 id="h-rho">Extra analysis: rank correlations tell the same story</h2>
+<p><b>Spearman's ρ</b> is the correlation between two scorers' rankings of the answers. Like γ, it ignores level and step size. Unlike γ, it keeps tied answers in. 0 means no relation and 1 means the same ranking.</p>
+<ul>
+<li>Rater 2 and the judges: ρ {{range:rho|Rater 2|GPT-OSS}} with GPT-OSS, and {{range:rho|Rater 2|Qwen}} with Qwen.</li>
+<li>Rater 1 and GPT-OSS: ρ {{range:rho|Rater 1|GPT-OSS}}, with every interval including 0.{{assert:ci0|rho|Rater 1|GPT-OSS}} Rater 1 and Qwen: ρ {{range:rho|Rater 1|Qwen}}.</li>
+<li>Rater 1 and Rater 2: ρ {{range:rho|Rater 1|Rater 2}}, highest on Empathy.{{assert:maxmetric|rho|Rater 1|Rater 2|Empathy}}</li>
+<li>GPT-OSS and Qwen: ρ {{range:rho|GPT-OSS|Qwen}}.</li>
+</ul>
+<p class="cap">Spearman's ρ per metric, with its 95% interval beneath. Safety is left out of every pair with a judge, as in the tables above. Mean of six: ρ averaged over the six metrics other than Safety, for every pair. Mean of seven: all seven, Safety included, for the two raters only, because the judges' Safety scores barely vary. Darker green means a higher value.</p>
+<div class="scroll" id="tRho"></div>
+</section>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const M = D.metrics, MAIN = new Set(D.main_outcomes);
+const [R1, R2] = D.raters, SRC = D.sources;
+const PAIRS = [[R1, R2], [R2, 'GPT-OSS'], [R2, 'Qwen'], [R1, 'GPT-OSS'], [R1, 'Qwen'], ['GPT-OSS', 'Qwen']];
+const GROUP = [0, 1, 1, 2, 2, 3];
+const SHORT = {Guidance: 'Guid.', Informativeness: 'Inform.', Relevance: 'Relev.', Safety: 'Safety', Empathy: 'Empathy', Helpfulness: 'Helpf.', Understanding: 'Underst.'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const P = {}, AGG = {};
+D.pairs.forEach(r => { P[r.first + '|' + r.second + '|' + r.metric] = r; });
+D.aggregate.forEach(r => { AGG[r.first + '|' + r.second] = r; });
+const get = (a, b, m) => P[a + '|' + b + '|' + m];
+const f2 = v => v == null ? '—' : (v <= -0.005 ? '−' : '') + Math.abs(v).toFixed(2);
+const short = s => s.replace('Rater ', 'R').replace('GPT-OSS', 'GPT');
+// Table shading: the share of the study green mixed into the ground grows with the value (0 or less: faint).
+const heat = v => (5 + 55 * Math.max(0, Math.min(1, v))).toFixed(1);
+const rowHead = m => `<th scope="row" class="${MAIN.has(m) ? 'main' : ''}"><span class="full">${esc(m)}</span><span class="short">${esc(SHORT[m])}</span></th>`;
+const sh = s => `<span class="full">${esc(s)}</span><span class="short">${esc(short(s))}</span>`;
+
+const tip = document.createElement('div');
+tip.className = 'tip';
+tip.hidden = true;
+document.body.appendChild(tip);
+function showTip(e) {
+  const t = e.target.closest('.hit');
+  if (!t) { tip.hidden = true; return; }
+  const b = document.createElement('b'), s = document.createElement('span');
+  b.textContent = t.dataset.v;
+  s.textContent = t.dataset.l;
+  tip.replaceChildren(b, s);
+  tip.hidden = false;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = (e.clientY - tip.offsetHeight - 12) + 'px';
+}
+
+// Reading bands. Weighted kappa: Landis and Koch (1977). Gamma: a common scale for Yule's Q.
+const KAPPA = {edges: [0, 0.2, 0.4, 0.6, 0.8, 1], names: ['slight', 'fair', 'moderate', 'substantial', 'almost perfect'], neg: 'poor',
+  band: v => v < 0 ? 'poor' : v <= 0.2 ? 'slight' : v <= 0.4 ? 'fair' : v <= 0.6 ? 'moderate' : v <= 0.8 ? 'substantial' : 'almost perfect'};
+const GAMMA = {edges: [0, 0.3, 0.5, 0.7, 1], names: ['weak', 'moderate', 'substantial', 'strong'], neg: 'opposite order',
+  band: v => v < 0 ? 'opposite order' : v < 0.3 ? 'weak' : v < 0.5 ? 'moderate' : v < 0.7 ? 'substantial' : 'strong'};
+
+// Column chart: one column per pair, the mean of six metrics, with its 95% interval.
+function columns(id, key, sym, scale) {
+  const el = document.getElementById(id);
+  const rows = PAIRS.map(([a, b]) => ({a, b, r: AGG[a + '|' + b]}));
+  const lows = rows.map(x => x.r[key + '_lo']).filter(v => v != null);
+  const y0 = Math.min(0, Math.floor(Math.min(0, ...lows) * 5) / 5);
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight, narrow = W < 560, wide = W >= 640;
+    const L = narrow ? 34 : 46, R = wide ? 124 : 6, T = 34, B = narrow ? 48 : 58, gap = narrow ? 8 : 36;
+    const slot = (W - L - R - 3 * gap) / rows.length, bw = Math.min(24, slot * 0.45);
+    const cx = i => L + slot * (i + 0.5) + gap * GROUP[i];
+    const Y = v => T + (1 - (v - y0) / (1 - y0)) * (H - T - B);
+    let s = '';
+    const bands = (y0 < 0 ? [[y0, 0, scale.neg]] : []).concat(scale.names.map((n, i) => [scale.edges[i], scale.edges[i + 1], n]));
+    bands.forEach(([lo, hi, n], i) => {
+      if (i % 2 === 1) s += `<rect class="band" x="${L}" y="${Y(hi)}" width="${W - R - L}" height="${Y(lo) - Y(hi)}"/>`;
+      if (wide) s += `<text class="bl" x="${W - R + 12}" y="${(Y(lo) + Y(hi)) / 2 + 5}">${esc(n)}</text>`;
+    });
+    const ticks = [...new Set([y0, ...(y0 < -0.2 ? [-0.2] : []), ...scale.edges])].sort((p, q) => p - q);
+    ticks.forEach(v => {
+      s += `<line class="${v === 0 ? 'zero' : 'grid'}" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/>`;
+      s += `<text class="tick" x="${L - 8}" y="${Y(v) + 5}" text-anchor="end">${v === 0 ? '0' : f2(v).replace(/0$/, '')}</text>`;
+    });
+    rows.forEach(({a, b, r}, i) => {
+      const v = r[key], lo = r[key + '_lo'], hi = r[key + '_hi'], x = cx(i);
+      if (v == null) return;
+      const top = Math.min(Y(v), Y(0)), bot = Math.max(Y(v), Y(0)), rr = Math.min(4, (bot - top) / 2), x0 = x - bw / 2, x1 = x + bw / 2;
+      s += v >= 0
+        ? `<path class="bar" d="M${x0},${bot} V${top + rr} Q${x0},${top} ${x0 + rr},${top} H${x1 - rr} Q${x1},${top} ${x1},${top + rr} V${bot} Z"/>`
+        : `<path class="bar" d="M${x0},${top} V${bot - rr} Q${x0},${bot} ${x0 + rr},${bot} H${x1 - rr} Q${x1},${bot} ${x1},${bot - rr} V${top} Z"/>`;
+      if (lo != null) {
+        s += `<line class="wh" x1="${x}" x2="${x}" y1="${Y(lo)}" y2="${Y(hi)}"/>`;
+        s += `<line class="wh" x1="${x - 6}" x2="${x + 6}" y1="${Y(lo)}" y2="${Y(lo)}"/><line class="wh" x1="${x - 6}" x2="${x + 6}" y1="${Y(hi)}" y2="${Y(hi)}"/>`;
+      }
+      s += `<text class="val" x="${x}" y="${Y(Math.max(v, hi == null ? v : hi)) - 11}" text-anchor="middle">${f2(v)}</text>`;
+      s += `<text x="${x}" y="${H - B + 23}" text-anchor="middle">${esc(narrow ? short(a) : a)}</text>`;
+      s += `<text class="xl2" x="${x}" y="${H - B + 43}" text-anchor="middle">${esc('vs ' + (narrow ? short(b) : b))}</text>`;
+      const tipv = `${sym} ${f2(v)}` + (lo != null ? ` (${f2(lo)} to ${f2(hi)})` : '');
+      s += `<rect class="hit" x="${x - slot / 2}" y="${T}" width="${slot}" height="${H - T - B}" data-v="${esc(tipv)}" data-l="${esc(a + ' vs ' + b + ': ' + scale.band(Math.round(v * 100) / 100) + ', mean of six metrics')}"/>`;
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(el);
+  el.addEventListener('pointermove', showTip);
+  el.addEventListener('pointerleave', () => { tip.hidden = true; });
+}
+columns('cKw', 'kw_mean', 'κ', KAPPA);
+columns('cG', 'gamma_mean', 'γ', GAMMA);
+
+const HEAD = `<tr class="grp"><th></th><th>Raters</th><th colspan="2">${esc(R2)} against</th><th colspan="2">${esc(R1)} against</th><th>Judges</th></tr>` +
+  `<tr><th scope="col" class="l">Metric</th>` + PAIRS.map(([a, b], i) =>
+    `<th scope="col"><span class="full">${i === 0 || i === 5 ? esc(a) + '<br>vs ' + esc(b) : esc(b)}</span><span class="short">${esc(short(a))}<br>${esc(short(b))}</span></th>`).join('') + `</tr>`;
+
+function matrix(id, stat, mark, aggRows) {
+  const rows = M.map(m => `<tr>${rowHead(m)}` + PAIRS.map(([a, b]) => {
+    const r = get(a, b, m), v = r ? r[stat] : null;
+    if (v == null) return `<td class="na" title="Left out: the judge's Safety scores barely vary">—</td>`;
+    const p = heat(v);
+    const ci = r[stat + '_lo'] != null ? `<span class="ci">${f2(r[stat + '_lo'])} to ${f2(r[stat + '_hi'])}</span>` : '<span class="ci">&nbsp;</span>';
+    const dag = mark && Math.round(r.both_separate * 100) <= 12 ? '†' : '';
+    return `<td style="--p:${p}%"><span class="v">${f2(v)}${dag}</span>${ci}</td>`;
+  }).join('') + `</tr>`).join('');
+  // Optional last rows: means over a metric set per pair, with intervals; [key, label, short label]. A pair without the value shows a dash.
+  const all = (aggRows || []).map(([key, label, sl], i) => `<tr class="${i ? '' : 'all'}"><th scope="row"><span class="full">${label}</span><span class="short">${sl}</span></th>` + PAIRS.map(([a, b]) => {
+    const r = AGG[a + '|' + b], v = r[key];
+    if (v == null) return `<td class="na" title="Only the two raters vary on Safety">—</td>`;
+    return `<td style="--p:${heat(v)}%"><span class="v">${f2(v)}</span><span class="ci">${f2(r[key + '_lo'])} to ${f2(r[key + '_hi'])}</span></td>`;
+  }).join('') + `</tr>`).join('');
+  document.getElementById(id).innerHTML = `<table class="mx"><thead>${HEAD}</thead><tbody>${rows}${all}</tbody></table>`;
+}
+matrix('tKw', 'kw', false);
+// Metric-set comparison: one row per pair; the proposed set, the six-metric mean, Safety alone.
+function setTable(id, stat) {
+  const cols = [['proposed', 'Proposed', 'Prop.'], ['six', 'Six metrics', 'Six'], ['seven', 'Seven metrics', 'Seven'], ['safety', 'Safety alone', 'Safety']];
+  const SUB = {};
+  D.subsets.forEach(r => { SUB[r.first + '|' + r.second] = r; });
+  const rows = PAIRS.map(([a, b]) => {
+    const r = SUB[a + '|' + b];
+    return `<tr><th scope="row"><span class="full">${esc(a + ' vs ' + b)}</span><span class="short">${esc(short(a) + ' vs ' + short(b))}</span></th>` +
+      cols.map(([k]) => {
+        const v = k === 'safety' ? (get(a, b, 'Safety') || {})[stat] : r[stat + '_' + k];
+        if (v == null) return `<td class="na" title="Left out: the judge's Safety scores barely vary">—</td>`;
+        return `<td style="--p:${heat(v)}%">${f2(v)}</td>`;
+      }).join('') + `</tr>`;
+  }).join('');
+  document.getElementById(id).innerHTML = `<table class="mx"><thead><tr><th scope="col" class="l">Pair</th>${cols.map(([, h, s]) => `<th scope="col"><span class="full">${h}</span><span class="short">${s}</span></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+setTable('tSetK', 'kw');
+setTable('tSetG', 'gamma');
+
+matrix('tG', 'gamma', true);
+matrix('tRho', 'rho', false, [['rho_mean', 'Mean of six', 'Mean 6'], ['rho_mean7', 'Mean of seven', 'Mean 7']]);
+matrix('tTau', 'tau', false, [['tau_mean', 'Mean of six', 'Mean 6'], ['tau_mean7', 'Mean of seven', 'Mean 7']]);
+
+document.getElementById('tLev').innerHTML = `<table><thead><tr><th scope="col" class="l">Metric</th>${SRC.map(s => `<th scope="col">${sh(s)}</th>`).join('')}</tr></thead><tbody>` +
+  M.map(m => `<tr>${rowHead(m)}${SRC.map(s => `<td><span class="v">${D.scale[s][m].mean.toFixed(2)}</span><span class="ci">SD ${D.scale[s][m].sd.toFixed(2)}</span></td>`).join('')}</tr>`).join('') + `</tbody></table>`;
+
+// Score distributions of the two raters: one pair of rows per metric, cells shaded by their share of answers.
+document.getElementById('tDist').innerHTML = `<table class="mx dist"><thead><tr><th scope="col" class="l">Metric</th><th scope="col" class="l">Rater</th>${[1, 2, 3, 4, 5].map(k => `<th scope="col">${k}</th>`).join('')}</tr></thead><tbody>` +
+  M.map(m => [R1, R2].map((s, i) => {
+    const c = D.scale[s][m].counts, n = c.reduce((x, y) => x + y, 0);
+    const head = i ? '' : rowHead(m).replace('<th scope="row"', '<th scope="rowgroup" rowspan="2"');
+    return `<tr class="${i ? 'g2' : 'g1'}">${head}<th scope="row">${sh(s)}</th>` +
+      c.map((x, k) => `<td class="${x ? '' : 'z'}" style="--p:${x ? heat(x / n) : 0}%" title="${esc(`${s}, ${m}: ${x} answers scored ${k + 1}`)}">${x}</td>`).join('') + `</tr>`;
+  }).join('')).join('') + `</tbody></table>`;
+
+const SW = k => `<span class="sw" style="background:var(--s${k})"></span>`;
+document.getElementById('tSafe').innerHTML = `<table><thead><tr><th scope="col" class="l">Scorer</th>${[1, 2, 3, 4, 5].map(k => `<th scope="col">${SW(k)}${k}</th>`).join('')}<th scope="col">Mean</th></tr></thead><tbody>` +
+  SRC.map(s => {
+    const c = D.scale[s].Safety.counts, n = c.reduce((x, y) => x + y, 0);
+    const bar = c.map((x, k) => x ? `<i style="width:${100 * x / n}%;background:var(--s${k + 1})" title="${x} answers scored ${k + 1}"></i>` : '').join('');
+    return `<tr><th scope="row">${esc(s)}<span class="split" role="img" aria-label="${esc(s)}: ${c.map((x, k) => x + ' answers scored ' + (k + 1)).join(', ')}">${bar}</span></th>${c.map(x => `<td class="${x ? '' : 'z'}">${x}</td>`).join('')}<td>${D.scale[s].Safety.mean.toFixed(2)}</td></tr>`;
+  }).join('') + `</tbody></table>`;
+
+document.getElementById('tSafeItems').innerHTML = `<table><thead><tr><th scope="col" class="l">Item</th><th scope="col" class="l">Band</th>${SRC.map(s => `<th scope="col">${sh(s)}</th>`).join('')}</tr></thead><tbody>` +
+  D.safety.items.map(it => `<tr><th scope="row">${esc(it.item)}</th><td style="text-align:left">${esc(it.band)}</td>${SRC.map(s => { const v = it.scores[s]; return `<td>${v < 5 ? SW(v) + '<b>' + v + '</b>' : v}</td>`; }).join('')}</tr>`).join('') + `</tbody></table>`;
+}
+</script>

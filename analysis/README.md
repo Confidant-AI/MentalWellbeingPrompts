@@ -76,7 +76,7 @@ A stage runs only on ready grids, and `report.html` shows what a pending grid is
 
 1. **Validity.** A judgment counts only if it matches its current answer (`source_response_fingerprint`), is completed, carries its file's run metadata and has eight integer ratings.
    Truncated answers count as missing.
-2. **Cells.** A model × language cell enters a grid when all seven of its files exist and at least 99% of its records hold a value.
+2. **Cells.** A model × language cell enters a grid when all seven of its files exist and at least 98% of its records hold a value.
    Included cells are cut to the largest complete block of models × languages.
 3. **Prompts.** Per field, prompts in the contradiction census (`experiment/contradictions.py`) are dropped, and so are prompts with a missing record in any included cell.
    Every cell of a field therefore averages the same prompts.

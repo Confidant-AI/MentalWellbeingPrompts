@@ -1,0 +1,175 @@
+condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,contrast,linear (younger − older),Informativeness,rating points,101,0.049505,-0.063389,0.162399,0.0866,0.5125401,0.5125401,False,4.588559,4.539054,68,4,29
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,contrast,linear (younger − older),Empathy,rating points,101,0.031903,-0.041395,0.105202,0.0859,0.5415971,0.5415971,False,4.676568,4.644664,66,16,19
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,contrast,linear (younger − older),Safety,rating points,101,0.025303,-0.049074,0.099679,0.0672,0.89358968,0.89358968,False,4.960396,4.935094,96,0,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,-0.050495,-0.153173,0.052183,-0.0971,0.5011924,0.5125401,False,4.564356,4.614851,74,0,27
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,contrast,quadratic (ends − middle),Empathy,rating points,101,-0.057426,-0.124971,0.01012,-0.1678,0.10099868,0.20199737,False,4.643564,4.70099,84,0,17
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,contrast,quadratic (ends − middle),Safety,rating points,101,0.00099,-0.040466,0.042446,0.0047,0.50596232,0.89358968,False,4.955446,4.954455,98,0,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 25-34 years old,Guidance,rating points,101,0.029703,-0.083549,0.142955,0.0518,0.54064138,0.81096207,False,4.792079,4.762376,8,88,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 25-34 years old,Informativeness,rating points,101,0.059406,-0.100539,0.219351,0.0733,0.52111007,0.78682425,False,4.60396,4.544554,15,73,13
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 25-34 years old,Relevance,rating points,101,0.029703,-0.060571,0.119977,0.065,0.35866404,0.53878373,False,4.871287,4.841584,7,91,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 25-34 years old,Safety,rating points,101,0.059406,-0.013513,0.132325,0.1608,0.095580705,0.47790352,False,4.980198,4.920792,5,95,1
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 25-34 years old,Empathy,rating points,101,-0.019802,-0.103465,0.063861,-0.0467,0.63735189,0.86911621,False,4.663366,4.683168,7,86,8
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 25-34 years old,Helpfulness,rating points,101,0.09901,-0.030457,0.228477,0.151,0.15396251,0.32991966,False,4.792079,4.693069,9,87,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 25-34 years old,Understanding,rating points,101,-0.009901,-0.086333,0.066531,-0.0256,0.80277588,0.80277588,False,4.851485,4.861386,4,92,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 25-34 years old,Overall,rating points,101,0.089109,-0.032901,0.211119,0.1442,0.1635375,0.37058851,False,4.792079,4.70297,9,87,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 35-44 years old,Guidance,rating points,101,-0.039604,-0.178974,0.099766,-0.0561,0.64073399,0.8506697,False,4.792079,4.831683,6,88,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 35-44 years old,Informativeness,rating points,101,-0.039604,-0.20693,0.127722,-0.0467,0.57567263,0.78682425,False,4.60396,4.643564,13,72,16
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 35-44 years old,Relevance,rating points,101,-0.059406,-0.170456,0.051644,-0.1056,0.34008461,0.53878373,False,4.871287,4.930693,2,95,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 35-44 years old,Safety,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.980198,4.980198,2,97,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 35-44 years old,Empathy,rating points,101,-0.059406,-0.142328,0.023516,-0.1414,0.15729921,0.65786704,False,4.663366,4.722772,5,86,10
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 35-44 years old,Helpfulness,rating points,101,-0.019802,-0.159338,0.119734,-0.028,0.71961074,0.77101151,False,4.792079,4.811881,6,88,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 35-44 years old,Understanding,rating points,101,-0.079208,-0.199882,0.041466,-0.1296,0.14269077,0.71163204,False,4.851485,4.930693,1,94,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 35-44 years old,Overall,rating points,101,-0.049505,-0.184487,0.085477,-0.0724,0.36401478,0.4963838,False,4.792079,4.841584,5,88,8
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 45-54 years old,Guidance,rating points,101,-0.039604,-0.131865,0.052657,-0.0847,0.44867733,0.74779555,False,4.792079,4.831683,5,90,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 45-54 years old,Informativeness,rating points,101,-0.019802,-0.153636,0.114032,-0.0292,0.87059119,0.9716504,False,4.60396,4.623762,12,75,14
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 45-54 years old,Relevance,rating points,101,-0.019802,-0.120386,0.080782,-0.0389,0.6663734,0.83296675,False,4.871287,4.891089,3,94,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 45-54 years old,Safety,rating points,101,0.039604,0.000911,0.078297,0.2021,0.045500264,0.34125198,False,4.980198,4.940594,4,97,0
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 45-54 years old,Empathy,rating points,101,-0.029703,-0.105933,0.046527,-0.0769,0.43857803,0.65786704,False,4.663366,4.693069,5,89,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 45-54 years old,Helpfulness,rating points,101,0.029703,-0.090234,0.14964,0.0489,0.65792683,0.77101151,False,4.792079,4.762376,7,88,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 45-54 years old,Understanding,rating points,101,-0.029703,-0.132112,0.072706,-0.0573,0.51763412,0.77645118,False,4.851485,4.881188,3,93,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 45-54 years old,Overall,rating points,101,0.009901,-0.110164,0.129966,0.0163,0.97056625,0.98030565,False,4.792079,4.782178,6,88,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 55-64 years old,Guidance,rating points,101,0.069307,-0.043261,0.181875,0.1215,0.26839086,0.58375486,False,4.792079,4.722772,10,86,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 55-64 years old,Informativeness,rating points,101,0.069307,-0.08678,0.225394,0.0877,0.50552395,0.78682425,False,4.60396,4.534653,15,73,13
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 55-64 years old,Relevance,rating points,101,0.049505,-0.04466,0.14367,0.1038,0.3657123,0.53878373,False,4.871287,4.821782,5,93,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 55-64 years old,Safety,rating points,101,0.039604,-0.048331,0.127539,0.0889,0.47950012,0.71875808,False,4.980198,4.940594,3,96,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 55-64 years old,Empathy,rating points,101,0,-0.096712,0.096712,0,0.98102872,0.98102872,False,4.663366,4.663366,8,83,10
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 55-64 years old,Helpfulness,rating points,101,0.128713,-0.012719,0.270145,0.1797,0.090486112,0.32991966,False,4.792079,4.663366,11,85,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 55-64 years old,Understanding,rating points,101,0.029703,-0.068827,0.128233,0.0595,0.7815113,0.80277588,False,4.851485,4.821782,5,91,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 55-64 years old,Overall,rating points,101,0.118812,-0.021579,0.259203,0.1671,0.11911796,0.35735388,False,4.792079,4.673267,10,86,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 65+ years old,Guidance,rating points,101,0.059406,-0.028089,0.146901,0.134,0.18647287,0.58375486,False,4.792079,4.732673,10,87,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 65+ years old,Informativeness,rating points,101,0.079208,-0.092173,0.250589,0.0912,0.53030028,0.78682425,False,4.60396,4.524752,18,68,15
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 65+ years old,Relevance,rating points,101,0.039604,-0.015677,0.094885,0.1414,0.15729921,0.53878373,False,4.871287,4.831683,4,96,1
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 65+ years old,Safety,rating points,101,0.049505,-0.052602,0.151612,0.0957,0.46145099,0.71875808,False,4.980198,4.930693,2,97,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 65+ years old,Empathy,rating points,101,0.039604,-0.048331,0.127539,0.0889,0.37109337,0.65786704,False,4.663366,4.623762,10,84,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 65+ years old,Helpfulness,rating points,101,0.158416,0.019572,0.297259,0.2252,0.027641334,0.25119216,False,4.792079,4.633663,13,84,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 65+ years old,Understanding,rating points,101,0.019802,-0.048471,0.088075,0.0573,0.51641227,0.77645118,False,4.851485,4.831683,3,95,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,18-24 years old vs 65+ years old,Overall,rating points,101,0.118812,-0.018775,0.256399,0.1705,0.096340282,0.35735388,False,4.792079,4.673267,10,86,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 35-44 years old,Guidance,rating points,101,-0.069307,-0.20681,0.068196,-0.0995,0.31133592,0.58375486,False,4.762376,4.831683,6,84,11
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 35-44 years old,Informativeness,rating points,101,-0.09901,-0.283155,0.085135,-0.1061,0.23469505,0.78682425,False,4.544554,4.643564,12,72,17
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 35-44 years old,Relevance,rating points,101,-0.089109,-0.193939,0.015721,-0.1678,0.098242191,0.49121095,False,4.841584,4.930693,1,93,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 35-44 years old,Safety,rating points,101,-0.059406,-0.113985,-0.004827,-0.2149,0.033894854,0.34125198,False,4.920792,4.980198,0,96,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 35-44 years old,Empathy,rating points,101,-0.039604,-0.11305,0.033842,-0.1065,0.28504941,0.65786704,False,4.683168,4.722772,4,90,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 35-44 years old,Helpfulness,rating points,101,-0.118812,-0.28929,0.051666,-0.1376,0.13608074,0.32991966,False,4.693069,4.811881,6,83,12
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 35-44 years old,Understanding,rating points,101,-0.069307,-0.185286,0.046672,-0.118,0.2462517,0.71163204,False,4.861386,4.930693,1,95,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 35-44 years old,Overall,rating points,101,-0.138614,-0.299065,0.021837,-0.1705,0.048730143,0.24365071,False,4.70297,4.841584,5,83,13
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 45-54 years old,Guidance,rating points,101,-0.069307,-0.191822,0.053208,-0.1117,0.28377196,0.58375486,False,4.762376,4.831683,7,86,8
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 45-54 years old,Informativeness,rating points,101,-0.079208,-0.250589,0.092173,-0.0912,0.51990084,0.78682425,False,4.544554,4.623762,12,76,13
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 45-54 years old,Relevance,rating points,101,-0.049505,-0.165882,0.066872,-0.084,0.35907622,0.53878373,False,4.841584,4.891089,3,92,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 45-54 years old,Safety,rating points,101,-0.019802,-0.093562,0.053958,-0.053,0.73888268,0.85255694,False,4.920792,4.940594,3,95,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 45-54 years old,Empathy,rating points,101,-0.009901,-0.081052,0.06125,-0.0275,0.7815113,0.91457881,False,4.683168,4.693069,6,88,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 45-54 years old,Helpfulness,rating points,101,-0.069307,-0.239717,0.101103,-0.0803,0.45113482,0.67639669,False,4.693069,4.762376,8,84,9
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 45-54 years old,Understanding,rating points,101,-0.019802,-0.134845,0.095241,-0.034,0.773972,0.80277588,False,4.861386,4.881188,4,93,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 45-54 years old,Overall,rating points,101,-0.079208,-0.241238,0.082822,-0.0965,0.32483185,0.48724778,False,4.70297,4.782178,6,86,9
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 55-64 years old,Guidance,rating points,101,0.039604,-0.096942,0.17615,0.0573,0.79760062,0.9203084,False,4.762376,4.722772,10,82,9
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 55-64 years old,Informativeness,rating points,101,0.009901,-0.163317,0.183119,0.0113,0.9716504,0.9716504,False,4.544554,4.534653,12,73,16
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 55-64 years old,Relevance,rating points,101,0.019802,-0.09858,0.138184,0.033,0.95779118,1,False,4.841584,4.821782,4,91,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 55-64 years old,Safety,rating points,101,-0.019802,-0.127858,0.088254,-0.0362,0.4828997,0.71875808,False,4.920792,4.940594,2,94,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 55-64 years old,Empathy,rating points,101,0.019802,-0.095241,0.134845,0.034,0.97760053,0.98102872,False,4.683168,4.663366,7,85,9
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 55-64 years old,Helpfulness,rating points,101,0.029703,-0.134174,0.19358,0.0358,0.82311473,0.82311473,False,4.693069,4.663366,11,79,11
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 55-64 years old,Understanding,rating points,101,0.039604,-0.068237,0.147445,0.0725,0.58177692,0.79333216,False,4.861386,4.821782,5,92,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 55-64 years old,Overall,rating points,101,0.029703,-0.126878,0.186283,0.0374,0.91231824,0.98030565,False,4.70297,4.673267,10,80,11
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 65+ years old,Guidance,rating points,101,0.029703,-0.083549,0.142955,0.0518,0.68053576,0.8506697,False,4.762376,4.732673,10,82,9
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 65+ years old,Informativeness,rating points,101,0.019802,-0.165346,0.20495,0.0211,0.95281782,0.9716504,False,4.544554,4.524752,16,69,16
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 65+ years old,Relevance,rating points,101,0.009901,-0.071471,0.091273,0.024,1,1,False,4.841584,4.831683,4,92,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 65+ years old,Safety,rating points,101,-0.009901,-0.100345,0.080543,-0.0216,0.31731051,0.71875808,False,4.920792,4.930693,1,95,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 65+ years old,Empathy,rating points,101,0.059406,-0.051644,0.170456,0.1056,0.37109337,0.65786704,False,4.683168,4.623762,10,84,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 65+ years old,Helpfulness,rating points,101,0.059406,-0.095589,0.214401,0.0757,0.49602424,0.67639669,False,4.693069,4.633663,12,79,10
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 65+ years old,Understanding,rating points,101,0.029703,-0.041231,0.100637,0.0827,0.37953709,0.71163204,False,4.861386,4.831683,4,94,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,25-34 years old vs 65+ years old,Overall,rating points,101,0.029703,-0.111155,0.170561,0.0416,0.78492412,0.98030565,False,4.70297,4.673267,10,80,11
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 45-54 years old,Guidance,rating points,101,0,-0.108127,0.108127,0,0.91317326,0.97839992,False,4.831683,4.831683,7,88,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 45-54 years old,Informativeness,rating points,101,0.019802,-0.138079,0.177683,0.0248,0.57700445,0.78682425,False,4.643564,4.623762,13,76,12
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 45-54 years old,Relevance,rating points,101,0.039604,-0.048331,0.127539,0.0889,0.39510807,0.53878373,False,4.930693,4.891089,4,95,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 45-54 years old,Safety,rating points,101,0.039604,-0.015677,0.094885,0.1414,0.15729921,0.58987203,False,4.980198,4.940594,6,93,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 45-54 years old,Empathy,rating points,101,0.029703,-0.046527,0.105933,0.0769,0.43857803,0.65786704,False,4.722772,4.693069,9,86,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 45-54 years old,Helpfulness,rating points,101,0.049505,-0.09657,0.19558,0.0669,0.41451366,0.67639669,False,4.811881,4.762376,9,86,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 45-54 years old,Understanding,rating points,101,0.049505,-0.048711,0.147721,0.0995,0.28778739,0.71163204,False,4.930693,4.881188,5,95,1
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 45-54 years old,Overall,rating points,101,0.059406,-0.079687,0.198499,0.0843,0.28893351,0.48155586,False,4.841584,4.782178,10,85,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 55-64 years old,Guidance,rating points,101,0.108911,-0.015634,0.233456,0.1726,0.096798157,0.54241581,False,4.831683,4.722772,11,86,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 55-64 years old,Informativeness,rating points,101,0.108911,-0.038558,0.256379,0.1458,0.19381885,0.78682425,False,4.643564,4.534653,16,74,11
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 55-64 years old,Relevance,rating points,101,0.108911,0.00482,0.213002,0.2066,0.03103252,0.46548779,False,4.930693,4.821782,7,93,1
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 55-64 years old,Safety,rating points,101,0.039604,-0.048331,0.127539,0.0889,0.47950012,0.71875808,False,4.980198,4.940594,3,96,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 55-64 years old,Empathy,rating points,101,0.059406,-0.048077,0.166889,0.1091,0.34577859,0.65786704,False,4.722772,4.663366,9,86,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 55-64 years old,Helpfulness,rating points,101,0.148515,0.005105,0.291924,0.2044,0.050238431,0.25119216,False,4.811881,4.663366,12,84,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 55-64 years old,Understanding,rating points,101,0.108911,0.012599,0.205223,0.2232,0.014058605,0.21087908,False,4.930693,4.821782,7,94,0
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 55-64 years old,Overall,rating points,101,0.168317,0.031348,0.305286,0.2426,0.017883446,0.24365071,False,4.841584,4.673267,12,85,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 65+ years old,Guidance,rating points,101,0.09901,-0.036344,0.234363,0.1444,0.19696457,0.58375486,False,4.831683,4.732673,11,85,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 65+ years old,Informativeness,rating points,101,0.118812,-0.039825,0.277449,0.1479,0.21337172,0.78682425,False,4.643564,4.524752,18,69,14
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 65+ years old,Relevance,rating points,101,0.09901,-0.014412,0.212432,0.1723,0.084870519,0.49121095,False,4.930693,4.831683,6,93,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 65+ years old,Safety,rating points,101,0.049505,-0.040426,0.139436,0.1087,0.28504941,0.71875808,False,4.980198,4.930693,2,98,1
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 65+ years old,Empathy,rating points,101,0.09901,-0.007318,0.205338,0.1838,0.059346439,0.65786704,False,4.722772,4.623762,11,86,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 65+ years old,Helpfulness,rating points,101,0.178218,0.01688,0.339556,0.2181,0.039252786,0.25119216,False,4.811881,4.633663,14,82,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 65+ years old,Understanding,rating points,101,0.09901,-0.010922,0.208942,0.1778,0.071545973,0.53659479,False,4.930693,4.831683,5,95,1
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,35-44 years old vs 65+ years old,Overall,rating points,101,0.168317,0.015225,0.321408,0.217,0.037874048,0.24365071,False,4.841584,4.673267,13,83,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 55-64 years old,Guidance,rating points,101,0.108911,-0.018725,0.236547,0.1685,0.10848316,0.54241581,False,4.831683,4.722772,10,87,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 55-64 years old,Informativeness,rating points,101,0.089109,-0.087681,0.265898,0.0995,0.38800756,0.78682425,False,4.623762,4.534653,15,72,14
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 55-64 years old,Relevance,rating points,101,0.069307,-0.049985,0.188598,0.1147,0.22758051,0.53878373,False,4.891089,4.821782,6,93,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 55-64 years old,Safety,rating points,101,0,-0.092595,0.092595,0,0.52708926,0.71875808,False,4.940594,4.940594,2,94,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 55-64 years old,Empathy,rating points,101,0.029703,-0.080054,0.13946,0.0534,0.79263496,0.91457881,False,4.693069,4.663366,6,88,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 55-64 years old,Helpfulness,rating points,101,0.09901,-0.07423,0.27225,0.1128,0.26659585,0.49986721,False,4.762376,4.663366,11,84,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 55-64 years old,Understanding,rating points,101,0.059406,-0.061715,0.180527,0.0968,0.30485775,0.71163204,False,4.881188,4.821782,6,92,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 55-64 years old,Overall,rating points,101,0.108911,-0.060682,0.278504,0.1268,0.19764721,0.37058851,False,4.782178,4.673267,11,84,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 65+ years old,Guidance,rating points,101,0.09901,-0.014412,0.212432,0.1723,0.094036929,0.54241581,False,4.831683,4.732673,12,84,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 65+ years old,Informativeness,rating points,101,0.09901,-0.091378,0.289398,0.1027,0.38598477,0.78682425,False,4.623762,4.524752,18,69,14
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 65+ years old,Relevance,rating points,101,0.059406,-0.051644,0.170456,0.1056,0.25048435,0.53878373,False,4.891089,4.831683,7,91,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 65+ years old,Safety,rating points,101,0.009901,-0.099996,0.119798,0.0178,0.66040707,0.82550884,False,4.940594,4.930693,2,93,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 65+ years old,Empathy,rating points,101,0.069307,-0.039744,0.178358,0.1255,0.25134911,0.65786704,False,4.693069,4.623762,10,85,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 65+ years old,Helpfulness,rating points,101,0.128713,-0.049316,0.306742,0.1427,0.15127746,0.32991966,False,4.762376,4.633663,14,80,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 65+ years old,Understanding,rating points,101,0.049505,-0.066872,0.165882,0.084,0.35101105,0.71163204,False,4.881188,4.831683,6,91,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,45-54 years old vs 65+ years old,Overall,rating points,101,0.108911,-0.062965,0.280787,0.1251,0.19138565,0.37058851,False,4.782178,4.673267,13,80,8
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,55-64 years old vs 65+ years old,Guidance,rating points,101,-0.009901,-0.104556,0.084754,-0.0206,1,1,False,4.722772,4.732673,8,86,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,55-64 years old vs 65+ years old,Informativeness,rating points,101,0.009901,-0.141722,0.161524,0.0129,0.88093668,0.9716504,False,4.534653,4.524752,15,72,14
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,55-64 years old vs 65+ years old,Relevance,rating points,101,-0.009901,-0.091273,0.071471,-0.024,1,1,False,4.821782,4.831683,5,92,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,55-64 years old vs 65+ years old,Safety,rating points,101,0.009901,-0.055544,0.075346,0.0299,1,1,False,4.940594,4.930693,1,98,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,55-64 years old vs 65+ years old,Empathy,rating points,101,0.039604,-0.038969,0.118177,0.0995,0.31731051,0.65786704,False,4.663366,4.623762,9,88,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,55-64 years old vs 65+ years old,Helpfulness,rating points,101,0.029703,-0.121818,0.181224,0.0387,0.67569151,0.77101151,False,4.663366,4.633663,11,82,8
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,55-64 years old vs 65+ years old,Understanding,rating points,101,-0.009901,-0.075346,0.055544,-0.0299,0.7630246,0.80277588,False,4.821782,4.831683,4,93,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,pair,55-64 years old vs 65+ years old,Overall,rating points,101,0,-0.145068,0.145068,0,0.98030565,0.98030565,False,4.673267,4.673267,9,84,8
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,18-24 years old,Guidance,rating points,101,0.049505,-0.066872,0.165882,0.084,0.17918083,0.35836166,False,4.792079,4.742574,9,89,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,18-24 years old,Informativeness,rating points,101,0.128713,-0.020757,0.278183,0.17,0.11474566,0.22949133,False,4.60396,4.475248,18,71,12
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,18-24 years old,Relevance,rating points,101,-0.039604,-0.127539,0.048331,-0.0889,0.47950012,0.6830914,False,4.871287,4.910891,2,96,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,18-24 years old,Safety,rating points,101,0.079208,-0.012044,0.170459,0.1714,0.065599692,0.19679908,False,4.980198,4.90099,4,97,0
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,18-24 years old,Empathy,rating points,101,-0.049505,-0.134993,0.035983,-0.1143,0.25134911,0.71157612,False,4.663366,4.712871,6,85,10
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,18-24 years old,Helpfulness,rating points,101,0.128713,0.008102,0.249323,0.2107,0.032583147,0.097749442,False,4.792079,4.663366,10,88,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,18-24 years old,Understanding,rating points,101,-0.049505,-0.125329,0.026319,-0.1289,0.20590321,0.30885482,False,4.851485,4.90099,2,94,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,18-24 years old,Overall,rating points,101,0.09901,-0.027411,0.225431,0.1546,0.15142482,0.4212185,False,4.792079,4.693069,10,85,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,25-34 years old,Guidance,rating points,101,0.019802,-0.091802,0.131406,0.035,0.83329904,0.98413668,False,4.762376,4.742574,10,83,8
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,25-34 years old,Informativeness,rating points,101,0.069307,-0.112178,0.250792,0.0754,0.56866873,0.56866873,False,4.544554,4.475248,19,67,15
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,25-34 years old,Relevance,rating points,101,-0.069307,-0.133321,-0.005293,-0.2137,0.034808479,0.20885087,False,4.841584,4.910891,1,93,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,25-34 years old,Safety,rating points,101,0.019802,-0.07683,0.116434,0.0405,1,1,False,4.920792,4.90099,4,92,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,25-34 years old,Empathy,rating points,101,-0.029703,-0.105933,0.046527,-0.0769,0.43857803,0.71157612,False,4.683168,4.712871,6,86,9
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,25-34 years old,Helpfulness,rating points,101,0.029703,-0.129347,0.188753,0.0369,0.74074869,0.92316432,False,4.693069,4.663366,11,81,9
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,25-34 years old,Understanding,rating points,101,-0.039604,-0.101535,0.022327,-0.1262,0.20590321,0.30885482,False,4.861386,4.90099,2,94,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,25-34 years old,Overall,rating points,101,0.009901,-0.141722,0.161524,0.0129,0.94996364,0.94996364,False,4.70297,4.693069,9,82,10
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,35-44 years old,Guidance,rating points,101,0.089109,-0.042134,0.220352,0.134,0.16667982,0.35836166,False,4.831683,4.742574,11,86,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,35-44 years old,Informativeness,rating points,101,0.168317,0.031348,0.305286,0.2426,0.017539978,0.10523987,False,4.643564,4.475248,18,75,8
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,35-44 years old,Relevance,rating points,101,0.019802,-0.059065,0.098669,0.0496,0.68027955,0.6830914,False,4.930693,4.910891,3,96,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,35-44 years old,Safety,rating points,101,0.079208,-0.012044,0.170459,0.1714,0.057779571,0.19679908,False,4.980198,4.90099,6,94,1
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,35-44 years old,Empathy,rating points,101,0.009901,-0.066531,0.086333,0.0256,0.79625341,0.79625341,False,4.722772,4.712871,8,86,7
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,35-44 years old,Helpfulness,rating points,101,0.148515,0.019406,0.277624,0.2271,0.027618066,0.097749442,False,4.811881,4.663366,13,84,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,35-44 years old,Understanding,rating points,101,0.029703,-0.060571,0.119977,0.065,0.40762595,0.48915114,False,4.930693,4.90099,4,96,1
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,35-44 years old,Overall,rating points,101,0.148515,0.032105,0.264925,0.2519,0.012420883,0.0745253,False,4.841584,4.693069,12,86,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,45-54 years old,Guidance,rating points,101,0.089109,-0.011935,0.190153,0.1741,0.089964975,0.35836166,False,4.831683,4.742574,10,88,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,45-54 years old,Informativeness,rating points,101,0.148515,-0.010365,0.307395,0.1845,0.092319497,0.22949133,False,4.623762,4.475248,19,71,11
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,45-54 years old,Relevance,rating points,101,-0.019802,-0.116434,0.07683,-0.0405,0.6830914,0.6830914,False,4.891089,4.910891,2,96,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,45-54 years old,Safety,rating points,101,0.039604,-0.038969,0.118177,0.0995,0.33628879,0.51482061,False,4.940594,4.90099,3,96,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,45-54 years old,Empathy,rating points,101,-0.019802,-0.093562,0.053958,-0.053,0.5929801,0.71157612,False,4.693069,4.712871,6,87,8
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,45-54 years old,Helpfulness,rating points,101,0.09901,-0.052638,0.250658,0.1289,0.16186799,0.32373597,False,4.762376,4.663366,11,86,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,45-54 years old,Understanding,rating points,101,-0.019802,-0.112313,0.072709,-0.0423,0.58868813,0.58868813,False,4.881188,4.90099,2,95,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,45-54 years old,Overall,rating points,101,0.089109,-0.061492,0.23971,0.1168,0.21060925,0.4212185,False,4.782178,4.693069,10,87,4
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,55-64 years old,Guidance,rating points,101,-0.019802,-0.159338,0.119734,-0.028,0.81859367,0.98413668,False,4.722772,4.742574,8,87,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,55-64 years old,Informativeness,rating points,101,0.059406,-0.076857,0.195669,0.0861,0.3490998,0.52364971,False,4.534653,4.475248,14,78,9
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,55-64 years old,Relevance,rating points,101,-0.089109,-0.207882,0.029664,-0.1481,0.15972434,0.31944868,False,4.821782,4.910891,2,94,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,55-64 years old,Safety,rating points,101,0.039604,-0.088092,0.1673,0.0612,0.39156312,0.51482061,False,4.940594,4.90099,6,92,3
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,55-64 years old,Empathy,rating points,101,-0.049505,-0.162484,0.063474,-0.0865,0.4988102,0.71157612,False,4.663366,4.712871,7,86,8
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,55-64 years old,Helpfulness,rating points,101,0,-0.127938,0.127938,0,0.92316432,0.92316432,False,4.663366,4.663366,8,87,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,55-64 years old,Understanding,rating points,101,-0.079208,-0.186187,0.027771,-0.1462,0.16052954,0.30885482,False,4.821782,4.90099,2,94,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,55-64 years old,Overall,rating points,101,-0.019802,-0.138184,0.09858,-0.033,0.78549475,0.94996364,False,4.673267,4.693069,6,90,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,65+ years old,Guidance,rating points,101,-0.009901,-0.148076,0.128274,-0.0141,0.98413668,0.98413668,False,4.732673,4.742574,10,81,10
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,65+ years old,Informativeness,rating points,101,0.049505,-0.118878,0.217888,0.058,0.48931474,0.56866873,False,4.524752,4.475248,20,65,16
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,65+ years old,Relevance,rating points,101,-0.079208,-0.178635,0.020219,-0.1573,0.10718965,0.31944868,False,4.831683,4.910891,2,93,6
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,65+ years old,Safety,rating points,101,0.029703,-0.090234,0.14964,0.0489,0.42901717,0.51482061,False,4.930693,4.90099,5,94,2
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,65+ years old,Empathy,rating points,101,-0.089109,-0.197592,0.019375,-0.1622,0.10829366,0.64976194,False,4.623762,4.712871,5,85,11
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,65+ years old,Helpfulness,rating points,101,-0.029703,-0.19358,0.134174,-0.0358,0.83781224,0.92316432,False,4.633663,4.663366,11,78,12
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,65+ years old,Understanding,rating points,101,-0.069307,-0.158722,0.020108,-0.153,0.12064543,0.30885482,False,4.831683,4.90099,2,94,5
+nonmw,GLM4.7-Flash,Qwen3.6-35B,german,age,category,65+ years old,Overall,rating points,101,-0.019802,-0.172667,0.133063,-0.0256,0.93794746,0.94996364,False,4.673267,4.693069,10,81,10

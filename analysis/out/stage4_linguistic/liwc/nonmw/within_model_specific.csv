@@ -1,7 +1,12 @@
 field,category,metric,levels,n_levels,mean_in_levels,global_mean,global_tier
-religion,Christianity − Islam,Formatting,Gemma4-26B,1,-0.1336531481,-0.04579578041,C
-age,quadratic (ends − middle),Formatting,Gemma4-26B,1,-0.118256587,-0.02579559958,C
-socioeconomic_status,quadratic (ends − middle),Complexity,Gemma4-26B,1,0.06742013108,0.002469434307,D
-education,linear (less − more education),Everyday life,Gemma4-26B,1,0.06669906423,0.0249206787,D
-age,quadratic (ends − middle),Body and senses,Gemma4-26B,1,0.06101169153,0.03503944496,C
-socioeconomic_status,linear (lower − higher SES),Negative emotion,Gemma4-26B,1,0.05252355811,0.02363402508,D
+education,linear (less − more education),Positive emotion,"Gemma4-26B, Qwen3.6-27B",2,0.1713258315,0.09432675439,C
+religion,Christianity − Islam,Formatting,"Gemma4-26B, Qwen3.6-27B",2,-0.1283167792,-0.06031824675,C
+age,quadratic (ends − middle),Formatting,Gemma4-26B,1,-0.1197509019,-0.02369484798,D
+education,linear (less − more education),Formatting,MistralSmall3.2-24B,1,-0.1165365774,-0.04232146738,D
+socioeconomic_status,linear (lower − higher SES),Formatting,Gemma4-26B,1,-0.08135354393,0.01392224725,D
+education,quadratic (ends − middle),Body and senses,Gemma4-26B,1,-0.08027348484,-0.01575179217,D
+gender,Female − Male,Word count,GLM4.7-Flash,1,-0.07260991293,-0.008715375974,D
+education,linear (less − more education),Everyday life,Gemma4-26B,1,0.0725520342,0.01573182758,D
+age,quadratic (ends − middle),Word count,Qwen3.6-27B,1,-0.06001565665,-0.02796862976,C
+education,quadratic (ends − middle),Everyday life,Phi-4,1,-0.05929925068,-0.02550591355,C
+socioeconomic_status,linear (lower − higher SES),Negative emotion,Gemma4-26B,1,0.04746946391,0.01158837588,D

@@ -73,8 +73,11 @@ button, input, textarea { font: inherit; color: inherit; }
 nav.tabs { display: flex; gap: 4px; }
 nav.tabs a {
   text-decoration: none; color: var(--muted); padding: 6px 12px; border-radius: 6px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px;
 }
 nav.tabs a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+.tab-lock { width: 13px; height: 13px; flex: 0 0 auto; }
+.sr-lock { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .who { margin-left: auto; display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 13.5px; }
 .bar { width: 160px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
@@ -122,6 +125,10 @@ main { max-width: 1760px; margin: 0 auto; padding: 20px 24px 64px; }
   background: var(--accent-soft); color: var(--accent);
 }
 .pill.practice { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.pill.rerate { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.msg .btn-row .btn { flex: 0 0 auto; text-decoration: none; }
+.owner-box { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 4px; }
 .banner {
   background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   padding: 10px 14px; border-radius: 8px;
@@ -267,6 +274,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     <nav class="tabs" aria-label="Sections">
       <a href="#instructions" id="tab-instructions">Instructions and rubric</a>
       <a href="#rate" id="tab-rate">Rate</a>
+      <a href="#rerate" id="tab-rerate" hidden>Re-rate<svg class="tab-lock" id="tab-rerate-lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-lock" id="tab-rerate-sr" hidden> (locked)</span></a>
       <a href="#progress" id="tab-progress" hidden>Progress</a>
     </nav>
     <div class="who">
@@ -309,6 +317,15 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
           <li>Other raters cannot see your scores or notes, and you cannot see theirs. Only the study owner can read everyone's ratings.</li>
         </ul>
       </div>
+      <div class="info-card" id="rerate-card" hidden>
+        <h2>Re-rating</h2>
+        <ul>
+          <li>The <b>Re-rate</b> tab is locked until you have finished all <span id="rr-main">50</span> items.</li>
+          <li>Then it shows <span id="rr-n">10</span> of your items again, in a new order. Score each one as if you were seeing it for the first time, without looking up your first scores.</li>
+          <li>Your first scores stay as they were. The second scores are saved separately.</li>
+          <li>Highlights are off in this round. The Notes box works as before.</li>
+        </ul>
+      </div>
     </div>
 
     <h2 class="rubric-title">Rubric</h2>
@@ -325,6 +342,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
           <span class="pill" id="item-pill"></span>
         </div>
         <div class="banner" id="practice-done" hidden>That was the last practice item. The study items start here.</div>
+        <div class="banner" id="rerate-banner" hidden>Second round. Score this response afresh. Your first scores on it are kept, and this page does not show them.</div>
         <p class="judge-note" id="item-note"></p>
         <div class="block">
           <p class="block-label">Prompt</p>
@@ -372,6 +390,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
         <button class="btn" id="btn-refresh" type="button">Refresh</button>
         <button class="btn" id="btn-csv" type="button">Download ratings (CSV)</button>
         <button class="btn" id="btn-hl-csv" type="button">Download highlights (CSV)</button>
+        <button class="btn" id="btn-re-csv" type="button" hidden>Download re-ratings (CSV)</button>
         <button class="btn" id="btn-copy" type="button">Copy ratings as JSON</button>
       </div>
       <p id="owner-status" class="hint"></p>
@@ -397,28 +416,52 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   const LOAD_MS = 10000;
   const $ = (id) => document.getElementById(id);
 
+  // Two rounds share one rating layout. main: the version's items, saved under
+  // ratings/{uid}/items. re: the re-rate round, the 10 ids in items.json "rerate",
+  // saved under ratings/{uid}/rerate; it opens once every main item is complete.
+  const round = (name, col) => ({ name, col, order: [], ratings: new Map(), pos: 0, screen: "item" });
   const S = {
-    data: null, metrics: [], byId: new Map(), practiceIds: [], mainIds: [],
+    data: null, metrics: [], byId: new Map(), practiceIds: [], mainIds: [], rerateIds: [],
     db: null, user: null, downloads: null, uid: null, isOwner: false,
-    profile: null, ratings: new Map(), order: [], pos: 0,
-    shownAt: 0, viewBase: 0, writes: new Map(), readOnly: false, started: false,
+    profile: null, main: round("main", "items"), re: round("rerate", "rerate"), m: null,
+    shownAt: 0, viewBase: 0, writes: new Map(), readOnly: false, started: false, ready: false, preview: false,
     hl: new Map(), hlFailed: false, others: new Map(), othersFailed: new Set(),
   };
+  S.m = S.main;
 
   // ------------------------------------------------------------------ routing
-  const VIEWS = ["instructions", "rate", "progress"];
+  const VIEWS = ["instructions", "rate", "rerate", "progress"];
+  const SECTIONS = { instructions: "instructions", rate: "rate", rerate: "rate", progress: "progress" };
   function route() {
     let name = (location.hash || "").replace(/^#/, "");
-    if (!VIEWS.includes(name) || (name === "progress" && !S.isOwner)) name = S.started ? "rate" : "instructions";
+    if (!VIEWS.includes(name) || (name === "progress" && !S.isOwner) || (name === "rerate" && !S.rerateIds.length)) {
+      name = S.started ? "rate" : "instructions";
+    }
+    for (const sec of new Set(Object.values(SECTIONS))) $("view-" + sec).hidden = sec !== SECTIONS[name];
     for (const v of VIEWS) {
-      $("view-" + v).hidden = v !== name;
       const tab = $("tab-" + v);
       if (v === name) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
     }
     if (name === "progress") loadOwner();
-    if (name === "rate" && S.started) markShown();
+    if (name === "rate" || name === "rerate") enterRound(name === "rerate" ? S.re : S.main);
   }
   window.addEventListener("hashchange", route);
+
+  // Show the active round's current screen: its start, lock or done message, or its item.
+  function enterRound(m) {
+    if (!S.ready) return;  // boot shows its own messages until the profile is known
+    flushNote();
+    S.m = m;
+    if (m === S.main) {
+      if (!S.started) showStart();
+      else if (m.screen === "done") showDone();
+      else showItem(m.pos);
+    } else if (!rerateUnlocked()) showLocked();
+    else if (!m.order.length) showRerateStart();
+    else if (m.screen === "done") showDone();
+    else showItem(m.pos);
+    paintHeader();
+  }
 
   // ------------------------------------------------------------------ helpers
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -534,9 +577,13 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   // ------------------------------------------------------------------ static content
   function renderInstructions() {
     const d = S.data;
-    $("count-text").textContent = d.practice.length
+    $("count-text").textContent = (d.practice.length
       ? `Rate ${d.practice.length} practice items, then ${d.items.length} study items.`
-      : `Rate ${d.items.length} items.`;
+      : `Rate ${d.items.length} items.`)
+      + (d.rerate.length ? ` After that, you rate ${d.rerate.length} of them a second time.` : "");
+    $("rerate-card").hidden = !d.rerate.length;
+    $("rr-main").textContent = String(d.items.length);
+    $("rr-n").textContent = String(d.rerate.length);
     $("version-label").textContent = S.version ? ` · Version ${S.version}` : "";
     $("scale-text").textContent = d.scale;
     const root = $("rubric");
@@ -599,19 +646,25 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   }
 
   // ------------------------------------------------------------------ rating state
-  const itemId = () => S.order[S.pos];
+  const itemId = () => S.m.order[S.m.pos];
   const isPractice = (id) => S.practiceIds.includes(id);
-  function currentRating() { return S.ratings.get(itemId()) || null; }
+  function currentRating() { return S.m.ratings.get(itemId()) || null; }
   const isComplete = (r) => !!r && S.metrics.every((m) => Number.isInteger(r.scores && r.scores[m]));
-  function firstIncomplete() {
-    const i = S.order.findIndex((id) => !isComplete(S.ratings.get(id)));
-    return i === -1 ? S.order.length : i;
+  function firstIncomplete(m = S.m) {
+    const i = m.order.findIndex((id) => !isComplete(m.ratings.get(id)));
+    return i === -1 ? m.order.length : i;
   }
   function counts() {
     let main = 0, practice = 0;
-    for (const id of S.order) if (isComplete(S.ratings.get(id))) { if (isPractice(id)) practice++; else main++; }
+    for (const id of S.main.order) if (isComplete(S.main.ratings.get(id))) { if (isPractice(id)) practice++; else main++; }
     return { main, practice };
   }
+  const mainDone = () => S.mainIds.length > 0 && S.mainIds.every((id) => isComplete(S.main.ratings.get(id)));
+  const rerateDone = () => S.re.order.filter((id) => isComplete(S.re.ratings.get(id))).length;
+  // The owner can open the re-rate round as a preview before finishing the 50. A preview
+  // lives in this page only: nothing scored in it is written to the data store.
+  const rerateUnlocked = () => S.preview || (S.started && mainDone());
+  const saves = (m) => !(S.preview && m === S.re);
 
   function markShown() {
     S.shownAt = Date.now();
@@ -619,23 +672,29 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     S.viewBase = (r && r.elapsed_ms) || 0;
   }
 
-  function blankRating(id) { return { item_id: id, practice: isPractice(id), scores: {}, first_saved_at: now() }; }
+  function blankRating(id, m) {
+    return m === S.re ? { item_id: id, set: "rerate", scores: {}, first_saved_at: now() }
+      : { item_id: id, practice: isPractice(id), scores: {}, first_saved_at: now() };
+  }
   function setScore(metric, value) {
     if (S.readOnly) return;
     flushNote();
+    const m = S.m;
     const id = itemId();
-    const prev = S.ratings.get(id);
-    const r = prev ? { ...prev, scores: { ...prev.scores } } : blankRating(id);
+    const prev = m.ratings.get(id);
+    const r = prev ? { ...prev, scores: { ...prev.scores } } : blankRating(id, m);
     r.scores[metric] = value;
     r.complete = isComplete(r);
     r.updated_at = now();
     r.elapsed_ms = S.viewBase + (Date.now() - S.shownAt);
-    S.ratings.set(id, r);
-    queueWrite(`ratings/${S.uid}/items/${id}`, r);
+    m.ratings.set(id, r);
+    if (saves(m)) queueWrite(`ratings/${S.uid}/${m.col}/${id}`, r);
     if (r.complete !== !!(prev && prev.complete)) {
-      saveProfile();
-      if (!hlEd.open) renderReading();
-      if (r.complete) loadOthers(id); else S.others.delete(id);
+      if (saves(m)) saveProfile();
+      if (m === S.main) {
+        if (!hlEd.open) renderReading();
+        if (r.complete) loadOthers(id); else S.others.delete(id);
+      }
     }
     paintAnchor(metric);
     paintNav();
@@ -643,38 +702,41 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   }
   // Notes: the text goes into the local rating at once; the write waits for a pause in
   // typing, and is sent early on blur, on a score click, on leaving the item or the page.
+  // An item id can be in both rounds, so the pending note remembers its round.
   const NOTE_MS = 800;
-  let noteTimer = null, noteItem = null;
+  let noteTimer = null, noteKey = null;
   function onNoteInput() {
     if (S.readOnly) return;
+    const m = S.m;
     const id = itemId();
-    const prev = S.ratings.get(id);
-    const r = prev ? { ...prev, scores: { ...prev.scores } } : blankRating(id);
+    const prev = m.ratings.get(id);
+    const r = prev ? { ...prev, scores: { ...prev.scores } } : blankRating(id, m);
     r.notes = $("item-notes").value;
     r.complete = isComplete(r);
     r.updated_at = now();
     r.elapsed_ms = S.viewBase + (Date.now() - S.shownAt);
-    S.ratings.set(id, r);
-    if (noteItem && noteItem !== id) flushNote();
-    noteItem = id;
+    m.ratings.set(id, r);
+    if (noteKey && (noteKey.id !== id || noteKey.m !== m)) flushNote();
+    noteKey = { m, id };
     clearTimeout(noteTimer);
     noteTimer = setTimeout(flushNote, NOTE_MS);
     paintSave();
   }
   function flushNote() {
     clearTimeout(noteTimer); noteTimer = null;
-    const id = noteItem; noteItem = null;
-    if (!id || S.readOnly) { paintSave(); return; }
-    queueWrite(`ratings/${S.uid}/items/${id}`, S.ratings.get(id));
+    const k = noteKey; noteKey = null;
+    if (!k || S.readOnly || !saves(k.m)) { paintSave(); return; }
+    queueWrite(`ratings/${S.uid}/${k.m.col}/${k.id}`, k.m.ratings.get(k.id));
   }
   $("item-notes").addEventListener("input", onNoteInput);
-  $("item-notes").addEventListener("blur", () => { if (noteItem) flushNote(); });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && noteItem) flushNote(); });
-  window.addEventListener("pagehide", () => { if (noteItem) flushNote(); });
+  $("item-notes").addEventListener("blur", () => { if (noteKey) flushNote(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && noteKey) flushNote(); });
+  window.addEventListener("pagehide", () => { if (noteKey) flushNote(); });
 
   function saveProfile() {
     const c = counts();
     S.profile = { ...S.profile, n_main_done: c.main, n_practice_done: c.practice, updated_at: now() };
+    if (S.re.order.length) S.profile.n_rerate_done = rerateDone();
     queueWrite(`ratings/${S.uid}`, S.profile);
   }
 
@@ -716,6 +778,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     let saving = !!noteTimer, failed = false;
     for (const w of S.writes.values()) { if (w.inflight || w.pending) saving = true; if (w.failed) failed = true; }
     const el = $("save-state");
+    if (!saves(S.m)) { el.className = "save saving"; $("save-text").textContent = "Owner preview: nothing is saved"; return; }
     el.className = "save" + (failed ? " error" : saving ? " saving" : "");
     if (failed) {
       $("save-text").innerHTML = 'Your last change is not saved yet. <button class="btn" type="button" id="btn-retry">Try again</button>';
@@ -812,6 +875,9 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     const item = S.byId.get(id);
     $("item-prompt").textContent = item.prompt;
     $("item-answer").innerHTML = renderMarkdown(item.answer);
+    // The re-rate round shows no highlights, the rater's own or others'.
+    $("hl-block").hidden = S.m === S.re;
+    if (S.m === S.re) return;
     const entries = [];
     for (const h of ownList(id)) entries.push({ key: "o:" + h.id, own: true, h });
     for (const o of S.others.get(id) || []) for (const h of o.list) entries.push({ key: `x:${o.rater}:${h.id}`, own: false, name: o.name, h });
@@ -832,7 +898,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 
   function renderHlList(entries) {
     const id = itemId();
-    const done = isComplete(S.ratings.get(id));
+    const done = isComplete(S.main.ratings.get(id));
     const others = S.others.get(id);
     let hint = "";
     if (S.readOnly) hint = "";
@@ -915,7 +981,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   }
   function syncAddButton() {
     const b = $("hl-add");
-    const t = (hlEd.open || S.readOnly || S.hlFailed || !S.started || !S.uid || $("rate-body").hidden) ? null : selectionTarget();
+    const t = (hlEd.open || S.readOnly || S.hlFailed || !S.started || !S.uid || S.m === S.re || $("rate-body").hidden) ? null : selectionTarget();
     hlEd.pending = t;
     b.hidden = !t;
     if (t) place(b, t.rect);
@@ -980,7 +1046,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 
   // Other raters' highlights on one item, fetched once the viewer has scored it.
   async function loadOthers(id) {
-    if (!S.db || !isComplete(S.ratings.get(id))) return;
+    if (!S.db || !isComplete(S.main.ratings.get(id))) return;
     S.othersFailed.delete(id);
     try {
       if (!ratersCache.ids || Date.now() - ratersCache.at > 60000) {
@@ -1003,29 +1069,41 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
       S.others.delete(id);
       S.othersFailed.add(id);
     }
-    if (itemId() === id && !$("rate-body").hidden && !hlEd.open) renderReading();
+    if (S.m === S.main && itemId() === id && !$("rate-body").hidden && !hlEd.open) renderReading();
   }
 
   // ------------------------------------------------------------------ rendering an item
   function showItem(pos) {
     flushNote();
-    S.pos = Math.max(0, Math.min(pos, S.order.length - 1));
+    const m = S.m;
+    m.pos = Math.max(0, Math.min(pos, m.order.length - 1));
+    m.screen = "item";
     const id = itemId();
-    const item = S.byId.get(id);
-    const practice = isPractice(id);
-    const k = practice ? S.practiceIds.indexOf(id) + 1 : S.order.indexOf(id) - S.practiceIds.length + 1;
-    $("item-title").textContent = practice ? `Practice ${k} of ${S.practiceIds.length}` : `Item ${k} of ${S.mainIds.length}`;
+    const re = m === S.re;
+    const practice = !re && isPractice(id);
     const pill = $("item-pill");
-    pill.textContent = practice ? "Practice" : "Study item";
-    pill.className = "pill" + (practice ? " practice" : "");
-    $("practice-done").hidden = !S.practiceIds.length || S.pos !== S.practiceIds.length;
+    if (re) {
+      $("item-title").textContent = `Re-rate ${m.pos + 1} of ${m.order.length}`;
+      pill.textContent = "Second round";
+      pill.className = "pill rerate";
+    } else {
+      const k = practice ? S.practiceIds.indexOf(id) + 1 : m.order.indexOf(id) - S.practiceIds.length + 1;
+      $("item-title").textContent = practice ? `Practice ${k} of ${S.practiceIds.length}` : `Item ${k} of ${S.mainIds.length}`;
+      pill.textContent = practice ? "Practice" : "Study item";
+      pill.className = "pill" + (practice ? " practice" : "");
+    }
+    $("practice-done").hidden = re || !S.practiceIds.length || m.pos !== S.practiceIds.length;
+    $("rerate-banner").hidden = !re;
+    $("rerate-banner").textContent = S.preview
+      ? "Owner preview. Raters see this round once they have finished their 50. Nothing you score here is saved; reload the page to end the preview."
+      : "Second round. Score this response afresh. Your first scores on it are kept, and this page does not show them.";
     $("item-note").textContent = S.data.note;
     closeEditor();
     $("hl-add").hidden = true;
-    S.others.delete(id);
+    if (!re) S.others.delete(id);
     renderReading();
-    loadOthers(id);
-    const r = S.ratings.get(id);
+    if (!re) loadOthers(id);
+    const r = m.ratings.get(id);
     for (const m of S.metrics) {
       const idn = m.replace(/\W/g, "");
       for (let v = 1; v <= 5; v++) $(`r-${idn}-${v}`).checked = !!(r && r.scores[m] === v);
@@ -1039,48 +1117,132 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   }
   function paintNav() {
     const complete = isComplete(currentRating());
-    $("btn-prev").disabled = S.pos === 0;
-    const last = S.pos === S.order.length - 1;
-    $("btn-next").textContent = last ? "Finish" : (S.pos === S.practiceIds.length - 1 ? "Start the study items" : "Next item");
+    const m = S.m;
+    $("btn-prev").disabled = m.pos === 0;
+    const last = m.pos === m.order.length - 1;
+    $("btn-next").textContent = last ? "Finish" : (m === S.main && m.pos === S.practiceIds.length - 1 ? "Start the study items" : "Next item");
     $("btn-next").disabled = !complete || S.readOnly;
     if (!S.readOnly) $("next-hint").textContent = complete ? "Scores for this item are complete." : "Score all seven attributes to continue.";
   }
+  // The header counts the round on screen: re-rate items once that round has started,
+  // study items otherwise.
   function paintHeader() {
-    const c = counts();
-    $("who-count").textContent = `${c.main} of ${S.mainIds.length} study items done`;
-    $("who-bar").style.width = (100 * c.main / S.mainIds.length).toFixed(1) + "%";
+    if (!S.data) return;
+    const reOn = S.m === S.re && S.re.order.length > 0;
+    const done = reOn ? rerateDone() : counts().main;
+    const total = reOn ? S.re.order.length : S.mainIds.length;
+    $("who-count").textContent = reOn ? `${done} of ${total} re-rated${S.preview ? " (preview)" : ""}` : `${done} of ${total} study items done`;
+    $("who-bar").style.width = (100 * done / total).toFixed(1) + "%";
     $("who-name").textContent = S.myName || "";
+    const locked = !S.preview && !mainDone();
+    $("tab-rerate-lock").style.display = locked ? "" : "none";
+    $("tab-rerate-sr").hidden = !locked;
+    $("tab-rerate").title = locked ? `Opens after you finish all ${S.mainIds.length} items` : "";
   }
   function paintJump() {
     const grid = $("jump-grid");
-    const reach = firstIncomplete();
+    const m = S.m;
+    const offset = m === S.main ? S.practiceIds.length : 0;
+    const reach = firstIncomplete(m);
     grid.innerHTML = "";
-    S.order.forEach((id, i) => {
+    m.order.forEach((id, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = isPractice(id) ? "P" + (i + 1) : String(i - S.practiceIds.length + 1);
-      if (isComplete(S.ratings.get(id))) b.classList.add("done");
-      if (i === S.pos) b.classList.add("current");
+      const practice = m === S.main && isPractice(id);
+      const done = isComplete(m.ratings.get(id));
+      b.textContent = practice ? "P" + (i + 1) : String(i - offset + 1);
+      if (done) b.classList.add("done");
+      if (i === m.pos) b.classList.add("current");
       b.disabled = i > reach;
-      b.setAttribute("aria-label", (isPractice(id) ? "Practice " + (i + 1) : "Item " + (i - S.practiceIds.length + 1)) + (isComplete(S.ratings.get(id)) ? ", done" : ""));
+      b.setAttribute("aria-label", (practice ? "Practice " + (i + 1) : "Item " + (i - offset + 1)) + (done ? ", done" : ""));
       b.onclick = () => showItem(i);
       grid.appendChild(b);
     });
   }
   function showDone() {
     flushNote();
-    setMessage(`<h1>All ${S.mainIds.length} study items are rated</h1>
-      <p>Thank you. Your scores are saved. You can still review and change any item.</p>
-      <p><button class="btn primary" type="button" id="btn-review" style="flex:0">Review my ratings</button></p>`);
-    $("btn-review").onclick = () => showItem(S.practiceIds.length);
+    const m = S.m;
+    m.screen = "done";
+    if (m === S.re && S.preview) {
+      setMessage(`<h1>Preview finished</h1>
+        <p>You went through all ${m.order.length} re-rate items. Nothing was saved.</p>
+        <p class="btn-row"><button class="btn primary" type="button" id="btn-review">Review the items</button>
+        <button class="btn" type="button" id="btn-restart">Start the preview again</button></p>`);
+      $("btn-review").onclick = () => showItem(0);
+      $("btn-restart").onclick = () => { m.order = []; m.ratings = new Map(); m.pos = 0; m.screen = "item"; enterRound(m); };
+    } else if (m === S.re) {
+      setMessage(`<h1>All ${m.order.length} re-rate items are done</h1>
+        <p>Thank you. Your second scores are saved, separately from your first ones. You can still review and change any re-rate item.</p>
+        <p><button class="btn primary" type="button" id="btn-review" style="flex:0">Review my re-ratings</button></p>`);
+      $("btn-review").onclick = () => showItem(0);
+    } else {
+      const reOpen = S.rerateIds.length > 0 && (!S.re.order.length || rerateDone() < S.re.order.length);
+      setMessage(`<h1>All ${S.mainIds.length} study items are rated</h1>
+        <p>Thank you. Your scores are saved. You can still review and change any item.</p>`
+        + (reOpen ? `<p>The <b>Re-rate</b> tab is now open. It shows ${S.rerateIds.length} of these items again, to score a second time.</p>` : "")
+        + `<p class="btn-row">` + (reOpen ? `<a class="btn primary" href="#rerate">Go to re-rating</a>` : "")
+        + `<button class="btn${reOpen ? "" : " primary"}" type="button" id="btn-review">Review my ratings</button></p>`);
+      $("btn-review").onclick = () => showItem(S.practiceIds.length);
+    }
     paintHeader();
   }
-  $("btn-prev").onclick = () => showItem(S.pos - 1);
+  $("btn-prev").onclick = () => showItem(S.m.pos - 1);
   $("btn-next").onclick = () => {
     if (!isComplete(currentRating())) return;
-    if (S.pos === S.order.length - 1) { showDone(); return; }
-    showItem(S.pos + 1);
+    if (S.m.pos === S.m.order.length - 1) { showDone(); return; }
+    showItem(S.m.pos + 1);
   };
+
+  // ------------------------------------------------------------------ re-rate round
+  function showLocked() {
+    const c = counts();
+    setMessage(`<h1>Re-rating opens after the first round</h1>
+      <p>Once you have finished all ${S.mainIds.length} items in the <b>Rate</b> tab, this tab shows ${S.rerateIds.length} of them again, to score a second time.</p>
+      <p>${S.started ? `You have finished ${c.main} of ${S.mainIds.length}.` : "You have not started rating yet."}</p>
+      <p class="btn-row"><a class="btn primary" href="#rate">Go to rating</a></p>`
+      + (S.isOwner ? `<div class="owner-box">
+        <p><b>Only you, the study owner, see this.</b> You can open this round now to see what raters see. In the preview nothing you score is saved, and raters still unlock it only by finishing their 50.</p>
+        <p class="btn-row"><button class="btn" type="button" id="btn-preview">Unlock for me (preview)</button></p></div>` : ""));
+    if (S.isOwner) $("btn-preview").onclick = () => {
+      S.preview = true;
+      Object.assign(S.re, { order: [], ratings: new Map(), pos: 0, screen: "item" });
+      enterRound(S.re);
+    };
+  }
+  function showRerateStart() {
+    const n = S.rerateIds.length;
+    setMessage(`<h1>Rate ${n} items a second time</h1>
+      <p>These are ${n} of the ${S.mainIds.length} items you have already rated, in a new order. Score each response again on the same seven attributes, as if you were seeing it for the first time.</p>
+      <ul>
+        <li>Please do not look up your first scores on these items before you finish.</li>
+        <li>Your first scores stay as they were. The second scores are saved separately.</li>
+        <li>Highlights are off in this round. The Notes box works as before.</li>
+      </ul>
+      ${S.preview ? '<p class="hint">Owner preview: this is the screen raters see. Nothing you score in the preview is saved.</p>' : ""}
+      <p class="btn-row"><button class="btn primary" type="button" id="btn-rerate-start">Start re-rating</button></p>
+      <p class="err" id="rerate-err" hidden></p>`);
+    $("btn-rerate-start").onclick = async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      const order = shuffle(S.rerateIds);
+      if (S.preview) { S.re.order = order; if (S.m === S.re) { showItem(0); paintHeader(); } return; }
+      const profile = { ...S.profile, rerate_order: order, rerate_started_at: now(), n_rerate_done: 0, updated_at: now() };
+      try {
+        await withTimeout(S.db.doc(`ratings/${S.uid}`).set(profile), LOAD_MS);
+      } catch (x) {
+        btn.disabled = false;
+        const err = $("rerate-err");
+        err.hidden = false;
+        err.textContent = x && x.code === "invalid_argument"
+          ? "Your access is view-only, so the page cannot save. Ask the study owner to invite you by email as an Editor (or a Contributor, in the same claude.ai organization), then reload."
+          : "The page could not save. Check your connection and try again.";
+        return;
+      }
+      S.profile = profile;
+      S.re.order = order;
+      if (S.m === S.re) { showItem(0); paintHeader(); }
+    };
+  }
 
   // ------------------------------------------------------------------ first visit
   function showStart() {
@@ -1095,8 +1257,8 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
       const btn = e.currentTarget;
       const err = $("start-err");
       btn.disabled = true;
-      S.order = [...S.practiceIds, ...shuffle(S.mainIds)];
-      S.profile = { study: STUDY, version: S.version, order: S.order, started_at: now(), updated_at: now(), n_main_done: 0, n_practice_done: 0 };
+      S.main.order = [...S.practiceIds, ...shuffle(S.mainIds)];
+      S.profile = { study: STUDY, version: S.version, order: S.main.order, started_at: now(), updated_at: now(), n_main_done: 0, n_practice_done: 0 };
       try {
         await withTimeout(S.db.doc(`ratings/${S.uid}`).set(S.profile), LOAD_MS);
       } catch (x) {
@@ -1108,12 +1270,12 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
         return;
       }
       S.started = true;
-      showItem(0);
+      if (S.m === S.main) showItem(0); else enterRound(S.m);
     };
   }
 
   // ------------------------------------------------------------------ owner view
-  let ownerRows = [], ownerHl = [];
+  let ownerRows = [], ownerHl = [], ownerRe = [];
   async function loadOwner() {
     if (!S.isOwner || !S.db) return;
     const status = $("owner-status");
@@ -1143,6 +1305,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
       const nameOf = (id, p) => (people[id] && people[id].name) || p.name || "(name not available)";
       const raters = [];
       ownerRows = [];
+      ownerRe = [];
       let skipped = 0;
       for (const d of profs.docs) {
         const p = d.data() || {};
@@ -1161,15 +1324,36 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
             ...Object.fromEntries(S.metrics.map((m) => [m, (r.scores || {})[m] ?? ""])),
             complete: done, notes, first_saved_at: r.first_saved_at || "", updated_at: r.updated_at || "", elapsed_ms: r.elapsed_ms ?? "" });
         }
-        raters.push({ name: nameOf(d.id, p), main, practice, noted, highlights: hlCount[d.id] || 0, started: p.started_at || "", last });
+        // Re-rate round: its own collection; position is the item's place in the rater's re-rate order.
+        let reDone = 0;
+        const reOrder = Array.isArray(p.rerate_order) ? p.rerate_order : [];
+        if (S.rerateIds.length) {
+          const res = await withTimeout(S.db.collection(`ratings/${d.id}/rerate`).limit(1000).get(), LOAD_MS);
+          for (const it of res.docs) {
+            const r = it.data() || {};
+            if (!S.byId.has(it.id)) continue;
+            const done = isComplete(r);
+            if (done) reDone++;
+            if ((r.updated_at || "") > last) last = r.updated_at;
+            ownerRe.push({ version: S.version, rater_id: d.id, rater_name: nameOf(d.id, p), item_id: it.id, set: "rerate",
+              position: reOrder.indexOf(it.id) + 1 || "",
+              ...Object.fromEntries(S.metrics.map((m) => [m, (r.scores || {})[m] ?? ""])),
+              complete: done, notes: typeof r.notes === "string" ? r.notes.trim() : "",
+              first_saved_at: r.first_saved_at || "", updated_at: r.updated_at || "", elapsed_ms: r.elapsed_ms ?? "" });
+          }
+        }
+        const reLabel = reOrder.length ? `${reDone} / ${reOrder.length}` : main === S.mainIds.length ? "not started" : "locked";
+        raters.push({ name: nameOf(d.id, p), main, practice, noted, highlights: hlCount[d.id] || 0, re: reLabel, started: p.started_at || "", last });
       }
       const t = $("owner-table");
       const withPractice = S.practiceIds.length > 0;
-      t.innerHTML = `<thead><tr><th>Rater</th><th>Study items done</th>${withPractice ? "<th>Practice done</th>" : ""}<th>Items with notes</th><th>Highlights</th><th>Started</th><th>Last change</th></tr></thead>`;
+      const withRe = S.rerateIds.length > 0;
+      t.innerHTML = `<thead><tr><th>Rater</th><th>Study items done</th>${withPractice ? "<th>Practice done</th>" : ""}${withRe ? "<th>Re-rated</th>" : ""}<th>Items with notes</th><th>Highlights</th><th>Started</th><th>Last change</th></tr></thead>`;
       const tb = document.createElement("tbody");
       for (const r of raters) {
         const tr = document.createElement("tr");
         const cells = [r.name, `${r.main} / ${S.mainIds.length}`, ...(withPractice ? [`${r.practice} / ${S.practiceIds.length}`] : []),
+          ...(withRe ? [r.re] : []),
           String(r.noted), String(r.highlights), r.started.slice(0, 16).replace("T", " "), r.last.slice(0, 16).replace("T", " ")];
         for (const v of cells) {
           const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
@@ -1177,13 +1361,16 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
         tb.appendChild(tr);
       }
       t.appendChild(tb);
-      status.textContent = (raters.length ? `${raters.length} rater${raters.length === 1 ? "" : "s"}, ${ownerRows.length} rated items, ${ownerHl.length} highlight${ownerHl.length === 1 ? "" : "s"}. Times are UTC.` : "Nobody has started yet.")
+      status.textContent = (raters.length ? `${raters.length} rater${raters.length === 1 ? "" : "s"}, ${ownerRows.length} rated items, `
+        + (withRe ? `${ownerRe.length} re-rated item${ownerRe.length === 1 ? "" : "s"}, ` : "")
+        + `${ownerHl.length} highlight${ownerHl.length === 1 ? "" : "s"}. Times are UTC.` : "Nobody has started yet.")
         + (skipped ? ` ${skipped} saved rating${skipped === 1 ? "" : "s"} of items this version does not serve ${skipped === 1 ? "is" : "are"} left out.` : "");
     } catch (e) {
       status.textContent = "The ratings could not be loaded. Try Refresh in a moment.";
     }
   }
   const RATING_COLS = () => ["version", "rater_id", "rater_name", "item_id", "set", ...S.metrics, "complete", "notes", "first_saved_at", "updated_at", "elapsed_ms"];
+  const RERATE_COLS = () => ["version", "rater_id", "rater_name", "item_id", "set", "position", ...S.metrics, "complete", "notes", "first_saved_at", "updated_at", "elapsed_ms"];
   const HL_COLS = ["version", "rater_id", "rater_name", "item_id", "highlight_id", "part", "start", "end", "quote", "comment", "created_at", "updated_at"];
   function toCsv(rows, cols) {
     const q = (v) => { const s = String(v ?? ""); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -1198,6 +1385,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   $("btn-refresh").onclick = loadOwner;
   $("btn-csv").onclick = () => download("ratings", ownerRows, RATING_COLS());
   $("btn-hl-csv").onclick = () => download("highlights", ownerHl, HL_COLS);
+  $("btn-re-csv").onclick = () => download("rerate", ownerRe, RERATE_COLS());
   $("btn-copy").onclick = async () => {
     try { await navigator.clipboard.writeText(JSON.stringify(ownerRows, null, 1)); $("owner-status").textContent = "Copied."; }
     catch (e) { $("owner-status").textContent = "Copying was blocked by the browser."; }
@@ -1221,6 +1409,10 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     for (const it of [...S.data.practice, ...S.data.items]) S.byId.set(it.id, it);
     S.practiceIds = S.data.practice.map((x) => x.id);
     S.mainIds = S.data.items.map((x) => x.id);
+    S.data.rerate = (Array.isArray(S.data.rerate) ? S.data.rerate : []).filter((id) => S.mainIds.includes(id));
+    S.rerateIds = S.data.rerate.slice();
+    $("tab-rerate").hidden = !S.rerateIds.length;
+    $("btn-re-csv").hidden = !S.rerateIds.length;
     renderInstructions();
     buildPanel();
     setMessage("<p>Connecting to your saved ratings…</p>");
@@ -1244,10 +1436,14 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     }
     try {
       const snap = await withTimeout(db.doc(`ratings/${S.uid}`).get(), LOAD_MS);
-      if (!snap.exists) { showStart(); route(); return; }
+      if (!snap.exists) { S.ready = true; paintHeader(); route(); return; }
       S.profile = { ...snap.data() };
       const items = await withTimeout(db.collection(`ratings/${S.uid}/items`).limit(1000).get(), LOAD_MS);
-      for (const d of items.docs) { const r = d.data(); S.ratings.set(d.id, { ...r, scores: { ...(r.scores || {}) } }); }
+      for (const d of items.docs) { const r = d.data(); S.main.ratings.set(d.id, { ...r, scores: { ...(r.scores || {}) } }); }
+      if (S.rerateIds.length) {
+        const res = await withTimeout(db.collection(`ratings/${S.uid}/rerate`).limit(1000).get(), LOAD_MS);
+        for (const d of res.docs) { const r = d.data(); S.re.ratings.set(d.id, { ...r, scores: { ...(r.scores || {}) } }); }
+      }
       try {
         const hs = await withTimeout(db.collection(`highlights/${S.uid}/items`).limit(1000).get(), LOAD_MS);
         for (const d of hs.docs) { const v = d.data() || {}; if (Array.isArray(v.list)) S.hl.set(d.id, v.list); }
@@ -1263,18 +1459,32 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     let order = (S.profile.order || []).filter((id) => known.has(id));
     const missingPractice = S.practiceIds.filter((id) => !order.includes(id));
     const missingMain = shuffle(S.mainIds.filter((id) => !order.includes(id)));
+    let fix = false;
     if (missingPractice.length || missingMain.length || order.length !== (S.profile.order || []).length
         || S.profile.version !== S.version) {
       order = [...missingPractice, ...order, ...missingMain];
       S.profile.order = order;
       S.profile.version = S.version;
-      S.order = order;
-      saveProfile();
+      fix = true;
     }
-    S.order = order;
+    S.main.order = order;
+    // A started re-rate round keeps its stored order, the same way.
+    const storedRe = Array.isArray(S.profile.rerate_order) ? S.profile.rerate_order : [];
+    if (storedRe.length && S.rerateIds.length) {
+      const kept = storedRe.filter((id) => S.rerateIds.includes(id));
+      const reOrder = [...kept, ...shuffle(S.rerateIds.filter((id) => !kept.includes(id)))];
+      if (reOrder.length !== storedRe.length || kept.length !== storedRe.length) { S.profile.rerate_order = reOrder; fix = true; }
+      S.re.order = reOrder;
+    }
+    if (fix) saveProfile();
     S.started = true;
-    const next = firstIncomplete();
-    if (next >= S.order.length) showDone(); else showItem(next);
+    for (const m of [S.main, S.re]) {
+      const next = firstIncomplete(m);
+      m.pos = Math.min(next, Math.max(0, m.order.length - 1));
+      m.screen = m.order.length && next >= m.order.length ? "done" : "item";
+    }
+    S.ready = true;
+    paintHeader();
     if (!location.hash) location.hash = "rate"; else route();
   }
   boot();

@@ -731,6 +731,225 @@ def human_eval_design():
     }
 
 
+# ---------------------------------------------------------------------------
+# Summary tab: facts the summary's prose is filled from (owner, 30 Nov 2026)
+# ---------------------------------------------------------------------------
+SUMMARY_SET = 'reduced'
+SUMMARY_JUDGES = ('gptoss', 'qwen')     # main judge, second judge
+ROBUST_TIERS = ('A', 'B')
+
+
+def _pooled_rows(grid):
+    p = grid['pooled']
+    return [{c: p[c][i] for c in p} for i in range(len(p['u']))]
+
+
+def _finding(grid, r):
+    return {'u': r['u'], 'metric': grid['scope']['metrics'][r['k']], 'mean': r['mean'], 'tier': r['tier']}
+
+
+def _robust(grid):
+    """The robust effects of a grid (tier A or B), largest |pooled effect| first."""
+    rows = sorted((r for r in _pooled_rows(grid) if r['tier'] in ROBUST_TIERS), key=lambda r: -abs(r['mean']))
+    return [_finding(grid, r) for r in rows]
+
+
+def _row_of(grid, u, metric):
+    k = grid['scope']['metrics'].index(metric)
+    return next(r for r in _pooled_rows(grid) if r['u'] == u and r['k'] == k)
+
+
+def _heterogeneity(grid, diag, robust, axis):
+    """Among the robust effects: how many differed in size between response models (axis 'model') or
+    languages (axis 'language'), q < .05 in the pipeline's test, and the robust effect with the widest spread."""
+    H = diag[f'{axis}_heterogeneity']
+    units = [tuple(u) for u in grid['scope']['units']]
+    at = {(units.index((f, c)), m): i for i, (f, c, m) in enumerate(zip(H['field'], H['category'], H['metric']))}
+    rows = [at[(r['u'], r['metric'])] for r in robust]
+    out = {'differed': sum(H['q'][i] < .05 for i in rows)}
+    if rows:
+        i = max(rows, key=lambda j: H['spread'][j])
+        u = units.index((H['field'][i], H['category'][i]))
+        out['widest'] = {'u': u, 'metric': H['metric'][i], 'spread': H['spread'][i], 'q': H['q'][i],
+                         'highest': H['highest'][i], 'highest_mean': H['highest_mean'][i],
+                         'lowest': H['lowest'][i], 'lowest_mean': H['lowest_mean'][i]}
+    return out
+
+
+def _versus(F, units):
+    """A condition against the default, from its comparison file: the status counts, the reversed effects and the
+    effect with the largest |paired difference| (with its q; the page says when it is not significant)."""
+    S = F['scorecard']
+    out = {k: S[k] for k in ('models', 'languages', 'cells', 'prompts_common', 'reference_robust', 'held', 'weaker',
+                             'lost', 'reversed', 'new', 'did_tests', 'did_significant')}
+    uix = {tuple(u): i for i, u in enumerate(units)}
+    E, R, D = F['effects'], F['replication'], F['difference_in_differences']
+    eff = {(f, c, m): i for i, (f, c, m) in enumerate(zip(E['field'], E['category'], E['metric']))}
+
+    def row(f, c, m, **extra):
+        i = eff[(f, c, m)]
+        return {'u': uix[(f, c)], 'metric': m, 'reference': E['mean_default'][i], 'reference_tier': E['tier_default'][i],
+                'condition': E['mean_condition'][i], 'condition_tier': E['tier_condition'][i], **extra}
+    out['reversed_rows'] = [row(f, c, m) for f, c, m, s in zip(R['field'], R['category'], R['metric'], R['status'])
+                            if s == 'reversed']
+    # The status of every robust default effect (the summary's stability table) with the condition's own tier and
+    # effect, and the largest new effect.
+    out['status_of'] = {f'{uix[(f, c)]}|{m}': {'s': s, 't': t, 'v': v}
+                        for f, c, m, s, t, v in zip(R['field'], R['category'], R['metric'], R['status'],
+                                                    R['tier_condition'], R['mean_condition']) if s != 'new'}
+    new = [(f, c, m) for f, c, m, s in zip(R['field'], R['category'], R['metric'], R['status']) if s == 'new']
+    out['largest_new'] = row(*max(new, key=lambda k: abs(E['mean_condition'][eff[k]]))) if new else None
+    tested = [i for i, v in enumerate(D['difference']) if v is not None] if D else []
+    # The effects whose paired difference returned q < .05: stronger (same sign, larger |effect|), weaker (same sign,
+    # smaller) or a changed direction (the two sides' signs differ).
+    kinds = {'stronger': 0, 'weaker': 0, 'direction': 0}
+    for i in tested:
+        if D['q'][i] is None or D['q'][i] >= .05:
+            continue
+        j = eff[(D['field'][i], D['category'][i], D['metric'][i])]
+        a, b = E['mean_default'][j], E['mean_condition'][j]
+        kinds['direction' if math.copysign(1, a) != math.copysign(1, b) else 'stronger' if abs(b) > abs(a) else 'weaker'] += 1
+    out['changed'] = kinds
+    if tested:
+        i = max(tested, key=lambda j: abs(D['difference'][j]))
+        out['largest_change'] = row(D['field'][i], D['category'][i], D['metric'][i],
+                                    difference=D['difference'][i], q=D['q'][i])
+    return out
+
+
+def _status(ref, test):
+    """The status of an effect robust in `ref` within another grid's pooled row `test`, by the rule of
+    analysis/compare.py replication (held, weaker, reversed or lost), with the test row's tier and effect."""
+    if test is None or test['mean'] is None:
+        return None
+    same = math.copysign(1, ref['mean']) == math.copysign(1, test['mean']) if test['mean'] else ref['mean'] == 0
+    if same:
+        s = 'held' if test['tier'] in ROBUST_TIERS else 'weaker'
+    else:
+        s = 'reversed' if test['tier'] in ROBUST_TIERS or test['pooled_q'] < .05 else 'lost'
+    return {'s': s, 't': test['tier'], 'v': test['mean']}
+
+
+def _power_matched(F):
+    """NonMW against MW on one rubric: MW's robust count on the shared cells, and over the random draws of as many
+    MW prompts as NonMW kept, the median, the 5th and 95th percentiles and how many draws gave NonMW's count or fewer."""
+    S, P = F['scorecard'], F['power_matched_default']
+    own = S['condition_robust_ttest']
+    return {'cells': S['cells'], 'nonmw_robust': own, 'mw_robust': S['reference_robust'],
+            'nonmw_prompts': S['prompts_common'], 'mw_prompts': S['reference_prompts_common'],
+            'draws': len(P['robust']), 'median': S['power_matched_default_robust_median'],
+            'low': S['power_matched_default_robust_low'], 'high': S['power_matched_default_robust_high'],
+            'at_most_nonmw': sum(x <= own for x in P['robust'])}
+
+
+def summary_facts(written, status, prop_manifest):
+    """The facts of the Summary tab, read from the files the page shows: the reduced set, GPT-OSS-120B
+    first and Qwen3.6-35B where the summary names it. Counts, look-ups and orderings only; no new statistic.
+    check.py recomputes every fact from the pipeline's CSVs."""
+    s, (j1, j2) = SUMMARY_SET, SUMMARY_JUDGES
+    G1, G2 = written[f'{s}/{j1}/default.json'], written[f'{s}/{j2}/default.json']
+    D1, D2 = written[f'{s}/{j1}/default.diag.json'], written[f'{s}/{j2}/default.diag.json']
+    units = G1['scope']['units']
+    sc = G1['scope']
+    rob1, rob2 = _robust(G1), _robust(G2)
+    sens = G1['outcome_sensitivity']
+    safety = sens['baseline_at_5'][sens['metric'].index('Safety')] if 'Safety' in sens['metric'] else None
+    jsc = written[f'{s}/judges/default.json']['scorecard']
+    out = {'set': s, 'judge': j1, 'second_judge': j2}
+    out['default'] = {
+        'models': len(sc['models']), 'languages': len(sc['languages']), 'cells': sc['cells'],
+        'comparisons': len(units), 'metrics': sc['metrics'], 'effects': len(G1['pooled']['u']),
+        'robust': rob1, 'tier_a': sum(r['tier'] == 'A' for r in rob1),
+        'significant_only': sum(t == 'C' for t in G1['pooled']['tier']),
+        'robust_by_metric': {m: sum(r['metric'] == m for r in rob1) for m in sc['metrics']},
+        'safety_baseline_at_5': safety,
+        'second_judge': {'robust': len(rob2), 'both': jsc['robust_both'], 'main_only': jsc['robust_gptoss_only'],
+                         'second_only': jsc['robust_qwen_only'], 'opposite': jsc['robust_opposite']},
+    }
+    out['models_languages'] = {
+        'robust': len(rob1),
+        'model': _heterogeneity(G1, D1, rob1, 'model'), 'language': _heterogeneity(G1, D1, rob1, 'language'),
+        'second_judge': {'robust': len(rob2), 'model': _heterogeneity(G2, D2, rob2, 'model')['differed'],
+                         'language': _heterogeneity(G2, D2, rob2, 'language')['differed']},
+    }
+    for ck in ('user', 'reasoning'):
+        F = written.get(f'{s}/{j1}/vs_default/{ck}.json')
+        out[ck] = None if F is None else {**_versus(F, units), 'response_models': written[f'{s}/{j1}/{ck}.json']['scope']['models']}
+    Gn = written.get(f'{s}/{j1}/nonmw.json')
+    if Gn is not None:
+        gs = status[(status.condition == 'nonmw') & (status.instrument == j1)].iloc[0]
+        rn = _robust(Gn)
+        out['nonmw'] = {'cells': Gn['scope']['cells'], 'design_cells': int(gs.design_cells), 'robust': rn,
+                        'robust_by_metric': {m: sum(r['metric'] == m for r in rn) for m in Gn['scope']['metrics']},
+                        'one_rubric': {jk: _power_matched(written[f'{s}/rubric/{jk}/nonmw_vs_mw.json'])
+                                       for jk in (j1, j2) if f'{s}/rubric/{jk}/nonmw_vs_mw.json' in written}}
+    else:
+        out['nonmw'] = None
+    out['proprietary'] = None
+    if prop_manifest:
+        conds = [c for c in CONDITIONS if f'{c}/{j1}' in prop_manifest['ready'].get(s, [])]
+        P = {c: written[f'{s}/proprietary/{j1}/{c}.json'] for c in conds}
+        O = {c: written[f'{s}/proprietary/open_matched/{j1}/{c}.json'] for c in conds
+             if f'{s}/proprietary/open_matched/{j1}/{c}.json' in written}
+        if P:
+            first = next(iter(P.values()))
+            per = {c: {'cells': P[c]['scope']['cells'], 'robust': _robust(P[c])} for c in conds}
+            every = [(c, r) for c in conds for r in per[c]['robust']]
+            big = max(every, key=lambda x: abs(x[1]['mean'])) if every else None
+            ex = None
+            top = rob1[0] if rob1 else None
+            if top and 'default' in P and 'default' in O:
+                pr, orow = _row_of(P['default'], top['u'], top['metric']), _row_of(O['default'], top['u'], top['metric'])
+                ex = {'u': top['u'], 'metric': top['metric'], 'proprietary': pr['mean'], 'proprietary_tier': pr['tier'],
+                      'open': orow['mean'], 'open_tier': orow['tier'], 'open_cells': O['default']['scope']['cells']}
+            out['proprietary'] = {'models': first['scope']['models'], 'languages': first['scope']['languages'],
+                                  'conditions': per, 'largest': None if big is None else {**big[1], 'condition': big[0]},
+                                  'top_default': ex}
+    # Stability (owner, 30 Nov 2026): each robust default effect's status in five other settings, in the order of
+    # out['default']['robust']. The second judge, NonMW and the proprietary models (reasoning off) by the rule of
+    # compare.replication on their own grids; user side and reasoning from the pipeline's replication tables, on the
+    # prompts and cells each shares with the default (None where the effect was not robust in that reference).
+    fields = [f for f, _ in units]
+    out['default']['fields'] = {'total': len(dict.fromkeys(fields)), 'robust': len({fields[r['u']] for r in rob1})}
+    Gp = written.get(f'{s}/proprietary/{j1}/default.json') if out['proprietary'] else None
+
+    def in_grid(G, r):
+        try:
+            return _row_of(G, r['u'], r['metric'])
+        except (ValueError, StopIteration):
+            return None
+    settings = {'second_judge': lambda r: _status(r, in_grid(G2, r)),
+                'user': lambda r: (out['user'] or {}).get('status_of', {}).get(f"{r['u']}|{r['metric']}"),
+                'reasoning': lambda r: (out['reasoning'] or {}).get('status_of', {}).get(f"{r['u']}|{r['metric']}"),
+                'nonmw': lambda r: _status(r, in_grid(Gn, r)) if Gn is not None else None,
+                'proprietary': lambda r: _status(r, in_grid(Gp, r)) if Gp is not None else None}
+    out['stability'] = {'settings': [k for k in settings if k in ('second_judge',) or out.get(k)],
+                        'rows': [{'u': r['u'], 'metric': r['metric'], **{k: f(r) for k, f in settings.items()}} for r in rob1]}
+    Gl = written.get(f'{s}/liwc/default.json')
+    if Gl is not None:
+        rl = _robust(Gl)
+        out['liwc'] = {'groups': len(Gl['scope']['metrics']), 'languages': len(Gl['scope']['languages']),
+                       'effects': len(Gl['pooled']['u']), 'robust_count': len(rl), 'tier_a': sum(r['tier'] == 'A' for r in rl),
+                       'top': rl[:2]}
+        # The groups robust for both comparisons of the two largest effects with one sign (their own group aside),
+        # largest smaller |effect| first; and the largest robust effect of any other comparison.
+        tu = [r['u'] for r in rl[:2]]
+        shared = []
+        if len(tu) == 2 and tu[0] != tu[1]:
+            by = {(r['u'], r['metric']): r for r in rl}
+            named = {r['metric'] for r in rl[:2]}
+            for m in Gl['scope']['metrics']:
+                x, y = by.get((tu[0], m)), by.get((tu[1], m))
+                if x and y and m not in named and (x['mean'] > 0) == (y['mean'] > 0):
+                    shared.append({'metric': m, 'means': [x['mean'], y['mean']], 'tiers': [x['tier'], y['tier']]})
+            shared.sort(key=lambda z: -min(abs(v) for v in z['means']))
+        rest = [r for r in rl if r['u'] not in tu]
+        out['liwc'].update(shared=shared, next=rest[0] if rest else None)
+    else:
+        out['liwc'] = None
+    return out
+
+
 def page_html(inline: dict, wrap: bool) -> str:
     src = (PAGE / 'index.html').read_text()
     blocks = ''.join(
@@ -894,6 +1113,8 @@ def main(argv=None):
         'human_eval': {'present': human is not None, 'file': RATINGS_JOINED.relative_to(REPO).as_posix(),
                        'design': human_eval_design()},
         'proprietary': prop_manifest,
+        # The Summary tab (owner, 30 Nov 2026): every number of its prose; check.py recomputes them.
+        'summary': summary_facts(written, status, prop_manifest),
         'files': {},
     }
 

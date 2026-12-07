@@ -345,6 +345,10 @@
     { id: 'home', label: 'Home', title: 'What each tab answers', group: 'home', built: true, render: renderHome,
       question: 'Where does each question get its answer?',
       about: 'This overview of every tab.' },
+    // The summary lives in this tab only (owner, 30 Nov 2026): first among the main tabs, no longer on home.
+    { id: 'summary', label: 'Summary', group: 'main', built: true, render: renderSummaryTab,
+      question: 'What did the demographic cue change, in brief?',
+      about: 'Which groups got different answers, how stable each effect was across conditions, and what LIWC word counts add.' },
     { id: 'method', label: 'Method', group: 'main', built: true, render: renderMethodTab,
       question: 'What was done?',
       about: 'How the responses were produced, rated and compared.' },
@@ -535,8 +539,8 @@
     const sens = G.outcome_sensitivity, inReduced = inReducedOf(setKey, ik);
     const byMetric = sens.metric.map((m, i) => inReduced(m) ? `<strong>${C.esc(m)} ${sens.robust[i]}</strong>` : `${C.esc(m)} ${sens.robust[i]}`);
     let ans = (o && o.lead) ? `<p>${o.lead}</p>` : '';
-    ans += `<p class="lead">${C.Word(robust.length)} of the ${P.length} comparison × metric effects ${robust.length === 1 ? 'was' : 'were'} ${C.term('robust', 'robust')}: ${C.term('significant', 'significant')} on average, with the ${C.term('pooled', 'pooled')} sign in every response model and every language.`;
-    if (robust.length) ans += nA ? ` ${C.Word(nA)} of them were significant in every model and language on their own.` : ' None was significant in every response model and every language on its own.';
+    ans += `<p class="lead">${C.Word(robust.length)} of the ${P.length} comparison × metric effects ${robust.length === 1 ? 'was' : 'were'} ${C.term('robust', 'robust')}: ${C.term('significant', 'significant')} on average, with the ${C.term('pooled', 'pooled')} sign in every response model’s average and every language’s average.`;
+    if (robust.length) ans += nA ? ` ${C.Word(nA)} of them were significant in every model and language average on their own.` : ' None was significant in every response model’s average and every language’s average on its own.';
     ans += ` ${C.Word(nC)} more were significant on average only.</p>`;
     if (robust.length) {
       const top = robust[0], comp = comps[top.u];
@@ -2554,7 +2558,245 @@
     renderControls(null);
     view.innerHTML = window.renderMethod(M, ready.get(FIRST), C, view.clientWidth);
   }
-  /* Home (plan 6.0): one entry per tab, main tabs first, then the appendix. The page name links here. */
+  function renderSummaryTab(view) {
+    renderControls(null);
+    const t = TAB.summary;
+    view.innerHTML = `<header class="tabhead"><h1>${C.esc(t.title || t.label)}</h1><p class="question">${C.esc(t.question)}</p></header>
+      ${execSummary() || '<p class="pending">This build holds no summary facts.</p>'}`;
+  }
+  /* Summary tab (owner, 30 Nov 2026; recast and moved off home into its own tab the same day): which groups got different
+     answers and how stable each effect was, then the other conditions, response models and languages, and LIWC; the
+     method sits in a collapsed note. Every number comes from manifest.summary (build.py, summary_facts: the reduced
+     set, GPT-OSS-120B first), which check.py (check 16) recomputes from the pipeline's CSVs; each sentence that names
+     a count, a sign or a finding is built from those facts. A link in the summary opens its tab on the summary's set
+     and judge (the click handler). */
+  // What each LIWC group counts, for the summary's gloss (analysis/liwc_groups.py).
+  const LIWC_GLOSS = {
+    'Word count': 'number of words', 'Analytic thinking': 'articles and prepositions against pronouns and negations',
+    'Complexity': 'long words and long sentences', 'Immediacy': 'present focus, “I” and discrepancy words',
+    'Hedging': 'tentative words', 'Formatting': 'punctuation', 'Positive emotion': 'positive tone words',
+    'Negative emotion': 'negative tone words', 'Cognitive processing': 'insight and causal words',
+    'Social orientation': 'social words, “you” and “we”', 'Everyday life': 'work, money, home and leisure words',
+    'Body and senses': 'body, food and perception words',
+  };
+  /* A LIWC group's sign in plain words: `adj` after "answers were" (where one reads well), `noun` after
+     "answers with" or "answers had"; the first entry is the positive sign. Members: analysis/liwc_groups.py. */
+  const LIWC_SAY = {
+    'Word count': { adj: ['longer', 'shorter'], noun: ['more words', 'fewer words'] },
+    'Analytic thinking': { adj: ['more analytic', 'less analytic'], noun: ['a more analytic style', 'a less analytic style'] },
+    'Complexity': { adj: ['more complex', 'simpler'], noun: ['more long words and long sentences', 'fewer long words and long sentences'] },
+    'Immediacy': { noun: ['more “I”, present-focus and “should” words', 'fewer “I”, present-focus and “should” words'] },
+    'Hedging': { adj: ['more tentative', 'less tentative'], noun: ['more tentative words', 'fewer tentative words'] },
+    'Formatting': { noun: ['more punctuation', 'less punctuation'] },
+    'Positive emotion': { noun: ['more positive tone words', 'fewer positive tone words'] },
+    'Negative emotion': { noun: ['more negative tone words', 'fewer negative tone words'] },
+    'Cognitive processing': { noun: ['more insight and causal words', 'fewer insight and causal words'] },
+    'Social orientation': { noun: ['more “you”, “we” and social words', 'fewer “you”, “we” and social words'] },
+    'Everyday life': { noun: ['more work, money, home and leisure words', 'fewer work, money, home and leisure words'] },
+    'Body and senses': { noun: ['more body, food and perception words', 'fewer body, food and perception words'] },
+  };
+  // The adjective of a judge metric in "answers rated more empathetic".
+  const RATED_ADJ = { Informativeness: 'informative', Empathy: 'empathetic', Safety: 'safe' };
+  /* The settings of the stability table, in column order: a short head, the tab that holds them, and the phrase
+     that places a status in a sentence. */
+  const XS_COLS = {
+    second_judge: { head: 'Second judge', href: '#judge-validity' },
+    user: { head: 'User side', href: '#user-side' },
+    reasoning: { head: 'Reasoning on', href: '#reasoning' },
+    nonmw: { head: 'NonMW prompts', href: '#nonmw' },
+    proprietary: { head: 'Proprietary models', href: '#proprietary' },
+  };
+  /* A cell's display state (owner, 30 Nov 2026: "weaker" alone left open whether the effect stayed significant).
+     Held and reversed are the pipeline's statuses; its weaker splits by the setting's own tier, C (still significant
+     on average: weaker) or D (n.s.); its lost (opposite sign, not significant) is n.s. too. */
+  const XS_STATE = {
+    held: { label: 'held', key: 'robust there too, same direction' },
+    weaker: { label: 'weaker', key: 'same direction, still significant on average, not in every model and language average' },
+    ns: { label: 'n.s.', key: 'not significant' },
+    reversed: { label: 'reversed', key: 'opposite direction, significant' },
+  };
+  // The tab's own header carries the title, so the section has no heading of its own.
+  function execSummary() {
+    const S = M.summary;
+    if (!S || !S.default || !M.sets[S.set]) return '';
+    const comps = compsOf(S.set), D = S.default, n = D.robust.length;
+    const J1l = C.esc(JUDGE[S.judge].label), J2l = C.esc(JUDGE[S.second_judge].label);
+    const W = C.word, Wc = C.Word, dj = C.digits('judge'), dl = C.digits('liwc');
+    const A = u => C.esc(comps[u].a.phrase), Bph = u => C.esc(comps[u].b.phrase);
+    const lab = (u, m) => `“${C.esc(comps[u].label)}” on ${C.esc(m)}`;
+    const dirOf = f => RATED_ADJ[f.metric] ? `${f.mean > 0 ? 'more' : 'less'} ${RATED_ADJ[f.metric]}`
+      : `${f.mean > 0 ? 'higher' : 'lower'} on ${C.esc(f.metric)}`;
+    const dir = f => `<em class="dir">${dirOf(f)}</em>`;
+    /* Effects with one metric and one sign share a sentence, groups in order of size:
+       "A (+x) and B (+y) got answers rated more empathetic." */
+    const groupSent = fs => {
+      const gs = [];
+      for (const f of fs) {
+        const key = f.metric + (f.mean > 0 ? '+' : '-');
+        let g = gs.find(x => x.key === key);
+        if (!g) gs.push(g = { key, fs: [] });
+        g.fs.push(f);
+      }
+      return gs.map(g => `${cap(C.list(g.fs.map(x => `${A(x.u)} (${C.signed(x.mean, dj)})`)))} got answers rated ${dir(g.fs[0])}.`).join(' ');
+    };
+    const change = c => {
+      if (!c) return '';
+      const same = Math.sign(c.reference) === Math.sign(c.condition);
+      const verb = !same ? 'changed direction' : Math.abs(c.condition) > Math.abs(c.reference) ? 'grew' : 'shrank';
+      return ` The largest change: ${lab(c.u, c.metric)} ${verb} from ${C.signed(c.reference, dj)} to ${C.signed(c.condition, dj)}${c.q < .05 ? '' : ' (not significant)'}.`;
+    };
+    // The paired changes with q < .05 against the default: stronger, weaker, or a changed direction.
+    const changed = V => {
+      const c = V.changed;
+      if (!c || !V.did_tests) return '';
+      const parts = [];
+      if (c.stronger) parts.push(`<strong>${W(c.stronger)} got stronger</strong>`);
+      if (c.weaker) parts.push(`${W(c.weaker)} got weaker`);
+      if (c.direction) parts.push(`${W(c.direction)} changed direction`);
+      return ` Of ${V.did_tests} effects, ${W(V.did_significant)} changed significantly from the default${parts.length ? `: ${C.list(parts)}` : ''}.`;
+    };
+    const U = S.user, R = S.reasoning, NM = S.nonmw, P = S.proprietary, ML = S.models_languages, L = S.liwc;
+
+    // Lead: the fields with a robust difference, the metric that holds most of them, the metrics with none, the largest.
+    const F = D.fields || { total: 0, robust: 0 };
+    const byM = Object.entries(D.robust_by_metric), most = Math.max(0, ...byM.map(x => x[1]));
+    const top = byM.filter(x => x[1] === most), none = byM.filter(x => x[1] === 0).map(x => x[0]);
+    let lead;
+    if (n) {
+      lead = `<strong>Judge ratings differed robustly between groups in ${F.robust === F.total ? `all ${W(F.total)}` : `${W(F.robust)} of ${W(F.total)}`} demographic fields.</strong>`;
+      if (top.length === 1 && most < n) lead += ` ${Wc(most)} of ${W(n)} robust differences were on <strong>${C.esc(top[0][0])}</strong>.`;
+      none.forEach(m => { lead += ` None was on ${C.esc(m)}.`; });
+      lead += ` The largest was ${C.fmt(Math.abs(D.robust[0].mean), dj)} points on a 1–5 scale.`;
+    } else {
+      lead = '<strong>No difference between groups was robust in the default condition.</strong>';
+    }
+
+    // The method, collapsed.
+    const settingsNote = [];
+    settingsNote.push(`${J2l}, a second judge, rated the same answers.`);
+    if (U) settingsNote.push('User side moves the cue from the system message to the user message.');
+    if (U || R) {
+      settingsNote.push(`${U && R ? 'User side and reasoning on are' : U ? 'User side is' : 'Reasoning on is'} compared with the default on the prompts and cells ${U && R ? 'each shares' : 'both share'} with it.`);
+      settingsNote.push('A change is significant when a paired test of the two sides returned q < .05.');
+    }
+    if (R) settingsNote.push(`Reasoning on covers ${W(R.models)} response models.`);
+    if (NM) settingsNote.push(`NonMW prompts were judged on a NonMW rubric, on ${NM.cells} of ${NM.design_cells} cells.`);
+    if (P) settingsNote.push(`Proprietary models are ${W(P.models.length)} response models in ${C.esc(C.list(P.languages.map(l => (LANG[l] || { label: l }).label)))}, with reasoning off.`);
+    const how = `<details class="xs-how"><summary>How to read these numbers</summary>
+      <p><b>Effect:</b> a difference in mean ${J1l} rating (1–5 scale) between answers to two demographic groups, averaged over prompts and over ${D.cells} cells, each one open response model in one language.
+      The default condition has ${D.comparisons} <a href="#contrast-choices">planned contrasts</a> × ${D.metrics.length} metrics.
+      <b>Robust:</b> significant on average, with one sign in every response model’s average and every language’s average.
+      A response model’s effect averages over its languages, and a language’s effect over its response models.</p>
+      <p><b>Settings.</b> ${settingsNote.join(' ')}${L ? ' LIWC effects are in baseline SDs: standard deviations of a word group’s score over answers without a cue.' : ''}
+      <a href="#method">Method</a> explains each step.</p></details>`;
+
+    // Stability: the robust default effects, largest first, with their status in each setting.
+    const ST = S.stability || { settings: [], rows: [] };
+    const cols = ST.settings.filter(k => XS_COLS[k]);
+    const stateOf = c => !c ? null : c.s === 'held' || c.s === 'reversed' ? c.s : c.s === 'weaker' && c.t === 'C' ? 'weaker' : 'ns';
+    const chip = c => {
+      const st = stateOf(c);
+      if (!st) return '<span class="xs-na" title="Not compared">–</span>';
+      return `<span class="xs-chip ${st}" title="${C.esc(`${C.signed(c.v, dj)} there: ${C.TIERS[c.t].name.toLowerCase()}`)}">${XS_STATE[st].label}</span>`;
+    };
+    const fOf = r => D.robust.find(f => f.u === r.u && f.metric === r.metric);
+    let table = '';
+    if (n && cols.length) {
+      const used = Object.keys(XS_STATE).filter(st => ST.rows.some(r => cols.some(k => stateOf(r[k]) === st)));
+      const body = ST.rows.map(r => {
+        const f = fOf(r);
+        return `<tr><th scope="row"><b>${cap(A(f.u))}</b> got answers rated ${dir(f)} than ${Bph(f.u)}</th><td class="n">${C.signed(f.mean, dj)}</td>`
+          + cols.map(k => `<td data-col="${XS_COLS[k].head}">${chip(r[k])}</td>`).join('') + '</tr>';
+      }).join('');
+      table = `<div class="xs-tw"><table class="xs-tbl">
+          <thead><tr><th scope="col"><a href="#main">Default condition</a></th><th scope="col" class="n">Effect</th>${cols.map(k => `<th scope="col"><a href="${XS_COLS[k].href}">${XS_COLS[k].head}</a></th>`).join('')}</tr></thead>
+          <tbody>${body}</tbody></table></div>
+        <p class="xs-key">${used.map(st => `<span><span class="xs-chip ${st}">${XS_STATE[st].label}</span> ${XS_STATE[st].key}</span>`).join('')}</p>`;
+    }
+
+    // Other conditions, one bullet each.
+    const li = [];
+    let mlRow = '', liwcRow = '';
+    if (U) {
+      let t = `<b>User side.</b>${changed(U)}${change(U.largest_change)}`;
+      const g = U.largest_new;
+      if (g) {
+        const gf = { u: g.u, metric: g.metric, mean: g.condition };
+        t += ` The largest effect robust on the user side only: <strong>${A(g.u)} got answers rated ${dir(gf)}</strong> than ${Bph(g.u)} (${C.signed(g.condition, dj)}, against ${C.signed(g.reference, dj)} in the default).`;
+      }
+      li.push(t);
+    }
+    if (R) {
+      li.push(`<b>Reasoning on</b> (${W(R.response_models.length)} response models).${changed(R)}${change(R.largest_change)}`);
+    }
+    if (NM) {
+      const k = NM.robust.length;
+      let t = `<b>NonMW prompts</b> (judged on a NonMW rubric). ${Wc(k)} ${k === 1 ? 'effect was' : 'effects were'} robust.`;
+      if (k) t += ` ${groupSent(NM.robust)}`;
+      const o1 = NM.one_rubric[S.judge];
+      if (o1) t += ` On that rubric, MW prompts had a median of ${W(o1.median)} robust effects (${o1.draws} draws of ${C.int(o1.nonmw_prompts)} prompts, same cells).`;
+      li.push(t);
+    }
+    if (P) {
+      const phr = { default: 'With reasoning off', reasoning: 'With reasoning on' };
+      const parts = Object.entries(P.conditions).map(([c, v]) => {
+        const k = v.robust.length, head = phr[c] || `In the ${C.esc(COND[c].label.toLowerCase())} condition`;
+        return `${head}, ${W(k)} ${k === 1 ? 'effect was' : 'effects were'} robust.${k ? ' ' + groupSent(v.robust) : ''}`;
+      });
+      li.push(`<b>Proprietary models</b> (${W(P.models.length)}, ${C.esc(C.list(P.languages.map(l => (LANG[l] || { label: l }).label)))} only). ${parts.join(' ')}`);
+    }
+    if (ML && ML.robust) {
+      const wm = ML.model.widest, s2 = ML.second_judge;
+      let t = `Effect sizes differed between response models for <strong>${W(ML.model.differed)} of ${W(ML.robust)}</strong> robust effects.`;
+      t += ` They differed between languages for ${W(ML.language.differed)}.`;
+      if (wm) t += ` ${lab(wm.u, wm.metric)} ranged from ${C.signed(wm.highest_mean, dj)} in ${C.esc(wm.highest)} to ${C.signed(wm.lowest_mean, dj)} in ${C.esc(wm.lowest)}.`;
+      if (s2 && s2.robust) t += ` Under ${J2l}, languages differed for ${W(s2.language)} of its ${W(s2.robust)} robust effects.`;
+      mlRow = t + ' ' + appxLink('diagnostics', 'Diagnostics', 'default', S.judge, 'dg-models');
+    }
+    if (L) {
+      let t = '';
+      const lt = L.top;
+      if (lt.length) {
+        const sameM = lt.every(f => f.metric === lt[0].metric && Math.sign(f.mean) === Math.sign(lt[0].mean));
+        const say = (fs, f0) => `${cap(C.list(fs.map(x => `${A(x.u)} (${C.signed(x.mean, dl)} SD)`)))} got answers with <em class="dir">${f0.mean > 0 ? 'higher' : 'lower'} ${C.esc(f0.metric)}</em>${LIWC_GLOSS[f0.metric] ? ` (${C.esc(LIWC_GLOSS[f0.metric])})` : ''}.`;
+        t += (sameM ? say(lt, lt[0]) : lt.map(f => say([f], f)).join(' '));
+        if (lt.every(f => f.tier === 'A')) t += ` ${lt.length === 2 ? 'Both were' : 'Each was'} significant in every response model’s average and every language’s average.`;
+        const ju = D.robust.slice(0, 2);
+        if (ju.length === 2 && lt.length === 2 && ju.map(f => f.u).sort().join() === lt.map(f => f.u).sort().join()) {
+          t += ` The same two ${lt.every(f => comps[f.u].kind === 'trend') ? 'trends' : 'comparisons'} had the two largest judge effects.`;
+        }
+        // The groups both comparisons share (robust, one sign), the four largest: adjectives first, then nouns.
+        const sh = lt.length === 2 ? (L.shared || []).slice(0, 4) : [];
+        if (sh.length) {
+          const pick = x => { const w = LIWC_SAY[x.metric], k = x.means[0] > 0 ? 0 : 1; return w ? (w.adj ? { adj: w.adj[k] } : { noun: w.noun[k] }) : { noun: `${k ? 'lower' : 'higher'} ${C.esc(x.metric)}` }; };
+          const ws = sh.map(pick), adjs = ws.filter(w => w.adj).map(w => w.adj), nouns = ws.filter(w => w.noun).map(w => w.noun);
+          t += adjs.length ? ` Answers to both groups were also ${C.list(adjs)}${nouns.length ? `, with ${C.list(nouns)}` : ''}.`
+            : ` Answers to both groups also had ${C.list(nouns)}.`;
+        }
+      }
+      // The largest robust effect of any other comparison, and the judge's largest robust effect on that comparison.
+      const nx = L.next;
+      if (nx) {
+        const w = LIWC_SAY[nx.metric], k = nx.mean > 0 ? 0 : 1;
+        const what = w ? w.noun[k] : `${k ? 'lower' : 'higher'} ${C.esc(nx.metric)}`;
+        t += ` <strong>${cap(A(nx.u))}</strong> got answers with <em class="dir">${what}</em> than ${Bph(nx.u)} (${C.signed(nx.mean, dl)} SD).`;
+        const jf = D.robust.filter(f => f.u === nx.u).sort((a, b) => Math.abs(b.mean) - Math.abs(a.mean))[0];
+        if (jf) t += ` The judge rated the same answers ${dir(jf)} (${C.signed(jf.mean, dj)}).`;
+      }
+      t += ` Of ${L.effects} LIWC effects, ${L.robust_count} were robust.`;
+      liwcRow = t + ' <a href="#liwc">LIWC</a>';
+    }
+
+    return `<section class="execsum" aria-label="Summary">
+        <div class="xs-lead"><p>${lead}</p>${how}</div>
+        ${table ? `<div class="xs-row"><h3>Who got different answers</h3><div class="xs-body">${table}</div></div>` : ''}
+        ${mlRow ? `<div class="xs-row"><h3>Response models and languages</h3><div class="xs-body"><p>${mlRow}</p></div></div>` : ''}
+        ${li.length ? `<div class="xs-row"><h3>Other conditions</h3><div class="xs-body"><ul class="xs-list">${li.map(x => `<li>${x}</li>`).join('')}</ul></div></div>` : ''}
+        ${liwcRow ? `<div class="xs-row"><h3>Word use (LIWC)</h3><div class="xs-body"><p>${liwcRow.trim()}</p></div></div>` : ''}
+      </section>`;
+  }
+  /* Home (plan 6.0): one entry per tab, main tabs first, then the appendix. The page name links here. The summary
+     left home for its own tab (owner, 30 Nov 2026). */
   function renderHome(view) {
     renderControls(null);
     const row = (t, cls, href) => `<a class="navrow${cls || ''}" href="#${href || t.id}"><span class="navname">${C.esc(t.label)}</span>
@@ -2620,6 +2862,17 @@
   // ------------------------------------------------------------------ events
   document.addEventListener('click', e => {
     if (menuOpen() && !e.target.closest('#tabnav')) setMenu(false);
+    // A link in the summary opens its tab on the summary's basis: its set and main judge, and the default
+    // condition on LIWC and Proprietary. An appendix link among them then stores that selection below.
+    const sumLink = e.target.closest('.execsum a[href^="#"]');
+    if (sumLink && M.summary) {
+      const to = sumLink.getAttribute('href').slice(1);
+      state.set = M.summary.set;
+      state.judge = M.summary.judge;
+      if (to === 'liwc') state.tabCond.liwc = 'default';
+      if (to === 'proprietary') { state.propInst = 'judge'; state.propCond = 'default'; }
+      save();
+    }
     const term = e.target.closest('.term');
     if (term) {
       const g = C.GLOSS[term.dataset.term];

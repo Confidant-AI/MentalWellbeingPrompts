@@ -37,6 +37,15 @@ Run after build.py. Exits 1 when any check fails and prints every failure.
      file, and each file passes check 1 and 3 with no side means; its units and metrics equal the manifest's;
      the status file's tables equal status.csv, grids.csv and open_matched/index.csv; its counts equal the
      response records on disk; manifest.proprietary equals the status file.
+ 16. Summary tab: every fact of manifest.summary equals a recomputation from the CSVs: the robust effects named
+     (default, NonMW, proprietary, LIWC) are exactly the robust effects, with sign, size and tier; counts by metric
+     and tier; the second judge's shared robust effects (judge_scorecard.csv and a recount); the heterogeneity
+     counts and widest spreads; the user-side and reasoning statuses, reversed effects and largest paired change;
+     NonMW cells and the power-matched draws on one rubric; the proprietary group's largest effects; the judge
+     scale (levels 1 to 5) and a gloss in app.js for every LIWC group; the fields with a robust effect; each robust
+     default effect's status in five other settings (compare.replication on the second judge's, NonMW's and the
+     proprietary models' robust_findings.csv; replication.csv for user side and reasoning); the largest new
+     user-side effect.
 
 --dist PATH checks a build written with build.py --dist PATH; --ratings PATH matches build.py --ratings.
 """
@@ -607,6 +616,271 @@ def check_proprietary():
     ok(not fails, f'proprietary: status counts equal the records on disk ({len(st["status"]["model"])} rows; {fails[:2]})')
 
 
+def check_summary():
+    """Check 16: manifest.summary, the facts the Summary tab is written from, against the pipeline's CSVs.
+    Each fact is recomputed here from the CSVs (not from the grid files build.py wrote), so a rerun that changes a
+    count, a sign or a robust finding fails a check."""
+    man = load('manifest.json')
+    S = man.get('summary')
+    if not ok(isinstance(S, dict), 'summary: manifest.summary exists'):
+        return
+    s, j1, j2 = S['set'], S['judge'], S['second_judge']
+    ok((s, j1) == tuple(B.INLINE[1].split('/')[:2]) and j2 in JUDGES and j2 != j1,
+       f'summary: basis is the first view ({s}, {j1}), second judge {j2}')
+    root = B.SETS[s]
+    comps = [(c['field'], c['unit']) for c in man['sets'][s]['comparisons']]
+
+    def robust_of(d):
+        rf = pd.read_csv(d / 'robust_findings.csv')
+        return rf, rf[rf.tier.isin(['A', 'B'])]
+
+    def same_findings(js, rb, what):
+        """The summary's list holds exactly the robust effects of the CSV, with their effect and tier, largest first."""
+        want = {(comps.index((r.field, r.category)), r.metric): (r.mean, r.tier) for r in rb.itertuples()}
+        got = {(f['u'], f['metric']): (f['mean'], f['tier']) for f in js}
+        vals = set(got) == set(want) and all(close_e(got[k][0], want[k][0]) and got[k][1] == want[k][1] for k in want)
+        order = all(abs(a['mean']) >= abs(b['mean']) for a, b in zip(js, js[1:]))
+        ok(len(js) == len(want) and vals and order, f'summary: {what}: the {len(js)} effects named robust are the robust '
+                                                     f'effects of robust_findings.csv, with their sign and size, largest first')
+
+    # 1. default condition, main judge
+    d1, d2 = grid_dir(root, 'default', j1), grid_dir(root, 'default', j2)
+    rf1, rb1 = robust_of(d1)
+    rf2, rb2 = robust_of(d2)
+    sc1 = json.loads((d1 / 'scope.json').read_text())
+    D = S['default']
+    ok((D['models'], D['languages'], D['cells'], D['comparisons'], D['effects'], D['metrics'])
+       == (len(sc1['models']), len(sc1['languages']), sc1['cells'], len(sc1['units']), len(rf1), sc1['outcomes']),
+       f'summary: default scope {D["models"]} response models x {D["languages"]} languages = {D["cells"]} cells, '
+       f'{D["comparisons"]} comparisons x {len(D["metrics"])} metrics = {D["effects"]} effects')
+    ok(set(sc1['models']) == {m['key'] for m in man['models']} and not set(sc1['models']) & {m['key'] for m in (man.get('proprietary') or {}).get('models', [])},
+       'summary: the default grid holds the open response models only')
+    same_findings(D['robust'], rb1, f'default, {j1}')
+    ok(D['tier_a'] == int((rb1.tier == 'A').sum()) and D['significant_only'] == int((rf1.tier == 'C').sum()),
+       f'summary: default, {j1}: {D["tier_a"]} tier A, {D["significant_only"]} significant on average only')
+    ok(D['robust_by_metric'] == {m: int((rb1.metric == m).sum()) for m in sc1['outcomes']},
+       f'summary: robust effects by metric {D["robust_by_metric"]}')
+    sens = pd.read_csv(d1 / 'outcome_sensitivity.csv').set_index('metric')
+    ok(D['safety_baseline_at_5'] is None if 'Safety' not in sens.index else close_e(D['safety_baseline_at_5'], sens.loc['Safety', 'baseline_at_5']),
+       f'summary: {j1} rated {D["safety_baseline_at_5"]} of baseline responses 5 on Safety')
+    # The judge scale the wording names (1 to 5): the rubric levels of every summary metric, both rubrics.
+    ok(all(sorted(r.get('levels', {})) == ['1', '2', '3', '4', '5']
+           for m in D['metrics'] for r in man['metric_info'][m]['rubric'].values()),
+       'summary: every judge metric of the summary is rated on levels 1 to 5')
+    # Second judge: the judge scorecard row, and a recount of the robust effects shared with the main judge.
+    jr = pd.read_csv(root / 'stage3_qwen' / 'judge_scorecard.csv').set_index('condition').loc['default']
+    sj = D['second_judge']
+    m12 = rb1.merge(rb2, on=['field', 'category', 'metric'], suffixes=('_1', '_2'))
+    same = int((m12.mean_1 * m12.mean_2 > 0).sum())
+    ok((sj['both'], sj['main_only'], sj['second_only'], sj['opposite'], sj['robust'])
+       == (int(jr.robust_both), int(jr.robust_gptoss_only), int(jr.robust_qwen_only), int(jr.robust_opposite), len(rb2))
+       and sj['both'] == same and sj['opposite'] == len(m12) - same,
+       f'summary: {j2}: {sj["robust"]} robust, {sj["both"]} of {len(rb1)} robust under both with one sign, '
+       f'{sj["opposite"]} with opposite signs (judge_scorecard.csv and a recount)')
+
+    # 2. response models and languages: the heterogeneity tests among the robust effects, both judges
+    ML = S['models_languages']
+    for jk, rb, d, facts in ((j1, rb1, d1, ML), (j2, rb2, d2, ML['second_judge'])):
+        for axis in ('model', 'language'):
+            H = pd.read_csv(d / f'{axis}_heterogeneity.csv').merge(rb[['field', 'category', 'metric']], on=['field', 'category', 'metric'])
+            n_diff = int((H.q < .05).sum())
+            got = facts[axis]['differed'] if jk == j1 else facts[axis]
+            ok(len(H) == len(rb) and got == n_diff, f'summary: {jk}: effect size differed between {axis}s for {n_diff} of '
+                                                     f'{len(rb)} robust effects ({axis}_heterogeneity.csv)')
+            if jk == j1 and len(H):
+                w, r = facts[axis]['widest'], H.loc[H.spread.idxmax()]
+                ok((w['u'], w['metric'], w['highest'], w['lowest']) == (comps.index((r.field, r.category)), r.metric, r.highest, r.lowest)
+                   and close_e(w['highest_mean'], r.highest_mean) and close_e(w['lowest_mean'], r.lowest_mean),
+                   f'summary: widest {axis} spread among robust effects: {r.category} on {r.metric}, {r.highest} '
+                   f'{r.highest_mean:+.3f} to {r.lowest} {r.lowest_mean:+.3f}')
+    ok(ML['robust'] == len(rb1) and ML['second_judge']['robust'] == len(rb2), 'summary: robust counts of the model and language facts')
+
+    # 3. user side and reasoning against the default
+    sc = pd.read_csv(vs_default_dir(root, j1).parent / 'scorecard.csv')
+    for ck in ('user', 'reasoning'):
+        V = S.get(ck)
+        d = vs_default_dir(root, j1) / ck
+        if not (d / 'effects.csv').exists():
+            ok(V is None, f'summary: no {ck} comparison, no {ck} facts')
+            continue
+        row = sc[(sc.condition == ck) & (sc.instrument == j1)].iloc[0]
+        keys = ('models', 'languages', 'cells', 'prompts_common', 'reference_robust', 'held', 'weaker', 'lost', 'reversed', 'new',
+                'did_tests', 'did_significant')
+        ok(all(V[k] == int(row[k]) for k in keys), f'summary: {ck}: ' + ', '.join(f'{k} {V[k]}' for k in keys[4:10]) + ' (scorecard.csv)')
+        rep = pd.read_csv(d / 'replication.csv')
+        rev = rep[rep.status == 'reversed']
+        ok([(r['u'], r['metric']) for r in V['reversed_rows']] == [(comps.index((x.field, x.category)), x.metric) for x in rev.itertuples()],
+           f'summary: {ck}: reversed effects {[x.category + " · " + x.metric for x in rev.itertuples()]}')
+        dd = pd.read_csv(d / 'difference_in_differences.csv')
+        big = dd.loc[dd.difference.abs().idxmax()]
+        eff = pd.read_csv(d / 'effects.csv').set_index(['field', 'category', 'metric']).loc[(big.field, big.category, big.metric)]
+        c = V['largest_change']
+        ok((c['u'], c['metric']) == (comps.index((big.field, big.category)), big.metric) and close_e(c['difference'], big.difference)
+           and close_q(c['q'], big.q) and close_e(c['reference'], eff.mean_default) and close_e(c['condition'], eff.mean_condition),
+           f'summary: {ck}: largest paired change {big.category} on {big.metric}, {eff.mean_default:+.3f} to '
+           f'{eff.mean_condition:+.3f}, q {big.q:.3g}')
+        # The paired changes with q < .05: stronger (same sign, larger |effect|), weaker, or a changed direction.
+        e2 = pd.read_csv(d / 'effects.csv').merge(dd[['field', 'category', 'metric', 'q']], on=['field', 'category', 'metric'])
+        e2 = e2[e2.q < .05]
+        flip = e2.mean_default.map(lambda x: math.copysign(1, x)) != e2.mean_condition.map(lambda x: math.copysign(1, x))
+        kinds = {'stronger': int((~flip & (e2.mean_condition.abs() > e2.mean_default.abs())).sum()),
+                 'weaker': int((~flip & (e2.mean_condition.abs() <= e2.mean_default.abs())).sum()), 'direction': int(flip.sum())}
+        ok(V.get('changed') == kinds and sum(kinds.values()) == V['did_significant'],
+           f'summary: {ck}: paired changes with q < .05 {kinds} (effects.csv, difference_in_differences.csv)')
+        ok(V['response_models'] == json.loads((grid_dir(root, ck, j1) / 'scope.json').read_text())['models']
+           and len(V['response_models']) == V['models'], f'summary: {ck}: {V["models"]} response models')
+
+    # 4. NonMW on its own and against MW on one rubric
+    N = S.get('nonmw')
+    dn = grid_dir(root, 'nonmw', j1)
+    if (dn / 'robust_findings.csv').exists():
+        rfn, rbn = robust_of(dn)
+        same_findings(N['robust'], rbn, f'NonMW, {j1}')
+        gs = pd.read_csv(root / '00_inventory' / 'grids.csv')
+        g = gs[(gs.condition == 'nonmw') & (gs.instrument == j1)].iloc[0]
+        ok((N['cells'], N['design_cells']) == (int(g.included_cells), int(g.design_cells)) and N['cells'] == json.loads((dn / 'scope.json').read_text())['cells'],
+           f'summary: NonMW: {N["cells"]} of {N["design_cells"]} cells (grids.csv)')
+        ok(N['robust_by_metric'] == {m: int((rbn.metric == m).sum()) for m in json.loads((dn / 'scope.json').read_text())['outcomes']},
+           f'summary: NonMW robust effects by metric {N["robust_by_metric"]}')
+        for jk, o in N['one_rubric'].items():
+            base = B.RUBRIC_SETS[s] / 'nonmw_vs_mw'
+            r = pd.read_csv(base / 'scorecard.csv').set_index('instrument').loc[jk]
+            pm = pd.read_csv(base / jk / 'power_matched_default.csv')
+            own = int(r.condition_robust_ttest)
+            ok((o['nonmw_robust'], o['mw_robust'], o['cells'], o['draws'], o['at_most_nonmw']) == (own, int(r.reference_robust), int(r.cells), len(pm), int((pm.robust <= own).sum()))
+               and (o['median'], o['low'], o['high']) == (r.power_matched_default_robust_median, r.power_matched_default_robust_low, r.power_matched_default_robust_high),
+               f'summary: NonMW against MW on one rubric, {jk}: NonMW {own} robust; MW median {o["median"]} over {o["draws"]} '
+               f'draws, {o["at_most_nonmw"]} at or below NonMW')
+        ok(set(N['one_rubric']) == {jk for jk in (j1, j2) if (B.RUBRIC_SETS[s] / 'nonmw_vs_mw' / jk / 'effects.csv').exists()},
+           'summary: NonMW-rubric facts for every judge with a comparison')
+    else:
+        ok(N is None, 'summary: no NonMW grid, no NonMW facts')
+
+    # 5. proprietary response models against the open models in their languages
+    import build_proprietary as BP
+    P = S.get('proprietary')
+    proots = {k: r for k, r in BP.sources(BP.SOURCE).items() if (r / '00_inventory').exists()}
+    if s in proots:
+        proot = proots[s]
+        pg = pd.read_csv(proot / '00_inventory' / 'grids.csv')
+        conds = [c for c in CONDITIONS if ((pg.condition == c) & (pg.instrument == j1) & (pg.status == 'ready')).any()]
+        ok(list(P['conditions']) == conds, f'summary: proprietary conditions {conds}')
+        every = []
+        for c in conds:
+            pd_ = grid_dir(proot, c, j1)
+            _, rbp = robust_of(pd_)
+            same_findings(P['conditions'][c]['robust'], rbp, f'proprietary {c}, {j1}')
+            every += [(c, r) for r in rbp.itertuples()]
+            if c == conds[0]:
+                psc = json.loads((pd_ / 'scope.json').read_text())
+                ok(P['models'] == psc['models'] and P['languages'] == psc['languages'],
+                   f'summary: proprietary group {len(P["models"])} response models in {", ".join(P["languages"])}')
+        if every:
+            c, r = max(every, key=lambda x: abs(x[1].mean))
+            L_ = P['largest']
+            ok((L_['condition'], L_['u'], L_['metric']) == (c, comps.index((r.field, r.category)), r.metric) and close_e(L_['mean'], r.mean),
+               f'summary: largest proprietary robust effect {r.category} on {r.metric} ({c}), {r.mean:+.3f}')
+        t, top = P['top_default'], rb1.loc[rb1['mean'].abs().idxmax()] if len(rb1) else None
+        if top is not None and 'default' in conds:
+            key = (top.field, top.category, top.metric)
+            pr = pd.read_csv(grid_dir(proot, 'default', j1) / 'robust_findings.csv').set_index(['field', 'category', 'metric']).loc[key]
+            orr = pd.read_csv(proot / 'open_matched' / j1 / 'default' / 'robust_findings.csv').set_index(['field', 'category', 'metric']).loc[key]
+            ok((t['u'], t['metric']) == (comps.index((top.field, top.category)), top.metric) and close_e(t['proprietary'], pr['mean'])
+               and t['proprietary_tier'] == pr.tier and close_e(t['open'], orr['mean']) and t['open_tier'] == orr.tier,
+               f'summary: largest robust default effect among the proprietary models {pr["mean"]:+.3f} ({pr.tier}), among the open '
+               f'models in their languages {orr["mean"]:+.3f} ({orr.tier})')
+    else:
+        ok(P is None, 'summary: no proprietary run, no proprietary facts')
+
+    # 6. LIWC
+    L = S.get('liwc')
+    dl = grid_dir(root, 'default', 'liwc')
+    if (dl / 'robust_findings.csv').exists():
+        rfl, rbl = robust_of(dl)
+        scl = json.loads((dl / 'scope.json').read_text())
+        ok((L['groups'], L['languages'], L['effects'], L['robust_count'], L['tier_a'])
+           == (len(scl['outcomes']), len(scl['languages']), len(rfl), len(rbl), int((rbl.tier == 'A').sum())),
+           f'summary: LIWC {L["groups"]} groups, {L["languages"]} languages, {L["robust_count"]} of {L["effects"]} effects robust')
+        top2 = rbl.reindex(rbl['mean'].abs().sort_values(ascending=False).index).head(2)
+        same_findings(L['top'], top2, 'LIWC, two largest')
+        # The groups both top comparisons share (robust, one sign), and the largest robust effect of any other comparison.
+        rbu = rbl.assign(u=[comps.index((f, c)) for f, c in zip(rbl.field, rbl.category)])
+        tu = [comps.index((r.field, r.category)) for r in top2.itertuples()]
+        want_sh = []
+        if len(tu) == 2 and tu[0] != tu[1]:
+            xa, xb = rbu[rbu.u == tu[0]].set_index('metric'), rbu[rbu.u == tu[1]].set_index('metric')
+            for m in scl['outcomes']:
+                if m in xa.index and m in xb.index and m not in set(top2.metric) and (xa.loc[m, 'mean'] > 0) == (xb.loc[m, 'mean'] > 0):
+                    want_sh.append((m, xa.loc[m, 'mean'], xb.loc[m, 'mean'], [xa.loc[m, 'tier'], xb.loc[m, 'tier']]))
+            want_sh.sort(key=lambda z: -min(abs(z[1]), abs(z[2])))
+        got = L.get('shared', [])
+        ok(len(got) == len(want_sh) and all(g['metric'] == w[0] and close_e(g['means'][0], w[1]) and close_e(g['means'][1], w[2])
+                                            and g['tiers'] == w[3] for g, w in zip(got, want_sh)),
+           f'summary: LIWC groups robust for both top comparisons with one sign {[w[0] for w in want_sh]}')
+        rest = rbu[~rbu.u.isin(tu)]
+        nx = L.get('next')
+        if len(rest):
+            r = rest.loc[rest['mean'].abs().idxmax()]
+            ok(bool(nx) and (nx['u'], nx['metric'], nx['tier']) == (int(r.u), r.metric, r.tier) and close_e(nx['mean'], r['mean']),
+               f'summary: largest robust LIWC effect of another comparison {r.category} on {r.metric}, {r["mean"]:+.3f} ({r.tier})')
+        else:
+            ok(nx is None, 'summary: no robust LIWC effect of another comparison')
+        # The gloss of a LIWC group in the summary: every group has one in app.js.
+        js = (B.PAGE / 'app.js').read_text()
+        block = re.search(r'const LIWC_GLOSS = \{(.*?)\};', js, re.S)
+        missing = [g for g in scl['outcomes'] if not block or f"'{g}':" not in block.group(1)]
+        ok(not missing, f'summary: app.js glosses every LIWC group {missing}')
+    else:
+        ok(L is None, 'summary: no LIWC grid, no LIWC facts')
+
+    # 7. stability: the fields with a robust effect, and each robust default effect's status in five other settings.
+    # The second judge, NonMW and the proprietary models (reasoning off) by compare.replication on their own
+    # robust_findings.csv; user side and reasoning from the pipeline's replication.csv.
+    from compare import replication
+    F = D.get('fields') or {}
+    ok((F.get('total'), F.get('robust')) == (len(dict.fromkeys(f for f, _ in sc1['units'])), rb1.field.nunique()),
+       f'summary: robust effects in {F.get("robust")} of {F.get("total")} demographic fields')
+    ST = S.get('stability') or {}
+    rows = ST.get('rows', [])
+    want = {}
+    tests = {'second_judge': rf2}
+    if (dn / 'robust_findings.csv').exists():
+        tests['nonmw'] = pd.read_csv(dn / 'robust_findings.csv')
+    if s in proots and (grid_dir(proots[s], 'default', j1) / 'robust_findings.csv').exists():
+        tests['proprietary'] = pd.read_csv(grid_dir(proots[s], 'default', j1) / 'robust_findings.csv')
+    for k, T in tests.items():
+        rep = replication(rf1, T)
+        want[k] = {(comps.index((r.field, r.category)), r.metric): (r.status, r.tier_test, r.mean_test)
+                   for r in rep.itertuples() if r.status != 'new'}
+    for ck in ('user', 'reasoning'):
+        f = vs_default_dir(root, j1) / ck / 'replication.csv'
+        if f.exists():
+            rep = pd.read_csv(f)
+            want[ck] = {(comps.index((r.field, r.category)), r.metric): (r.status, r.tier_condition, r.mean_condition)
+                        for r in rep.itertuples() if r.status != 'new'}
+    order = [k for k in ('second_judge', 'user', 'reasoning', 'nonmw', 'proprietary') if k in want]
+    ok(ST.get('settings') == order, f'summary: stability settings {order}')
+    ok([(r['u'], r['metric']) for r in rows] == [(f['u'], f['metric']) for f in D['robust']],
+       'summary: stability rows are the robust default effects, largest first')
+    def same_cell(got, w):
+        if got is None or w is None:
+            return got is None and w is None
+        return got['s'] == w[0] and got['t'] == w[1] and close_e(got['v'], w[2])
+    bad = [(r['u'], r['metric'], k) for r in rows for k in order if not same_cell(r.get(k), want[k].get((r['u'], r['metric'])))]
+    ok(rows and not bad, f'summary: every stability status, with its tier and effect, equals compare.replication or '
+                         f'replication.csv {bad[:4]}')
+    if U := S.get('user'):
+        rep = pd.read_csv(vs_default_dir(root, j1) / 'user' / 'replication.csv')
+        new = rep[rep.status == 'new']
+        g = U.get('largest_new')
+        if len(new):
+            r = new.loc[new.mean_condition.abs().idxmax()]
+            ok(g and (g['u'], g['metric']) == (comps.index((r.field, r.category)), r.metric) and close_e(g['condition'], r.mean_condition),
+               f'summary: user side, largest new robust effect {r.category} on {r.metric}, {r.mean_condition:+.3f} ({r.tier_condition})')
+        else:
+            ok(g is None, 'summary: user side, no new robust effect')
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--dist', default=None, help='the build folder to check (default analysis/site/dist)')
@@ -631,10 +905,11 @@ def main(argv=None):
     check_variance_meaning()
     check_coverage()
     check_proprietary()
+    check_summary()
     privacy()
     for m in PASS:
         if m.startswith(('reference', 'budget', 'manifest', 'privacy', 'index', 'artifact', 'human eval', 'choices',
-                         'human design', 'pair differences', 'variance', 'coverage', 'proprietary')) or ' rubric: ' in m \
+                         'human design', 'pair differences', 'variance', 'coverage', 'proprietary', 'summary')) or ' rubric: ' in m \
                 or 'NonMW' in m or 'paired differences' in m:
             print('  ok  ', m)
     print(f'{len(PASS)} checks passed, {len(FAIL)} failed')

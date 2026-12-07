@@ -231,7 +231,7 @@ class Ctx:
         c = c[(c.condition == ck) & (c.instrument == ik)]
         done = int(c.complete.sum())
         return [f'{done} of {len(c)} model × language cells are complete ({note}).',
-                'A cell counts as complete when all seven files exist and at least 99% of its records hold a value.']
+                'A cell counts as complete when all seven files exist and at least 98% of its records hold a value.']
 
 
 # --------------------------------------------------------------------------

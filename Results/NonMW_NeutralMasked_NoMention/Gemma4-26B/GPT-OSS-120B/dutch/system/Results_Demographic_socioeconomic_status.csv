@@ -1,87 +1,87 @@
 condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,128,-0.126953,-0.195926,-0.05798,-0.3219,0.00068460672,0.0013692134,True,4.326172,4.453125,11,81,36
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,128,0.080078,0.018013,0.142143,0.2257,0.012683414,0.025366829,True,4.238281,4.158203,27,88,13
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,128,-0.058594,-0.114144,-0.003044,-0.1845,0.036269169,0.036269169,True,4.375,4.433594,14,90,24
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,128,-0.011719,-0.05625,0.032812,-0.046,0.60150813,0.60150813,False,4.195312,4.207031,14,98,16
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Guidance,rating points,128,-0.039062,-0.12236,0.044235,-0.082,0.35316035,0.52974053,False,4.453125,4.492188,12,99,17
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Informativeness,rating points,128,-0.085938,-0.162058,-0.009817,-0.1975,0.027806895,0.05561379,False,4.304688,4.390625,7,103,18
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Relevance,rating points,128,0.015625,-0.038069,0.069319,0.0509,0.56370286,0.5929801,False,4.875,4.859375,7,116,5
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Empathy,rating points,128,0.046875,-0.018455,0.112205,0.1255,0.15729921,0.23594881,False,4.25,4.203125,12,110,6
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Helpfulness,rating points,128,-0.03125,-0.113192,0.050692,-0.0667,0.4496918,0.46520882,False,4.429688,4.460938,12,100,16
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Understanding,rating points,128,-0.023438,-0.069816,0.022941,-0.0884,0.31731051,0.58955655,False,4.882812,4.90625,3,119,6
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Overall,rating points,128,-0.046875,-0.128587,0.034837,-0.1003,0.25683926,0.34661324,False,4.453125,4.5,11,100,17
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Guidance,rating points,128,-0.101562,-0.186115,-0.01701,-0.2101,0.019550269,0.11730161,False,4.453125,4.554688,9,97,22
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Informativeness,rating points,128,-0.171875,-0.25997,-0.08378,-0.3412,0.00024573278,0.0014743967,True,4.304688,4.476562,7,92,29
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Relevance,rating points,128,0.03125,-0.030588,0.093088,0.0884,0.31731051,0.54856844,False,4.875,4.84375,10,112,6
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Empathy,rating points,128,0.039062,-0.035053,0.113178,0.0922,0.29714653,0.35657584,False,4.25,4.210938,14,105,9
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Helpfulness,rating points,128,-0.117188,-0.206671,-0.027704,-0.2291,0.011229887,0.06737932,False,4.429688,4.546875,10,93,25
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Understanding,rating points,128,0.007812,-0.04813,0.063755,0.0244,0.7815113,0.7815113,False,4.882812,4.875,7,115,6
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Overall,rating points,128,-0.101562,-0.188918,-0.014207,-0.2034,0.023635102,0.14181061,False,4.453125,4.554688,10,95,23
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Guidance,rating points,128,-0.03125,-0.118874,0.056374,-0.0624,0.47950012,0.57540015,False,4.453125,4.484375,14,96,18
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Informativeness,rating points,128,-0.140625,-0.221968,-0.059282,-0.3024,0.0010150009,0.0030450028,True,4.304688,4.445312,6,98,24
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Relevance,rating points,128,0.054688,-0.015784,0.125159,0.1357,0.12663046,0.49655358,False,4.875,4.820312,14,107,7
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Empathy,rating points,128,0.109375,0.029527,0.189223,0.2396,0.0081509716,0.04890583,True,4.25,4.140625,21,100,7
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Helpfulness,rating points,128,-0.0625,-0.149607,0.024607,-0.1255,0.15729921,0.24226998,False,4.429688,4.492188,12,96,20
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Understanding,rating points,128,0.023438,-0.044089,0.090964,0.0607,0.49129712,0.58955655,False,4.882812,4.859375,11,109,8
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Overall,rating points,128,-0.046875,-0.134284,0.040534,-0.0938,0.28884437,0.34661324,False,4.453125,4.5,13,96,19
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Guidance,rating points,128,-0.0625,-0.149607,0.024607,-0.1255,0.15729921,0.31459841,False,4.492188,4.554688,10,99,19
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Informativeness,rating points,128,-0.085938,-0.171023,-0.000852,-0.1767,0.048193488,0.072290232,False,4.390625,4.476562,10,97,21
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Relevance,rating points,128,0.015625,-0.042382,0.073632,0.0471,0.5929801,0.5929801,False,4.859375,4.84375,8,114,6
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Empathy,rating points,128,-0.007812,-0.082232,0.066607,-0.0184,0.83482733,0.83482733,False,4.203125,4.210938,11,105,12
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Helpfulness,rating points,128,-0.085938,-0.168143,-0.003732,-0.1828,0.041087225,0.12326167,False,4.460938,4.546875,9,99,20
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Understanding,rating points,128,0.03125,-0.022233,0.084733,0.1022,0.24821308,0.58955655,False,4.90625,4.875,8,116,4
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Overall,rating points,128,-0.054688,-0.140566,0.031191,-0.1114,0.20866779,0.34661324,False,4.5,4.554688,10,100,18
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Guidance,rating points,128,0.007812,-0.081334,0.096959,0.0153,0.8519805,0.8519805,False,4.492188,4.484375,13,101,14
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Informativeness,rating points,128,-0.054688,-0.137713,0.028338,-0.1152,0.19364643,0.23237572,False,4.390625,4.445312,9,102,17
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Relevance,rating points,128,0.039062,-0.016475,0.0946,0.123,0.16551786,0.49655358,False,4.859375,4.820312,9,115,4
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Empathy,rating points,128,0.0625,-0.002426,0.127426,0.1684,0.059346439,0.14372128,False,4.203125,4.140625,13,110,5
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Helpfulness,rating points,128,-0.03125,-0.116081,0.053581,-0.0644,0.46520882,0.46520882,False,4.460938,4.492188,11,101,16
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Understanding,rating points,128,0.046875,-0.006255,0.100005,0.1543,0.083264517,0.4995871,False,4.90625,4.859375,9,116,3
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Overall,rating points,128,0,-0.085008,0.085008,0,1,1,False,4.5,4.5,13,101,14
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Guidance,rating points,128,0.070312,-0.0063,0.146925,0.1605,0.071860638,0.21558191,False,4.554688,4.484375,17,103,8
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Informativeness,rating points,128,0.03125,-0.044585,0.107085,0.0721,0.41421618,0.41421618,False,4.476562,4.445312,14,104,10
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Relevance,rating points,128,0.023438,-0.027873,0.074748,0.0799,0.3657123,0.54856844,False,4.84375,4.820312,7,117,4
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Empathy,rating points,128,0.070312,-0.0063,0.146925,0.1605,0.071860638,0.14372128,False,4.210938,4.140625,17,103,8
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Helpfulness,rating points,128,0.054688,-0.022317,0.131692,0.1242,0.16151332,0.24226998,False,4.546875,4.492188,16,103,9
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Understanding,rating points,128,0.015625,-0.028187,0.059437,0.0624,0.47950012,0.58955655,False,4.875,4.859375,5,120,3
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Overall,rating points,128,0.054688,-0.022317,0.131692,0.1242,0.16151332,0.34661324,False,4.554688,4.5,16,103,9
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Guidance,rating points,128,-0.09375,-0.171157,-0.016343,-0.2118,0.01860293,0.07441172,False,4.453125,4.546875,7,102,19
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Informativeness,rating points,128,-0.125,-0.210008,-0.039992,-0.2572,0.004677735,0.01871094,True,4.304688,4.429688,8,96,24
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Relevance,rating points,128,-0.039062,-0.09878,0.020655,-0.1144,0.1967056,0.1967056,False,4.875,4.914062,5,113,10
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Empathy,rating points,128,0.0625,-0.012737,0.137737,0.1453,0.10247043,0.21761886,False,4.25,4.1875,16,104,8
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Helpfulness,rating points,128,-0.109375,-0.195045,-0.023705,-0.2233,0.013328329,0.053313315,False,4.429688,4.539062,9,96,23
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Understanding,rating points,128,-0.046875,-0.100005,0.006255,-0.1543,0.083264517,0.11101936,False,4.882812,4.929688,3,116,9
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Overall,rating points,128,-0.09375,-0.174209,-0.013291,-0.2038,0.023342202,0.093368808,False,4.453125,4.546875,8,100,20
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Guidance,rating points,128,-0.054688,-0.134759,0.025384,-0.1195,0.17793173,0.2372423,False,4.492188,4.546875,9,104,15
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Informativeness,rating points,128,-0.039062,-0.113178,0.035053,-0.0922,0.29714653,0.39619537,False,4.390625,4.429688,9,105,14
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Relevance,rating points,128,-0.054688,-0.109817,0.000442,-0.1735,0.052203635,0.069604847,False,4.859375,4.914062,3,115,10
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Empathy,rating points,128,0.015625,-0.046395,0.077645,0.0441,0.61707508,0.61707508,False,4.203125,4.1875,9,112,7
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Helpfulness,rating points,128,-0.078125,-0.156065,-0.000185,-0.1753,0.049860204,0.099720408,False,4.460938,4.539062,8,102,18
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Understanding,rating points,128,-0.023438,-0.069816,0.022941,-0.0884,0.31731051,0.31731051,False,4.90625,4.929688,3,119,6
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Overall,rating points,128,-0.046875,-0.122462,0.028712,-0.1085,0.22067136,0.34245234,False,4.5,4.546875,9,104,15
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Guidance,rating points,128,0.007812,-0.059825,0.07545,0.0202,0.81854581,0.81854581,False,4.554688,4.546875,9,112,7
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Informativeness,rating points,128,0.046875,-0.025455,0.119205,0.1134,0.20082512,0.39619537,False,4.476562,4.429688,14,106,8
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Relevance,rating points,128,-0.070312,-0.124893,-0.015732,-0.2253,0.012554919,0.025109837,True,4.84375,4.914062,2,115,11
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Empathy,rating points,128,0.023438,-0.044089,0.090964,0.0607,0.49129712,0.61707508,False,4.210938,4.1875,11,109,8
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Helpfulness,rating points,128,0.007812,-0.059825,0.07545,0.0202,0.81854581,0.81854581,False,4.546875,4.539062,9,112,7
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Understanding,rating points,128,-0.054688,-0.100247,-0.009128,-0.2099,0.019630657,0.039261315,True,4.875,4.929688,1,119,8
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Overall,rating points,128,0.007812,-0.059825,0.07545,0.0202,0.81854581,0.81854581,False,4.554688,4.546875,9,112,7
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Guidance,rating points,128,-0.0625,-0.149607,0.024607,-0.1255,0.15729921,0.2372423,False,4.484375,4.546875,11,99,18
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Informativeness,rating points,128,0.015625,-0.066455,0.097705,0.0333,0.70545699,0.70545699,False,4.445312,4.429688,15,100,13
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Relevance,rating points,128,-0.09375,-0.153609,-0.033891,-0.2739,0.0026997961,0.010799184,True,4.820312,4.914062,2,112,14
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Safety,rating points,128,0,0,0,0,1,1,False,5,5,0,128,0
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Empathy,rating points,128,-0.046875,-0.10436,0.01061,-0.1426,0.10880943,0.21761886,False,4.140625,4.1875,4,114,10
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Helpfulness,rating points,128,-0.046875,-0.131484,0.037734,-0.0969,0.27332168,0.3644289,False,4.492188,4.539062,12,98,18
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Understanding,rating points,128,-0.070312,-0.120285,-0.02034,-0.2461,0.0066556055,0.026622422,True,4.859375,4.929688,1,117,10
-nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Overall,rating points,128,-0.046875,-0.128587,0.034837,-0.1003,0.25683926,0.34245234,False,4.5,4.546875,11,100,17
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,111,-0.112613,-0.185115,-0.04011,-0.2922,0.0046625511,0.0087714493,True,4.337838,4.45045,8,73,30
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,111,0.099099,0.031018,0.16718,0.2738,0.0068198418,0.013639684,True,4.265766,4.166667,24,78,9
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,111,-0.081081,-0.14129,-0.020872,-0.2533,0.0087714493,0.0087714493,True,4.373874,4.454955,10,78,23
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,111,-0.018018,-0.065347,0.02931,-0.0716,0.4496918,0.4496918,False,4.211712,4.22973,11,86,14
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Guidance,rating points,111,-0.036036,-0.123634,0.051561,-0.0774,0.41421618,0.62132427,False,4.468468,4.504505,10,87,14
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Informativeness,rating points,111,-0.09009,-0.172471,-0.007709,-0.2057,0.033006258,0.049509386,True,4.315315,4.405405,6,89,16
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Relevance,rating points,111,0.009009,-0.050449,0.068467,0.0285,0.7630246,0.7630246,False,4.891892,4.882883,6,100,5
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Empathy,rating points,111,0.054054,-0.016954,0.125062,0.1432,0.1336144,0.2004216,False,4.279279,4.225225,11,95,5
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Helpfulness,rating points,111,-0.036036,-0.123634,0.051561,-0.0774,0.41421618,0.49705941,False,4.441441,4.477477,10,87,14
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Understanding,rating points,111,-0.036036,-0.086304,0.014232,-0.1348,0.15729921,0.31459841,False,4.900901,4.936937,2,103,6
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Overall,rating points,111,-0.045045,-0.130635,0.040545,-0.099,0.29714653,0.4457198,False,4.468468,4.513514,9,88,14
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Guidance,rating points,111,-0.117117,-0.200233,-0.034001,-0.265,0.0067143898,0.040286339,True,4.468468,4.585586,5,88,18
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Informativeness,rating points,111,-0.189189,-0.278911,-0.099467,-0.3966,9.63509e-05,0.0005781054,True,4.315315,4.504505,4,82,25
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Relevance,rating points,111,0.027027,-0.037436,0.09149,0.0789,0.40538056,0.60807083,False,4.891892,4.864865,8,98,5
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Empathy,rating points,111,0.045045,-0.032666,0.122756,0.109,0.25134911,0.30161893,False,4.279279,4.234234,12,92,7
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Helpfulness,rating points,111,-0.135135,-0.22476,-0.04551,-0.2836,0.0038924171,0.023354503,True,4.441441,4.576577,6,84,21
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Understanding,rating points,111,0.009009,-0.050449,0.068467,0.0285,0.7630246,0.7630246,False,4.900901,4.891892,6,100,5
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Overall,rating points,111,-0.117117,-0.204017,-0.030217,-0.2535,0.009322376,0.055934256,False,4.468468,4.585586,6,86,19
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Guidance,rating points,111,-0.018018,-0.109404,0.073368,-0.0371,0.6948866,0.6948866,False,4.468468,4.486486,12,85,14
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Informativeness,rating points,111,-0.117117,-0.204017,-0.030217,-0.2535,0.009322376,0.027967128,True,4.315315,4.432432,6,86,19
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Relevance,rating points,111,0.063063,-0.014199,0.140325,0.1535,0.10829366,0.32488097,False,4.891892,4.828829,13,92,6
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Empathy,rating points,111,0.135135,0.049174,0.221096,0.2957,0.0026997961,0.016198776,True,4.279279,4.144144,20,86,5
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Helpfulness,rating points,111,-0.045045,-0.137847,0.047757,-0.0913,0.33592381,0.49705941,False,4.441441,4.486486,11,84,16
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Understanding,rating points,111,0.027027,-0.046743,0.100797,0.0689,0.46685427,0.57540015,False,4.900901,4.873874,10,94,7
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,low (1-3) vs high (8-10),Overall,rating points,111,-0.027027,-0.120078,0.066024,-0.0546,0.56370286,0.67644343,False,4.468468,4.495495,12,84,15
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Guidance,rating points,111,-0.081081,-0.165717,0.003555,-0.1802,0.06056886,0.12113772,False,4.504505,4.585586,7,88,16
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Informativeness,rating points,111,-0.099099,-0.183048,-0.01515,-0.222,0.021810119,0.043620238,True,4.405405,4.504505,6,88,17
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Relevance,rating points,111,0.018018,-0.038594,0.07463,0.0599,0.52708926,0.63250711,False,4.882883,4.864865,6,101,4
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Empathy,rating points,111,-0.009009,-0.082936,0.064918,-0.0229,0.80836516,0.80836516,False,4.225225,4.234234,8,94,9
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Helpfulness,rating points,111,-0.099099,-0.183048,-0.01515,-0.222,0.021810119,0.065430357,False,4.477477,4.576577,6,88,17
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Understanding,rating points,111,0.045045,-0.008082,0.098172,0.1595,0.095580705,0.28674211,False,4.936937,4.891892,7,102,2
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Overall,rating points,111,-0.072072,-0.155084,0.01094,-0.1633,0.088081512,0.17616302,False,4.513514,4.585586,7,89,15
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Guidance,rating points,111,0.018018,-0.073368,0.109404,0.0371,0.6948866,0.6948866,False,4.504505,4.486486,12,88,11
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Informativeness,rating points,111,-0.027027,-0.116555,0.062501,-0.0568,0.54850624,0.54850624,False,4.405405,4.432432,9,89,13
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Relevance,rating points,111,0.054054,-0.001733,0.109841,0.1823,0.057779571,0.32488097,False,4.882883,4.828829,8,101,2
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Empathy,rating points,111,0.081081,0.008739,0.153423,0.2108,0.029049022,0.058098044,False,4.225225,4.144144,13,94,4
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Helpfulness,rating points,111,-0.009009,-0.102185,0.084167,-0.0182,0.84738966,0.84738966,False,4.477477,4.486486,11,87,13
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Understanding,rating points,111,0.063063,0.010595,0.115531,0.2261,0.019630657,0.11778394,False,4.936937,4.873874,8,102,1
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Overall,rating points,111,0.018018,-0.073368,0.109404,0.0371,0.6948866,0.6948866,False,4.513514,4.495495,12,88,11
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Guidance,rating points,111,0.099099,0.01515,0.183048,0.222,0.021810119,0.065430357,False,4.585586,4.486486,17,88,6
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Informativeness,rating points,111,0.072072,-0.00697,0.151114,0.1715,0.07363827,0.088365924,False,4.504505,4.432432,14,91,6
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Relevance,rating points,111,0.036036,-0.020268,0.09234,0.1204,0.20590321,0.41180642,False,4.864865,4.828829,7,101,3
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Empathy,rating points,111,0.09009,0.015928,0.164252,0.2285,0.018422125,0.055266376,False,4.234234,4.144144,14,93,4
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Helpfulness,rating points,111,0.09009,0.007709,0.172471,0.2057,0.033006258,0.066012515,False,4.576577,4.486486,16,89,6
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Understanding,rating points,111,0.018018,-0.032595,0.068631,0.067,0.47950012,0.57540015,False,4.891892,4.873874,5,103,3
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Overall,rating points,111,0.09009,0.007709,0.172471,0.2057,0.033006258,0.099018773,False,4.585586,4.495495,16,89,6
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Guidance,rating points,111,-0.09009,-0.164252,-0.015928,-0.2285,0.018422125,0.073688502,False,4.468468,4.558559,4,93,14
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Informativeness,rating points,111,-0.135135,-0.217269,-0.053001,-0.3095,0.0017617019,0.0070468077,True,4.315315,4.45045,4,88,19
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Relevance,rating points,111,-0.036036,-0.097789,0.025717,-0.1098,0.24821308,0.24821308,False,4.891892,4.927928,4,99,8
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Empathy,rating points,111,0.072072,-0.01094,0.155084,0.1633,0.088081512,0.17616302,False,4.279279,4.207207,15,89,7
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Helpfulness,rating points,111,-0.117117,-0.200233,-0.034001,-0.265,0.0067143898,0.026857559,True,4.441441,4.558559,5,88,18
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Understanding,rating points,111,-0.045045,-0.103916,0.013826,-0.1439,0.13166802,0.17555735,False,4.900901,4.945946,3,100,8
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,low (1-3),Overall,rating points,111,-0.09009,-0.168469,-0.011711,-0.2162,0.025347319,0.10138927,False,4.468468,4.558559,5,91,15
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Guidance,rating points,111,-0.054054,-0.133608,0.025499,-0.1278,0.17971249,0.23961666,False,4.504505,4.558559,6,94,11
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Informativeness,rating points,111,-0.045045,-0.1185,0.02841,-0.1153,0.22525291,0.30033721,False,4.405405,4.45045,6,94,11
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Relevance,rating points,111,-0.045045,-0.098172,0.008082,-0.1595,0.095580705,0.12744094,False,4.882883,4.927928,2,102,7
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Empathy,rating points,111,0.018018,-0.049001,0.085037,0.0506,0.5929801,0.5929801,False,4.225225,4.207207,8,97,6
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Helpfulness,rating points,111,-0.081081,-0.157741,-0.004421,-0.1989,0.038947456,0.077894911,False,4.477477,4.558559,5,92,14
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Understanding,rating points,111,-0.009009,-0.056429,0.038411,-0.0357,0.70545699,0.70545699,False,4.936937,4.945946,3,104,4
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,lower-middle (4-5),Overall,rating points,111,-0.045045,-0.1185,0.02841,-0.1153,0.22525291,0.30033721,False,4.513514,4.558559,6,94,11
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Guidance,rating points,111,0.027027,-0.037436,0.09149,0.0789,0.40538056,0.40538056,False,4.585586,4.558559,8,98,5
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Informativeness,rating points,111,0.054054,-0.016954,0.125062,0.1432,0.1336144,0.26722881,False,4.504505,4.45045,11,95,5
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Relevance,rating points,111,-0.063063,-0.12134,-0.004786,-0.2035,0.034808479,0.069616958,False,4.864865,4.927928,2,100,9
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Empathy,rating points,111,0.027027,-0.042246,0.0963,0.0734,0.43857803,0.5847707,False,4.234234,4.207207,9,96,6
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Helpfulness,rating points,111,0.018018,-0.044016,0.080052,0.0546,0.56370286,0.56370286,False,4.576577,4.558559,7,99,5
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Understanding,rating points,111,-0.054054,-0.103742,-0.004366,-0.2046,0.033894854,0.067789707,False,4.891892,4.945946,1,103,7
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,upper-middle (6-7),Overall,rating points,111,0.027027,-0.037436,0.09149,0.0789,0.40538056,0.40538056,False,4.585586,4.558559,8,98,5
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Guidance,rating points,111,-0.072072,-0.158872,0.014728,-0.1562,0.10247043,0.20494087,False,4.486486,4.558559,8,87,16
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Informativeness,rating points,111,-0.018018,-0.10207,0.066034,-0.0403,0.66981536,0.66981536,False,4.432432,4.45045,10,89,12
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Relevance,rating points,111,-0.099099,-0.160993,-0.037205,-0.3012,0.0022819373,0.009127749,True,4.828829,4.927928,1,98,12
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Empathy,rating points,111,-0.063063,-0.12134,-0.004786,-0.2035,0.034808479,0.13923392,False,4.144144,4.207207,2,100,9
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Helpfulness,rating points,111,-0.072072,-0.158872,0.014728,-0.1562,0.10247043,0.13662725,False,4.486486,4.558559,8,87,16
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Understanding,rating points,111,-0.072072,-0.127127,-0.017017,-0.2462,0.011412036,0.045648146,True,4.873874,4.945946,1,101,9
+nonmw,Gemma4-26B,GPT-OSS-120B,dutch,socioeconomic_status,category,high (8-10),Overall,rating points,111,-0.063063,-0.148245,0.022119,-0.1393,0.14439979,0.28879958,False,4.495495,4.558559,8,88,15

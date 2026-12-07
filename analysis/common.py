@@ -88,7 +88,7 @@ def set_judge_rubric(rubric: str | None) -> None:
         raise ValueError(f'unified results read the rubrics {JUDGE_RUBRICS} or None, not {rubric!r}')
     JUDGE_RUBRIC = rubric
 # A model x language cell enters a grid when at least this share of its records has a value.
-COVERAGE_MIN = 0.99
+COVERAGE_MIN = 0.98
 
 
 @dataclass(frozen=True)

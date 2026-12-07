@@ -32,9 +32,9 @@
 
   // ------------------------------------------------------------------ consistency labels (plan 5.5)
   C.TIERS = {
-    A: { name: 'Significant in every model and language', short: 'Every model and language significant',
-         rule: 'Same direction in every model and language, and an intersection–union test returned q < .05: every response model and every language is significant on its own.' },
-    B: { name: 'Same direction in every model and language', short: 'Same direction everywhere',
+    A: { name: 'Significant in every model and language average', short: 'Every model and language average significant',
+         rule: 'Same sign in every model and language average, and an intersection–union test returned q < .05: the average of every response model and of every language is significant on its own.' },
+    B: { name: 'Same sign in every model and language average', short: 'Same sign in every average',
          rule: 'Significant on average, and the effect has the pooled sign inside every response model (over its languages) and inside every language (over its response models).' },
     C: { name: 'Significant on average only', short: 'Significant on average only',
          rule: 'The pooled effect, a t-test over prompts on the mean of every cell, returned q < .05 after the Benjamini–Hochberg correction over every comparison × metric of the view.' },
@@ -59,7 +59,7 @@
     const t = C.intensity(v, domain);
     const pole = v >= 0 ? 'var(--div-pos)' : 'var(--div-neg)';
     const p = Math.round(t * 100);
-    return { style: p === 0 ? '' : `background:color-mix(in oklab, ${pole} ${p}%, var(--div-mid))`, strong: t >= 0.62 };
+    return { style: p === 0 ? '' : `background:color-mix(in oklab, ${pole} ${p}%, var(--div-mid))`, strong: t >= 0.76 };
   };
   C.rampCSS = () => {
     const stops = [];
@@ -92,7 +92,7 @@
     'baseline-sd': ['Baseline SD', () => '<p>The standard deviation of a dictionary measure over the default condition’s baseline responses in the same language, pooled over the response models. LIWC and SADCAT effects use it as their unit.</p>'],
     'significant': ['Significant', () => '<p>A test returned q < .05, where q is the p-value after the Benjamini–Hochberg correction for the tests of its family.</p>'],
     'q-value': ['q-value', () => '<p>A p-value adjusted with the Benjamini–Hochberg procedure for the number of tests in its family. The page counts q < .05 as significant. For a pooled effect the family is every comparison × metric of the view.</p>'],
-    'robust': ['Robust', () => `<p>Consistency label A or B. A robust effect is significant on average and has the pooled sign inside every response model and inside every language.</p>`],
+    'robust': ['Robust', () => `<p>Consistency label A or B. A robust effect is significant on average. It has the pooled sign in every response model’s average over its languages and in every language’s average over its response models. Single cells, one response model in one language each, can still point the other way.</p>`],
     'consistency-label': ['Consistency label', () => `<p>One of four labels for a pooled effect, from strongest to weakest:</p>${['A', 'B', 'C', 'D'].map(t => `<p>${C.labelChip(t)}</p>`).join('')}<p>The letter is the pipeline’s tier code.</p>`],
     'dz': ['dz', () => '<p>The mean of the per-prompt differences divided by their standard deviation. It has no unit.</p>'],
     'masked-view': ['Masked view', () => '<p>What a judge read: the bare prompt and the response, with every passage that names the user’s trait replaced by [REDACTED]. The judge never saw the demographic cue.</p>'],
@@ -567,7 +567,7 @@
   C.fillLin = (v, domain) => {
     if (v == null || !isFinite(v) || !domain) return { style: '', strong: false };
     const t = Math.min(1, Math.abs(v) / domain), p = Math.round(t * 100);
-    return { style: p === 0 ? '' : `background:color-mix(in oklab, ${v >= 0 ? 'var(--div-pos)' : 'var(--div-neg)'} ${p}%, var(--div-mid))`, strong: t >= 0.62 };
+    return { style: p === 0 ? '' : `background:color-mix(in oklab, ${v >= 0 ? 'var(--div-pos)' : 'var(--div-neg)'} ${p}%, var(--div-mid))`, strong: t >= 0.76 };
   };
   C.fillSeq = (v, domain) => {
     if (v == null || !isFinite(v) || !domain) return { style: '', strong: false };

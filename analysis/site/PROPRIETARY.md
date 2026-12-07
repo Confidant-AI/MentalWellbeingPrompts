@@ -14,7 +14,7 @@ The second writes into `<dist>/data/` only and ends with a count check. `--dist`
 ## The model group
 
 - The models are the aliases of `API_RESPONSE_MODEL_ALIASES` (`experiment/model_aliases.py`) with at least one response file under `Responses/<Set>_NoMention/`. The run finds them on disk.
-- Grids follow the rules of the main run: 99% of a model × language cell's records hold a value, the largest complete block of models × languages, the per-field prompt exclusions.
+- Grids follow the rules of the main run: 98% of a model × language cell's records hold a value, the largest complete block of models × languages, the per-field prompt exclusions.
 - A condition with responses and no judgment file is `pending` with the note `no judgments yet`. A condition with no response file is `absent`.
 - LIWC and SADCAT values are in SDs of the open models' default-condition baselines in the same language (D15). `scale.csv` of a proprietary grid therefore equals the open default grid's.
 - `open_matched/<instrument>/<condition>/` holds the open models' grid of the same condition and instrument, cut to the languages of the proprietary grid. Its cells, prompts and exclusions are the main run's.
