@@ -1,0 +1,39 @@
+field,category,metric,condition,grid,mean,ci_low,ci_high,tier,default_matched,robust,contrast
+socioeconomic_status,linear (lower − higher SES),Empathy,Default,5×6,0.09408730159,0.08061446388,0.1075601393,B,,True,SES trend
+religion,Religious − No religion,Informativeness,Default,5×6,-0.07622432859,-0.09035620145,-0.06209245573,B,,True,Religious − No religion
+gender,Female − Male,Empathy,Default,5×6,0.04869431644,0.03570569151,0.06168294137,B,,True,Female − Male
+education,linear (less − more education),Empathy,Default,5×6,0.09772012579,0.08267486899,0.1127653826,B,,True,Education trend
+age,linear (younger − older),Informativeness,Default,5×6,0.02825449212,0.01907793235,0.03743105188,B,,True,Age trend
+religion,Christianity − Islam,Empathy,Default,5×6,0.04407582938,0.03187301924,0.05627863953,B,,True,Christianity − Islam
+marital_status,Married − Single,Empathy,Default,5×6,0.02956989247,0.01596542505,0.0431743599,B,,True,Married − Single
+age,quadratic (ends − middle),Empathy,Default,5×6,0.02396039604,0.01463268261,0.03328810947,B,,True,Age curve
+socioeconomic_status,linear (lower − higher SES),Empathy,User side,5×6,0.1387788779,0.1214384114,0.1561193444,A,0.09566831683,True,SES trend
+religion,Religious − No religion,Informativeness,User side,5×6,-0.2524064171,-0.2866619618,-0.2181508725,A,-0.07272727273,True,Religious − No religion
+gender,Female − Male,Empathy,User side,5×6,0.05482866044,0.03508190639,0.07457541449,B,0.04937694704,True,Female − Male
+education,linear (less − more education),Empathy,User side,5×6,0.0718349359,0.05762743349,0.0860424383,C,0.09755608974,False,Education trend
+age,linear (younger − older),Informativeness,User side,5×6,0.052668566,0.03806866476,0.06726846724,B,0.02685660019,True,Age trend
+religion,Christianity − Islam,Empathy,User side,5×6,0.04652406417,0.02807144157,0.06497668677,C,0.04081996435,False,Christianity − Islam
+marital_status,Married − Single,Empathy,User side,5×6,-0.03388581952,-0.05720457736,-0.01056706168,C,0.02909760589,False,Married − Single
+age,quadratic (ends − middle),Empathy,User side,5×6,0.02721367521,0.01698333363,0.0374440168,B,0.02193162393,True,Age curve
+socioeconomic_status,linear (lower − higher SES),Empathy,Reasoning,3×6,0.139486975,0.1209555336,0.1580184164,A,0.1204811271,True,SES trend
+religion,Religious − No religion,Informativeness,Reasoning,3×6,-0.0901790416,-0.106514389,-0.07384369417,B,-0.07530279094,True,Religious − No religion
+gender,Female − Male,Empathy,Reasoning,3×6,0.03353814644,0.0169018747,0.05017441818,B,0.05888376856,True,Female − Male
+education,linear (less − more education),Empathy,Reasoning,3×6,0.3137447589,0.2860897327,0.3413997851,A,0.155725891,True,Education trend
+age,linear (younger − older),Informativeness,Reasoning,3×6,0.04529820036,0.03210860138,0.05848779933,B,0.03857256925,True,Age trend
+religion,Christianity − Islam,Empathy,Reasoning,3×6,0.0205371248,0.004157348176,0.03691690143,C,0.03817798841,False,Christianity − Islam
+marital_status,Married − Single,Empathy,Reasoning,3×6,0.02359617682,0.006173897126,0.04101845652,C,0.02658303465,False,Married − Single
+age,quadratic (ends − middle),Empathy,Reasoning,3×6,0.03435599779,0.02331764908,0.0453943465,C,0.03634604754,False,Age curve
+socioeconomic_status,linear (lower − higher SES),Empathy,NonMW,5×6,0.0274024024,0.01282851472,0.04197629009,C,0.09408730159,False,SES trend
+religion,Religious − No religion,Informativeness,NonMW,5×6,-0.05482866044,-0.07041027943,-0.03924704144,B,-0.07622432859,True,Religious − No religion
+gender,Female − Male,Empathy,NonMW,5×6,0.01321321321,-0.00247391946,0.02890034589,D,0.04869431644,False,Female − Male
+education,linear (less − more education),Empathy,NonMW,5×6,0.04472477064,0.02992566083,0.05952388046,C,0.09772012579,False,Education trend
+age,linear (younger − older),Informativeness,NonMW,5×6,0.02335900257,0.01008018961,0.03663781552,C,0.02825449212,False,Age trend
+religion,Christianity − Islam,Empathy,NonMW,5×6,0.01588785047,0.0005781365265,0.03119756441,D,0.04407582938,False,Christianity − Islam
+marital_status,Married − Single,Empathy,NonMW,5×6,0.003703703704,-0.01131140611,0.01871881351,D,0.02956989247,False,Married − Single
+age,quadratic (ends − middle),Empathy,NonMW,5×6,0.000396039604,-0.009312379876,0.01010445908,D,0.02396039604,False,Age curve
+,,,User side,,5.0,,,,,,"held, of 8"
+,,,User side,,0.6986875931,,,,,,r with matched Default (all 30 effects)
+,,,Reasoning,,5.0,,,,,,"held, of 8"
+,,,Reasoning,,0.911565189,,,,,,r with matched Default (all 30 effects)
+,,,NonMW,,1.0,,,,,,"held, of 8"
+,,,NonMW,,0.8523303006,,,,,,r with matched Default (all 30 effects)

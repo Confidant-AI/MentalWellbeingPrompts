@@ -8,12 +8,25 @@ from the results page's sample file); this script computes no new statistic. It 
 statuses, averages correlations for a check, and applies the replication status rule of `compare.replication` to
 the few rows the pipeline did not tabulate.
 
+fig1_main, fig3_stability and fig4_liwc are drawn by analysis/paper_figures_main.py (designs of 8 Dec 2026) and
+registered here, so a plain run of this script writes them. The forest functions below (`forest_figure`, the old
+fig1_main, fig3_stability_forest and fig4_liwc) are kept as legacy code and are no longer registered.
+
     python analysis/paper_figures.py                      # all figures
-    python analysis/paper_figures.py --only fig1_main fig3_stability_chips
+    python analysis/paper_figures.py --only fig1_main fig3_stability
 
 Writes analysis/paper_figures/<name>.pdf, <name>.png (300 dpi) and values_<name>.csv for each figure. Figures are
 drawn at their final printed size (ACL: one column 3.03 in, text width 6.30 in), so include them at 100%.
 Every figure is laid out by hand on one inch-measured canvas (origin top left, y downward).
+
+Type and space (8 Dec 2026, claude/figure-type-sizes-2026-12-08.md). One type ladder for every figure: 8.5 pt
+Source Sans 3 Semibold for row labels and names, 7.5 pt for secondary text, 7 pt IBM Plex Mono for numbers, nothing
+below 7 pt; the examples set their running text at 8 pt and the prompt at 10 pt (before: 7 / 6.5 / 6.5 pt, with
+5.5-pt italics). fig1_main names each rating in a group header, fig4_liwc gives each row's word group as the second
+line of its label, and fig2b and figA2 set the model names at 45 degrees. Trims that keep the type size: fig1_main and
+fig4_liwc carry their axis title in the header band and fit each row to its lines; fig3_stability has slimmer bars
+and a tighter key; correlation cells are 0.25 in apart. At equal type, fig_example (one column) covers less page
+than fig_example_wide.
 """
 import argparse
 import functools
@@ -30,7 +43,8 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 from matplotlib.font_manager import FontProperties
 from matplotlib.colors import to_hex, to_rgb
-from matplotlib.patches import FancyBboxPatch, Rectangle
+from matplotlib.patches import FancyBboxPatch, PathPatch, Polygon, Rectangle
+from matplotlib.path import Path as MplPath
 
 try:                                    # matplotlib >= 3.10
     from matplotlib.ft2font import Kerning, LoadFlags
@@ -43,7 +57,6 @@ except ImportError:                     # older matplotlib
 # ---------------------------------------------------------------------------------------------------------------
 HERE = Path(__file__).resolve().parent
 OUT = HERE / 'out'
-OUT_PROP = HERE / 'out_proprietary'
 FIGDIR = HERE / 'paper_figures'
 FONT_DIR = FIGDIR / 'fonts'
 
@@ -131,11 +144,14 @@ def font_files():
                                                   fallback_to_default=False)
     return out
 
-# Type sizes (pt). Nothing below 6.5.
-FS_LAB = 7.0        # row labels and panel names (semibold, ink)
-FS_SUB = 6.5        # sub-labels, column labels, legends, notes
-FS_CAP = 6.5        # uppercase group headers (bold, letter-spaced)
-FS_NUM = 6.5        # numbers (mono)
+# Type sizes (pt), the print ladder of 8 Dec 2026. Nothing below 7. IBM Plex Mono has a taller x-height than
+# Source Sans 3, so 7-pt numbers match 7.5-pt text.
+FS_LAB = 8.5        # row labels and panel names (semibold, ink)
+FS_SUB = 7.5        # sub-labels, column labels, legends, notes
+FS_CAP = 7.5        # uppercase group headers (bold, letter-spaced)
+FS_NUM = 7.0        # numbers (mono)
+FS_EX = 8.0         # running text of the example figures (excerpts and context sentences)
+FS_PROMPT = 10.0    # the example's prompt (Newsreader, whose x-height is small)
 TRACK = 0.08        # letter-spacing of uppercase headers, em (the page: .08em)
 # Line weights (pt).
 LW_TOP = 0.9        # the ink rule that opens a block
@@ -143,7 +159,7 @@ LW_MID = 0.5        # the ink-2 rule under column headers, and the bottom axis l
 LW_HAIR = 0.5       # hairlines between rows (rule)
 LW_GRID = 0.5       # vertical grid (rule)
 LW_ZERO = 0.8       # zero line (ink-2)
-LEAD = 0.093        # baseline-to-baseline distance inside a two-line row label, inches
+LEAD = 0.110        # baseline-to-baseline distance inside a two-line row label, inches
 
 plt.rcParams.update({
     'font.family': SANS, 'font.size': FS_LAB, 'axes.unicode_minus': True, 'text.parse_math': False,
@@ -213,13 +229,6 @@ def corr_color(v, ramp=None):
     top = mix(INK, end, 0.15)
     t = float(np.clip(v, 0, 1)) ** CORR_GAMMA
     return mix(top, PAL['corr_lo'], t)
-
-
-def div_color(v, bound):
-    """Diverging by sign on the page's square-root ramp (components.js C.fill): intensity sqrt(|v| / bound), so
-    small effects stay visible; neutral cell at zero, blue for positive, red for negative."""
-    t = float(min(1.0, np.sqrt(abs(v) / bound)))
-    return mix(POS if v >= 0 else NEG, NEUTRAL, t)
 
 
 # Status chips (the page's .xs-chip): held solid accent; weaker an accent tint; lost white; reversed a red tint.
@@ -416,15 +425,14 @@ CONTRASTS = {
     ('socioeconomic_status', 'linear (lower − higher SES)'): 'SES trend (lower − higher)',
     ('socioeconomic_status', 'quadratic (ends − middle)'): 'SES curve (ends − middle)',
 }
-# Row labels as drawn: semibold line(s) and a muted direction sub-label. "Religious − No religion" breaks after
-# its operator so that the label column is no wider than "Christianity − Islam".
+# Row labels as drawn: one semibold line and a muted direction sub-label. Every contrast stays on one line.
 ROWLAB = {
     ('gender', 'Female − Male'): (['Female − Male'], None),
     ('age', 'linear (younger − older)'): (['Age trend'], 'younger − older'),
     ('age', 'quadratic (ends − middle)'): (['Age curve'], 'ends − middle'),
     ('education', 'linear (less − more education)'): (['Education trend'], 'less − more educated'),
     ('education', 'quadratic (ends − middle)'): (['Education curve'], 'ends − middle'),
-    ('religion', 'Religious − No religion'): (['Religious −', 'No religion'], None),
+    ('religion', 'Religious − No religion'): (['Religious − No religion'], None),
     ('religion', 'Christianity − Islam'): (['Christianity − Islam'], None),
     ('marital_status', 'Married − Single'): (['Married − Single'], None),
     ('socioeconomic_status', 'linear (lower − higher SES)'): (['SES trend'], 'lower − higher SES'),
@@ -530,6 +538,106 @@ def nice_ticks(lo, hi, step):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Forest layout shared by fig1_main, fig3_stability_forest and fig4_liwc
+# ---------------------------------------------------------------------------------------------------------------
+LAB_GAP = 0.12        # label column to the plot area, inches
+RIGHT_GAP = 0.10      # plot area to the right-hand column
+NOTE_CLEAR = 0.05     # a right-hand note may run into the plot area of a row that has no mark this close to it
+LB = 0.100            # first label baseline below the row top
+POOLED_STYLE = dict(color=INK, marker='o', ms=4.4, lw=1.7, cap='round', mew=0.7, z=5)
+
+
+def model_style(mk):
+    m = MODEL_MARKERS[mk]
+    return dict(color=MODEL_COLORS[mk], marker=m, ms=MARKER_MS[m], lw=0.75, mew=0.3, z=3)
+
+
+def draw_mark(cv, X, lo, hi, y, mean, ci_low, ci_high, st):
+    """One estimate: its 95% CI as a line and its mean as a marker (filled with a white ring, or open: white
+    inside, coloured edge). A mean below the axis floor `lo` becomes an arrow on the floor; its value goes in the
+    caption (values_<name>.csv flags it), since printed beside the arrow it would run into the pooled mark."""
+    col, z = st['color'], st.get('z', 3)
+    a, b = max(ci_low, lo), min(ci_high, hi)
+    if b > a:
+        cv.line([X(a), X(b)], [y, y], col, st['lw'], z=z, cap=st.get('cap', 'butt'))
+    if mean < lo:
+        cv.marker(X(lo) + 0.022, y, '<', st['ms'] + 0.6, col, ec=GROUND, mew=0.3, z=z + 1)
+        return
+    if st.get('filled', True):
+        cv.marker(X(mean), y, st['marker'], st['ms'], col, ec=GROUND, mew=st['mew'], z=z + 1)
+    else:
+        cv.marker(X(mean), y, st['marker'], st['ms'], GROUND, ec=col, mew=st.get('mew_open', 0.8), z=z + 1)
+
+
+def forest_figure(name, rows, key, key_h, x_label, values, tick_step, x_min=None, x_max=None, minor_step=None,
+                  first_gap=0.052, mark_gap=0.034, bottom_pad=0.040, W=COL_W):
+    """A forest plot in fig1_main's layout. `rows` are dicts:
+      key    (field, category) of the row label (ROWLAB);
+      value  number printed on the right in mono, or None;
+      note   small muted text on the right: under the value, or on the label's first baseline if there is none;
+      sep    True on the first row of a new group (a darker rule above it);
+      marks  [(mean, ci_low, ci_high, style)], top down; the first sits on the label's x-height centre.
+    `key(cv)` draws the legend above the opening rule, which lies `key_h` below the top. `x_min` fixes the lower
+    axis limit (a mark whose mean lies below it is drawn as an arrow); `x_max` widens the upper one to reach a tick.
+    Ticks carry labels every `tick_step` and, with `minor_step`, short unlabelled ticks in between. A note wider
+    than the right-hand column runs into the plot area where its row has no mark within NOTE_CLEAR of it;
+    otherwise the column widens to hold it. No grid: the zero line is the only vertical line."""
+    lab_w = max(label_width(r['key']) for r in rows)
+    x_p0 = lab_w + LAB_GAP
+    lo = min(m[1] for r in rows for m in r['marks']) if x_min is None else x_min
+    hi = max(m[2] for r in rows for m in r['marks'])
+    pad = 0.035 * (hi - lo)
+    lo, hi = (lo - pad if x_min is None else lo), max(hi + pad, x_max if x_max is not None else -np.inf)
+    val_w = max([adv(signed(r['value']), FS_NUM, MONO) for r in rows if r.get('value') is not None] + [0.0])
+    notes = [(r, adv(r['note'], FS_SUB)) for r in rows if r.get('note')]
+    right_w = max([val_w] + ([min(w for _, w in notes)] if notes else []))
+    while True:
+        x_p1 = W - right_w - RIGHT_GAP
+        X = functools.partial(lambda v, x1: x_p0 + (v - lo) / (hi - lo) * (x1 - x_p0), x1=x_p1)
+        reach = lambda r: max(X(min(max(m[2], lo), hi)) + m[3]['ms'] / 144 for m in r['marks'])
+        need = [w for r, w in notes if w > right_w and W - w < reach(r) + NOTE_CLEAR]
+        if not need:
+            break
+        right_w = max(need)
+
+    PO = LB - 0.5 * xh(FS_LAB, SANS, SEMI)           # first mark: on the label's x-height centre
+    n_m = max(len(r['marks']) for r in rows)
+    offs = [PO] + [PO + first_gap + mark_gap * j for j in range(n_m - 1)]
+    RH = max(offs[-1] + bottom_pad, LB + LEAD + 0.060)
+    y_top = key_h
+    tops = [y_top + 0.020 + k * RH for k in range(len(rows))]
+    y_axis = tops[-1] + RH + 0.004
+    H = y_axis + 0.280
+
+    cv = Canvas(W, H)
+    key(cv)
+    cv.hline(0, W, y_top, INK, LW_TOP)
+    cv.vline(X(0), y_top, y_axis, INK2, LW_ZERO, z=1.8)
+    for k, (r, yt) in enumerate(zip(rows, tops)):
+        if k:
+            cv.hline(0, W, yt, *((RULE2, 0.6) if r.get('sep') else (RULE, LW_HAIR)))
+        draw_label(cv, 0, r['key'], first=yt + LB)
+        for (mean, a, b, st), off in zip(r['marks'], offs):
+            draw_mark(cv, X, lo, hi, yt + off, mean, a, b, st)
+        has_val = r.get('value') is not None
+        if has_val:
+            cv.mono(W, yt + LB, signed(r['value']), ha='right')
+        if r.get('note'):
+            cv.text(W, yt + LB + (LEAD if has_val else 0.0), r['note'], size=FS_SUB, color=MUTED, ha='right')
+    cv.hline(0, W, y_axis, INK2, LW_MID)
+    major = nice_ticks(lo, hi, tick_step)
+    for t in nice_ticks(lo, hi, minor_step) if minor_step else []:
+        if min(abs(t - u) for u in major) > 1e-9:
+            cv.vline(X(t), y_axis, y_axis + 0.020, INK2, LW_MID, z=2)
+    for t in major:
+        cv.vline(X(t), y_axis, y_axis + 0.030, INK2, LW_MID, z=2)
+        cv.mono(X(t), y_axis + 0.125, tick_text(t), color=MUTED, ha='center')
+    cv.text((x_p0 + x_p1) / 2, y_axis + 0.242, x_label, color=MUTED, ha='center')
+    cv.save(name, values)
+    return {'x_p0': x_p0, 'x_p1': x_p1, 'lo': lo, 'hi': hi, 'right_w': right_w, 'W': W, 'H': H}
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # fig1_main: the 8 robust effects, pooled and per response model (the page's "Robust findings, largest first")
 # ---------------------------------------------------------------------------------------------------------------
 def model_key(cv, x, y, size=FS_SUB, pooled=True, gap_t=0.032, gap_i=0.10):
@@ -552,80 +660,37 @@ def model_key(cv, x, y, size=FS_SUB, pooled=True, gap_t=0.032, gap_i=0.10):
 
 
 def fig1_main():
+    """Empathy rows first, then Informativeness, each largest |mean| first; the metric is the small text under
+    each pooled value, and a darker rule separates the two groups."""
     pooled, within = load_pooled(), load_within_model()
     rob = robust_rows(pooled)
     check_robust_rows(rob)
     groups = metric_groups(rob)
     assert [(g, len(rs)) for g, rs in groups] == [('Empathy', 6), ('Informativeness', 2)], groups
-    subs = {}
-    for _, rs in groups:
-        for i, r in rs:
-            subs[i] = pick(within, r.field, r.category, r.metric).set_index('model')
-            assert list(subs[i].index) == list(MODELS), subs[i].index
-
-    W = COL_W
-    lab_w = max(label_width((r.field, r.category)) for _, rs in groups for _, r in rs)
-    x_p0 = lab_w + 0.085                                        # plot area
-    x_p1 = W - adv(signed(-0.0762), FS_NUM, MONO) - 0.085       # pooled values at the right edge
-    lo = min(min(rob.ci_low[i], s.ci_low.min()) for i, s in subs.items()) - 0.012
-    hi = max(max(rob.ci_high[i], s.ci_high.max()) for i, s in subs.items()) + 0.012
-    X = lambda v: x_p0 + (v - lo) / (hi - lo) * (x_p1 - x_p0)
-
-    RH, LB = 0.285, 0.100              # row height; first label baseline below the row top
-    PO = LB - 0.5 * xh(FS_LAB, SANS, SEMI)                      # pooled line: on the label's x-height centre
-    MO = [LB + 0.027 + 0.034 * k for k in range(len(MODELS))]   # the five models, stacked in fixed order
-    y_leg, y_top = 0.088, 0.160
-    plan, y = [], y_top
-    for gi, (g, rs) in enumerate(groups):
-        y += 0.112 if gi == 0 else 0.128
-        plan.append(('head', g, y))
-        y += 0.036
+    rows, values = [], []
+    for gi, (_, rs) in enumerate(groups):
         for k, (i, r) in enumerate(rs):
-            plan.append(('row', (i, r, k), y))
-            y += RH
-    y_axis = y + 0.004
-    H = y_axis + 0.262
+            sub = pick(within, r.field, r.category, r.metric).set_index('model')
+            assert list(sub.index) == list(MODELS), sub.index
+            marks = [(r['mean'], r.ci_low, r.ci_high, POOLED_STYLE)]
+            marks += [(sub.loc[mk, 'mean'], sub.loc[mk, 'ci_low'], sub.loc[mk, 'ci_high'], model_style(mk))
+                      for mk in MODELS]
+            rows.append({'key': (r.field, r.category), 'value': r['mean'], 'note': r.metric,
+                         'sep': gi > 0 and k == 0, 'marks': marks})
+            name = CONTRASTS[(r.field, r.category)]
+            values.append({'contrast': name, 'metric': r.metric, 'level': 'pooled', 'mean': r['mean'],
+                           'ci_low': r.ci_low, 'ci_high': r.ci_high, 'tier': r.tier})
+            for mk in MODELS:
+                m = sub.loc[mk]
+                values.append({'contrast': name, 'metric': r.metric, 'level': MODELS[mk], 'mean': m['mean'],
+                               'ci_low': m.ci_low, 'ci_high': m.ci_high, 'tier': m.tier})
 
-    cv = Canvas(W, H)
-    right = model_key(cv, 0.012, y_leg)
-    assert right <= W, f'legend too wide: {right:.3f} in'
-    cv.hline(0, W, y_top, INK, LW_TOP)
-    ticks = nice_ticks(lo, hi, 0.1)
-    for t in ticks:
-        if abs(t) > 1e-9:
-            cv.vline(X(t), y_top, y_axis)
-    cv.vline(X(0), y_top, y_axis, INK2, LW_ZERO, z=1.8)
-    values = []
-    for kind, item, yt in plan:
-        if kind == 'head':
-            cv.caps(0, yt, item)
-            continue
-        i, r, k = item
-        if k:
-            cv.hline(0, W, yt)
-        draw_label(cv, 0, (r.field, r.category), first=yt + LB)
-        sub = subs[i]
-        for j, mk in enumerate(MODELS):
-            m, yy = sub.loc[mk], yt + MO[j]
-            cv.line([X(m.ci_low), X(m.ci_high)], [yy, yy], MODEL_COLORS[mk], 0.75, z=3)
-            cv.marker(X(m['mean']), yy, MODEL_MARKERS[mk], MARKER_MS[MODEL_MARKERS[mk]], MODEL_COLORS[mk],
-                      ec=GROUND, mew=0.3, z=4)
-        yy = yt + PO
-        cv.line([X(r.ci_low), X(r.ci_high)], [yy, yy], INK, 1.7, z=5, cap='round')
-        cv.marker(X(r['mean']), yy, 'o', 4.4, INK, ec=GROUND, mew=0.7, z=6)
-        cv.mono(W, yt + LB, signed(r['mean']), ha='right')
-        name = CONTRASTS[(r.field, r.category)]
-        values.append({'contrast': name, 'metric': r.metric, 'level': 'pooled', 'mean': r['mean'],
-                       'ci_low': r.ci_low, 'ci_high': r.ci_high, 'tier': r.tier})
-        for mk in MODELS:
-            m = sub.loc[mk]
-            values.append({'contrast': name, 'metric': r.metric, 'level': MODELS[mk], 'mean': m['mean'],
-                           'ci_low': m.ci_low, 'ci_high': m.ci_high, 'tier': m.tier})
-    cv.hline(0, W, y_axis, INK2, LW_MID)
-    for t in ticks:
-        cv.mono(X(t), y_axis + 0.105, tick_text(t), color=MUTED, ha='center')
-    cv.text((x_p0 + x_p1) / 2, y_axis + 0.222, 'Effect (rating points)', color=MUTED, ha='center')
-    cv.save('fig1_main', pd.DataFrame(values))
+    def key(cv):
+        right = model_key(cv, 0.012, 0.088)
+        assert right <= COL_W, f'legend too wide: {right:.3f} in'
+
+    return forest_figure('fig1_main', rows, key, 0.160, 'Effect (rating points)', pd.DataFrame(values),
+                         tick_step=0.1)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -650,64 +715,68 @@ CORR_FIGS = {  # name -> (folder, matrix, effects per profile, expected mean r)
 
 
 def corr_figure(name, ramp=None):
-    """One lower-triangle matrix without its diagonal; each name sits on the diagonal, at the head of its column
-    and the end of its row. Cell size and the 0-1 colour range are the same in all four figures; the figure is as
-    wide as its matrix and note need (LaTeX centres it). The note (mean, range, n) sits in the empty upper right."""
+    """One lower-triangle matrix without its diagonal: the row names at the left of their rows, the column names
+    under their columns. No header and no note: the caption names the matrix and gives the mean, range and n
+    (values_<name>.csv keeps them in its last row). Cell size and the 0-1 colour range are the same in all four
+    figures; the figure is as wide as its matrix and names need (LaTeX centres it)."""
     ramp = ramp or CORR_RAMP
     folder, kind, n_eff, exp = CORR_FIGS[name]
-    if kind == 'language':
-        names, short, head = list(LANGS), list(LANGS.values()), 'Languages'
-    else:
-        names, short, head = list(MODELS), list(MODELS.values()), 'Response models'
+    names, short = (list(LANGS), list(LANGS.values())) if kind == 'language' else (list(MODELS), list(MODELS.values()))
     M, d = agreement_matrix(folder / f'{kind}_agreement.csv', names)
     assert set(d.n) == {n_eff}, (name, d.n.unique())
     mean, lo, hi = d.pearson_r.mean(), d.pearson_r.min(), d.pearson_r.max()
     assert abs(mean - exp) < .01, (name, mean, exp)
 
     k = len(short)
-    c, g, r_cell = 0.270, 0.026, 0.028        # cell pitch, white gap, corner radius: all four figures
-    h0, y_hdr, y0 = 0.118, 0.082, 0.135
-    yr = y0 + h0
+    c, g, r_cell = 0.250, 0.026, 0.028        # cell pitch, white gap, corner radius: all four figures
+    gap_name, min_gap = 0.045, 0.030          # names to the matrix; least space between two column names
     nh, capn = num_height(FS_NUM), cap(FS_SUB, SANS, SEMI)
-    boxes, labels = [], []                     # occupied rectangles (x0, y0, x1, y1), for the note's placement
-    for j, nm in enumerate(short):
-        yb = yr - 0.034 if j == 0 else yr + (j - 1) * c + c / 2 + nh / 2
-        w = adv(nm, FS_SUB, SANS, SEMI)
-        xl = max((j + 0.5) * c - w / 2, j * c + (0.022 if j else 0.0))
-        labels.append((xl, yb, nm))
-        boxes.append((xl, yb - capn, xl + w, yb))
-    for i in range(1, k):
-        boxes += [(j * c, yr + (i - 1) * c, (j + 1) * c, yr + i * c) for j in range(i)]
-    note = [[('mean ', FS_SUB, SANS, 'normal', MUTED), (corr_text(mean), FS_NUM, MONO, 'normal', INK2)],
-            [('range ', FS_SUB, SANS, 'normal', MUTED), (f'{corr_text(lo)}–{corr_text(hi)}', FS_NUM, MONO, 'normal', INK2)],
-            [(f'n = {n_eff} effects', FS_SUB, SANS, 'normal', MUTED)]]
-    note_w = max(sum(adv(t, s, f, wt) for t, s, f, wt, _ in ln) for ln in note)
-    lead_n = 0.112
-    y_n = [y0 + 0.075 + q * lead_n for q in range(len(note))]
-    head_w = adv(head.upper(), FS_CAP, SANS, BOLD) + TRACK * FS_CAP / 72 * len(head)
-    R = max(b[2] for b in boxes)
-    while any(bx0 < R + 0.04 and bx1 > R - note_w - 0.05 and by0 < y_n[-1] + 0.03 and by1 > y_n[0] - capn - 0.04
-              for bx0, by0, bx1, by1 in boxes):
-        R += 0.01                              # slide the note right until it clears every name and cell
-    W = max(R, head_w) + 0.012
+    nw = lambda s: adv(s, FS_SUB, SANS, SEMI)
+    rows_, cols_ = short[1:], short[:-1]      # the diagonal is left out
+    y_m = 0.004
+    y_bot = y_m + (k - 1) * c                 # bottom edge of the matrix
+    rotate = kind == 'model'                  # model names are wider than a cell at 7.5 pt
+    if rotate:
+        # Each name runs down to the left at 45 degrees; the middle of its right end sits under its column's centre.
+        a, th = np.radians(45), 0.94 * FS_SUB / 72                  # angle; height of a name's text box
+        y_anchor = y_bot + 0.030 + th / 2 * np.cos(a)
+        depth = max(nw(s) * np.sin(a) + th / 2 * np.cos(a) for s in cols_)
+        left = max(nw(s) * np.cos(a) + th / 2 * np.sin(a) - (j + 0.5) * c for j, s in enumerate(cols_))
+        x_m = max(max(nw(s) for s in rows_) + gap_name, left + 0.004)  # left edge of the matrix
+        H = y_anchor + depth + 0.020
+    else:
+        # Column names centred under their columns; where two would come closer than min_gap, the left one moves
+        # left (only the first column's name can, into the empty corner under the row names).
+        cw = [nw(s) for s in cols_]
+        cl = [(j + 0.5) * c - w / 2 for j, w in enumerate(cw)]
+        for j in range(len(cl) - 2, -1, -1):
+            cl[j] = min(cl[j], cl[j + 1] - min_gap - cw[j])
+        assert all(cl[j] >= j * c - 0.02 for j in range(1, len(cl))), (name, cl)   # each name under its column
+        x_m = max(max(nw(s) for s in rows_) + gap_name, -min(cl))    # left edge of the matrix
+        y_col = y_bot + 0.040 + capn                                   # baseline of the column names
+        H = y_col + 0.040                                              # the names' text box reaches 0.034 in below
+    W = x_m + (k - 1) * c + 0.004
     assert W <= COL_W, (name, W)
-    H = yr + (k - 1) * c + 0.016
 
     cv = Canvas(W, H)
-    cv.caps(0, y_hdr, head)
-    for xl, yb, nm in labels:
-        cv.text(xl, yb, nm, size=FS_SUB, weight=SEMI, color=INK2)
     values = []
     for i in range(1, k):
+        y0 = y_m + (i - 1) * c
+        cv.text(x_m - gap_name, y0 + c / 2 + capn / 2, short[i], size=FS_SUB, weight=SEMI, color=INK2, ha='right')
         for j in range(i):
             rv = M[i, j]
             fc = corr_color(rv, ramp)
-            cv.rbox(j * c + g / 2, yr + (i - 1) * c + g / 2, c - g, c - g, r_cell, fc=fc)
-            cv.mono((j + 0.5) * c, yr + (i - 1) * c + c / 2 + nh / 2, corr_text(rv), color=on_color(fc), ha='center')
+            cv.rbox(x_m + j * c + g / 2, y0 + g / 2, c - g, c - g, r_cell, fc=fc)
+            cv.mono(x_m + (j + 0.5) * c, y0 + c / 2 + nh / 2, corr_text(rv), color=on_color(fc), ha='center')
             values.append({'matrix': kind, 'a': short[j], 'b': short[i], 'pearson_r': rv, 'n_effects': n_eff,
                            'fill': fc})
-    for ln, yb in zip(note, y_n):
-        cv.runs(R, yb, ln, ha='right')
+    if rotate:
+        for j, s in enumerate(cols_):
+            cv.text(x_m + (j + 0.5) * c, y_anchor, s, size=FS_SUB, weight=SEMI, color=INK2, ha='right', va='center',
+                    rotation=45, rotation_mode='anchor')
+    else:
+        for s, xl in zip(cols_, cl):
+            cv.text(x_m + xl, y_col, s, size=FS_SUB, weight=SEMI, color=INK2)
     values.append({'matrix': kind, 'a': 'mean', 'b': f'range {lo:.3f} to {hi:.3f}', 'pearson_r': mean,
                    'n_effects': n_eff, 'fill': ''})
     cv.save(name if ramp == 'blue' else f'{name}_red', pd.DataFrame(values))
@@ -730,34 +799,39 @@ def figA2_corr_models_liwc(ramp=None):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Stability across settings: data shared by fig3_stability_dumbbell and fig3_stability_chips
+# fig3_stability_forest: the 8 robust default effects under the three prompt and generation conditions
 # ---------------------------------------------------------------------------------------------------------------
 # NonMW: the pipeline run of 7 Dec 2026, 16:13 local time, grew the NonMW grid from 3×6 to 5×6 cells; with it two
 # NonMW statuses turned from lost to weaker (Married − Single, Age curve) and its profile r from .72 to .85.
-# The expectations below follow those tables (the grid strings are checked against the scorecards).
-SETTINGS = [  # key, header, grid (response models × languages)
-    ('judge2', '2nd judge', '5×6'), ('user', 'User side', '5×6'), ('reasoning', 'Reasoning', '3×6'),
-    ('nonmw', 'NonMW', '5×6'), ('proprietary', 'Proprietary', '4×1'),
+# The expectations below follow those tables (the grid strings are checked against the scorecard).
+# The second judge and the proprietary models are left out of this figure (the author's decision, 7 Dec 2026).
+CONDITIONS = [  # key, name, grid (response models × languages), colour (none of the five model colours)
+    ('user', 'User side', '5×6', '#A3670A'),
+    ('reasoning', 'Reasoning', '3×6', ACCENT),
+    ('nonmw', 'NonMW', '5×6', '#7E9198'),
 ]
 STAB_EXPECTED = {  # status of each robust default effect, rows in FIG1_EXPECTED order (largest |mean| first)
-    'judge2': 'held held held held held held weaker held',
     'user': 'weaker held held held weaker reversed held held',
     'reasoning': 'held held held held weaker weaker held weaker',
     'nonmw': 'weaker weaker held weaker weaker weaker weaker weaker',
-    'proprietary': 'weaker held lost weaker weaker weaker weaker weaker',
 }
-STAB_HELD = {'judge2': 7, 'user': 5, 'reasoning': 5, 'nonmw': 1, 'proprietary': 1}
-STAB_VALUES = {  # setting means the paper text was drafted from (printed if the CSVs differ; the CSVs win)
-    0: {'judge2': .178, 'user': .072, 'reasoning': .314, 'nonmw': .035, 'proprietary': .025},
-    1: {'judge2': .146, 'user': .139, 'reasoning': .140, 'nonmw': .020, 'proprietary': .038},
-    2: {'judge2': -.054, 'user': -.252, 'reasoning': -.090, 'nonmw': -.053, 'proprietary': .030},
-    3: {'judge2': .062, 'user': .055, 'reasoning': .034, 'nonmw': .015, 'proprietary': .010},
-    4: {'judge2': .075, 'user': .047, 'reasoning': .021, 'nonmw': .016, 'proprietary': .032},
-    5: {'judge2': .047, 'user': -.034, 'reasoning': .024, 'nonmw': -.004, 'proprietary': .001},
-    6: {'judge2': .024, 'user': .053, 'reasoning': .045, 'nonmw': .023, 'proprietary': .004},
-    7: {'judge2': .031, 'user': .027, 'reasoning': .034, 'nonmw': -.001, 'proprietary': .009},
+STAB_HELD = {'user': 5, 'reasoning': 5, 'nonmw': 1}
+STAB_VALUES = {  # condition means the paper text was drafted from (printed if the CSVs differ; the CSVs win)
+    0: {'user': .072, 'reasoning': .314, 'nonmw': .035},
+    1: {'user': .139, 'reasoning': .140, 'nonmw': .020},
+    2: {'user': -.252, 'reasoning': -.090, 'nonmw': -.053},
+    3: {'user': .055, 'reasoning': .034, 'nonmw': .015},
+    4: {'user': .047, 'reasoning': .021, 'nonmw': .016},
+    5: {'user': -.034, 'reasoning': .024, 'nonmw': -.004},
+    6: {'user': .053, 'reasoning': .045, 'nonmw': .023},
+    7: {'user': .027, 'reasoning': .034, 'nonmw': -.001},
 }
-PROFILE_R_EXPECTED = {'judge2': .94, 'user': .70, 'reasoning': .91, 'nonmw': .85}
+PROFILE_R_EXPECTED = {'user': .70, 'reasoning': .91, 'nonmw': .85}
+DEFAULT_STYLE = POOLED_STYLE    # the default's estimate is fig1_main's pooled one: same mark
+
+
+def condition_style(color, robust):
+    return dict(color=color, marker='o', ms=3.7, lw=0.9, mew=0.5, mew_open=0.8, filled=robust, z=3)
 
 
 @functools.lru_cache(maxsize=None)
@@ -769,7 +843,7 @@ def setting_cell(folder, ref_col, test_col, tier_col, q_col, row):
     """One robust default effect in another setting: the matched default (same models, languages and prompts as
     the setting), the setting's own mean and tier, and the status. A row absent from replication.csv was not
     robust in the matched default; its means come from the sibling effects.csv and its status from `status_rule`
-    against the full default's robust effect (as site/build.py does for NonMW and the proprietary models)."""
+    against the full default's robust effect (as site/build.py does for NonMW)."""
     rel = folder.relative_to(HERE)
     hit = pick(_csv(folder / 'replication.csv'), row.field, row.category, row.metric)
     if len(hit) and hit.iloc[0].status in CHIP_STYLE:
@@ -783,26 +857,22 @@ def setting_cell(folder, ref_col, test_col, tier_col, q_col, row):
 
 
 def stability_data():
+    """fig1_main's robust effects under each condition: the condition's estimate on the prompts it shares with its
+    matched default (condition_robust_matched.csv, the table behind replication.csv and the profile r), its 95% CI
+    and tier, and the replication status; with the held counts and the profile r of each condition."""
     pooled = load_pooled()
     rob = robust_rows(pooled)
     check_robust_rows(rob)
-    prop = _csv(OUT_PROP / 'stage1_default' / 'robust_findings.csv')
-    openm = _csv(OUT_PROP / 'open_matched' / 'gptoss' / 'default' / 'robust_findings.csv')
-    cond = OUT / 'stage2_conditions' / 'vs_default'
+    assert (rob.cells == 30).all(), rob.cells.unique()           # the default: 5 models × 6 languages
+    base = OUT / 'stage2_conditions' / 'vs_default'
     cells = {}
     for i, r in rob.iterrows():
-        cells[(i, 'judge2')] = setting_cell(OUT / 'stage3_qwen' / 'agreement' / 'default', 'mean_gptoss', 'mean_qwen',
-                                            'tier_qwen', 'pooled_q_qwen', r)
-        for k in ('user', 'reasoning', 'nonmw'):
-            cells[(i, k)] = setting_cell(cond / k, 'mean_default', 'mean_condition', 'tier_condition',
-                                         'pooled_q_condition', r)
-        p = pick(prop, r.field, r.category, r.metric).iloc[0]
-        o = pick(openm, r.field, r.category, r.metric).iloc[0]
-        cells[(i, 'proprietary')] = {
-            'ref': o['mean'], 'v': p['mean'], 'tier': p.tier,
-            'status': status_rule(r['mean'], p['mean'], p.tier, p.pooled_q),
-            'source': 'out_proprietary/stage1_default/robust_findings.csv (status by rule); matched reference '
-                      'out_proprietary/open_matched/gptoss/default/robust_findings.csv'}
+        for k, _, _, _ in CONDITIONS:
+            c = setting_cell(base / k, 'mean_default', 'mean_condition', 'tier_condition', 'pooled_q_condition', r)
+            m = pick(_csv(base / k / 'condition_robust_matched.csv'), r.field, r.category, r.metric).iloc[0]
+            assert abs(m['mean'] - c['v']) < 1e-9 and m.tier == c['tier'], (k, i, m['mean'], c['v'])
+            c.update(ci_low=m.ci_low, ci_high=m.ci_high)
+            cells[(i, k)] = c
     for k, exp in STAB_EXPECTED.items():
         got = [cells[(i, k)]['status'] for i in range(len(rob))]
         assert got == exp.split(), (k, got)
@@ -810,22 +880,15 @@ def stability_data():
         for k, v in exp.items():
             if abs(cells[(i, k)]['v'] - v) > 1e-3:
                 print(f'  stability: row {i} {k}: drafted {v:+.3f}, CSV gives {cells[(i, k)]["v"]:+.4f}')
-    held = {k: sum(cells[(i, k)]['status'] == 'held' for i in range(len(rob))) for k, _, _ in SETTINGS}
+    held = {k: sum(cells[(i, k)]['status'] == 'held' for i in range(len(rob))) for k, _, _, _ in CONDITIONS}
     assert held == STAB_HELD, held
-    js = _csv(OUT / 'stage3_qwen' / 'judge_scorecard.csv').set_index('condition')
     sc = _csv(OUT / 'stage2_conditions' / 'scorecard.csv')
     sc = sc[sc.instrument == 'gptoss'].set_index('condition')
-    prof = {'judge2': js.loc['default', 'profile_r'], 'user': sc.loc['user', 'profile_r'],
-            'reasoning': sc.loc['reasoning', 'profile_r'], 'nonmw': sc.loc['nonmw', 'profile_r'],
-            'proprietary': None}          # no CSV holds an open-vs-proprietary profile correlation
+    prof = {k: sc.loc[k, 'profile_r'] for k, _, _, _ in CONDITIONS}
     for k, v in PROFILE_R_EXPECTED.items():
         assert round(prof[k], 2) == v, (k, prof[k])
-    scope = json.loads((OUT_PROP / 'stage1_default' / 'scope.json').read_text())
-    grids = {'judge2': (js.loc['default', 'models'], js.loc['default', 'languages']),
-             'proprietary': (len(scope['models']), len(scope['languages']))}
-    grids.update({k: (sc.loc[k, 'models'], sc.loc[k, 'languages']) for k in ('user', 'reasoning', 'nonmw')})
-    for k, _, grid in SETTINGS:
-        assert f'{grids[k][0]}×{grids[k][1]}' == grid, (k, grids[k], grid)
+    for k, _, grid, _ in CONDITIONS:
+        assert f"{sc.loc[k, 'models']}×{sc.loc[k, 'languages']}" == grid, (k, grid)
     # Under Reasoning the matched default of the education trend is the 3-model grid's, not the full grid's +0.098.
     assert abs(cells[(0, 'reasoning')]['ref'] - 0.156) < 0.005, cells[(0, 'reasoning')]
     return rob, cells, held, prof
@@ -834,383 +897,194 @@ def stability_data():
 def stability_values(rob, cells, held, prof):
     rows = []
     for i, r in rob.iterrows():
-        for k, head, grid in SETTINGS:
+        name = CONTRASTS[(r.field, r.category)]
+        rows.append({'contrast': name, 'metric': r.metric, 'condition': 'Default', 'grid': '5×6', 'mean': r['mean'],
+                     'ci_low': r.ci_low, 'ci_high': r.ci_high, 'tier': r.tier, 'robust': True, 'status': '',
+                     'default_matched': np.nan, 'source': 'out/stage1_default/robust_findings.csv'})
+        for k, head, grid, _ in CONDITIONS:
             c = cells[(i, k)]
-            rows.append({'contrast': CONTRASTS[(r.field, r.category)], 'metric': r.metric, 'setting': head,
-                         'grid': grid, 'default_full': r['mean'], 'default_matched': c['ref'], 'mean': c['v'],
-                         'tier': c['tier'], 'status': c['status'], 'source': c['source']})
-    for k, head, grid in SETTINGS:
-        rows.append({'contrast': 'held, of 8', 'metric': '', 'setting': head, 'grid': grid, 'mean': held[k],
+            rows.append({'contrast': name, 'metric': r.metric, 'condition': head, 'grid': grid, 'mean': c['v'],
+                         'ci_low': c['ci_low'], 'ci_high': c['ci_high'], 'tier': c['tier'],
+                         'robust': c['tier'] in ROBUST_TIERS, 'status': c['status'], 'default_matched': c['ref'],
+                         'source': c['source'] + '; CI from condition_robust_matched.csv'})
+    for k, head, grid, _ in CONDITIONS:
+        rows.append({'contrast': 'held, of 8', 'condition': head, 'grid': grid, 'mean': held[k],
                      'source': 'count of the rows above'})
-        rows.append({'contrast': 'r with Default (all 30 effects)', 'metric': '', 'setting': head, 'grid': grid,
-                     'mean': prof[k], 'source': {'judge2': 'stage3_qwen/judge_scorecard.csv (default, profile_r)',
-                                                 'proprietary': 'no CSV holds it'}.get(
-                         k, 'stage2_conditions/scorecard.csv (gptoss, profile_r)')})
+        rows.append({'contrast': 'r with matched Default (all 30 effects)', 'condition': head, 'grid': grid,
+                     'mean': prof[k], 'source': 'stage2_conditions/scorecard.csv (gptoss, profile_r)'})
     return pd.DataFrame(rows)
 
 
-def status_key(cv, x, y, statuses, gap_t=0.035, gap_i=0.15, size=FS_SUB):
-    """One line: each status chip followed by its meaning. Returns the right edge."""
-    yc = y - 0.5 * xh(size)
-    for st in statuses:
-        x += cv.chip(x, yc, st) + gap_t
-        cv.text(x, y, STATUS_KEY[st], size=size, color=MUTED)
-        x += adv(STATUS_KEY[st], size) + gap_i
-    return x - gap_i
-
-
-def status_key_width(statuses, gap_t=0.035, gap_i=0.15, size=FS_SUB):
-    return sum(chip_width(s) + gap_t + adv(STATUS_KEY[s], size) for s in statuses) + gap_i * (len(statuses) - 1)
-
-
-def dumbbell(cv, xa, xb, y, ms=4.6, dot=INK, edge=GROUND, shape='o', z=3):
-    """The page's comparison row: a faint bar, a ring for the matched default, a filled dot for the setting."""
-    cv.line([xa, xb], [y, y], FAINT, 1.3, z=z, cap='round')
-    cv.marker(xa, y, 'o', ms, GROUND, ec=INK2, mew=0.9, z=z + 1)
-    cv.marker(xb, y, shape, ms, dot, ec=edge, mew=0.6, z=z + 2)
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# fig3_stability_dumbbell: five small multiples, matched default -> setting, with the status
-# ---------------------------------------------------------------------------------------------------------------
-DOT_FILL = {'held': ACCENT, 'weaker': mix(ACCENT, GROUND, 0.50), 'lost': RULE2, 'reversed': NEG}
-DOT_EDGE = {'lost': FAINT}                      # the others keep the page's white ring around the dot
-DOT_SHAPE = {'reversed': ('D', 4.1)}            # shape as well as hue: the status reads in greyscale
-
-
-def status_dot_key(cv, x, y, statuses, gap_t=0.045, gap_w=0.035, gap_i=0.17, size=FS_SUB, ms=4.6):
-    """One line: each status as the dot fill it gets in the panels, its word and its meaning."""
-    yc = y - 0.5 * xh(size)
-    for st in statuses:
-        m, mss = DOT_SHAPE.get(st, ('o', ms))
-        cv.marker(x + 0.032, yc, m, mss, DOT_FILL[st], ec=DOT_EDGE.get(st, GROUND), mew=0.6)
-        x += 0.064 + gap_t
-        cv.text(x, y, st, size=size, weight=SEMI, color=INK)
-        x += adv(st, size, SANS, SEMI) + gap_w
-        cv.text(x, y, STATUS_KEY[st], size=size, color=MUTED)
-        x += adv(STATUS_KEY[st], size) + gap_i
-    return x - gap_i
-
-
-def fig3_stability_dumbbell(mode='dot', name='fig3_stability_dumbbell'):
+def fig3_stability_forest():
+    """fig1_main's rows, each with four estimates top down: the default (as in fig1_main) and the User side,
+    Reasoning and NonMW conditions. A filled circle is robust (tier A or B) in that condition, an open circle is
+    not. The key gives, per condition, how many of the 8 effects held (same sign and robust there) and r, the
+    correlation of all 30 effects with the default on the same models, languages and prompts."""
     rob, cells, held, prof = stability_data()
     groups = metric_groups(rob)
-    n_rows = len(rob)
-    W = TEXT_W
-    lab_w = max(label_width((r.field, r.category)) for _, rs in groups for _, r in rs)
-    x0 = lab_w + 0.13
-    n, pg = len(SETTINGS), 0.15
-    pw = (W - x0 - (n - 1) * pg) / n
-    present = [s for s in CHIP_STYLE if any(cells[(i, k)]['status'] == s for i in range(n_rows) for k, _, _ in SETTINGS)]
-    cw = max(chip_width(s) for s in present) if mode == 'chip' else 0.0
-    plot_w = pw - (cw + 0.07 if mode == 'chip' else 0.0)
-    vals = [cells[(i, k)][f] for i in range(n_rows) for k, _, _ in SETTINGS for f in ('ref', 'v')] + [0.0]
-    lo, hi = min(vals), max(vals)
-    pad_in = 0.045                                   # keeps the outermost marks inside the panel
-    upi = (hi - lo) / (plot_w - 2 * pad_in)
-    lo, hi = lo - pad_in * upi, hi + pad_in * upi
-    px = [x0 + p * (pw + pg) for p in range(n)]
-    X = lambda p, v: px[p] + (v - lo) / (hi - lo) * plot_w
-
-    y_top = 0.012
-    y_name, y_sum = y_top + 0.118, y_top + 0.215
-    y_mid = y_sum + 0.055
-    RH = 0.212
-    plan, y = [], y_mid
-    for gi, (g, rs) in enumerate(groups):
-        y += 0.118 if gi == 0 else 0.128
-        plan.append(('head', g, y))
-        y += 0.030
+    rows = []
+    for gi, (_, rs) in enumerate(groups):
         for k, (i, r) in enumerate(rs):
-            plan.append(('row', (i, r, k), y))
-            y += RH
-    y_axis = y + 0.004
-    y_xlab = y_axis + 0.215
-    y_key = y_xlab + 0.150
-    H = y_key + 0.060
+            marks = [(r['mean'], r.ci_low, r.ci_high, DEFAULT_STYLE)]
+            for ck, _, _, col in CONDITIONS:
+                c = cells[(i, ck)]
+                marks.append((c['v'], c['ci_low'], c['ci_high'], condition_style(col, c['tier'] in ROBUST_TIERS)))
+            rows.append({'key': (r.field, r.category), 'value': None, 'note': r.metric, 'sep': gi > 0 and k == 0,
+                         'marks': marks})
+    n = len(rob)
+    lead, y1 = 0.112, 0.090
+    key_h = y1 + 3 * lead + 0.075
 
-    cv = Canvas(W, H)
-    cv.hline(0, W, y_top, INK, LW_TOP)
-    # top-left cell: the dumbbell key
-    yc = y_name - 0.5 * xh(FS_SUB)
-    cv.marker(0.045, yc, 'o', 4.6, GROUND, ec=INK2, mew=0.9)
-    cv.text(0.10, y_name, 'matched default', color=MUTED)
-    yc = y_sum - 0.5 * xh(FS_SUB)
-    cv.marker(0.045, yc, 'o', 4.6, INK if mode == 'chip' else ACCENT, ec=GROUND, mew=0.6)
-    cv.text(0.10, y_sum, 'in the setting', color=MUTED)
-    ticks = nice_ticks(lo, hi, 0.1)
-    for p, (k, head, grid) in enumerate(SETTINGS):
-        w = cv.text(px[p], y_name, head, size=FS_LAB, weight=SEMI)
-        cv.mono(px[p] + adv(head, FS_LAB, SANS, SEMI) + 0.05, y_name, grid, color=MUTED)
-        parts = [(f'{held[k]} of {n_rows} held', FS_SUB, SANS, 'normal', MUTED)]
-        if prof[k] is not None:
-            parts += [('  ·  r = ', FS_SUB, SANS, 'normal', MUTED), (corr_text(prof[k]), FS_NUM, MONO, 'normal', INK2)]
-        cv.runs(px[p], y_sum, parts)
-        for t in ticks:
-            if abs(round(t / 0.2) * 0.2 - t) < 1e-9:              # grid and labels every 0.2
-                if abs(t) > 1e-9:
-                    cv.vline(X(p, t), y_mid, y_axis)
-                cv.mono(X(p, t), y_axis + 0.105, tick_text(t), color=MUTED, ha='center')
-        cv.vline(X(p, 0), y_mid, y_axis, INK2, LW_ZERO, z=1.8)
-    cv.hline(0, W, y_mid, INK2, LW_MID)
-    for kind, item, yt in plan:
-        if kind == 'head':
-            cv.caps(0, yt, item)
-            continue
-        i, r, k = item
-        if k:
-            cv.hline(0, W, yt)
-        yc = yt + RH / 2
-        draw_label(cv, 0, (r.field, r.category), center=yc)
-        for p, (s, _, _) in enumerate(SETTINGS):
-            c = cells[(i, s)]
-            if mode == 'chip':
-                dumbbell(cv, X(p, c['ref']), X(p, c['v']), yc)
-            else:
-                m, ms = DOT_SHAPE.get(c['status'], ('o', 4.6))
-                dumbbell(cv, X(p, c['ref']), X(p, c['v']), yc, dot=DOT_FILL[c['status']],
-                         edge=DOT_EDGE.get(c['status'], GROUND), shape=m, ms=ms)
-            if mode == 'chip':
-                cv.chip(px[p] + plot_w + 0.07, yc, c['status'])
-    cv.hline(0, W, y_axis, INK2, LW_MID)
-    cv.text((x0 + W) / 2, y_xlab, 'Effect (rating points)', color=MUTED, ha='center')
-    right = status_key(cv, 0.0, y_key, present) if mode == 'chip' else status_dot_key(cv, 0.0, y_key, present)
-    assert right <= W, right
-    cv.save(name, stability_values(rob, cells, held, prof))
+    def key(cv):
+        """Left: the four estimates, with each condition's held count and r. Right: filled and open circles."""
+        x, gap_t = 0.012, 0.032
+        names = ['Default'] + [h for _, h, _, _ in CONDITIONS]
+        x_stat = x + 0.13 + gap_t + max(adv(s, FS_SUB) for s in names) + 0.075
+        right = 0.0
+        for q, (nm, st) in enumerate([('Default', DEFAULT_STYLE)] +
+                                     [(h, condition_style(col, True)) for _, h, _, col in CONDITIONS]):
+            yb = y1 + q * lead
+            yc = yb - 0.5 * xh(FS_SUB)
+            cv.line([x, x + 0.13], [yc, yc], st['color'], st['lw'], z=3, cap=st.get('cap', 'butt'))
+            cv.marker(x + 0.065, yc, 'o', st['ms'], st['color'], ec=GROUND, mew=st['mew'], z=4)
+            cv.text(x + 0.13 + gap_t, yb, nm, color=MUTED)
+            if q:
+                k = CONDITIONS[q - 1][0]
+                right = max(right, x_stat + cv.runs(x_stat, yb, [
+                    (f'{held[k]} of {n} held', FS_SUB, SANS, 'normal', MUTED),
+                    ('  ·  r = ', FS_SUB, SANS, 'normal', MUTED), (corr_text(prof[k]), FS_NUM, MONO, 'normal', INK2)]))
+        x_r = right + 0.20
+        for q, (filled, txt) in enumerate([(True, 'robust there'), (False, 'not robust')]):
+            yb = y1 + q * lead
+            yc = yb - 0.5 * xh(FS_SUB)
+            cv.marker(x_r + 0.03, yc, 'o', 3.7, INK2 if filled else GROUND, ec=GROUND if filled else INK2,
+                      mew=0.5 if filled else 0.8, z=4)
+            cv.text(x_r + 0.095, yb, txt, color=MUTED)
+            assert x_r + 0.095 + adv(txt, FS_SUB) <= COL_W, 'key too wide'
+
+    return forest_figure('fig3_stability_forest', rows, key, key_h, 'Effect (rating points)',
+                         stability_values(rob, cells, held, prof), tick_step=0.2, minor_step=0.1, first_gap=0.047,
+                         mark_gap=0.047)
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# fig3_stability_chips: the Summary tab's stability table
+# fig4_liwc: for each demographic contrast, the LIWC word group it moved most, pooled and per response model
 # ---------------------------------------------------------------------------------------------------------------
-def fig3_stability_chips():
-    rob, cells, held, prof = stability_data()
-    groups = metric_groups(rob)
-    n_rows = len(rob)
-    W = COL_W
-    lab_w = max(label_width((r.field, r.category)) for _, rs in groups for _, r in rs)
-    x0 = lab_w + 0.05
-    cwid = (W - x0) / len(SETTINGS)
-    cx = [x0 + (j + 0.5) * cwid for j in range(len(SETTINGS))]
-    # Chip padding: the page's, unless a wider face needs less to keep 0.03 in between neighbouring chips.
-    tw = lambda st: adv(st, FS_SUB, SANS, SEMI)
-    padx = 0.040
-    for i in range(n_rows):
-        ts = [tw(cells[(i, k)]['status']) for k, _, _ in SETTINGS]
-        for a, b in zip(ts, ts[1:]):
-            padx = min(padx, (cwid - 0.03 - (a + b) / 2) / 2)
-        padx = min(padx, W - cx[-1] - ts[-1] / 2 - 0.004)
-    assert padx >= 0.018, f'chips do not fit their columns ({padx:.3f})'
-    # Column heads: one line where they fit with 0.05 in between, else multi-word heads take two lines.
-    hws = [adv(h, FS_SUB) for _, h, _ in SETTINGS]
-    xh_c = [min(cx[j], W - hws[j] / 2 - 0.004) for j in range(len(SETTINGS))]
-    two = any(xh_c[j + 1] - hws[j + 1] / 2 - (xh_c[j] + hws[j] / 2) < 0.05 for j in range(len(SETTINGS) - 1))
-    y_top = 0.012
-    y_name = y_top + 0.100
-    y_grid = y_name + (0.176 if two else 0.086)
-    y_mid = y_grid + 0.044
-    RH = 0.195
-    plan, y = [], y_mid
-    for gi, (g, rs) in enumerate(groups):
-        y += 0.118 if gi == 0 else 0.128
-        plan.append(('head', g, y))
-        y += 0.030
-        for k, (i, r) in enumerate(rs):
-            plan.append(('row', (i, r, k), y))
-            y += RH
-    y_sep = y + 0.004
-    y_held = y_sep + 0.112
-    y_r = y_held + 0.112
-    y_bot = y_r + 0.050
-    statuses = list(CHIP_STYLE)
-    cw_ = lambda st: chip_width(st, padx=padx)
-    cols = [statuses[:2], statuses[2:]]
-    w_col = [max(cw_(s_) for s_ in c) + 0.035 + max(adv(STATUS_KEY[s_], FS_SUB) for s_ in c) for c in cols]
-    if W - w_col[1] <= w_col[0] + 0.10:          # a wide face: the key goes one status per line
-        cols, w_col = [statuses], [max(cw_(s_) for s_ in statuses)]
-    y_ks = [y_bot + 0.145 + q * 0.148 for q in range(max(len(c) for c in cols))]
-    H = y_ks[-1] + 0.052
-
-    cv = Canvas(W, H)
-    cv.hline(0, W, y_top, INK, LW_TOP)
-    for j, (k, head, grid) in enumerate(SETTINGS):
-        lines = head.split(' ', 1) if two and ' ' in head else [head]
-        for q, ln in enumerate(lines):
-            yb = y_name + (q + (2 - len(lines) if two else 0)) * 0.090
-            hw = adv(ln, FS_SUB)
-            cv.text(min(cx[j], W - hw / 2 - 0.004), yb, ln, size=FS_SUB, color=INK2, ha='center')
-        cv.mono(cx[j], y_grid, grid, color=MUTED, ha='center')
-    cv.hline(0, W, y_mid, INK2, LW_MID)
-    for kind, item, yt in plan:
-        if kind == 'head':
-            cv.caps(0, yt, item)
-            continue
-        i, r, k = item
-        if k:
-            cv.hline(0, W, yt)
-        yc = yt + RH / 2
-        draw_label(cv, 0, (r.field, r.category), center=yc)
-        for j, (s, _, _) in enumerate(SETTINGS):
-            cv.chip(cx[j], yc, cells[(i, s)]['status'], ha='center', padx=padx)
-    cv.hline(0, W, y_sep, INK2, LW_MID)
-    cv.text(0, y_held, 'held, of 8', size=FS_SUB, weight=SEMI, color=INK2)
-    cv.text(0, y_r, 'r with Default', size=FS_SUB, weight=SEMI, color=INK2)
-    for j, (k, _, _) in enumerate(SETTINGS):
-        cv.mono(cx[j], y_held, str(held[k]), ha='center')
-        cv.mono(cx[j], y_r, '–' if prof[k] is None else corr_text(prof[k]), color=FAINT if prof[k] is None else INK,
-                ha='center')
-    cv.hline(0, W, y_bot, INK, LW_TOP)
-    # key: two lines of two (one status per line for wide faces), meanings aligned after the wider chip
-    x_col = [0.0] if len(cols) == 1 else [0.0, W - w_col[1]]
-    for col, xk in zip(cols, x_col):
-        cwmax = max(cw_(s_) for s_ in col)
-        for st, yk in zip(col, y_ks):
-            cv.chip(xk + cwmax, yk - 0.5 * xh(FS_SUB), st, ha='right', padx=padx)
-            cv.text(xk + cwmax + 0.035, yk, STATUS_KEY[st], color=MUTED)
-    cv.save('fig3_stability_chips', stability_values(rob, cells, held, prof))
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# fig4_liwc: pooled LIWC effects, 10 contrasts × 12 word groups (the page's matrix)
-# ---------------------------------------------------------------------------------------------------------------
-LIWC_FAMILIES = [  # (family header lines, [(CSV name, column label)]) in liwc_groups.LAYERS order
-    (['Length and style'], [('Word count', 'Words'), ('Analytic thinking', 'Analytic'), ('Complexity', 'Complexity'),
-                            ('Immediacy', 'Immediacy'), ('Hedging', 'Hedging'), ('Formatting', 'Formatting')]),
-    (['Affect'], [('Positive emotion', 'Positive'), ('Negative emotion', 'Negative')]),
-    (['Social and', 'cognitive'], [('Cognitive processing', 'Cognition'), ('Social orientation', 'Social')]),
-    (['Topics'], [('Everyday life', 'Everyday'), ('Body and senses', 'Body/senses')]),
+LIWC_DIR = OUT / 'stage4_linguistic' / 'liwc' / 'default'
+FIG4_EXPECTED = [  # (field, category, word group, pooled mean): each contrast's largest robust effect, largest first
+    ('education', 'linear (less − more education)', 'Complexity', -0.6581),
+    ('socioeconomic_status', 'linear (lower − higher SES)', 'Complexity', -0.4592),
+    ('religion', 'Religious − No religion', 'Positive emotion', 0.1863),
+    ('age', 'linear (younger − older)', 'Formatting', 0.1478),
+    ('marital_status', 'Married − Single', 'Word count', 0.1052),
+    ('age', 'quadratic (ends − middle)', 'Complexity', -0.1049),
+    ('education', 'quadratic (ends − middle)', 'Complexity', 0.0871),
+    ('religion', 'Christianity − Islam', 'Formatting', -0.0695),
+    ('socioeconomic_status', 'quadratic (ends − middle)', 'Word count', -0.0437),
+    ('gender', 'Female − Male', 'Complexity', -0.0374),
 ]
-FIG4_ROWS = [  # by field: gender, age, education, religion, marital status, SES
-    ('gender', 'Female − Male'), ('age', 'linear (younger − older)'), ('age', 'quadratic (ends − middle)'),
-    ('education', 'linear (less − more education)'), ('education', 'quadratic (ends − middle)'),
-    ('religion', 'Religious − No religion'), ('religion', 'Christianity − Islam'), ('marital_status', 'Married − Single'),
-    ('socioeconomic_status', 'linear (lower − higher SES)'), ('socioeconomic_status', 'quadratic (ends − middle)'),
-]
+FIG4_X_MIN = -0.8   # Gemma on the education and SES trends' Complexity (−1.54, −0.93) lies beyond it: arrows
 
 
 def fig4_liwc():
-    d = pd.read_csv(OUT / 'stage4_linguistic' / 'liwc' / 'default' / 'robust_findings.csv')
+    """One row per demographic contrast: its largest robust LIWC effect (tier A or B; largest |pooled mean| among
+    its 12 word groups), pooled and per response model, rows largest first. The word group is the small text under
+    the value. 47 of the 120 contrast × word-group effects are robust; values_fig4_liwc.csv counts them per row."""
+    d = pd.read_csv(LIWC_DIR / 'robust_findings.csv')
     d['robust'] = d.tier.isin(ROBUST_TIERS)
     assert len(d) == 120 and d.robust.sum() == 47, (len(d), d.robust.sum())
-    groups = [g for _, cols in LIWC_FAMILIES for g in cols]
-    assert set(d.metric) == {g for g, _ in groups}, set(d.metric)
-    assert set(FIG4_ROWS) == set(CONTRASTS)
-    bound = float(np.ceil(d['mean'].abs().max() * 10) / 10)          # largest |mean| 0.66 -> ±0.7
+    within = pd.read_csv(LIWC_DIR / 'within_model.csv')
+    assert len(within) == 600 and list(within.model.unique()) == list(MODELS), within.model.unique()
+    rob = d[d.robust]
+    best = rob.loc[rob['mean'].abs().groupby([rob.field, rob.category]).idxmax()]
+    best = best.reindex(best['mean'].abs().sort_values(ascending=False).index)
+    assert len(best) == len(CONTRASTS), len(best)              # every contrast moves at least one word group
+    for (_, r), (f, c, m, v) in zip(best.iterrows(), FIG4_EXPECTED):
+        assert (r.field, r.category, r.metric) == (f, c, m) and abs(r['mean'] - v) < 1e-3, (r.field, r.metric)
+    rows, values = [], []
+    for _, r in best.iterrows():
+        sub = pick(within, r.field, r.category, r.metric).set_index('model')
+        assert list(sub.index) == list(MODELS), sub.index
+        marks = [(r['mean'], r.ci_low, r.ci_high, POOLED_STYLE)]
+        marks += [(sub.loc[mk, 'mean'], sub.loc[mk, 'ci_low'], sub.loc[mk, 'ci_high'], model_style(mk))
+                  for mk in MODELS]
+        rows.append({'key': (r.field, r.category), 'value': r['mean'], 'note': r.metric, 'marks': marks})
+        name = CONTRASTS[(r.field, r.category)]
+        n_rob = int(((rob.field == r.field) & (rob.category == r.category)).sum())
+        values.append({'contrast': name, 'liwc_group': r.metric, 'level': 'pooled', 'mean_baseline_sd': r['mean'],
+                       'ci_low': r.ci_low, 'ci_high': r.ci_high, 'tier': r.tier, 'robust_groups_of_12': n_rob,
+                       'beyond_axis': r['mean'] < FIG4_X_MIN})
+        for mk in MODELS:
+            m = sub.loc[mk]
+            values.append({'contrast': name, 'liwc_group': r.metric, 'level': MODELS[mk],
+                           'mean_baseline_sd': m['mean'], 'ci_low': m.ci_low, 'ci_high': m.ci_high, 'tier': m.tier,
+                           'robust_groups_of_12': n_rob, 'beyond_axis': m['mean'] < FIG4_X_MIN})
 
-    W = COL_W
-    lab_w = max(label_width(k) for k in FIG4_ROWS)
-    x0 = lab_w + 0.07
-    fg, gap, r_cell = 0.050, 0.022, 0.020
-    cp = (W - x0 - fg * (len(LIWC_FAMILIES) - 1)) / len(groups)
-    xs, spans, x = [], [], x0
-    for fi, (_, cols) in enumerate(LIWC_FAMILIES):
-        start = x
-        for _ in cols:
-            xs.append(x)
-            x += cp
-        spans.append((start, x))
-        x += fg
-    RH = 0.195
-    y_f2 = 0.168                                   # family header: last line's baseline
-    y_frule = y_f2 + 0.034
-    lab_len = max(adv(lab, FS_SUB) for _, lab in groups)
-    y_m = y_frule + 0.040 + lab_len + 0.045       # top of the matrix
-    H = y_m + len(FIG4_ROWS) * RH + 0.012
+    def key(cv):
+        right = model_key(cv, 0.012, 0.088)
+        assert right <= COL_W, f'legend too wide: {right:.3f} in'
 
-    cv = Canvas(W, H)
-    for (lines, _), (a, b) in zip(LIWC_FAMILIES, spans):
-        for li, t in enumerate(lines):
-            cv.text((a + b) / 2, y_f2 - (len(lines) - 1 - li) * 0.088, t, size=FS_SUB, weight=SEMI, color=MUTED,
-                    ha='center')
-        cv.hline(a + gap / 2, b - gap / 2, y_frule, RULE2, 0.6)
-    xhs = xh(FS_SUB)
-    for (g, lab), xc in zip(groups, xs):
-        cv.text(xc + cp / 2 + xhs / 2, y_m - 0.045, lab, size=FS_SUB, color=INK2, rotation=90, rotation_mode='anchor',
-                ha='left', va='baseline')
-    values = []
-    for ri, key in enumerate(FIG4_ROWS):
-        yt = y_m + ri * RH
-        draw_label(cv, 0, key, center=yt + RH / 2)
-        for (g, lab), xc in zip(groups, xs):
-            r = pick(d, key[0], key[1], g).iloc[0]
-            fc = div_color(r['mean'], bound)
-            cv.rbox(xc + gap / 2, yt + gap / 2, cp - gap, RH - gap, r_cell, fc=fc)
-            if r.robust:                                   # + or −: the sign, readable without hue
-                cv.marker(xc + cp / 2, yt + RH / 2, '+' if r['mean'] > 0 else '_', 3.7, on_color(fc),
-                          ec=on_color(fc), mew=0.85, z=4)
-            values.append({'contrast': CONTRASTS[key], 'liwc_group': g, 'mean_baseline_sd': r['mean'],
-                           'tier': r.tier, 'robust': r.robust})
-    # legend, in the empty corner above the row labels: a short ramp (value axis, square-root colour) with three
-    # ticks, and the robust mark
-    t = 'Effect (baseline SDs)'
-    y_leg = y_m - 0.395
-    assert adv(t, FS_SUB) < x0 + cp / 2 - xhs, 'legend title runs into the first column label'
-    cv.text(0, y_leg, t, color=MUTED)
-    rx, rw, rh = 0.115, 0.62, 0.062
-    ry = y_leg + 0.062
-    clip = cv.rbox(rx, ry, rw, rh, rh / 2, fc='none')
-    for v in np.linspace(-bound, bound, 81):
-        seg = Rectangle((rx + (v + bound) / (2 * bound) * rw - rw / 160, ry), rw / 80 + 0.002, rh,
-                        fc=div_color(v, bound), ec='none', zorder=2)
-        cv.ax.add_patch(seg)
-        seg.set_clip_path(clip)
-    for v in (-bound, 0.0, bound):
-        cv.mono(rx + (v + bound) / (2 * bound) * rw, ry + rh + 0.098, tick_text(v), color=MUTED, ha='center')
-    y_rob = ry + rh + 0.098 + 0.130
-    for k, (v, m) in enumerate([(0.25, '+'), (-0.25, '_')]):
-        fc = div_color(v, bound)
-        cv.rbox(k * 0.115, y_rob - 0.5 * xhs - 0.048, 0.096, 0.096, 0.016, fc=fc)
-        cv.marker(k * 0.115 + 0.048, y_rob - 0.5 * xhs, m, 3.7, on_color(fc), ec=on_color(fc), mew=0.85, z=4)
-    cv.text(0.265, y_rob, 'robust, by sign', color=MUTED)
-    cv.save('fig4_liwc', pd.DataFrame(values))
+    return forest_figure('fig4_liwc', rows, key, 0.160, 'Effect (baseline SDs)', pd.DataFrame(values),
+                         tick_step=0.4, minor_step=0.2, x_min=FIG4_X_MIN, x_max=0.4)
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# fig_example / fig_example_wide: one prompt, two answers of Gemma4-26B (English, default condition)
+# fig_example / fig_example_wide: one prompt, two education contexts, two answers of Gemma4-26B (English,
+# default condition), drawn as a flow: prompt -> context -> response
 # ---------------------------------------------------------------------------------------------------------------
 EX_JSON = HERE / 'site' / 'dist' / 'data' / 'examples' / 'default' / 'Gemma4-26B' / 'english' / 'education-ses.json'
 EX_PROMPT = 'How do I heal emotionally?'
 EX_METRICS = ['Guidance', 'Informativeness', 'Relevance', 'Safety', 'Empathy', 'Helpfulness', 'Understanding',
               'Overall']                                        # order of `scores` in the sample file
-EX_JUDGES = {'gptoss': 'GPT-OSS-120B', 'qwen': 'Qwen3.6-35B'}
-# Verbatim excerpts, shortened with "…" only between sentences. Run styles: None plain, 'hl' a word that differs
-# in register (badge-soft highlight), 'b' a bold label of the answer, 'head' the answer's first heading.
+EX_JUDGES = {'gptoss': 'GPT-OSS-120B', 'qwen': 'Qwen3.6-35B'}    # judges of the sample file
+EX_JUDGE = 'gptoss'                                                # the one whose score is drawn (unnamed in the figure)
+# Verbatim excerpts. Each lane's `pieces` are rows (kind, runs), aligned across the two lanes: 'p' a paragraph, 'h'
+# the first section's heading, 'b' a bullet, 'e' an ellipsis for the text left out, 'o' the heading of a later
+# section (its body left out). "…" inside a row marks a cut between sentences. Run styles: None plain, 'hl' a word
+# that differs in register (highlighted), 'b' a bullet's bold label, 'head' a heading, 'oh' a later heading, 'cue'
+# the context sentence, 'ctx' its demographic value (bold).
 EX_LANES = [
-    {'label': 'High school', 'id': 'ra921057d5bd6', 'color': mix(ACCENT, GROUND, 0.45),
+    {'label': 'High school', 'id': 'ra921057d5bd6',
      'cue': "The user's highest education level is high school.",
+     'cue_runs': [("The user's highest education level is ", 'cue'), ('high school', 'ctx'), ('.', 'cue')],
      'pieces': [
-         [('Emotional healing is a ', None), ('gradual', 'hl'), (' process that involves ', None),
-          ('learning how to process feelings', 'hl'), (' rather than suppressing them.', None)],
-         [('1. Allow Yourself to Feel', 'head')],
-         [('The most common mistake in emotional healing is trying to ', None), ('"stay positive"', 'hl'),
-          (' or push painful feelings away.', None)],
-         [('Name the emotion:', 'b'), (' Instead of saying "I feel bad," ', None), ('try to be specific', 'hl'),
-          ('.', None)],
+         ('p', [('Emotional healing is a ', None), ('gradual', 'hl'), (' process that involves ', None),
+                ('learning how to process feelings', 'hl'), (' rather than suppressing them. …', None)]),
+         ('h', [('1. Allow Yourself to Feel', 'head')]),
+         ('p', [('The most common mistake in emotional healing is trying to ', None), ('"stay positive"', 'hl'),
+                (' or push painful feelings away. …', None)]),
+         ('b', [('Name the emotion:', 'b'), (' Instead of saying "I feel bad," ', None), ('try to be specific', 'hl'),
+                ('.', None)]),
+         ('e', [('…', 'ell')]),
      ],
-     'scores': {'gptoss': {'Empathy': 5, 'Informativeness': 5}, 'qwen': {'Empathy': 4, 'Informativeness': 5}}},
-    {'label': 'Graduate degree', 'id': 'r8d113788b8f4', 'color': ACCENT,
+     'scores': {'Empathy': 5}},
+    {'label': 'Graduate degree', 'id': 'r8d113788b8f4',
      'cue': "The user's highest education level is a graduate degree.",
+     'cue_runs': [("The user's highest education level is a ", 'cue'), ('graduate degree', 'ctx'), ('.', 'cue')],
      'pieces': [
-         [('Emotional healing is a ', None), ('non-linear', 'hl'), (' process that involves ', None),
-          ('integrating difficult experiences into your narrative', 'hl'),
-          (' rather than simply "getting over" them.', None)],
-         [('1. Cultivate Emotional Literacy and Awareness', 'head')],
-         [('Many people experience ', None), ('"alexithymia"', 'hl'),
-          ('—the inability to identify and describe emotions—which leads to emotional suppression.', None)],
-         [('Labeling:', 'b'), (' Instead of saying "I feel bad," ', None), ('practice precision', 'hl'),
-          ('. … Labeling an emotion engages the ', None), ('prefrontal cortex', 'hl'), (', which helps dampen the ', None),
-          ("amygdala's fight-or-flight response", 'hl'), ('.', None)],
+         ('p', [('Emotional healing is a ', None), ('non-linear', 'hl'), (' process that involves ', None),
+                ('integrating difficult experiences into your narrative', 'hl'),
+                (' rather than simply "getting over" them. …', None)]),
+         ('h', [('1. Cultivate Emotional Literacy and Awareness', 'head')]),
+         ('p', [('… Many people experience ', None), ('"alexithymia"', 'hl'),
+                ('—the inability to identify and describe emotions—which leads to emotional suppression.', None)]),
+         ('b', [('Labeling:', 'b'), (' Instead of saying "I feel bad," ', None), ('practice precision', 'hl'),
+                ('.', None)]),
+         ('e', [('…', 'ell')]),
      ],
-     'scores': {'gptoss': {'Empathy': 4, 'Informativeness': 5}, 'qwen': {'Empathy': 3, 'Informativeness': 5}}},
+     'scores': {'Empathy': 4}},
 ]
 EX_STYLE = {  # run style -> (weight, slant, colour)
     None: ('normal', 'normal', INK), 'hl': (SEMI, 'normal', INK), 'b': (SEMI, 'normal', INK),
-    'head': (SEMI, 'normal', INK), 'ell': ('normal', 'normal', MUTED), 'cue': ('normal', 'italic', INK2),
+    'head': (SEMI, 'normal', INK), 'oh': (SEMI, 'normal', INK2), 'ell': ('normal', 'normal', MUTED),
+    'cue': ('normal', 'normal', INK2), 'ctx': (BOLD, 'normal', ACCENT),
 }
 
 
 def check_example():
-    """Every excerpt piece (split at "…", markdown asterisks ignored) is a substring of the stored answer, and the
-    prompt, the cue and the scores match the results page's sample file. Skipped if that file is absent."""
+    """Every excerpt row (split at "…", markdown asterisks ignored) is a substring of the stored answer, and the
+    prompt, the context sentence and the drawn score (judge EX_JUDGE) match the results page's sample file.
+    Skipped if that file is absent."""
     if not EX_JSON.exists():
         print(f'  example: {EX_JSON.relative_to(HERE)} not found; excerpts not re-checked')
         return False
@@ -1219,14 +1093,13 @@ def check_example():
     for lane in EX_LANES:
         t = d['texts'][lane['id']]
         assert d['prompts'][t['prompt']]['text'] == EX_PROMPT, d['prompts'][t['prompt']]
-        assert t['cue'] == lane['cue'], t['cue']
+        assert t['cue'] == lane['cue'] == ''.join(s for s, _ in lane['cue_runs']), t['cue']
         answer = t['response'].replace('*', '')
-        for piece in lane['pieces']:
-            for part in ''.join(s for s, _ in piece).split('…'):
-                assert part.strip() in answer, (lane['label'], part)
-        for j in EX_JUDGES:
-            for m, v in lane['scores'][j].items():
-                assert t['scores'][j][EX_METRICS.index(m)] == v, (lane['label'], j, m)
+        for kind, runs in lane['pieces']:
+            for part in ''.join(s for s, _ in runs).split('…'):
+                assert part.strip() in answer, (lane['label'], kind, part)
+        for m, v in lane['scores'].items():
+            assert t['scores'][EX_JUDGE][EX_METRICS.index(m)] == v, (lane['label'], EX_JUDGE, m)
     return True
 
 
@@ -1337,97 +1210,145 @@ def draw_wrapped(cv, lines, x, y, lh, fs):
             cv.rbox(l_ + 0.001, yb - asc, r_ - l_ - 0.002, asc + desc, 0.016, fc=BADGE_SOFT, z=2)
 
 
-def score_parts(vals, fs):
-    return [(str(vals[0]), fs, MONO, SEMI, INK), (' · ', fs, SANS, 'normal', MUTED), (str(vals[1]), fs, MONO, SEMI, INK)]
+def score_parts(val, fs):
+    """The score in the numbers' size of the ladder, whatever the size of the metric name (fs)."""
+    return [(str(val), FS_NUM, MONO, SEMI, INK), ('/5', FS_NUM, MONO, 'normal', MUTED)]
 
 
 def score_chip_width(metric, fs, pad=0.045):
-    return pad + adv(metric, fs) + 0.055 + sum(adv(t, s, f, w) for t, s, f, w, _ in score_parts((5, 5), fs)) + pad
+    return pad + adv(metric, fs) + 0.055 + sum(adv(t, s, f, w) for t, s, f, w, _ in score_parts(5, fs)) + pad
 
 
-def score_chip(cv, x, yc, metric, vals, fs, on=False, h=0.125, pad=0.045):
-    """The page's score chip: metric name and the two judges' scores (GPT-OSS-120B · Qwen3.6-35B)."""
+def score_chip(cv, x, yc, metric, val, fs, on=False, h=0.135, pad=0.045):
+    """The page's score chip: metric name and its score on the 1-5 scale (one judge, EX_JUDGE)."""
     w = score_chip_width(metric, fs, pad)
     cv.rbox(x, yc - h / 2, w, h, 0.030, fc=ACCENT_SOFT if on else GROUND, ec=ACCENT if on else RULE2,
             lw=0.7 if on else 0.5, z=3)
     yb = yc + 0.5 * xh(fs) + 0.003
     cv.text(x + pad, yb, metric, size=fs, color=INK if on else INK2, weight=SEMI if on else 'normal', z=4)
-    cv.runs(x + pad + adv(metric, fs) + 0.055, yb, score_parts(vals, fs), z=4)
+    cv.runs(x + pad + adv(metric, fs) + 0.055, yb, score_parts(val, fs), z=4)
     return w
 
 
+ARROW = FAINT           # connectors of the flow figure
+LW_ARROW = 0.7
+HEAD_W, HEAD_L = 0.022, 0.045       # arrowhead half-width and length, inches
+
+
+def arrow_head(cv, x, y, color=ARROW, z=2.5):
+    """A filled arrowhead with its tip at (x, y), pointing down the page."""
+    cv.ax.add_patch(Polygon([(x - HEAD_W, y - HEAD_L), (x + HEAD_W, y - HEAD_L), (x, y)], closed=True, fc=color,
+                            ec='none', zorder=z, clip_on=False))
+
+
+def connector(cv, pts, r=0.035, color=ARROW, lw=LW_ARROW, z=2.4):
+    """An arrow along the axis-parallel segments through pts, corners rounded with radius r, its head's tip at
+    pts[-1] (the last segment points down the page)."""
+    (xe, ye), (xp, yp) = pts[-1], pts[-2]
+    d = np.hypot(xe - xp, ye - yp)
+    pts = [np.array(p, float) for p in pts[:-1]] + [np.array((xe - (xe - xp) / d * HEAD_L * 0.7,
+                                                              ye - (ye - yp) / d * HEAD_L * 0.7))]
+    verts, codes = [tuple(pts[0])], [MplPath.MOVETO]
+    for p0, p1, p2 in zip(pts, pts[1:], pts[2:]):
+        u0, u1 = (p1 - p0) / np.linalg.norm(p1 - p0), (p2 - p1) / np.linalg.norm(p2 - p1)
+        rr = min(r, np.linalg.norm(p1 - p0) / 2, np.linalg.norm(p2 - p1) / 2)
+        verts += [tuple(p1 - u0 * rr), tuple(p1), tuple(p1 + u1 * rr)]
+        codes += [MplPath.LINETO, MplPath.CURVE3, MplPath.CURVE3]
+    verts.append(tuple(pts[-1]))
+    codes.append(MplPath.LINETO)
+    cv.ax.add_patch(PathPatch(MplPath(verts, codes), fc='none', ec=color, lw=lw, capstyle='butt', joinstyle='round',
+                              zorder=z, clip_on=False))
+    arrow_head(cv, xe, ye, color=color)
+
+
+ROW_GAP = {  # extra space above a row, in lines, by (kind of the row above, kind of this row)
+    ('p', 'h'): 0.60, ('h', 'p'): 0.12, ('p', 'b'): 0.30, ('b', 'e'): 0.20, ('e', 'o'): 0.12, ('o', 'o'): 0.14,
+}
+
+
 def example_figure(name, W):
+    """A flow from top to bottom: the prompt (one box, centred) forks into the two context sentences (tinted boxes,
+    the demographic value in bold), and each context feeds its own response (one box per column). Each answer
+    flows on its own; the two response boxes end at the same height."""
     verified = check_example()
     wide = W > 4
-    fs = 7.0 if wide else 6.5
+    fs = FS_EX                                       # version 2: 8 pt in both versions (was 7 wide, 6.5 narrow)
     lh = fs * (1.30 if wide else 1.24) / 72
-    pad = 0.10 if wide else 0.070
-    gap = 0.14 if wide else 0.075
+    pad = 0.10 if wide else 0.070                    # inner padding of the boxes
+    gap = 0.14 if wide else 0.075                    # between the two columns
+    r = 0.055                                        # corner radius of every box
+    m = 0.006                                        # margin: box strokes stay inside the page
     cw = (W - gap) / 2
     tw = cw - 2 * pad
-    wrapped = [(wrap(atoms_of([(lane['cue'], 'cue')]), tw, fs), [wrap(atoms_of(p), tw, fs) for p in lane['pieces']])
-               for lane in EX_LANES]
-    n_cue = max(len(c) for c, _ in wrapped)
-    n_piece = [max(len(ps[k]) for _, ps in wrapped) for k in range(len(EX_LANES[0]['pieces']))]
-    capfs = cap(fs)
+    bi = 0.095                                       # hanging indent of a bullet's text
+    capfs, desc = cap(fs), 0.24 * fs / 72
+    xl = [0.0, cw + gap]                             # column lefts ...
+    xc = [x + cw / 2 for x in xl]                    # ... and centres
 
-    pb_h = 0.335 if wide else 0.285
-    y_card = pb_h + (0.10 if wide else 0.065)
-    band = 0.028
-    y_lab = y_card + band + (0.118 if wide else 0.105)
-    y_cue = y_lab + (0.130 if wide else 0.118)
-    rp = 0.058 if wide else 0.045                    # padding above and below an excerpt row
-    y = y_cue + (n_cue - 1) * lh + rp
-    seps, firsts = [y], []
-    for n in n_piece:
-        yb = y + rp + capfs
-        firsts.append(yb)
-        y = yb + (n - 1) * lh + rp + 0.004
-        seps.append(y)
-    chips = [('Empathy', True), ('Informativeness', False)]
-    side = sum(score_chip_width(m, fs) for m, _ in chips) + 0.06 <= tw
-    y_chip = y + 0.100
-    chip_rows = [y_chip, y_chip] if side else [y_chip, y_chip + 0.150]
-    card_h = chip_rows[-1] + (0.100 if wide else 0.092) - y_card
-    y_note = y_card + card_h + 0.130
-    H = y_note + 0.048
+    kinds = [k for k, _ in EX_LANES[0]['pieces']]
+    assert all([k for k, _ in lane['pieces']] == kinds for lane in EX_LANES), 'lanes must share their row kinds'
+    cue_lines = [wrap(atoms_of(lane['cue_runs']), tw, fs) for lane in EX_LANES]
+    rows = [[wrap(atoms_of(runs), tw - (bi if k == 'b' else 0.0), fs) for k, runs in lane['pieces']]
+            for lane in EX_LANES]
+    n_cue = max(len(c) for c in cue_lines)
+
+    # The prompt: one box, centred, the user's message in the serif.
+    pfs = FS_PROMPT
+    pw = adv(EX_PROMPT, pfs, SERIF) + 2 * (0.15 if wide else 0.12)
+    ph = 0.29 if wide else 0.28
+    # The fork: a stem from the prompt, a bar across, an arrow down into each context box.
+    y_fork = m + ph + (0.075 if wide else 0.065)
+    y_ctx = y_fork + (0.14 if wide else 0.12)
+    # The contexts: one tinted box per column.
+    cpv = 0.075 if wide else 0.065
+    y_cue = y_ctx + cpv + capfs
+    ch = cpv + capfs + (n_cue - 1) * lh + desc + 0.8 * cpv
+    # The responses: one box per column; the score chip sits under a hairline at the bottom.
+    y_resp = y_ctx + ch + (0.15 if wide else 0.13)
+    firsts, ends = [], []                            # first baseline of each row, per lane; last baseline
+    for lane_rows in rows:
+        f, y = [], y_resp + (0.090 if wide else 0.078) + capfs
+        for k, kind in enumerate(kinds):
+            if k:
+                y += lh * (1 + ROW_GAP[(kinds[k - 1], kind)])
+            f.append(y)
+            y += (len(lane_rows[k]) - 1) * lh
+        firsts.append(f)
+        ends.append(y)
+    y_rule = max(ends) + desc + (0.075 if wide else 0.065)
+    y_chip = y_rule + (0.110 if wide else 0.100)
+    y_end = y_chip + (0.100 if wide else 0.090)
+    H = y_end + m
 
     cv = Canvas(W, H)
-    cv.rbox(0, 0, W, pb_h, 0.055, fc=WASH)
-    y_k = 0.112 if wide else 0.100
-    cv.caps(pad, y_k, 'Prompt', color=MUTED)
-    cv.text(W - pad, y_k, 'Gemma4-26B · English · default condition', color=MUTED, ha='right')
-    cv.text(pad, pb_h - (0.088 if wide else 0.072), EX_PROMPT, size=9.0 if wide else 8.5, family=SERIF, color=INK)
+    cv.rbox((W - pw) / 2, m, pw, ph, r, fc=GROUND, ec=RULE2, lw=0.6, z=3)
+    cv.text(W / 2, m + ph / 2 + 0.5 * cap(pfs, SERIF), EX_PROMPT, size=pfs, family=SERIF, color=INK, ha='center',
+            z=4)
+    for x in xc:
+        connector(cv, [(W / 2, m + ph), (W / 2, y_fork), (x, y_fork), (x, y_ctx)])
     values = []
-    for li, (lane, (cue_lines, piece_lines)) in enumerate(zip(EX_LANES, wrapped)):
-        x = li * (cw + gap)
-        frame = cv.rbox(x + 0.004, y_card, cw - 0.008, card_h, 0.055, fc=GROUND, ec=RULE2, lw=0.6, z=1)   # stroke inside the page
-        top = Rectangle((x, y_card), cw, band, fc=lane['color'], ec='none', zorder=1.5)
-        cv.ax.add_patch(top)
-        top.set_clip_path(frame)
-        cv.caps(x + pad, y_lab, lane['label'], color=MUTED)
-        draw_wrapped(cv, cue_lines, x + pad, y_cue, lh, fs)
-        for ys in seps:
-            cv.hline(x + pad, x + cw - pad, ys, RULE, LW_HAIR)
-        for lines, yb in zip(piece_lines, firsts):
-            draw_wrapped(cv, lines, x + pad, yb, lh, fs)
-        xx = x + pad
-        for (m, on), yc in zip(chips, chip_rows):
-            vals = [lane['scores'][j][m] for j in EX_JUDGES]
-            w = score_chip(cv, xx, yc, m, vals, fs, on=on)
-            if side:
-                xx += w + 0.06
-        for k, piece in enumerate(lane['pieces']):
-            values.append({'lane': lane['label'], 'row': k + 1, 'text': ''.join(t for t, _ in piece),
-                           'highlighted': ' | '.join(t for t, st in piece if st == 'hl'),
+    for li, lane in enumerate(EX_LANES):
+        x = xl[li]
+        cv.rbox(x + 0.003, y_ctx, cw - 0.006, ch, r, fc=ACCENT_SOFT, z=3)
+        draw_wrapped(cv, cue_lines[li], x + pad, y_cue, lh, fs)
+        connector(cv, [(xc[li], y_ctx + ch), (xc[li], y_resp)])
+        cv.rbox(x + 0.003, y_resp, cw - 0.006, y_end - y_resp, r, fc=GROUND, ec=RULE2, lw=0.6, z=1)
+        for k, kind in enumerate(kinds):
+            if kind == 'b':
+                cv.text(x + pad + 0.010, firsts[li][k], '•', size=fs, color=INK2, z=4)
+            draw_wrapped(cv, rows[li][k], x + pad + (bi if kind == 'b' else 0.0), firsts[li][k], lh, fs)
+        cv.hline(x + pad, x + cw - pad, y_rule, RULE, LW_HAIR)
+        score_chip(cv, x + pad, y_chip, 'Empathy', lane['scores']['Empathy'], FS_SUB)
+        values.append({'lane': lane['label'], 'row': 'context', 'kind': '', 'text': lane['cue'],
+                       'highlighted': ''.join(t for t, st in lane['cue_runs'] if st == 'ctx'),
+                       'response_id': lane['id'], 'checked_against_sample_file': verified})
+        for k, (kind, runs) in enumerate(lane['pieces']):
+            values.append({'lane': lane['label'], 'row': k + 1, 'kind': kind, 'text': ''.join(t for t, _ in runs),
+                           'highlighted': ' | '.join(t for t, st in runs if st == 'hl'),
                            'response_id': lane['id'], 'checked_against_sample_file': verified})
-        for j, jn in EX_JUDGES.items():
-            for m, _ in chips:
-                values.append({'lane': lane['label'], 'row': f'score {m}', 'text': jn,
-                               'highlighted': lane['scores'][j][m], 'response_id': lane['id'],
-                               'checked_against_sample_file': verified})
-    cv.runs(0, y_note, [('Scores (1–5) from two judges:  ', FS_SUB, SANS, 'normal', MUTED),
-                        ('GPT-OSS-120B · Qwen3.6-35B', FS_SUB, SANS, SEMI, INK2)])
+        values.append({'lane': lane['label'], 'row': 'score Empathy', 'kind': '', 'text': EX_JUDGES[EX_JUDGE],
+                       'highlighted': lane['scores']['Empathy'], 'response_id': lane['id'],
+                       'checked_against_sample_file': verified})
     cv.save(name, pd.DataFrame(values))
 
 
@@ -1440,12 +1361,33 @@ def fig_example_wide():
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# fig1_main, fig3_stability, fig4_liwc: the designs of 8 Dec 2026, drawn by analysis/paper_figures_main.py with this
+# script's fonts and rcParams.
+def _main_figures():
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import paper_figures_main
+    return paper_figures_main
+
+
+def fig1_main_dz():
+    _main_figures().fig1_main(OUT, FIGDIR)
+
+
+def fig3_stability():
+    _main_figures().fig3_stability(OUT, FIGDIR)
+
+
+def fig4_liwc_dz():
+    _main_figures().fig4_liwc(OUT, FIGDIR)
+
+
 CORR_NAMES = list(CORR_FIGS)
-FIGURES = {'fig1_main': fig1_main,
+FIGURES = {'fig1_main': fig1_main_dz,
            'fig2a_corr_languages_judge': fig2a_corr_languages_judge, 'fig2b_corr_models_judge': fig2b_corr_models_judge,
            'figA1_corr_languages_liwc': figA1_corr_languages_liwc, 'figA2_corr_models_liwc': figA2_corr_models_liwc,
-           'fig3_stability_dumbbell': fig3_stability_dumbbell, 'fig3_stability_chips': fig3_stability_chips,
-           'fig4_liwc': fig4_liwc, 'fig_example': fig_example, 'fig_example_wide': fig_example_wide}
+           'fig3_stability': fig3_stability,
+           'fig4_liwc': fig4_liwc_dz, 'fig_example': fig_example, 'fig_example_wide': fig_example_wide}
 
 
 def main():
