@@ -54,7 +54,8 @@ absent. It writes out_rubric/ (contrasts) and out_rubric_within/ (pairs;
   mw/<judge>/             every Stage-1 table of that grid
   nonmw_vs_mw/<judge>/    the NonMW grid of the main run against it: both sets
                           on the NonMW rubric; different prompts, so the
-                          unpaired, power-matched comparison
+                          unpaired comparison (Welch tests per effect,
+                          power-matched reruns, noise check)
   rubric_effect/<judge>/  it against the default grid of the main run: the same
                           answers to the same prompts under the two rubrics, so
                           the paired comparison with difference in differences

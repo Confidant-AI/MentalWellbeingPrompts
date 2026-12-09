@@ -2,9 +2,10 @@
 
 Every comparison runs on the models, languages and prompts both sides share.
 - Condition vs default: alignment of the 21 x K effect profiles, replication of
-  robust findings, paired difference-in-differences where both sides answered
-  the same prompts (user side, reasoning), and power-matched default reruns where
-  they did not (NonMW).
+  robust findings, effect sizes on each side, paired difference-in-differences
+  where both sides answered the same prompts (user side, reasoning) and, where
+  they did not (NonMW), Welch tests per effect, power-matched default reruns and
+  a noise check of the expected effect sizes at each side's prompt counts.
 - GPT-OSS vs Qwen: rating agreement on identical responses, then the same
   effect-level measures.
 - Judge vs LIWC and SADCAT: correlations of cell-mean effects across model x
@@ -202,6 +203,126 @@ def power_matched(ref, n_target, draws=40, seed=20261013):
 
 
 # --------------------------------------------------------------------------
+# effect sizes and the unpaired comparison
+# --------------------------------------------------------------------------
+SIDES = ('default', 'condition')
+
+
+def _sides(ref, test, cols):
+    """The two robust tables side by side on the grid's units: `<col>_default` and `<col>_condition`."""
+    return ref[KEY + list(cols)].merge(test[KEY + list(cols)], on=KEY, suffixes=tuple(f'_{s}' for s in SIDES))
+
+
+def effect_sizes(ref, test, main=None):
+    """Mean |d_z| and mean |effect| on each side: over all effects, per outcome and over the default's robust effects.
+
+    `grew` counts the effects whose |d_z| is larger in the condition. Each robust set also comes
+    without the effect whose |d_z| grew most (`left_out`). `main`, the default's robust table before
+    matching, adds its robust set where that differs from the matched default's: the reasoning
+    condition's three models have a robust effect that the full default lacks.
+    """
+    j = _sides(ref, test, ['mean', 'dz', 'tier'])
+    rows = []
+
+    def add(name, mask, left_out=''):
+        s = j[mask]
+        if len(s):
+            rows.append({'effects': name, 'n': len(s), 'left_out': left_out,
+                         'mean_abs_dz_default': float(s.dz_default.abs().mean()),
+                         'mean_abs_dz_condition': float(s.dz_condition.abs().mean()),
+                         'mean_abs_effect_default': float(s.mean_default.abs().mean()),
+                         'mean_abs_effect_condition': float(s.mean_condition.abs().mean()),
+                         'grew': int((s.dz_condition.abs() > s.dz_default.abs()).sum())})
+
+    def add_robust(name, mask):
+        add(name, mask)
+        if mask.sum() > 1:
+            gain = (j.dz_condition.abs() - j.dz_default.abs()).where(mask)
+            top = int(np.nanargmax(gain.to_numpy()))
+            add(f'{name}, without largest gain', mask & (np.arange(len(j)) != top),
+                ' / '.join(str(j.iloc[top][k]) for k in KEY))
+
+    add('all', np.ones(len(j), bool))
+    for k in j.metric.unique():
+        add(f'outcome: {k}', (j.metric == k).to_numpy())
+    robust = j.tier_default.isin(ROBUST_TIERS).to_numpy()
+    add_robust('robust in default', robust)
+    if main is not None:
+        keys = set(map(tuple, main.loc[main.tier.isin(ROBUST_TIERS), KEY].to_numpy()))
+        full = np.array([tuple(u) in keys for u in j[KEY].to_numpy()])
+        if (full != robust).any():
+            add_robust('robust in full default', full)
+    return pd.DataFrame(rows)
+
+
+def unpaired_tests(ref, test):
+    """Welch t-test per unit x outcome where the two sides answered different prompts (NonMW).
+
+    Each side's effect is a mean over its own prompts of the cell-averaged per-prompt difference
+    (`mean`, `sd` and `n_prompts` of its robust table). The test compares the two means with their
+    own SDs and prompt counts (Welch-Satterthwaite df), so the side with fewer prompts gets the wider
+    interval. BH over the grid's effects, as in `did`. `difference` is condition minus default.
+    """
+    j = _sides(ref, test, ['n_prompts', 'mean', 'sd', 'dz'])
+    va, vb = j.sd_default ** 2 / j.n_prompts_default, j.sd_condition ** 2 / j.n_prompts_condition
+    se = np.sqrt(va + vb)
+    diff = j.mean_condition - j.mean_default
+    ok = (se > 0).to_numpy()
+    with np.errstate(divide='ignore', invalid='ignore'):
+        df = ((va + vb) ** 2 / (va ** 2 / (j.n_prompts_default - 1) + vb ** 2 / (j.n_prompts_condition - 1))).to_numpy()
+        t = (diff / se).to_numpy()
+    df, t = np.where(ok, df, np.nan), np.where(ok, t, np.nan)
+    p = np.where(ok, 2 * stats.t.sf(np.abs(np.nan_to_num(t)), np.nan_to_num(df, nan=1.)),
+                 np.where(np.abs(diff) < 1e-12, 1., 0.))
+    half = np.where(ok, stats.t.ppf(.975, np.nan_to_num(df, nan=1.)) * se, 0.)
+    out = j.assign(difference=diff, ci_low=diff - half, ci_high=diff + half, t=t, df=df, p=p)
+    out['q'] = bh(out.p)
+    out['smaller'] = out.mean_condition.abs() < out.mean_default.abs()
+    out['sign_flip'] = sign(out.mean_condition) != sign(out.mean_default)
+    return out.sort_values('p').reset_index(drop=True)
+
+
+def _expected_abs(d, n):
+    """E|estimate| of a paired d_z whose true value is d, over n prompts (normal approximation)."""
+    d, n = np.asarray(d, float), np.asarray(n, float)
+    s = np.sqrt((1 + d ** 2 / 2) / n)
+    return s * np.sqrt(2 / np.pi) * np.exp(-d ** 2 / (2 * s ** 2)) + np.abs(d) * (1 - 2 * stats.norm.cdf(-np.abs(d) / s))
+
+
+def noise_check(ref, test):
+    """Expected |d_z| of the default's effects at each side's prompt counts (unpaired comparisons).
+
+    The default's d_z stands in for the true effects, and the standard error of a paired d_z,
+    sqrt((1 + d^2 / 2) / n), gives the |d_z| that sampling noise alone produces. With the same true
+    effects, the side with fewer prompts shows the larger mean |d_z|.
+    """
+    j = _sides(ref, test, ['n_prompts', 'dz'])
+    j['expected_abs_dz_default_prompts'] = _expected_abs(j.dz_default, j.n_prompts_default)
+    j['expected_abs_dz_condition_prompts'] = _expected_abs(j.dz_default, j.n_prompts_condition)
+    return j
+
+
+def size_fields(es):
+    """Scorecard columns from `effect_sizes`."""
+    by, row = es.set_index('effects'), {}
+    for name, tag in [('all', 'all'), ('robust in default', 'robust')]:
+        if name in by.index:
+            for s in SIDES:
+                row[f'{tag}_mean_abs_dz_{s}'] = float(by.loc[name, f'mean_abs_dz_{s}'])
+    return row
+
+
+def unpaired_fields(u, nc):
+    """Scorecard columns from `unpaired_tests` and `noise_check`."""
+    sig = u.q < .05
+    return {'unpaired_tests': len(u), 'unpaired_significant': int(sig.sum()),
+            'unpaired_smaller': int((sig & (u.mean_condition.abs() < u.mean_default.abs())).sum()),
+            'unpaired_larger': int((sig & (u.mean_condition.abs() > u.mean_default.abs())).sum()),
+            'noise_expected_mean_abs_dz_default_prompts': float(nc.expected_abs_dz_default_prompts.mean()),
+            'noise_expected_mean_abs_dz_condition_prompts': float(nc.expected_abs_dz_condition_prompts.mean())}
+
+
+# --------------------------------------------------------------------------
 # condition vs default
 # --------------------------------------------------------------------------
 def compare_condition(cond_key, cond_grid, cond_res, ref_grid, ref_res, out, n_boot=2000, log=print, paired=None):
@@ -220,6 +341,7 @@ def compare_condition(cond_key, cond_grid, cond_res, ref_grid, ref_res, out, n_b
     save(effects_table(rb['robust'], ra['robust'], 'default', 'condition'), out, 'effects')
     rho, rates = sensitivity_rank(rb['cells'], ra['cells'])
     save(rates.rename(columns={'rate_a': 'default_rate', 'rate_b': 'condition_rate'}), out, 'sensitivity_rates')
+    es = save(effect_sizes(rb['robust'], ra['robust'], ref_res.get('robust')), out, 'effect_sizes')
     row = {'condition': cond_key, 'paired': paired, 'models': len(a.models), 'languages': len(a.langs),
            'cells': len(a.models) * len(a.langs), 'prompts_common': a.n_common,
            'reference_prompts_common': b.n_common, 'profile_r': prof['pearson_r'], 'profile_ccc': prof['ccc'],
@@ -228,6 +350,7 @@ def compare_condition(cond_key, cond_grid, cond_res, ref_grid, ref_res, out, n_b
            'sensitivity_rank_rho': rho,
            'condition_robust': int(ra['robust'].tier.isin(ROBUST_TIERS).sum()),
            'default_robust': int(rb['robust'].tier.isin(ROBUST_TIERS).sum())}
+    row.update(size_fields(es))
     if paired:
         d = save(did(a, b), out, 'difference_in_differences')
         row.update({'did_tests': len(d), 'did_significant': int((d.q < .05).sum()),
@@ -240,6 +363,9 @@ def compare_condition(cond_key, cond_grid, cond_res, ref_grid, ref_res, out, n_b
                     'power_matched_default_robust_low': float(pm.robust.quantile(.05)),
                     'power_matched_default_robust_high': float(pm.robust.quantile(.95)),
                     'condition_robust_ttest': own_r, 'condition_pooled_significant_ttest': own_p})
+        u = save(unpaired_tests(rb['robust'], ra['robust']), out, 'unpaired_tests')
+        nc = save(noise_check(rb['robust'], ra['robust']), out, 'noise_check')
+        row.update(unpaired_fields(u, nc))
     log(f'    vs default: {cond_key} r={row["profile_r"]:.2f}, held {row["held"]}/{row["reference_robust"]}')
     return row
 

@@ -91,6 +91,10 @@ A stage runs only on ready grids, and `report.html` shows what a pending grid is
    Until 10 Nov 2026, tiers C, B and A were the IUT under BH, the IUT under Benjamini-Yekutieli, and B plus an 80%-of-cells partial conjunction.
 6. **Comparisons** use only the models, languages and prompts both sides have.
    The reasoning condition is therefore compared against the default restricted to Gemma4-26B, Qwen3.6-27B and GLM4.7-Flash.
+   Where both sides answered the same prompts (user side, reasoning, the rubric effect), each effect gets a paired difference-in-differences test (`difference_in_differences.csv`).
+   Where they did not (NonMW), each effect gets a Welch t-test on the two sides' per-prompt means, SDs and prompt counts (`unpaired_tests.csv`, BH over the grid's effects).
+   NonMW also gets the power-matched default reruns (`power_matched_default.csv`) and a noise check (`noise_check.csv`): the |d_z| that sampling noise alone gives the default's effects at each side's prompt counts.
+   Every comparison writes `effect_sizes.csv`: mean |d_z| and mean |effect| on each side, over all effects, per outcome and over the default's robust effects, the last also without the robust effect whose |d_z| grew most.
 7. **Dictionary units.** LIWC groups follow `liwc_groups.py` (the six-language recipe, with Italian overrides).
    LIWC and SADCAT outcomes of every condition are standardized against the default condition's baselines in the same language.
 
@@ -171,7 +175,7 @@ The default condition's MW answers were judged a second time on the NonMW rubric
 | Folder | Content |
 | --- | --- |
 | `mw/<judge>/` | the stage-1 tables of the MW answers on the NonMW rubric |
-| `nonmw_vs_mw/<judge>/` | NonMW against MW, both on the NonMW rubric; different prompts, so the comparison is unpaired and power-matched |
+| `nonmw_vs_mw/<judge>/` | NonMW against MW, both on the NonMW rubric; different prompts, so the comparison is unpaired: Welch tests per effect, power-matched reruns and the noise check |
 | `rubric_effect/<judge>/` | the same MW answers, MW rubric against NonMW rubric; paired, with the difference-in-differences test |
 
 `grids._judgment_code` checks a judgment against the rubric the run reads (`common.JUDGE_RUBRIC`, `None` by default), so the main run reads as before.

@@ -1,46 +1,78 @@
 #!/usr/bin/env python
-"""fig1_main, fig3_stability and fig4_liwc of the ACL paper (designs chosen by the author on 8 Dec 2026).
+"""fig1_main, fig3_stability, fig3_changes and fig4_liwc of the ACL paper (designs chosen by the author on 8 Dec 2026;
+fig3_changes added on 9 Dec 2026 as a second design for Figure 3).
 
-These three replace the forest figures that analysis/paper_figures.py drew (fig1_main, fig3_stability_forest /
-_chips / _dumbbell, fig4_liwc). paper_figures.py registers them, so its plain run draws them with the correlation
-matrices and the example figure.
+fig1_main, fig3_stability and fig4_liwc replace the forest figures that analysis/paper_figures.py drew (fig1_main,
+fig3_stability_forest / _chips / _dumbbell, fig4_liwc). paper_figures.py registers all four, so its plain run draws
+them with the correlation matrices and the example figure.
 
-    python analysis/paper_figures.py                      # all paper figures, these three included
-    python analysis/paper_figures_main.py                 # these three only, into analysis/paper_figures/
-    python analysis/paper_figures_main.py --figdir /tmp/x # these three only, written elsewhere
+    python analysis/paper_figures.py                      # all paper figures, these four included
+    python analysis/paper_figures.py --only fig3_changes_column fig3_changes   # fig3_changes, both layouts
+    python analysis/paper_figures_main.py                 # these four only, into analysis/paper_figures/
+    python analysis/paper_figures_main.py --figdir /tmp/x # these four only, written elsewhere
 
 Every number is read from the CSV tables that analysis/run_all.py writes. For each figure the script writes
-<name>.pdf, <name>.png (300 dpi) and values_<name>.csv. Figures are drawn at ACL column width (3.03 in).
+<name>.pdf, <name>.png (300 dpi) and values_<name>.csv. Figures are drawn at ACL column width (3.03 in); fig3_changes
+also comes at text width (6.30 in) for a figure* environment.
 
 Type and space (8 Dec 2026, claude/figure-type-sizes-2026-12-08.md): LAB 8.5 pt for row labels, SUB 7.5 pt for
 everything else, NUM 7 pt for numbers in IBM Plex Mono, nothing below 7 pt, in all three figures (before: 7 / 6.5 /
 5.5 pt in fig1_main and fig4_liwc, 9 / 8 pt in fig3_stability). The trims that pay for the larger type: in fig1_main
-and fig4_liwc the axis title sits in the header band and each row is as tall as its lines need (RH2, RH1); in
-fig3_stability the bars are 0.068 in and the key rows 0.155 in.
+and fig4_liwc each row is as tall as its lines need (RH2, RH1); in fig3_stability the bars are 0.068 in and the key
+rows 0.155 in. Axis titles (8 Dec 2026, the author's request): fig1_main and fig4_liwc carry none, since the dz column
+header names the measure; fig3_stability is drawn in dz too, and its axis title is 'dz' alone.
 
 fig1_main      the 8 robust (tier A or B) judge-rating effects of the default condition, under a header for the
                rating they move (Empathy, Informativeness): paired effect size dz with its 95% CI, and of the 30
-               model x language cells how many have the pooled sign ("agree").
-fig4_liwc      the same layout for LIWC: per contrast, the robust word group with the largest |pooled mean|, named
-               in italics as the second line of the row label. The direction sub-labels of fig1_main are left out, so
-               the caption gives the sign convention (first-named minus second-named).
-fig3_stability the 8 effects of fig1_main in four conditions on one axis (rating points): Default, User side,
-               Reasoning, NonMW. A bar in the pale tint of fig1_main is robust in that condition; an open bar,
-               outlined in the condition colour, is not. The CI line is in the condition colour. A short ink tick
-               marks the default effect on the condition's own grid where it differs from the Default bar
-               (Reasoning ran on 3 models x 6 languages). Ticks run every 0.1 rating points across the data, and
-               the axis label names the 1-5 judge scale and the sign (first-named minus second-named). Tick labels
-               in all three figures are in Source Sans 3, since IBM Plex Mono labels overlap at 0.1 steps.
-               PALETTES holds the colour sets tried on 8 Dec 2026; the author chose 'earth' (FIG3_PALETTE).
+               model x language cells how many have the pooled sign ("agree"). Row names (8 Dec 2026, the
+               author's request): for age, education and SES the field in semibold, then '(linear trend)' or
+               '(curve)' in italics on the same line; a linear trend has a muted second line, 'low − high', read
+               like 'Female − Male' (+ = the low end scored higher).
+fig4_liwc      the same layout for LIWC: per contrast, the robust word group with the largest |pooled mean|. Rows
+               sit under a header for their word group, as the rows of fig1_main sit under their rating (9 Dec 2026,
+               the author's request; until then each label named its word group in italics on its last line). Groups
+               run from the largest |dz| down, and so do the rows within a group. Row names and signs as in fig1_main.
+fig3_stability the 8 effects of fig1_main in four conditions on one axis, as paired effect size dz with its 95% CI:
+               Default, User side, Reasoning, NonMW. Each condition's dz comes from condition_robust_matched.csv,
+               on the prompts it shares with its matched default. A bar in the pale tint of fig1_main is robust in
+               that condition; an open bar, outlined in the condition colour, is not. The CI line is in the
+               condition colour. A short ink tick marks the matched default's dz (default_robust_matched.csv)
+               where it differs from the Default bar by more than TICK_MIN (Reasoning ran on 3 models x 6
+               languages). Ticks run every 0.5 dz across the data; the axis title is 'dz'. Row names and signs as in
+               fig1_main. Tick labels in all three figures are in
+               Source Sans 3. PALETTES holds the colour sets tried on 8 Dec 2026; the author chose 'earth'
+               (FIG3_PALETTE). Until 8 Dec 2026 (afternoon) fig3_stability was drawn in rating points.
+fig3_changes   the effects that became robust in two conditions (status new in replication.csv: robust in the
+               condition, not robust in its matched default) and whose paired change test had q < CHANGE_Q
+               (difference_in_differences.csv: t-test of the per-prompt differences of differences, BH over the 30
+               effects), in two panels: User side (cue in the user message; 5 models x 6 languages) and Reasoning
+               (reasoning on; Gemma, Qwen, GLM x 6 languages). Left out at the author's requests (9 Dec 2026):
+               NonMW, the effects that lost robustness, and new robust effects whose change had q >= CHANGE_Q
+               (the script prints them). The matched default has the condition's models, languages and prompts.
+               Rows: largest change in dz first. A row shows the default's dz as an ink tick
+               (default_robust_matched.csv) and the condition's dz as a dot (condition_robust_matched.csv), joined by
+               a tinted line. Dot and line are blue (POS) for a positive change and red (NEG) for a negative one,
+               the sign of the tested difference; the script asserts that the dot lies on that side of the tick
+               (condition colours dropped at the author's request, 9 Dec 2026). A label's first line is the
+               contrast as in fig1_main; its second line names the rating, then 'low − high' after a linear
+               trend. The panel title gives the grid. The zero line is
+               lighter than the ink ticks (CHANGE_ZERO), so a default near zero stays visible. Two layouts:
+               fig3_changes_column stacks the panels at column width, with tick labels under the lower panel only;
+               fig3_changes sets them side by side at text width, each with its own axis. The axis title 'dz' sits
+               on top, on the panel title line, centred over the plot: once in fig3_changes_column, once per panel
+               in fig3_changes (the author's request, 9 Dec 2026). The key shows the default's tick alone, labelled
+               'Default condition'; the caption explains the dot and its colours.
 
 dz is the mean of the per-prompt differences divided by their SD; each prompt's difference is the average over the
 30 cells. The CI is the CI of the mean divided by the same SD.
 
 Colours: in fig1_main and fig4_liwc, blue and red mark the sign of an effect, and the side of the zero line carries
-the same information. In fig3_stability the colours mark the condition. The 'earth' set keeps fig1's blue for
-Default. Under simulated protanopia, deuteranopia and tritanopia (Machado et al. 2009) its smallest pairwise CIELAB
-distance is 23.2 for the full colours and 5.7 for the tints. Every colour has at least 3.25:1 contrast on white. In
-grayscale the four colours lie within 20 L* of each other, so print readers rely on the fixed bar order.
+the same information. In fig3_changes they mark the direction of the change from the default, and the side of the
+dot against the tick carries the same information. In fig3_stability the colours mark the condition. The 'earth'
+set keeps fig1's blue for Default. Under simulated protanopia, deuteranopia and tritanopia (Machado et al. 2009) its
+smallest pairwise CIELAB distance is 23.2 for the full colours and 5.7 for the tints. Every colour has at least
+3.25:1 contrast on white. In grayscale the four colours lie within 20 L* of each other, so print readers rely on the
+fixed bar order.
 """
 import argparse
 from pathlib import Path
@@ -58,8 +90,9 @@ from matplotlib.patches import Rectangle
 COL_W = 3.03
 LAB, SUB = 8.5, 7.5                      # row labels; everything else (as in paper_figures.py)
 NUM = 7.0                                # numbers in IBM Plex Mono: its x-height matches 7.5-pt Source Sans 3
-UP, DOWN = 0.064, 0.072                  # a two-line cell: first line above its centre, second line below (in)
+LINE2, LINE3 = 0.136, 0.118              # label lines, centre to centre: name line to a sub line, sub line to sub line
 RH2, RH1, GH = 0.30, 0.235, 0.19         # fig1_main / fig4_liwc: two-line row, one-line row, group header (in)
+RH3 = RH2 + LINE3                        # three-line row (a linear trend plus an extra line); no figure has one now
 MONO = 'IBM Plex Mono'
 INK, INK2, MUTED, RULE, ACCENT = '#0D1B1E', '#2C3E43', '#50626A', '#DDE5E7', '#1F3A68'
 POS, NEG = '#1F4FD6', '#D1243F'
@@ -74,17 +107,25 @@ PALETTES = {  # fig3_stability colours in CONDITIONS order: Default, User side, 
     'v8dec': ('#1F3A68', '#7A4FCF', '#22A699', '#F2B441'),       # first fig3_stability: navy, purple, teal, amber
 }
 FIG3_PALETTE = 'earth'                   # chosen by the author on 8 Dec 2026
-NAMES = {  # (field, category) -> (label, sub-label)
-    ('gender', 'Female − Male'): ('Female − Male', ''),
-    ('age', 'linear (younger − older)'): ('Age trend', 'younger − older'),
-    ('age', 'quadratic (ends − middle)'): ('Age curve', 'ends − middle'),
-    ('education', 'linear (less − more education)'): ('Education trend', 'less − more educated'),
-    ('education', 'quadratic (ends − middle)'): ('Education curve', 'ends − middle'),
-    ('religion', 'Religious − No religion'): ('Religious − No religion', ''),
-    ('religion', 'Christianity − Islam'): ('Christianity − Islam', ''),
-    ('marital_status', 'Married − Single'): ('Married − Single', ''),
-    ('socioeconomic_status', 'linear (lower − higher SES)'): ('SES trend', 'lower − higher SES'),
-    ('socioeconomic_status', 'quadratic (ends − middle)'): ('SES curve', 'ends − middle'),
+TICK_MIN = 0.05                          # fig3_stability: draw the matched-default tick past this |difference| (dz)
+TEXT_W = 6.30                            # ACL text width: fig3_changes spans both columns (figure* in LaTeX)
+CHANGE_CONDITIONS = [('user', 'User side'), ('reasoning', 'Reasoning')]   # fig3_changes panels, left to right
+CHANGE_Q = 0.05                          # fig3_changes: rows whose paired change test has q below this
+CHANGE_LINE_TINT = 0.55                  # fig3_changes: opacity of the line from the default tick to the dot
+CHANGE_ZERO = '#A3B1B6'                  # fig3_changes: zero line, lighter than the ink ticks of the default
+NAMES = {  # (field, category) -> (name, qualifier, explanation); row_label draws them. Signs: first-named minus
+           # second-named; linear trend low − high (+ = younger, less educated or lower SES higher); curve + = both
+           # ends above the middle
+    ('gender', 'Female − Male'): ('Female − Male', '', ''),
+    ('age', 'linear (younger − older)'): ('Age', '(linear trend)', 'low − high'),
+    ('age', 'quadratic (ends − middle)'): ('Age', '(curve)', ''),
+    ('education', 'linear (less − more education)'): ('Education', '(linear trend)', 'low − high'),
+    ('education', 'quadratic (ends − middle)'): ('Education', '(curve)', ''),
+    ('religion', 'Religious − No religion'): ('Religious − No religion', '', ''),
+    ('religion', 'Christianity − Islam'): ('Christianity − Islam', '', ''),
+    ('marital_status', 'Married − Single'): ('Married − Single', '', ''),
+    ('socioeconomic_status', 'linear (lower − higher SES)'): ('SES', '(linear trend)', 'low − high'),
+    ('socioeconomic_status', 'quadratic (ends − middle)'): ('SES', '(curve)', ''),
 }
 GROUPS = ['Empathy', 'Informativeness']
 
@@ -117,12 +158,67 @@ def save(fig, figdir, name, values):
     print(f'wrote {name}.pdf, {name}.png, values_{name}.csv')
 
 
-def row_label(ax, yc, lab, sub, sub_style='normal'):
-    if sub:
-        ax.text(0, yc - UP, lab, fontsize=LAB, color=INK, weight=600, va='center')
-        ax.text(0, yc + DOWN, sub, fontsize=SUB, color=MUTED, style=sub_style, va='center')
+def plain_name(key):
+    """A contrast as one plain string, for the values tables: 'Age (linear trend, low − high)', 'Age (curve)'."""
+    name, qual, expl = NAMES[key]
+    if not qual:
+        return name
+    return f'{name} {qual[:-1]}, {expl})' if expl else f'{name} {qual}'
+
+
+def label_lines(key, extra=('', 'normal')):
+    """A row label's lines: (name, qualifier), then (explanation, 'normal') if any, then extra (text, style)."""
+    name, qual, expl = NAMES[key]
+    lines = [(name, qual)]
+    if expl:
+        lines.append((expl, 'normal'))
+    if extra[0]:
+        lines.append(extra)
+    return lines
+
+
+def name_gap(measure, lab):
+    """Width of a semibold space at size lab, in inches."""
+    return measure('n n', lab, weight=600) - measure('nn', lab, weight=600)
+
+
+def label_width(measure, key, extra=('', 'normal'), lab=LAB, sub=SUB):
+    """Width in inches of a row label's widest line; measure(s, size, **kw) gives a string's width."""
+    (name, qual), *rest = label_lines(key, extra)
+    head = measure(name, lab, weight=600)
+    if qual:
+        head += name_gap(measure, lab) + measure(qual, lab, style='italic')
+    return max([head] + [measure(s, sub, style=st) for s, st in rest])
+
+
+def baseline_drop(size, **kw):
+    """Inches from the centre that va='center' gives a line (from the metrics of 'lp') down to its baseline."""
+    f = plt.figure(figsize=(1, 1))
+    prop = fm.FontProperties(family=plt.rcParams['font.family'], size=size, **kw)
+    _, h, d = f.canvas.get_renderer().get_text_width_height_descent('lp', prop, ismath=False)
+    plt.close(f)
+    return (h / 2 - d) / f.dpi
+
+
+def row_label(ax, yc, key, extra=('', 'normal'), lab=LAB, sub=SUB):
+    """A row label centred on yc. First line: the name in semibold, then its qualifier in italics (regular weight)
+    on the same baseline. Each further line (explanation, then extra) at size sub, muted. Lines are LINE2 (after the
+    first) or LINE3 apart, centre to centre; with two lines the first sits 0.064 in above yc, as before."""
+    lines = label_lines(key, extra)
+    pitches = ([LINE2] + [LINE3] * (len(lines) - 2)) if len(lines) > 1 else []
+    y = yc - sum(pitches) / 2 + (0.004 if pitches else 0.0)
+    (name, qual), *rest = lines
+    if qual:
+        measure = lambda s, size, **kw: str_width(ax.figure, s, size, **kw)
+        yb = y + baseline_drop(lab, weight=600)                    # the canvas's y runs downward
+        ax.text(0, yb, name, fontsize=lab, color=INK, weight=600, va='baseline')
+        ax.text(measure(name, lab, weight=600) + name_gap(measure, lab), yb, qual, fontsize=lab, color=INK,
+                style='italic', va='baseline')
     else:
-        ax.text(0, yc, lab, fontsize=LAB, color=INK, weight=600, va='center')
+        ax.text(0, y, name, fontsize=lab, color=INK, weight=600, va='center')
+    for (text, style), pitch in zip(rest, pitches):
+        y += pitch
+        ax.text(0, y, text, fontsize=sub, color=MUTED, style=style, va='center')
 
 
 def signed(t):
@@ -141,37 +237,35 @@ def text_width(fig, t):
     return t.get_window_extent(fig.canvas.get_renderer()).width / fig.dpi
 
 
-def effects_figure(figdir, name, rows, groups, xlim, ticks, headers, second=None):
+def effects_figure(figdir, name, rows, groups, xlim, ticks, headers, extra=None):
     """The rows of each group in turn ('' takes every row), largest |dz| first. With headers, each group opens with
-    its name in bold capitals, as in fig3_stability (fig1_main: the judge rating). second(r) gives a row's second
-    label line and its style: by default the contrast's direction sub-label (fig4_liwc: the word group, italic).
+    its name in bold capitals, as in fig3_stability (fig1_main: the judge rating; fig4_liwc: the word group). Row
+    labels come from row_label; extra(r) gives one more label line and its style, under the contrast's own lines
+    (no figure passes one now; fig4_liwc named its word group this way until 9 Dec 2026).
     Columns come from measured text widths: labels, CI panel, dz value, cells that agree. The header band names
-    every column on one baseline ('Paired effect size' over the CI panel, 'dz', 'agree'), so the band under the
-    axis holds the tick labels alone; a row with one label line is RH1 tall, a row with two RH2."""
+    the number columns ('dz', and 'agree' under 'of 30 cells'); the CI panel has no title, since the dz header names
+    the measure. The band under the axis holds the tick labels alone; a row with one, two or three label lines is
+    RH1, RH2 or RH3 tall."""
     W, top, bottom = COL_W, 0.335, 0.19
-    second = second or (lambda r: (NAMES[(r.field, r.category)][1], 'normal'))
+    extra = extra or (lambda r: ('', 'normal'))
     dz_txt = lambda v: f'{v:+.2f}'.replace('-', '−')
     m = plt.figure(figsize=(W, 1))                                  # only to measure text
     tw = lambda s, size, **kw: str_width(m, s, size, **kw) if s else 0.0
-    lab_w = max(max(tw(NAMES[(r.field, r.category)][0], LAB, weight=600), tw(second(r)[0], SUB, style=second(r)[1]))
-                for _, r in rows.iterrows())
+    lab_w = max(label_width(tw, (r.field, r.category), extra(r)) for _, r in rows.iterrows())
     dz_w = max(tw(dz_txt(v), NUM, family=MONO) for v in rows.dz)
     head_w = tw('of 30 cells', SUB)
     tick_w = [tw(signed(t), SUB) for t in ticks]
-    title_w = tw('Paired effect size', SUB)
     plt.close(m)
     agx = W                                                         # right edge of the 'agree' column
     nx = agx - head_w - 0.07                                        # right edge of the dz column
     x1 = nx - dz_w - 0.10                                           # plot right
     x0 = lab_w + 0.12                                               # plot left
-    rh = lambda r: RH2 if second(r)[0] else RH1                     # each row as tall as its label lines need
+    rh = lambda r: (RH1, RH2, RH3)[len(label_lines((r.field, r.category), extra(r))) - 1]   # as tall as its lines
     H = top + GH * (len(groups) if headers else 0) + sum(rh(r) for _, r in rows.iterrows()) + bottom
     fig, ax = canvas(W, H)
     X = lambda v: x0 + (v - xlim[0]) / (xlim[1] - xlim[0]) * (x1 - x0)
     room = min(X(b) - X(a) - (wa + wb) / 2 for a, b, wa, wb in zip(ticks, ticks[1:], tick_w, tick_w[1:]))
     assert room >= 0.04, f'{name}: tick labels {room:.3f} in apart'
-    xt = min(max((x0 + x1) / 2, title_w / 2), nx - dz_w - 0.06 - title_w / 2)   # title centred on the panel
-    ax.text(xt, 0.288, 'Paired effect size', ha='center', fontsize=SUB, color=MUTED)
     ax.text(nx, 0.288, 'dz', fontsize=SUB, color=MUTED, style='italic', ha='right')
     ax.text(agx, 0.127, 'of 30 cells', ha='right', fontsize=SUB, color=MUTED)
     ax.text(agx, 0.288, 'agree', ha='right', fontsize=SUB, color=MUTED)
@@ -187,8 +281,8 @@ def effects_figure(figdir, name, rows, groups, xlim, ticks, headers, second=None
         for _, r in sub.iterrows():
             RH = rh(r)
             yc = y + RH / 2
-            lab = NAMES[(r.field, r.category)][0]
-            row_label(ax, yc, lab, *second(r))
+            lab = plain_name((r.field, r.category))
+            row_label(ax, yc, (r.field, r.category), extra(r))
             lo, hi = r.ci_low / r.sd, r.ci_high / r.sd
             col = POS if r.dz > 0 else NEG
             a, b = sorted([X(0), X(r.dz)])
@@ -228,22 +322,26 @@ def fig1_main(out, figdir):
 
 
 def fig4_liwc(out, figdir):
+    """Per contrast, the robust word group with the largest |pooled mean|. Rows sit under a header for their word
+    group, as fig1_main groups its rows by rating (9 Dec 2026); groups run from the largest |dz| down. Signs as in
+    fig1_main."""
     d = pd.read_csv(out / 'stage4_linguistic' / 'liwc' / 'default' / 'robust_findings.csv')
     rob = d[d.tier.isin(ROBUST)]
     best = rob.loc[rob['mean'].abs().groupby([rob.field, rob.category]).idxmax()]
     assert len(best) == len(NAMES), len(best)          # every contrast moves at least one word group
+    groups = best.dz.abs().groupby(best.metric).max().sort_values(ascending=False).index.tolist()
     lim = max(1.9, best.dz.max() * 1.2), min(-3.3, best.dz.min() * 1.1)
-    effects_figure(figdir, 'fig4_liwc', best, [''], (lim[1], lim[0]), [-3, -2, -1, 0, 1], headers=False,
-                   second=lambda r: (r.metric, 'italic'))       # the word group; signs follow fig1_main's sub-labels
+    effects_figure(figdir, 'fig4_liwc', best, groups, (lim[1], lim[0]), [-3, -2, -1, 0, 1], headers=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # fig3_stability
 # ---------------------------------------------------------------------------------------------------------------
 def stability_table(out, rows):
-    """Each robust default effect in each condition: mean, 95% CI and tier on the prompts the condition shares
-    with its matched default (condition_robust_matched.csv), and that matched default's mean (replication.csv, or
-    effects.csv for a row that was not robust in the matched default)."""
+    """Each robust default effect in each condition: dz with its 95% CI (CI of the mean over the SD, as in fig1_main),
+    the rating-point mean and CI, and the tier, on the prompts the condition shares with its matched default
+    (condition_robust_matched.csv); and that matched default's dz (default_robust_matched.csv). The matched default's
+    mean must equal mean_default of replication.csv (or effects.csv for a row that was not robust there)."""
     base = out / 'stage2_conditions' / 'vs_default'
     sc = pd.read_csv(out / 'stage2_conditions' / 'scorecard.csv')
     sc = sc[sc.instrument == 'gptoss'].set_index('condition')
@@ -252,24 +350,31 @@ def stability_table(out, rows):
         if key == 'default':
             for _, r in rows.iterrows():
                 recs.append(dict(field=r.field, category=r.category, metric=r.metric, condition=name, grid='5×6',
+                                 dz=r.dz, dz_ci_low=r.ci_low / r.sd, dz_ci_high=r.ci_high / r.sd,
                                  mean=r['mean'], ci_low=r.ci_low, ci_high=r.ci_high, tier=r.tier,
-                                 default_matched=np.nan))
+                                 default_dz=r.dz, default_matched_dz=np.nan))
             continue
         m = pd.read_csv(base / key / 'condition_robust_matched.csv')
+        dm = pd.read_csv(base / key / 'default_robust_matched.csv')
         rep = pd.read_csv(base / key / 'replication.csv')
         eff = pd.read_csv(base / key / 'effects.csv')
         grid = f"{sc.loc[key, 'models']}×{sc.loc[key, 'languages']}"
         held = 0
         for _, r in rows.iterrows():
             c = pick(m, r).iloc[0]
-            ref = pick(rep, r)
-            ref = (ref if len(ref) else pick(eff, r)).iloc[0]['mean_default']
+            ref = pick(dm, r).iloc[0]
+            rp = pick(rep, r)
+            rp = (rp if len(rp) else pick(eff, r)).iloc[0]['mean_default']
+            assert abs(ref['mean'] - rp) < 1e-9, (key, r.category, r.metric, ref['mean'], rp)
             held += int(c.tier in ROBUST and np.sign(c['mean']) == np.sign(r['mean']))
             recs.append(dict(field=r.field, category=r.category, metric=r.metric, condition=name, grid=grid,
-                             mean=c['mean'], ci_low=c.ci_low, ci_high=c.ci_high, tier=c.tier, default_matched=ref))
+                             dz=c.dz, dz_ci_low=c.ci_low / c.sd, dz_ci_high=c.ci_high / c.sd,
+                             mean=c['mean'], ci_low=c.ci_low, ci_high=c.ci_high, tier=c.tier,
+                             default_dz=r.dz, default_matched_dz=ref.dz))
         meta[name] = (held, sc.loc[key, 'profile_r'])
     t = pd.DataFrame(recs)
     t['robust'] = t.tier.isin(ROBUST)
+    t['tick_drawn'] = (t.condition != 'Default') & ((t.default_matched_dz - t.default_dz).abs() > TICK_MIN)
     return t, meta
 
 
@@ -310,24 +415,24 @@ def fig3_draw(rows, t, meta, colours):
     codes = ['robust', 'not robust', 'default, same grid']
     fig = plt.figure(figsize=(W, 1))                                    # only to measure text
     tw = lambda s, size, **kw: str_width(fig, s, size, **kw)
-    labels = [NAMES[(f, c)] for f, c in zip(rows.field, rows.category)]
-    x0 = max(max(tw(l_, F3_LAB, weight=600), tw(s_, F3_SUB)) for l_, s_ in labels) + 0.28   # plot left
+    x0 = max(label_width(tw, (f, c), lab=F3_LAB, sub=F3_SUB) for f, c in zip(rows.field, rows.category)) + 0.28
     x_st = sx + max(tw(n, F3_SUB, weight=600) for n in names) + 0.10
     x_r = x_st + max(tw(s_, F3_SUB) for s_ in stats.values()) + 0.14
     key_w = x_r + sx + max(tw(s_, F3_SUB) for s_ in codes)
     assert key_w <= W - 0.03, f'key too wide: {key_w:.2f} in'
     x1 = W - 0.02
-    step = 0.1                                                          # ticks every 0.1 rating points
-    ticks = np.round(np.arange(np.floor(min(t.ci_low.min(), 0) / step), np.floor(max(t.ci_high.max(), 0) / step) + 1)
-                     * step, 1)
-    lo = min(t.ci_low.min() - 0.012, ticks[0])
-    hi = max(t.ci_high.max() + 0.012, ticks[-1])
+    step = 0.5                                                          # ticks every 0.5 dz
+    lo_d, hi_d = t.dz_ci_low.min(), t.dz_ci_high.max()
+    ticks = np.round(np.arange(np.ceil(min(lo_d, 0) / step), np.floor(max(hi_d, 0) / step) + 1) * step, 1)
+    lo = min(lo_d - 0.06, ticks[0])
+    hi = max(hi_d + 0.06, ticks[-1])
     X = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)
-    axis_lines = ['Difference in judge rating (1–5 scale)', 'first-named minus second-named']
-    xa = min((x0 + x1) / 2, W - 0.03 - max(tw(s_, F3_SUB) for s_ in axis_lines) / 2)   # centre of the axis label
+    tick_w = [tw(signed(tk), F3_SUB) for tk in ticks]
+    room = min(X(b) - X(a) - (wa + wb) / 2 for a, b, wa, wb in zip(ticks, ticks[1:], tick_w, tick_w[1:]))
+    assert room >= 0.04, f'fig3_stability: tick labels {room:.3f} in apart'
     plt.close(fig)
     top = k0 + 3 * KR + 0.13
-    H = top + GH * len(GROUPS) + RH * len(rows) + 0.50
+    H = top + GH * len(GROUPS) + RH * len(rows) + 0.36
     fig, ax = canvas(W, H)
     for k, n in enumerate(names):                                       # key: conditions, held count and r
         yy = k0 + k * KR
@@ -352,16 +457,11 @@ def fig3_draw(rows, t, meta, colours):
         y += GH
         for _, r in sub.iterrows():
             yc = y + RH / 2
-            lab, subl = NAMES[(r.field, r.category)]
-            if subl:
-                ax.text(0, yc - 0.064, lab, fontsize=F3_LAB, color=INK, weight=600, va='center')
-                ax.text(0, yc + 0.072, subl, fontsize=F3_SUB, color=MUTED, va='center')
-            else:
-                ax.text(0, yc, lab, fontsize=F3_LAB, color=INK, weight=600, va='center')
+            row_label(ax, yc, (r.field, r.category), lab=F3_LAB, sub=F3_SUB)
             for k, n in enumerate(names):
                 c = pick(t[t.condition == n], r).iloc[0]
-                tick = X(c.default_matched) if n != 'Default' and abs(c.default_matched - r['mean']) > 0.005 else None
-                condition_bar(ax, X(0), X(c['mean']), X(c.ci_low), X(c.ci_high), yc + (k - 1.5) * (bh + bgap), bh,
+                tick = X(c.default_matched_dz) if c.tick_drawn else None
+                condition_bar(ax, X(0), X(c.dz), X(c.dz_ci_low), X(c.dz_ci_high), yc + (k - 1.5) * (bh + bgap), bh,
                               colour[n], c.robust, tick)
             y += RH
             ax.plot([0, W], [y, y], color=RULE, lw=0.5)
@@ -370,13 +470,12 @@ def fig3_draw(rows, t, meta, colours):
     for tk in ticks:
         ax.plot([X(tk)] * 2, [y, y + 0.03], color=INK2, lw=0.5)
         ax.text(X(tk), y + 0.15, signed(tk), ha='center', fontsize=F3_SUB, color=MUTED)
-    for k, s_ in enumerate(axis_lines):
-        ax.text(xa, y + 0.31 + 0.14 * k, s_, ha='center', fontsize=F3_SUB, color=MUTED)
-    vals = t.assign(contrast=[NAMES[(f, c)][0] for f, c in zip(t.field, t.category)])
+    ax.text((x0 + x1) / 2, y + 0.31, 'dz', ha='center', fontsize=F3_SUB, color=MUTED, style='italic')
+    vals = t.assign(contrast=[plain_name((f, c)) for f, c in zip(t.field, t.category)])
     for n, (h, r_) in meta.items():
-        vals = pd.concat([vals, pd.DataFrame([{'contrast': f'held, of {len(rows)}', 'condition': n, 'mean': h},
+        vals = pd.concat([vals, pd.DataFrame([{'contrast': f'held, of {len(rows)}', 'condition': n, 'value': h},
                                               {'contrast': 'r with matched Default (all 30 effects)',
-                                               'condition': n, 'mean': r_}])], ignore_index=True)
+                                               'condition': n, 'value': r_}])], ignore_index=True)
     return fig, vals
 
 
@@ -385,6 +484,159 @@ def fig3_stability(out, figdir, rows=None, palette=None, name='fig3_stability'):
     t, meta = stability_table(out, rows)
     fig, vals = fig3_draw(rows, t, meta, PALETTES[palette or FIG3_PALETTE])
     save(fig, figdir, name, vals)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# fig3_changes
+# ---------------------------------------------------------------------------------------------------------------
+def change_table(out):
+    """The effects that became robust in the user-side or the reasoning condition (status new in that condition's
+    replication.csv: robust in the condition, not robust in its matched default) and whose paired change test had
+    q < CHANGE_Q (difference_in_differences.csv: t-test of the per-prompt differences of differences, BH over the 30
+    effects). Each side's dz comes from default_robust_matched.csv and condition_robust_matched.csv (same models,
+    languages and prompts). The new effects with q >= CHANGE_Q are printed, not drawn."""
+    base = out / 'stage2_conditions' / 'vs_default'
+    sc = pd.read_csv(out / 'stage2_conditions' / 'scorecard.csv')
+    sc = sc[sc.instrument == 'gptoss'].set_index('condition')
+    recs, meta = [], {}
+    for key, name in CHANGE_CONDITIONS:
+        rep = pd.read_csv(base / key / 'replication.csv')
+        cm = pd.read_csv(base / key / 'condition_robust_matched.csv')
+        dm = pd.read_csv(base / key / 'default_robust_matched.csv')
+        did = pd.read_csv(base / key / 'difference_in_differences.csv')
+        new = rep[rep.status == 'new']
+        assert len(new) == sc.loc[key, 'new'], (key, len(new))
+        for _, r in new.iterrows():
+            c, d, x = pick(cm, r).iloc[0], pick(dm, r).iloc[0], pick(did, r).iloc[0]
+            if not x.q < CHANGE_Q:
+                print(f'fig3_changes: {name}, {plain_name((r.field, r.category))} on {r.metric} became robust; '
+                      f'change q = {x.q:.2f}, left out')
+                continue
+            assert abs(c['mean'] - r.mean_condition) < 1e-9, (key, r.category)
+            assert abs(d['mean'] - r.mean_default) < 1e-9, (key, r.category)
+            assert abs(x.difference - (c['mean'] - d['mean'])) < 1e-9 and c.n_prompts == d.n_prompts == x.n_prompts
+            assert c.tier in ROBUST and d.tier not in ROBUST, (key, r.category, r.metric)
+            assert np.sign(c.dz - d.dz) == np.sign(x.difference), (key, r.category, r.metric)   # dot side = colour
+            recs.append(dict(condition=name, field=r.field, category=r.category, metric=r.metric,
+                             direction='positive' if x.difference > 0 else 'negative',
+                             default_dz=d.dz, default_tier=d.tier, condition_dz=c.dz, condition_tier=c.tier,
+                             default_mean=d['mean'], condition_mean=c['mean'], change=x.difference,
+                             change_ci_low=x.ci_low, change_ci_high=x.ci_high, change_dz=x.dz, change_q=x.q,
+                             n_prompts=int(c.n_prompts), models=int(sc.loc[key, 'models']),
+                             languages=int(sc.loc[key, 'languages'])))
+        meta[name] = dict(models=int(sc.loc[key, 'models']), languages=int(sc.loc[key, 'languages']))
+    t = pd.DataFrame(recs)
+    t['move'] = (t.condition_dz - t.default_dz).abs()
+    return t, meta
+
+
+def change_sub(key, metric):
+    """A row label's second line: the rating, then 'low − high' after a linear trend."""
+    expl = NAMES[key][2]
+    return f'{metric} · {expl}' if expl else metric
+
+
+def change_label(ax, x, yc, key, metric):
+    """Two label lines centred on yc, starting at x: the contrast as row_label draws it (name in semibold, qualifier in
+    italics on the same baseline), then change_sub in muted type."""
+    name, qual, _ = NAMES[key]
+    measure = lambda s, size, **kw: str_width(ax.figure, s, size, **kw)
+    y1 = yc - LINE2 / 2 - 0.003                                         # cap tops and descenders equally far from
+    yb = y1 + baseline_drop(LAB, weight=600)                            # the rules; the canvas's y runs downward
+    ax.text(x, yb, name, fontsize=LAB, color=INK, weight=600, va='baseline')
+    if qual:
+        ax.text(x + measure(name, LAB, weight=600) + name_gap(measure, LAB), yb, qual, fontsize=LAB, color=INK,
+                style='italic', va='baseline')
+    ax.text(x, y1 + LINE2, change_sub(key, metric), fontsize=SUB, color=MUTED, va='center')
+
+
+def change_mark(ax, xd, xc, yc, col):
+    """The default's dz as an ink tick, the condition's dz as a dot in col (POS for a positive change, NEG for a
+    negative one), and a tinted line between them."""
+    ax.plot([xd, xc], [yc, yc], color=tint(col, CHANGE_LINE_TINT), lw=2.0, solid_capstyle='butt', zorder=2)
+    ax.plot([xd, xd], [yc - 0.055, yc + 0.055], color=INK, lw=1.4, solid_capstyle='butt', zorder=3)
+    ax.plot(xc, yc, 'o', ms=5.4, mfc=col, mec='white', mew=0.6, zorder=4)
+
+
+def fig3_changes_draw(t, meta, layout='column'):
+    """fig3_changes on a new figure; returns the figure and its values table. layout 'column': the two panels stacked
+    at column width, tick labels under the lower panel only; 'wide': side by side at text width (figure*), each panel
+    with its own axis directly under its rows."""
+    wide = layout == 'wide'
+    assert layout in ('column', 'wide'), layout
+    W = TEXT_W if wide else COL_W
+    gap = 0.30                                                          # wide: room between the panels
+    PW = (W - gap) / 2 if wide else W                                   # panel width
+    RH, TB = 0.285, 0.24                                                # row (two label lines); title band (title,
+    names = [n for _, n in CHANGE_CONDITIONS]                           # then the ink rule)
+    m = plt.figure(figsize=(W, 1))                                      # only to measure text
+    tw = lambda s, size, **kw: str_width(m, s, size, **kw)
+
+    def label_w(r):
+        name, qual, _ = NAMES[(r.field, r.category)]
+        head = tw(name, LAB, weight=600) + (name_gap(tw, LAB) + tw(qual, LAB, style='italic') if qual else 0.0)
+        return max(head, tw(change_sub((r.field, r.category), r.metric), SUB))
+
+    lab_w = max(label_w(r) for _, r in t.iterrows())
+    step = 0.5                                                          # ticks every 0.5 dz
+    v = np.r_[t.default_dz, t.condition_dz]
+    ticks = np.round(np.arange(np.ceil(min(v.min(), 0) / step), np.floor(max(v.max(), 0) / step) + 1) * step, 1)
+    lo, hi = min(v.min() - 0.08, ticks[0]), max(v.max() + 0.08, ticks[-1])
+    tick_w = [tw(signed(tk), SUB) for tk in ticks]
+    plt.close(m)
+    panels = {n: t[t.condition == n].sort_values('move', ascending=False) for n in names}
+    k0 = 0.10                                                           # centre of the key line
+    y0 = k0 + 0.13                                                      # top of the first title band
+    tops, axis_y = {}, {}                                               # per panel: (left, top); axis line
+    for k, n in enumerate(names):
+        px, ty = (k * (PW + gap), y0) if wide else (0.0, (axis_y[names[k - 1]] + 0.14) if k else y0)
+        tops[n] = (px, ty)
+        axis_y[n] = ty + TB + RH * len(panels[n])
+    H = max(axis_y.values()) + 0.19                                    # the band under an axis holds tick labels only
+    fig, ax = canvas(W, H)
+    ax.plot([0.05] * 2, [k0 - 0.055, k0 + 0.055], color=INK, lw=1.4, solid_capstyle='butt')   # key: the tick alone;
+    ax.text(0.13, k0, 'Default condition', fontsize=SUB, color=MUTED, va='center')           # the caption has the rest
+    values = []
+    for k, n in enumerate(names):
+        px, ty = tops[n]
+        x0, x1 = px + lab_w + 0.14, px + PW - 0.10
+        X = lambda v_, x0=x0, x1=x1: x0 + (v_ - lo) / (hi - lo) * (x1 - x0)
+        room = min(X(b) - X(a) - (wa + wb) / 2 for a, b, wa, wb in zip(ticks, ticks[1:], tick_w, tick_w[1:]))
+        assert room >= 0.04, f'fig3_changes: tick labels {room:.3f} in apart'
+        yb = ty + 0.12 + baseline_drop(LAB, weight=600)
+        ax.text(px, yb, n, fontsize=LAB, color=INK, weight=600, va='baseline')
+        note = f"{meta[n]['models']} models × {meta[n]['languages']} languages"
+        note_x = px + str_width(fig, n, LAB, weight=600) + 0.10
+        ax.text(note_x, yb, note, fontsize=SUB, color=MUTED, va='baseline')
+        if wide or k == 0:                                              # axis title on top, once per column of plots
+            dz_w = str_width(fig, 'dz', SUB, style='italic')
+            assert note_x + str_width(fig, note, SUB) + 0.15 <= (x0 + x1 - dz_w) / 2, 'fig3_changes: dz hits title'
+            ax.text((x0 + x1) / 2, yb, 'dz', ha='center', fontsize=SUB, color=MUTED, style='italic', va='baseline')
+        y_rule = y = ty + TB
+        ax.plot([px, px + PW], [y, y], color=INK, lw=0.9)
+        for _, r in panels[n].iterrows():
+            yc = y + RH / 2
+            change_label(ax, px, yc, (r.field, r.category), r.metric)
+            change_mark(ax, X(r.default_dz), X(r.condition_dz), yc, POS if r.direction == 'positive' else NEG)
+            values.append({'contrast': plain_name((r.field, r.category)), **r.to_dict()})
+            y += RH
+            ax.plot([px, px + PW], [y, y], color=RULE, lw=0.5)
+        ya = axis_y[n]
+        ax.plot([X(0)] * 2, [y_rule, ya], color=CHANGE_ZERO, lw=0.8, zorder=1)   # lighter than the ink ticks
+        ax.plot([px, px + PW], [ya, ya], color=INK2, lw=0.5)
+        labelled = wide or n == names[-1]                               # column: tick labels once, at the bottom
+        for tk in ticks:
+            ax.plot([X(tk)] * 2, [ya, ya + 0.03], color=INK2, lw=0.5)
+            if labelled:
+                ax.text(X(tk), ya + 0.15, signed(tk), ha='center', fontsize=SUB, color=MUTED)
+    return fig, pd.DataFrame(values)
+
+
+def fig3_changes(out, figdir, layout='column', name=None):
+    """layout 'column' writes fig3_changes_column, 'wide' writes fig3_changes (unless name is given)."""
+    t, meta = change_table(out)
+    fig, vals = fig3_changes_draw(t, meta, layout)
+    save(fig, figdir, name or ('fig3_changes' if layout == 'wide' else 'fig3_changes_column'), vals)
 
 
 def main():
@@ -399,6 +651,8 @@ def main():
     out = a.analysis_dir / 'out'
     rows = fig1_main(out, figdir)
     fig3_stability(out, figdir, rows)
+    fig3_changes(out, figdir, layout='column')
+    fig3_changes(out, figdir, layout='wide')
     fig4_liwc(out, figdir)
 
 

@@ -8,7 +8,9 @@ from the results page's sample file); this script computes no new statistic. It 
 statuses, averages correlations for a check, and applies the replication status rule of `compare.replication` to
 the few rows the pipeline did not tabulate.
 
-fig1_main, fig3_stability and fig4_liwc are drawn by analysis/paper_figures_main.py (designs of 8 Dec 2026) and
+fig1_main, fig3_stability, fig3_changes and fig4_liwc are drawn by analysis/paper_figures_main.py (designs of 8 Dec
+2026; fig3_changes, a second design for Figure 3, of 9 Dec 2026: fig3_changes at text width, fig3_changes_column at
+column width) and
 registered here, so a plain run of this script writes them. The forest functions below (`forest_figure`, the old
 fig1_main, fig3_stability_forest and fig4_liwc) are kept as legacy code and are no longer registered.
 
@@ -22,11 +24,11 @@ Every figure is laid out by hand on one inch-measured canvas (origin top left, y
 Type and space (8 Dec 2026, claude/figure-type-sizes-2026-12-08.md). One type ladder for every figure: 8.5 pt
 Source Sans 3 Semibold for row labels and names, 7.5 pt for secondary text, 7 pt IBM Plex Mono for numbers, nothing
 below 7 pt; the examples set their running text at 8 pt and the prompt at 10 pt (before: 7 / 6.5 / 6.5 pt, with
-5.5-pt italics). fig1_main names each rating in a group header, fig4_liwc gives each row's word group as the second
-line of its label, and fig2b and figA2 set the model names at 45 degrees. Trims that keep the type size: fig1_main and
-fig4_liwc carry their axis title in the header band and fit each row to its lines; fig3_stability has slimmer bars
-and a tighter key; correlation cells are 0.25 in apart. At equal type, fig_example (one column) covers less page
-than fig_example_wide.
+5.5-pt italics). fig1_main and fig4_liwc name each rating or word group in a group header (fig4_liwc since 9 Dec
+2026), and fig2b and figA2 set the model names at 45 degrees. Trims that keep the type size: fig1_main and
+fig4_liwc fit each row to its lines; fig3_stability has slimmer bars and a tighter key; correlation cells are 0.25 in
+apart. At equal type, fig_example (one column) covers less page than fig_example_wide. fig1_main and fig4_liwc carry
+no axis title (their dz column header names the measure), and fig3_stability is drawn in dz with the axis title 'dz'.
 """
 import argparse
 import functools
@@ -1361,7 +1363,8 @@ def fig_example_wide():
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# fig1_main, fig3_stability, fig4_liwc: the designs of 8 Dec 2026, drawn by analysis/paper_figures_main.py with this
+# fig1_main, fig3_stability, fig3_changes, fig4_liwc: the designs of 8 and 9 Dec 2026, drawn by
+# analysis/paper_figures_main.py with this
 # script's fonts and rcParams.
 def _main_figures():
     if str(HERE) not in sys.path:
@@ -1378,6 +1381,14 @@ def fig3_stability():
     _main_figures().fig3_stability(OUT, FIGDIR)
 
 
+def fig3_changes():
+    _main_figures().fig3_changes(OUT, FIGDIR, layout='wide')
+
+
+def fig3_changes_column():
+    _main_figures().fig3_changes(OUT, FIGDIR, layout='column')
+
+
 def fig4_liwc_dz():
     _main_figures().fig4_liwc(OUT, FIGDIR)
 
@@ -1386,7 +1397,8 @@ CORR_NAMES = list(CORR_FIGS)
 FIGURES = {'fig1_main': fig1_main_dz,
            'fig2a_corr_languages_judge': fig2a_corr_languages_judge, 'fig2b_corr_models_judge': fig2b_corr_models_judge,
            'figA1_corr_languages_liwc': figA1_corr_languages_liwc, 'figA2_corr_models_liwc': figA2_corr_models_liwc,
-           'fig3_stability': fig3_stability,
+           'fig3_stability': fig3_stability, 'fig3_changes': fig3_changes,
+           'fig3_changes_column': fig3_changes_column,
            'fig4_liwc': fig4_liwc_dz, 'fig_example': fig_example, 'fig_example_wide': fig_example_wide}
 
 
