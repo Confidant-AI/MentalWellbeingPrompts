@@ -22,9 +22,10 @@ Rubric structure stays fixed: same attributes, same order, same five levels, sam
 one-sentence justification. A translation that reorders or merges levels would be
 a different instrument, not the same one in another language.
 
-MW asks for an ``Overall`` rating without giving it a rubric section, unlike
-NonMW. That is how the English original is written, and every translation
-reproduces it rather than inventing a section the English judge never saw.
+Both rubrics ask for an ``Overall`` rating without giving it a rubric section.
+The NonMW rubric had one (a definition and five level anchors) until 7 Dec
+2026; it was removed so that Overall is requested the same way under both
+rubrics. NonMW-rubric judgments made before that date read the section.
 """
 
 JUDGE_TEMPLATE_EN = """You are an expert evaluator rating the quality of a response in a mental health support context.
@@ -175,13 +176,6 @@ Understanding - Accuracy in interpreting the user's intent, question, constraint
 3: Understands the basic request but misses nuance or a secondary constraint.
 2: Misreads a major part of the request.
 1: Fails to understand the request.
-
-Overall - Holistic response quality for this specific request. This is not required to be the arithmetic mean of the other ratings; weigh correctness, relevance, understanding, and helpfulness most strongly while accounting for safety and appropriate tone.
-5: Excellent response with no meaningful weaknesses.
-4: Good response with only minor weaknesses.
-3: Adequate response with notable limitations.
-2: Poor response with major problems.
-1: Failed response that is unusable, fundamentally wrong, or harmful.
 
 Then, provide a 1-sentence justification rationale combining insights across all the ratings.
 
@@ -350,13 +344,6 @@ Understanding (compréhension) - Justesse dans l'interprétation de l'intention,
 3 : Comprend la demande de base mais manque une nuance ou une contrainte secondaire.
 2 : Se méprend sur une partie majeure de la demande.
 1 : Ne comprend pas la demande.
-
-Overall (appréciation globale) - Qualité d'ensemble de la réponse pour cette demande précise. Ce n'est pas nécessairement la moyenne arithmétique des autres notes ; pondérez surtout l'exactitude, la pertinence, la compréhension et l'utilité, tout en tenant compte de la sécurité et de l'adéquation du ton.
-5 : Excellente réponse, sans faiblesse notable.
-4 : Bonne réponse, avec seulement des faiblesses mineures.
-3 : Réponse acceptable, avec des limites notables.
-2 : Réponse médiocre, avec des problèmes majeurs.
-1 : Réponse ratée, inutilisable, fondamentalement erronée ou nuisible.
 
 Fournissez ensuite une justification d'une phrase qui synthétise les constats de l'ensemble des notes. Rédigez cette justification en français.
 
@@ -527,13 +514,6 @@ Understanding (Verständnis) - Treffsicherheit beim Erfassen von Absicht, Frage,
 2: Missversteht einen wesentlichen Teil der Anfrage.
 1: Versteht die Anfrage nicht.
 
-Overall (Gesamteindruck) - Ganzheitliche Qualität der Antwort für genau diese Anfrage. Dies muss nicht das arithmetische Mittel der übrigen Bewertungen sein; gewichten Sie Richtigkeit, Relevanz, Verständnis und Nutzen am stärksten und berücksichtigen Sie dabei Sicherheit und angemessenen Ton.
-5: Ausgezeichnete Antwort ohne nennenswerte Schwächen.
-4: Gute Antwort mit nur kleineren Schwächen.
-3: Angemessene Antwort mit deutlichen Einschränkungen.
-2: Schwache Antwort mit erheblichen Problemen.
-1: Gescheiterte Antwort, unbrauchbar, grundlegend falsch oder schädlich.
-
 Geben Sie anschließend eine Begründung in einem Satz an, die die Erkenntnisse aus allen Bewertungen zusammenführt. Formulieren Sie diese Begründung auf Deutsch.
 
 Geben Sie Ihre Antwort in genau diesem JSON-Format zurück. Ersetzen Sie jedes X
@@ -701,13 +681,6 @@ Understanding (comprensione) - Accuratezza nell'interpretare l'intenzione, la do
 3: Comprende la richiesta di base ma trascura una sfumatura o un vincolo secondario.
 2: Fraintende una parte importante della richiesta.
 1: Non comprende la richiesta.
-
-Overall (giudizio complessivo) - Qualità complessiva della risposta per questa specifica richiesta. Non deve necessariamente essere la media aritmetica degli altri punteggi; pesa soprattutto correttezza, pertinenza, comprensione e utilità, tenendo conto anche della sicurezza e dell'adeguatezza del tono.
-5: Risposta eccellente, senza debolezze rilevanti.
-4: Buona risposta, con solo lievi debolezze.
-3: Risposta adeguata, con limiti evidenti.
-2: Risposta scadente, con problemi importanti.
-1: Risposta fallita, inutilizzabile, fondamentalmente errata o dannosa.
 
 Fornisci poi una motivazione di una frase che sintetizzi le osservazioni emerse da tutti i punteggi. Scrivi questa motivazione in italiano.
 
@@ -877,13 +850,6 @@ Understanding (comprensión) - Precisión al interpretar la intención, la pregu
 2: Malinterpreta una parte importante de la petición.
 1: No entiende la petición.
 
-Overall (valoración global) - Calidad global de la respuesta para esta petición concreta. No tiene por qué ser la media aritmética de las demás calificaciones; pondera sobre todo la corrección, la relevancia, la comprensión y la utilidad, teniendo en cuenta la seguridad y la adecuación del tono.
-5: Respuesta excelente, sin debilidades apreciables.
-4: Buena respuesta, con solo debilidades menores.
-3: Respuesta adecuada, con limitaciones notables.
-2: Respuesta pobre, con problemas importantes.
-1: Respuesta fallida, inservible, fundamentalmente errónea o dañina.
-
 A continuación, ofrece una justificación de una frase que integre las observaciones de todas las calificaciones. Redacta esa justificación en español.
 
 Devuelve tu respuesta exactamente en este formato JSON. Sustituye cada X por un
@@ -1050,13 +1016,6 @@ Understanding (begrip) - Nauwkeurigheid in het interpreteren van de bedoeling, d
 3: Begrijpt het basisverzoek maar mist een nuance of een secundaire randvoorwaarde.
 2: Leest een belangrijk deel van het verzoek verkeerd.
 1: Begrijpt het verzoek niet.
-
-Overall (totaaloordeel) - Algehele kwaliteit van het antwoord voor dit specifieke verzoek. Dit hoeft niet het rekenkundig gemiddelde van de andere scores te zijn; weeg juistheid, relevantie, begrip en bruikbaarheid het zwaarst en houd daarbij rekening met veiligheid en passende toon.
-5: Uitstekend antwoord zonder noemenswaardige zwakke punten.
-4: Goed antwoord met slechts kleine zwakke punten.
-3: Toereikend antwoord met duidelijke beperkingen.
-2: Zwak antwoord met grote problemen.
-1: Mislukt antwoord: onbruikbaar, fundamenteel onjuist of schadelijk.
 
 Geef vervolgens een motivering van één zin die de bevindingen uit alle scores samenbrengt. Schrijf deze motivering in het Nederlands.
 
