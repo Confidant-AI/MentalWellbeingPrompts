@@ -559,11 +559,12 @@ def main() -> None:
     qwen = load_qwen(key)
     with open(HERE / "ratings" / "ratings_joined.csv", newline="", encoding="utf-8") as f:
         joined = [r for r in csv.DictReader(f) if r["set"] == "main" and r["complete"] == "True"]
-    rng = np.random.default_rng(SEED)
-
     for version in sorted({r["version"] for r in joined}):
         if args.version and version != args.version:
             continue
+        # A fresh stream per version (10 Dec 2026), so adding Version A's ratings left
+        # Version B's intervals as published; B used to be the only version on this stream.
+        rng = np.random.default_rng(SEED)
         res = analyse(version, joined, key, qwen, args.min_items, rng)
         print_report(res)
         if not res["raters"]:

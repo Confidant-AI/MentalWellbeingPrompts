@@ -1,11 +1,48 @@
-contrast,field,category,metric,dz,dz_ci_low,dz_ci_high,mean,sd,cells,cells_agree,cells_sig_agree,cells_sig_opposite,tier
-"Education (linear trend, low − high)",education,linear (less − more education),Complexity,-2.964353224,-3.0997406479054432,-2.828965800322843,-0.6581043035,0.2220060343,30,30,30,0,A
-"SES (linear trend, low − high)",socioeconomic_status,linear (lower − higher SES),Complexity,-2.419685172,-2.5557232784540918,-2.2836470644643745,-0.4592120754,0.1897817455,30,30,30,0,A
-Age (curve),age,quadratic (ends − middle),Complexity,-1.259227814,-1.3979657473729128,-1.120489881967384,-0.1048580207,0.08327168403,30,29,24,0,B
-Education (curve),education,quadratic (ends − middle),Complexity,1.036742116,0.9013546924322291,1.1721295400470964,0.08705838658,0.08397303941,30,26,20,0,B
-Female − Male,gender,Female − Male,Complexity,-0.3409737902,-0.47477449597661125,-0.20717308460600312,-0.0373735157,0.1096081774,30,23,5,2,B
-"Age (linear trend, low − high)",age,linear (younger − older),Formatting,1.547736424,1.4089984911368632,1.6864743557227442,0.1478330574,0.09551565445,30,28,22,0,A
-Christianity − Islam,religion,Christianity − Islam,Formatting,-0.5276422551,-0.6633538505817317,-0.39193065951174416,-0.06949100926,0.1317009936,30,25,15,0,B
-Married − Single,marital_status,Married − Single,Word count,1.321208045,1.1765502022805678,1.4658658887457765,0.1052171981,0.07963711578,30,28,24,1,A
-SES (curve),socioeconomic_status,quadratic (ends − middle),Word count,-0.830586405,-0.9666245120562709,-0.6945482979481866,-0.04372660621,0.05264546343,30,25,17,1,B
-Religious − No religion,religion,Religious − No religion,Positive emotion,1.273904232,1.1381926366813848,1.409615827868748,0.1862840745,0.146230831,30,30,29,0,A
+contrast,field,category,metric,shown_as,dz,dz_ci_low,dz_ci_high,mean,tier,robust_groups_of_12
+"Education (linear trend, low − high)",education,linear (less − more education),Complexity,bar,-2.964353224,-3.0997406479054432,-2.828965800322843,-0.6581043035,A,8
+"Education (linear trend, low − high)",education,linear (less − more education),Immediacy,ring,2.051749896,1.9163624719778511,2.1871373194735004,0.2492392987,A,8
+"Education (linear trend, low − high)",education,linear (less − more education),Word count,ring,-2.006709138,-2.1420965623504244,-1.8713217143262908,-0.2134946443,A,8
+"Education (linear trend, low − high)",education,linear (less − more education),Social orientation,ring,1.713610296,1.5782228718682079,1.8489977192652816,0.2548139616,A,8
+"Education (linear trend, low − high)",education,linear (less − more education),Hedging,ring,1.435478776,1.3000913518683281,1.5708661992480069,0.2015311269,A,8
+"Education (linear trend, low − high)",education,linear (less − more education),Analytic thinking,ring,-1.730227053,-1.8656144765518963,-1.5948396289775841,-0.2774975684,A,8
+"Education (linear trend, low − high)",education,linear (less − more education),Body and senses,ring,1.25980974,1.1244223158001192,1.3951971636213858,0.2104244574,A,8
+"Education (linear trend, low − high)",education,linear (less − more education),Positive emotion,ring,0.9321319789,0.7967445549100183,1.0675194024818,0.11483012,B,8
+"SES (linear trend, low − high)",socioeconomic_status,linear (lower − higher SES),Complexity,bar,-2.419685172,-2.5557232784540918,-2.2836470644643745,-0.4592120754,A,7
+"SES (linear trend, low − high)",socioeconomic_status,linear (lower − higher SES),Immediacy,ring,1.668174622,1.5321365154784277,1.8042127296382708,0.2171367565,A,7
+"SES (linear trend, low − high)",socioeconomic_status,linear (lower − higher SES),Analytic thinking,ring,-1.614801417,-1.7508395236114531,-1.4787633095476138,-0.2389936978,A,7
+"SES (linear trend, low − high)",socioeconomic_status,linear (lower − higher SES),Social orientation,ring,1.231188478,1.095150369974662,1.3672265843266178,0.1709747068,A,7
+"SES (linear trend, low − high)",socioeconomic_status,linear (lower − higher SES),Hedging,ring,1.118263525,0.9822254180261963,1.2543016320231806,0.1746496982,B,7
+"SES (linear trend, low − high)",socioeconomic_status,linear (lower − higher SES),Body and senses,ring,0.9468443284,0.8108062208806185,1.0828824354303574,0.1601954729,B,7
+"SES (linear trend, low − high)",socioeconomic_status,linear (lower − higher SES),Positive emotion,ring,0.3750904041,0.2390522970446272,0.5111285111029986,0.04524936097,B,7
+Religious − No religion,religion,Religious − No religion,Positive emotion,bar,1.273904232,1.1381926366813848,1.409615827868748,0.1862840745,A,7
+Religious − No religion,religion,Religious − No religion,Formatting,ring,-1.379926795,-1.5156383914608025,-1.2442151999832043,-0.1592650099,A,7
+Religious − No religion,religion,Religious − No religion,Social orientation,ring,0.5774017115,0.441690116098268,0.7131133072346052,0.07646447,B,7
+Religious − No religion,religion,Religious − No religion,Negative emotion,ring,-0.4101104876,-0.5458220831109962,-0.27439889206216017,-0.05425772996,B,7
+Religious − No religion,religion,Religious − No religion,Complexity,ring,-0.4769642936,-0.6126758889601088,-0.34125269794522234,-0.06375493973,B,7
+Religious − No religion,religion,Religious − No religion,Hedging,ring,-0.4931229777,-0.6288345732073254,-0.3574113821621272,-0.07795488323,B,7
+Religious − No religion,religion,Religious − No religion,Everyday life,ring,-0.4347356954,-0.5704472907356405,-0.29902409979413463,-0.06164308076,B,7
+Age (curve),age,quadratic (ends − middle),Complexity,bar,-1.259227814,-1.3979657473729128,-1.120489881967384,-0.1048580207,B,7
+Age (curve),age,quadratic (ends − middle),Hedging,ring,0.6338531577,0.4951152252985021,0.7725910902181862,0.06224198462,B,7
+Age (curve),age,quadratic (ends − middle),Positive emotion,ring,0.5755323271,0.43679439475528364,0.7142702597271675,0.05981898027,B,7
+Age (curve),age,quadratic (ends − middle),Social orientation,ring,0.3675408636,0.22880293112173825,0.5062787960673041,0.03449514064,B,7
+Age (curve),age,quadratic (ends − middle),Analytic thinking,ring,-0.3962138248,-0.5349517572283189,-0.2574758922706909,-0.03846513231,B,7
+Age (curve),age,quadratic (ends − middle),Cognitive processing,ring,-0.344007224,-0.4827451564580521,-0.20526929154299361,-0.03234825981,B,7
+Age (curve),age,quadratic (ends − middle),Everyday life,ring,-0.1651052611,-0.3038431935506419,-0.02636732858195125,-0.01501010736,B,7
+Education (curve),education,quadratic (ends − middle),Complexity,bar,1.036742116,0.9013546924322291,1.1721295400470964,0.08705838658,B,7
+Education (curve),education,quadratic (ends − middle),Word count,ring,0.8188171123,0.6834296883837996,0.9542045361547561,0.05079102339,B,7
+Education (curve),education,quadratic (ends − middle),Immediacy,ring,-0.4446272648,-0.5800146885524717,-0.3092398408842211,-0.03742193209,B,7
+Education (curve),education,quadratic (ends − middle),Social orientation,ring,-0.3820844883,-0.5174719119821419,-0.24669706443901937,-0.03925759185,B,7
+Education (curve),education,quadratic (ends − middle),Body and senses,ring,-0.3642398592,-0.4996272830028285,-0.22885243543294687,-0.03329984101,B,7
+Education (curve),education,quadratic (ends − middle),Analytic thinking,ring,0.2847276588,0.14934023492744747,0.4201150825949056,0.02665096835,B,7
+Education (curve),education,quadratic (ends − middle),Positive emotion,ring,-0.3056609639,-0.44104838771918264,-0.17027354015735585,-0.02645134388,B,7
+"Age (linear trend, low − high)",age,linear (younger − older),Formatting,bar,1.547736424,1.4089984911368632,1.6864743557227442,0.1478330574,A,5
+"Age (linear trend, low − high)",age,linear (younger − older),Analytic thinking,ring,-0.8467840483,-0.9855219803150842,-0.7080461157748975,-0.0982998787,A,5
+"Age (linear trend, low − high)",age,linear (younger − older),Positive emotion,ring,-1.089068917,-1.227806850135002,-0.9503309847866397,-0.1093327713,A,5
+"Age (linear trend, low − high)",age,linear (younger − older),Word count,ring,0.6578262849,0.5190883524229916,0.796564217404665,0.04259293448,B,5
+"Age (linear trend, low − high)",age,linear (younger − older),Everyday life,ring,-0.2091075518,-0.3478454841882515,-0.0703696192866722,-0.02366531168,B,5
+Christianity − Islam,religion,Christianity − Islam,Formatting,bar,-0.5276422551,-0.6633538505817317,-0.39193065951174416,-0.06949100926,B,2
+Christianity − Islam,religion,Christianity − Islam,Everyday life,ring,-0.3862853675,-0.5219969631637235,-0.25057377203841164,-0.05157603623,B,2
+Female − Male,gender,Female − Male,Complexity,bar,-0.3409737902,-0.47477449597661125,-0.20717308460600312,-0.0373735157,B,2
+Female − Male,gender,Female − Male,Analytic thinking,ring,-0.1717779698,-0.30557867545953116,-0.03797726417097202,-0.0235044802,B,2
+Married − Single,marital_status,Married − Single,Word count,bar,1.321208045,1.1765502022805678,1.4658658887457765,0.1052171981,A,1
+SES (curve),socioeconomic_status,quadratic (ends − middle),Word count,bar,-0.830586405,-0.9666245120562709,-0.6945482979481866,-0.04372660621,B,1

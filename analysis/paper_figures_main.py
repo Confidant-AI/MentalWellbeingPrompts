@@ -28,12 +28,14 @@ fig1_main      the 8 robust (tier A or B) judge-rating effects of the default co
                author's request): for age, education and SES the field in semibold, then '(linear trend)' or
                '(curve)' in italics on the same line; a linear trend has a muted second line, 'low − high', read
                like 'Female − Male' (+ = the low end scored higher).
-fig4_liwc      the same layout for LIWC: per contrast, the robust word group with the largest |pooled mean|. Rows
-               sit under a header for their word group, as the rows of fig1_main sit under their rating (9 Dec 2026,
-               the author's request; until then each label named its word group in italics on its last line). Groups
-               run from the largest |dz| down, and so do the rows within a group. Row names and signs as in fig1_main.
+fig4_liwc      one row per contrast, sorted by the number of robust word groups (of 12), then by the mean |dz|
+               of those effects (10 Dec 2026, the author's request). The bar is the robust word group with the
+               largest |pooled mean|, named in italics under the contrast; an open ring marks each other robust
+               word group's dz; the right-hand column, headed 'Robust' over '(of 12 features)', counts the
+               robust word groups. Row names and signs as in fig1_main. Until 10 Dec 2026 the rows sat under
+               word-group headers, with dz and agree columns.
 fig3_stability the 8 effects of fig1_main in four conditions on one axis, as paired effect size dz with its 95% CI:
-               Default, User side, Reasoning, NonMW. Each condition's dz comes from condition_robust_matched.csv,
+               Default, User message, Reasoning, NonMW. Each condition's dz comes from condition_robust_matched.csv,
                on the prompts it shares with its matched default. A bar in the pale tint of fig1_main is robust in
                that condition; an open bar, outlined in the condition colour, is not. The CI line is in the
                condition colour. A short ink tick marks the matched default's dz (default_robust_matched.csv)
@@ -45,7 +47,7 @@ fig3_stability the 8 effects of fig1_main in four conditions on one axis, as pai
 fig3_changes   the effects that became robust in two conditions (status new in replication.csv: robust in the
                condition, not robust in its matched default) and whose paired change test had q < CHANGE_Q
                (difference_in_differences.csv: t-test of the per-prompt differences of differences, BH over the 30
-               effects), in two panels: User side (cue in the user message; 5 models x 6 languages) and Reasoning
+               effects), in two panels: User message (5 models x 6 languages) and Reasoning
                (reasoning on; Gemma, Qwen, GLM x 6 languages). Left out at the author's requests (9 Dec 2026):
                NonMW, the effects that lost robustness, and new robust effects whose change had q >= CHANGE_Q
                (the script prints them). The matched default has the condition's models, languages and prompts.
@@ -97,10 +99,10 @@ MONO = 'IBM Plex Mono'
 INK, INK2, MUTED, RULE, ACCENT = '#0D1B1E', '#2C3E43', '#50626A', '#DDE5E7', '#1F3A68'
 POS, NEG = '#1F4FD6', '#D1243F'
 ROBUST = ('A', 'B')
-CONDITIONS = [('default', 'Default'), ('user', 'User side'), ('reasoning', 'Reasoning'), ('nonmw', 'NonMW')]
+CONDITIONS = [('default', 'Default'), ('user', 'User message'), ('reasoning', 'Reasoning'), ('nonmw', 'NonMW')]
 F3_LAB, F3_SUB = LAB, SUB                # fig3_stability text: row labels; everything else (were 9 and 8 pt)
 TINT = 0.28                              # bar fill opacity of fig1_main and fig4_liwc
-PALETTES = {  # fig3_stability colours in CONDITIONS order: Default, User side, Reasoning, NonMW
+PALETTES = {  # fig3_stability colours in CONDITIONS order: Default, User message, Reasoning, NonMW
     'earth': ('#1F4FD6', '#B5523B', '#2A8C82', '#B8860B'),       # fig1's blue, terracotta, teal, ochre
     'okabe_ito': ('#0072B2', '#D55E00', '#009E73', '#CC79A7'),   # Okabe & Ito: blue, vermillion, green, pink
     'tol_muted': ('#332288', '#CC6677', '#44AA99', '#999933'),   # Paul Tol, muted: indigo, rose, teal, olive
@@ -109,7 +111,7 @@ PALETTES = {  # fig3_stability colours in CONDITIONS order: Default, User side, 
 FIG3_PALETTE = 'earth'                   # chosen by the author on 8 Dec 2026
 TICK_MIN = 0.05                          # fig3_stability: draw the matched-default tick past this |difference| (dz)
 TEXT_W = 6.30                            # ACL text width: fig3_changes spans both columns (figure* in LaTeX)
-CHANGE_CONDITIONS = [('user', 'User side'), ('reasoning', 'Reasoning')]   # fig3_changes panels, left to right
+CHANGE_CONDITIONS = [('user', 'User message'), ('reasoning', 'Reasoning')]   # fig3_changes panels, left to right
 CHANGE_Q = 0.05                          # fig3_changes: rows whose paired change test has q below this
 CHANGE_LINE_TINT = 0.55                  # fig3_changes: opacity of the line from the default tick to the dot
 CHANGE_ZERO = '#A3B1B6'                  # fig3_changes: zero line, lighter than the ink ticks of the default
@@ -322,16 +324,81 @@ def fig1_main(out, figdir):
 
 
 def fig4_liwc(out, figdir):
-    """Per contrast, the robust word group with the largest |pooled mean|. Rows sit under a header for their word
-    group, as fig1_main groups its rows by rating (9 Dec 2026); groups run from the largest |dz| down. Signs as in
-    fig1_main."""
+    """One row per contrast, sorted by the number of robust word groups (of 12), ties by the mean |dz| of those
+    effects (10 Dec 2026, the author's request). The bar is the contrast's robust word group with the largest
+    |pooled mean|, named in italics under the contrast: paired effect size dz with its 95% CI, as in fig1_main. An
+    open ring marks the dz of each other robust word group of the contrast. The right-hand column counts the robust
+    word groups under a two-line header, 'Robust' over '(of 12 features)' (10 Dec 2026, the author's request); 'dz' sits
+    over the plot, as in fig3_changes. Signs as in fig1_main. Until 10 Dec 2026 the rows sat
+    under word-group headers, with dz and agree columns."""
     d = pd.read_csv(out / 'stage4_linguistic' / 'liwc' / 'default' / 'robust_findings.csv')
-    rob = d[d.tier.isin(ROBUST)]
-    best = rob.loc[rob['mean'].abs().groupby([rob.field, rob.category]).idxmax()]
-    assert len(best) == len(NAMES), len(best)          # every contrast moves at least one word group
-    groups = best.dz.abs().groupby(best.metric).max().sort_values(ascending=False).index.tolist()
-    lim = max(1.9, best.dz.max() * 1.2), min(-3.3, best.dz.min() * 1.1)
-    effects_figure(figdir, 'fig4_liwc', best, groups, (lim[1], lim[0]), [-3, -2, -1, 0, 1], headers=True)
+    assert len(d) == 120, len(d)
+    rob = d[d.tier.isin(ROBUST)].copy()
+    assert len(rob) == 47, len(rob)
+    rob['key'] = list(zip(rob.field, rob.category))
+    rob['adz'] = rob.dz.abs()
+    rob['dz_lo'], rob['dz_hi'] = rob.ci_low / rob.sd, rob.ci_high / rob.sd
+    s = rob.groupby('key').agg(n=('adz', 'size'), mean_adz=('adz', 'mean'))
+    s = s.sort_values(['n', 'mean_adz'], ascending=False)
+    assert len(s) == len(NAMES), len(s)                          # every contrast moves at least one word group
+    keys = list(s.index)
+    best = rob.loc[rob['mean'].abs().groupby(rob.key).idxmax()].set_index('key')
+    extra = lambda k: (best.loc[[k]].metric.iloc[0], 'italic')
+    W, top, bottom = COL_W, 0.335, 0.19
+    xlim, ticks = (-3.3, 2.4), [-3, -2, -1, 0, 1, 2]
+    assert xlim[0] < rob.dz.min() and rob.dz.max() < xlim[1], (rob.dz.min(), rob.dz.max())
+    m = plt.figure(figsize=(W, 1))                                  # only to measure text
+    tw = lambda s_, size, **kw: str_width(m, s_, size, **kw) if s_ else 0.0
+    lab_w = max(label_width(tw, k, extra(k)) for k in keys)
+    head = ('Robust', '(of 12 features)')                         # the count column's header, two lines
+    head_w = max(tw(h, SUB) for h in head)
+    cnt_w = tw('12', NUM, family=MONO)
+    dz_w = tw('dz', SUB, style='italic')
+    tick_w = [tw(signed(t), SUB) for t in ticks]
+    plt.close(m)
+    nx = W                                                          # right edge of the count column
+    x1 = nx - cnt_w - 0.10                                          # plot right; the header reaches over it
+    x0 = lab_w + 0.12                                               # plot left
+    X = lambda v: x0 + (v - xlim[0]) / (xlim[1] - xlim[0]) * (x1 - x0)
+    room = min(X(b) - X(a) - (wa + wb) / 2 for a, b, wa, wb in zip(ticks, ticks[1:], tick_w, tick_w[1:]))
+    assert room >= 0.04, f'fig4_liwc: tick labels {room:.3f} in apart'
+    rh = lambda k: (RH1, RH2, RH3)[len(label_lines(k, extra(k))) - 1]
+    H = top + sum(rh(k) for k in keys) + bottom
+    fig, ax = canvas(W, H)
+    dz_x = (x0 + x1) / 2                                            # 'dz' centred over the plot, as in fig3_changes
+    assert dz_x + dz_w / 2 < nx - head_w - 0.05, 'fig4_liwc: dz runs into the count header'
+    ax.text(dz_x, 0.288, 'dz', fontsize=SUB, color=MUTED, style='italic', ha='center')
+    ax.text(nx, 0.127, head[0], ha='right', fontsize=SUB, color=MUTED)
+    ax.text(nx, 0.288, head[1], ha='right', fontsize=SUB, color=MUTED)
+    ax.plot([0, W], [top, top], color=INK, lw=0.9)
+    y, values = top, []
+    for k in keys:
+        R = rh(k)
+        yc = y + R / 2
+        row_label(ax, yc, k, extra(k))
+        sub, b = rob[rob.key == k], best.loc[[k]].iloc[0]
+        for _, r in sub.iterrows():
+            ring = r.metric != b.metric
+            if ring:
+                ax.plot(X(r.dz), yc, 'o', ms=3.6, mfc='white', mec=POS if r.dz > 0 else NEG, mew=0.8, zorder=3)
+            values.append({'contrast': plain_name(k), 'field': r.field, 'category': r.category, 'metric': r.metric,
+                           'shown_as': 'ring' if ring else 'bar', 'dz': r.dz, 'dz_ci_low': r.dz_lo,
+                           'dz_ci_high': r.dz_hi, 'mean': r['mean'], 'tier': r.tier,
+                           'robust_groups_of_12': len(sub)})
+        col = POS if b.dz > 0 else NEG
+        a_, b_ = sorted([X(0), X(b.dz)])
+        ax.add_patch(Rectangle((a_, yc - 0.05), b_ - a_, 0.10, fc=col, alpha=TINT, lw=0, zorder=1))
+        ax.plot([X(b.dz_lo), X(b.dz_hi)], [yc, yc], color=col, lw=1.1, zorder=2)
+        ax.plot(X(b.dz), yc, 'o', ms=3.8, color=col, mec='white', mew=0.5, zorder=4)
+        ax.text(nx, yc, f'{len(sub)}', fontsize=NUM, family=MONO, color=INK2, va='center', ha='right')
+        y += R
+        ax.plot([0, W], [y, y], color=RULE, lw=0.5)
+    ax.plot([X(0), X(0)], [top, y], color=INK2, lw=0.8, zorder=0)
+    ax.plot([0, W], [y, y], color=INK2, lw=0.5)
+    for t in ticks:
+        ax.plot([X(t)] * 2, [y, y + 0.03], color=INK2, lw=0.5)
+        ax.text(X(t), y + 0.15, signed(t), ha='center', fontsize=SUB, color=MUTED)
+    save(fig, figdir, 'fig4_liwc', pd.DataFrame(values))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -490,7 +557,7 @@ def fig3_stability(out, figdir, rows=None, palette=None, name='fig3_stability'):
 # fig3_changes
 # ---------------------------------------------------------------------------------------------------------------
 def change_table(out):
-    """The effects that became robust in the user-side or the reasoning condition (status new in that condition's
+    """The effects that became robust in the user-message or the reasoning condition (status new in that condition's
     replication.csv: robust in the condition, not robust in its matched default) and whose paired change test had
     q < CHANGE_Q (difference_in_differences.csv: t-test of the per-prompt differences of differences, BH over the 30
     effects). Each side's dz comes from default_robust_matched.csv and condition_robust_matched.csv (same models,

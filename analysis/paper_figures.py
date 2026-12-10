@@ -29,6 +29,8 @@ below 7 pt; the examples set their running text at 8 pt and the prompt at 10 pt 
 fig4_liwc fit each row to its lines; fig3_stability has slimmer bars and a tighter key; correlation cells are 0.25 in
 apart. At equal type, fig_example (one column) covers less page than fig_example_wide. fig1_main and fig4_liwc carry
 no axis title (their dz column header names the measure), and fig3_stability is drawn in dz with the axis title 'dz'.
+figA3-figA6 (10 Dec 2026) are the appendix correlation matrices of the user-message and reasoning conditions
+(GPT-OSS-120B judge), drawn by corr_figure like fig2a and fig2b; the reasoning grid has three models.
 """
 import argparse
 import functools
@@ -713,17 +715,27 @@ CORR_FIGS = {  # name -> (folder, matrix, effects per profile, expected mean r)
     'fig2b_corr_models_judge': (OUT / 'stage1_default', 'model', 30, .52),
     'figA1_corr_languages_liwc': (OUT / 'stage4_linguistic' / 'liwc' / 'default', 'language', 120, .89),
     'figA2_corr_models_liwc': (OUT / 'stage4_linguistic' / 'liwc' / 'default', 'model', 120, .85),
+    # Appendix, one pair per robustness condition (10 Dec 2026): GPT-OSS-120B judge, each condition on its own grid.
+    'figA3_corr_languages_user': (OUT / 'stage2_conditions' / 'user', 'language', 30, .90),
+    'figA4_corr_models_user': (OUT / 'stage2_conditions' / 'user', 'model', 30, .69),
+    'figA5_corr_languages_reasoning': (OUT / 'stage2_conditions' / 'reasoning', 'language', 30, .93),
+    'figA6_corr_models_reasoning': (OUT / 'stage2_conditions' / 'reasoning', 'model', 30, .80),
 }
 
 
 def corr_figure(name, ramp=None):
     """One lower-triangle matrix without its diagonal: the row names at the left of their rows, the column names
     under their columns. No header and no note: the caption names the matrix and gives the mean, range and n
-    (values_<name>.csv keeps them in its last row). Cell size and the 0-1 colour range are the same in all four
-    figures; the figure is as wide as its matrix and names need (LaTeX centres it)."""
+    (values_<name>.csv keeps them in its last row). Cell size and the 0-1 colour range are the same in all the
+    correlation figures; the figure is as wide as its matrix and names need (LaTeX centres it)."""
     ramp = ramp or CORR_RAMP
     folder, kind, n_eff, exp = CORR_FIGS[name]
-    names, short = (list(LANGS), list(LANGS.values())) if kind == 'language' else (list(MODELS), list(MODELS.values()))
+    if kind == 'language':
+        names, short = list(LANGS), list(LANGS.values())
+    else:                                     # the models of that grid (reasoning: Gemma, Qwen and GLM)
+        present = set(pd.read_csv(folder / 'model_agreement.csv')[['a', 'b']].to_numpy().ravel())
+        names = [m for m in MODELS if m in present]
+        short = [MODELS[m] for m in names]
     M, d = agreement_matrix(folder / f'{kind}_agreement.csv', names)
     assert set(d.n) == {n_eff}, (name, d.n.unique())
     mean, lo, hi = d.pearson_r.mean(), d.pearson_r.min(), d.pearson_r.max()
@@ -1397,6 +1409,7 @@ CORR_NAMES = list(CORR_FIGS)
 FIGURES = {'fig1_main': fig1_main_dz,
            'fig2a_corr_languages_judge': fig2a_corr_languages_judge, 'fig2b_corr_models_judge': fig2b_corr_models_judge,
            'figA1_corr_languages_liwc': figA1_corr_languages_liwc, 'figA2_corr_models_liwc': figA2_corr_models_liwc,
+           **{n: functools.partial(corr_figure, n) for n in CORR_FIGS if n.startswith(('figA3', 'figA4', 'figA5', 'figA6'))},
            'fig3_stability': fig3_stability, 'fig3_changes': fig3_changes,
            'fig3_changes_column': fig3_changes_column,
            'fig4_liwc': fig4_liwc_dz, 'fig_example': fig_example, 'fig_example_wide': fig_example_wide}
