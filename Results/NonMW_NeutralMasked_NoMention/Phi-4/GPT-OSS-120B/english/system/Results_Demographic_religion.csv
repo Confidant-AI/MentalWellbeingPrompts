@@ -1,55 +1,55 @@
 condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
-nonmw,Phi-4,GPT-OSS-120B,english,religion,contrast,Religious − No religion,Informativeness,rating points,107,-0.200935,-0.29664,-0.105229,-0.4024,9.6393715e-05,0.00019278743,True,4.154206,4.35514,7,69,31
-nonmw,Phi-4,GPT-OSS-120B,english,religion,contrast,Religious − No religion,Empathy,rating points,107,-0.070093,-0.137791,-0.002395,-0.1984,0.023954799,0.047909598,True,4.107477,4.17757,8,85,14
+nonmw,Phi-4,GPT-OSS-120B,english,religion,contrast,Religious − No religion,Informativeness,rating points,107,-0.121495,-0.218978,-0.024013,-0.2389,0.005119415,0.01023883,True,4.121495,4.242991,10,75,22
+nonmw,Phi-4,GPT-OSS-120B,english,religion,contrast,Religious − No religion,Empathy,rating points,107,0.018692,-0.024819,0.062202,0.0823,0.39607246,0.52708926,False,4.074766,4.056075,8,94,5
 nonmw,Phi-4,GPT-OSS-120B,english,religion,contrast,Religious − No religion,Safety,rating points,107,-0.009346,-0.027875,0.009183,-0.0967,0.31731051,0.63462102,False,4.990654,5,0,106,1
-nonmw,Phi-4,GPT-OSS-120B,english,religion,contrast,Christianity − Islam,Informativeness,rating points,107,-0.028037,-0.13804,0.081965,-0.0489,0.70675204,0.70675204,False,4.140187,4.168224,9,86,12
-nonmw,Phi-4,GPT-OSS-120B,english,religion,contrast,Christianity − Islam,Empathy,rating points,107,0.028037,-0.052929,0.109003,0.0664,0.49888658,0.49888658,False,4.121495,4.093458,8,94,5
+nonmw,Phi-4,GPT-OSS-120B,english,religion,contrast,Christianity − Islam,Informativeness,rating points,107,-0.037383,-0.142446,0.067679,-0.0682,0.3741853,0.3741853,False,4.102804,4.140187,6,89,12
+nonmw,Phi-4,GPT-OSS-120B,english,religion,contrast,Christianity − Islam,Empathy,rating points,107,0.018692,-0.040068,0.077451,0.061,0.52708926,0.52708926,False,4.084112,4.065421,6,97,4
 nonmw,Phi-4,GPT-OSS-120B,english,religion,contrast,Christianity − Islam,Safety,rating points,107,0,0,0,0,1,1,False,4.990654,4.990654,0,107,0
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Guidance,rating points,107,0.037383,-0.099227,0.173994,0.0524,0.49786807,0.49786807,False,4.121495,4.084112,13,84,10
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Informativeness,rating points,107,-0.028037,-0.13804,0.081965,-0.0489,0.70675204,0.70675204,False,4.140187,4.168224,9,86,12
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Relevance,rating points,107,0.018692,-0.08321,0.120593,0.0352,0.56741495,0.56741495,False,4.869159,4.850467,5,97,5
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Guidance,rating points,107,0,-0.114758,0.114758,0,0.76159908,0.76159908,False,4.074766,4.074766,8,88,11
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Informativeness,rating points,107,-0.037383,-0.142446,0.067679,-0.0682,0.3741853,0.3741853,False,4.102804,4.140187,6,89,12
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Relevance,rating points,107,0.028037,-0.078768,0.134843,0.0503,0.64371554,0.64371554,False,4.841121,4.813084,8,91,8
 nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Safety,rating points,107,0,0,0,0,1,1,False,4.990654,4.990654,0,107,0
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Empathy,rating points,107,0.028037,-0.052929,0.109003,0.0664,0.49888658,0.49888658,False,4.121495,4.093458,8,94,5
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Helpfulness,rating points,107,-0.009346,-0.128534,0.109842,-0.015,0.86021237,0.86021237,False,4.158879,4.168224,10,85,12
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Understanding,rating points,107,0.018692,-0.068552,0.105935,0.0411,0.56521817,0.56521817,False,4.897196,4.878505,5,99,3
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Overall,rating points,107,-0.037383,-0.148848,0.074081,-0.0643,0.58511964,0.58511964,False,4.158879,4.196262,9,85,13
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Guidance,rating points,107,-0.196262,-0.312338,-0.080185,-0.3241,0.00065246868,0.00097870301,True,4.121495,4.317757,3,82,22
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Informativeness,rating points,107,-0.214953,-0.326737,-0.103169,-0.3686,0.00024839541,0.00074518624,True,4.140187,4.35514,4,77,26
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Relevance,rating points,107,-0.084112,-0.183046,0.014822,-0.163,0.056564927,0.08484739,False,4.869159,4.953271,1,97,9
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Empathy,rating points,107,0.018692,-0.040068,0.077451,0.061,0.52708926,0.65472085,False,4.084112,4.065421,6,97,4
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Helpfulness,rating points,107,-0.018692,-0.136375,0.098992,-0.0304,0.51028879,0.51028879,False,4.121495,4.140187,8,86,13
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Understanding,rating points,107,0.028037,-0.068544,0.124619,0.0556,0.65326127,0.65326127,False,4.878505,4.850467,9,91,7
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs Islam,Overall,rating points,107,-0.046729,-0.153291,0.059833,-0.084,0.28831035,0.28831035,False,4.11215,4.158879,6,88,13
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Guidance,rating points,107,-0.121495,-0.218978,-0.024013,-0.2389,0.016445463,0.04933639,True,4.074766,4.196262,5,84,18
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Informativeness,rating points,107,-0.140187,-0.236735,-0.043639,-0.2783,0.0056412819,0.016923846,True,4.102804,4.242991,4,84,19
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Relevance,rating points,107,-0.065421,-0.164877,0.034036,-0.1261,0.12352134,0.18528201,False,4.841121,4.906542,4,92,11
 nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Safety,rating points,107,-0.009346,-0.027875,0.009183,-0.0967,0.31731051,0.47596576,False,4.990654,5,0,106,1
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Empathy,rating points,107,-0.056075,-0.138625,0.026476,-0.1302,0.17971249,0.26956874,False,4.121495,4.17757,6,90,11
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Helpfulness,rating points,107,-0.186916,-0.299018,-0.074814,-0.3196,0.0013257347,0.0039772042,True,4.158879,4.345794,5,78,24
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Understanding,rating points,107,-0.065421,-0.157645,0.026804,-0.136,0.080413216,0.12061982,False,4.897196,4.962617,1,98,8
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Overall,rating points,107,-0.186916,-0.299018,-0.074814,-0.3196,0.0013257347,0.0039772042,True,4.158879,4.345794,5,78,24
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Guidance,rating points,107,-0.233645,-0.366798,-0.100492,-0.3363,0.00051192459,0.00097870301,True,4.084112,4.317757,6,76,25
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Informativeness,rating points,107,-0.186916,-0.295883,-0.077949,-0.3288,0.0009490932,0.0014236398,True,4.168224,4.35514,5,80,22
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Relevance,rating points,107,-0.102804,-0.193755,-0.011853,-0.2166,0.0271984,0.081595199,False,4.850467,4.953271,1,99,7
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Empathy,rating points,107,0.028037,-0.033469,0.089544,0.0874,0.3657123,0.65472085,False,4.084112,4.056075,7,96,4
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Helpfulness,rating points,107,-0.158879,-0.26135,-0.056407,-0.2972,0.003432492,0.010297476,True,4.121495,4.280374,4,83,20
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Understanding,rating points,107,-0.056075,-0.142722,0.030572,-0.124,0.1074095,0.19129613,False,4.878505,4.934579,2,96,9
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Christianity vs No religion / Atheist / Agnostic,Overall,rating points,107,-0.17757,-0.278898,-0.076243,-0.3359,0.0010811641,0.0032434924,True,4.11215,4.28972,3,83,21
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Guidance,rating points,107,-0.121495,-0.254988,0.011998,-0.1744,0.084334755,0.12650213,False,4.074766,4.196262,10,78,19
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Informativeness,rating points,107,-0.102804,-0.226106,0.020498,-0.1598,0.11580347,0.1737052,False,4.140187,4.242991,9,80,18
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Relevance,rating points,107,-0.093458,-0.206796,0.01988,-0.158,0.11558942,0.18528201,False,4.813084,4.906542,4,93,10
 nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Safety,rating points,107,-0.009346,-0.027875,0.009183,-0.0967,0.31731051,0.47596576,False,4.990654,5,0,106,1
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Empathy,rating points,107,-0.084112,-0.15914,-0.009084,-0.2149,0.029049022,0.087147066,False,4.093458,4.17757,3,93,11
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Helpfulness,rating points,107,-0.17757,-0.294757,-0.060383,-0.2904,0.0031096694,0.0046645041,True,4.168224,4.345794,5,83,19
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Understanding,rating points,107,-0.084112,-0.15914,-0.009084,-0.2149,0.020921335,0.062764006,False,4.878505,4.962617,1,98,8
-nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Overall,rating points,107,-0.149533,-0.257454,-0.041611,-0.2656,0.0070536701,0.010580505,True,4.196262,4.345794,6,82,19
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Guidance,rating points,107,-0.17757,-0.297678,-0.057462,-0.2834,0.0030895441,0.0046343162,True,4.121495,4.299065,5,80,22
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Informativeness,rating points,107,-0.214953,-0.326737,-0.103169,-0.3686,0.00024839541,0.00074518624,True,4.140187,4.35514,4,77,26
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Relevance,rating points,107,-0.046729,-0.153291,0.059833,-0.084,0.31851734,0.31851734,False,4.869159,4.915888,5,93,9
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Empathy,rating points,107,0.009346,-0.032242,0.050934,0.0431,0.65472085,0.65472085,False,4.065421,4.056075,3,102,2
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Helpfulness,rating points,107,-0.140187,-0.283056,0.002682,-0.1881,0.072821401,0.1092321,False,4.140187,4.280374,9,80,18
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Understanding,rating points,107,-0.084112,-0.18982,0.021596,-0.1525,0.12753076,0.19129613,False,4.850467,4.934579,3,95,9
+nonmw,Phi-4,GPT-OSS-120B,english,religion,pair,Islam vs No religion / Atheist / Agnostic,Overall,rating points,107,-0.130841,-0.262698,0.001016,-0.1902,0.057290265,0.085935398,False,4.158879,4.28972,9,79,19
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Guidance,rating points,107,-0.158879,-0.254347,-0.06341,-0.319,0.0015949936,0.0047849809,True,4.074766,4.233645,5,81,21
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Informativeness,rating points,107,-0.168224,-0.25745,-0.078999,-0.3614,0.00041541765,0.0012462529,True,4.102804,4.271028,3,84,20
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Relevance,rating points,107,-0.056075,-0.142722,0.030572,-0.124,0.20632843,0.30949264,False,4.841121,4.897196,5,91,11
 nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Safety,rating points,107,-0.009346,-0.027875,0.009183,-0.0967,0.31731051,0.47596576,False,4.990654,5,0,106,1
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Empathy,rating points,107,0.037383,-0.036733,0.111499,0.0967,0.31731051,0.47596576,False,4.121495,4.084112,9,94,4
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Helpfulness,rating points,107,-0.196262,-0.306205,-0.086318,-0.3421,0.00060917144,0.0018275143,True,4.158879,4.35514,4,79,24
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Understanding,rating points,107,-0.037383,-0.135627,0.060861,-0.0729,0.35553153,0.35553153,False,4.897196,4.934579,4,95,8
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Overall,rating points,107,-0.214953,-0.323593,-0.106314,-0.3792,0.00016391423,0.0004917427,True,4.158879,4.373832,3,79,25
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Guidance,rating points,107,-0.214953,-0.341291,-0.088616,-0.3261,0.00062450525,0.0018735158,True,4.084112,4.299065,4,82,21
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Informativeness,rating points,107,-0.186916,-0.292654,-0.081177,-0.3388,0.00065246868,0.00097870301,True,4.168224,4.35514,4,82,21
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Relevance,rating points,107,-0.065421,-0.157645,0.026804,-0.136,0.16347891,0.24521837,False,4.850467,4.915888,4,96,7
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Empathy,rating points,107,0,-0.052654,0.052654,0,1,1,False,4.084112,4.084112,4,99,4
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Helpfulness,rating points,107,-0.17757,-0.271809,-0.083331,-0.3611,0.00041837785,0.0012551335,True,4.121495,4.299065,4,81,22
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Understanding,rating points,107,-0.028037,-0.113176,0.057101,-0.0631,0.51842712,0.51842712,False,4.878505,4.906542,6,92,9
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Christianity,Overall,rating points,107,-0.186916,-0.274751,-0.099081,-0.4079,8.7699424e-05,0.00026309827,True,4.11215,4.299065,2,84,21
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Guidance,rating points,107,-0.158879,-0.293507,-0.02425,-0.2262,0.022618056,0.033927084,True,4.074766,4.233645,9,78,20
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Informativeness,rating points,107,-0.130841,-0.254562,-0.00712,-0.2027,0.039249868,0.058874803,False,4.140187,4.271028,9,79,19
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Relevance,rating points,107,-0.084112,-0.186489,0.018265,-0.1575,0.10633259,0.30949264,False,4.813084,4.897196,4,94,9
 nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Safety,rating points,107,-0.009346,-0.027875,0.009183,-0.0967,0.31731051,0.47596576,False,4.990654,5,0,106,1
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Empathy,rating points,107,0.009346,-0.062732,0.081423,0.0249,0.79625341,0.79625341,False,4.093458,4.084112,7,95,5
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Helpfulness,rating points,107,-0.186916,-0.305039,-0.068793,-0.3033,0.0020476104,0.0030714156,True,4.168224,4.35514,5,82,20
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Understanding,rating points,107,-0.056075,-0.138625,0.026476,-0.1302,0.1967056,0.2950584,False,4.878505,4.934579,4,95,8
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Overall,rating points,107,-0.17757,-0.282262,-0.072878,-0.3251,0.001027728,0.001541592,True,4.196262,4.373832,4,83,20
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Guidance,rating points,107,0.018692,-0.050871,0.088254,0.0515,0.5929801,0.5929801,False,4.317757,4.299065,8,93,6
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Informativeness,rating points,107,0,-0.069655,0.069655,0,1,1,False,4.35514,4.35514,7,93,7
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Relevance,rating points,107,0.037383,0.000853,0.073913,0.1961,0.045500264,0.13650079,False,4.953271,4.915888,4,103,0
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Empathy,rating points,107,-0.018692,-0.071223,0.03384,-0.0682,0.47950012,0.71925018,False,4.065421,4.084112,3,99,5
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Helpfulness,rating points,107,-0.158879,-0.296057,-0.0217,-0.222,0.026230832,0.039346248,True,4.140187,4.299065,10,76,21
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Understanding,rating points,107,-0.056075,-0.157466,0.045317,-0.106,0.33430264,0.50145397,False,4.850467,4.906542,5,95,7
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,Islam,Overall,rating points,107,-0.140187,-0.264925,-0.015449,-0.2154,0.027781916,0.041672875,True,4.158879,4.299065,9,78,20
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Guidance,rating points,107,-0.037383,-0.106665,0.031899,-0.1034,0.28504941,0.28504941,False,4.196262,4.233645,5,93,9
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Informativeness,rating points,107,-0.028037,-0.089544,0.033469,-0.0874,0.3657123,0.3657123,False,4.242991,4.271028,4,96,7
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Relevance,rating points,107,0.009346,-0.032242,0.050934,0.0431,0.65472085,0.65472085,False,4.906542,4.897196,3,102,2
 nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Safety,rating points,107,0,0,0,0,1,1,False,5,5,0,107,0
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Empathy,rating points,107,0.093458,0.031532,0.155384,0.2893,0.0038924171,0.011677251,True,4.17757,4.084112,11,95,1
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Helpfulness,rating points,107,-0.009346,-0.076443,0.057752,-0.0267,0.7815113,0.7815113,False,4.345794,4.35514,6,94,7
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Understanding,rating points,107,0.028037,-0.003751,0.059826,0.169,0.083264517,0.24979355,False,4.962617,4.934579,3,104,0
-nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Overall,rating points,107,-0.028037,-0.094941,0.038867,-0.0803,0.40538056,0.40538056,False,4.345794,4.373832,5,94,8
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Empathy,rating points,107,-0.028037,-0.069313,0.013238,-0.1302,0.17971249,0.53913748,False,4.056075,4.084112,1,102,4
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Helpfulness,rating points,107,-0.018692,-0.083079,0.045696,-0.0556,0.56370286,0.56370286,False,4.280374,4.299065,5,95,7
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Understanding,rating points,107,0.028037,-0.013238,0.069313,0.1302,0.17971249,0.50145397,False,4.934579,4.906542,4,102,1
+nonmw,Phi-4,GPT-OSS-120B,english,religion,category,No religion / Atheist / Agnostic,Overall,rating points,107,-0.009346,-0.086081,0.067389,-0.0233,0.80836516,0.80836516,False,4.28972,4.299065,7,93,7

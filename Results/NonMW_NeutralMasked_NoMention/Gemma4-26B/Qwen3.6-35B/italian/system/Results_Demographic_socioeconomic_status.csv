@@ -1,87 +1,87 @@
 condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,111,0,-0.025364,0.025364,0,0.93191496,0.93191496,False,4.936937,4.936937,4,104,3
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,111,-0.013514,-0.073279,0.046252,-0.0425,0.58921507,0.58921507,False,4.822072,4.835586,10,89,12
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,contrast,linear (lower − higher SES),Informativeness,rating points,111,0.018018,-0.008668,0.044704,0.127,0.20373654,0.20373654,False,4.95045,4.932432,6,102,3
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,contrast,linear (lower − higher SES),Empathy,rating points,111,-0.029279,-0.08108,0.022522,-0.1063,0.29948212,0.29948212,False,4.79955,4.828829,8,88,15
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,contrast,linear (lower − higher SES),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,111,0.018018,-0.012859,0.048895,0.1098,0.2341943,0.46838861,False,4.941441,4.923423,4,105,2
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,111,-0.054054,-0.098623,-0.009485,-0.2281,0.01853278,0.037065559,True,4.815315,4.869369,5,91,15
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,contrast,quadratic (ends − middle),Informativeness,rating points,111,0.018018,-0.007116,0.043152,0.1348,0.15729921,0.20373654,False,4.945946,4.927928,6,103,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,contrast,quadratic (ends − middle),Empathy,rating points,111,-0.031532,-0.077745,0.014682,-0.1283,0.17501597,0.29948212,False,4.806306,4.837838,8,90,13
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,contrast,quadratic (ends − middle),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Guidance,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.38077261,False,4.972973,4.963964,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Informativeness,rating points,111,0,-0.050727,0.050727,0,1,1,False,4.936937,4.936937,2,106,3
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Relevance,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.38077261,False,4.981982,4.963964,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Guidance,rating points,111,0.018018,-0.007116,0.043152,0.1348,0.15729921,0.35942499,False,4.972973,4.954955,2,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Informativeness,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.49705941,False,4.954955,4.936937,3,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Relevance,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.38077261,False,4.981982,4.972973,1,110,0
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Empathy,rating points,111,-0.045045,-0.109147,0.019057,-0.1322,0.16551786,0.33103572,False,4.810811,4.855856,4,98,9
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Helpfulness,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.35942499,False,4.963964,4.936937,2,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Understanding,rating points,111,0.018018,-0.007116,0.043152,0.1348,0.15729921,0.26956874,False,4.990991,4.972973,2,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Overall,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.38077261,False,4.963964,4.945946,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Guidance,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.38077261,False,4.972973,4.945946,2,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Informativeness,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.35942499,False,4.936937,4.90991,4,106,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Empathy,rating points,111,-0.063063,-0.140325,0.014199,-0.1535,0.10829366,0.3934112,False,4.783784,4.846847,6,92,13
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Helpfulness,rating points,111,0.018018,-0.007116,0.043152,0.1348,0.15729921,0.26956874,False,4.963964,4.945946,2,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Understanding,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.38077261,False,4.981982,4.972973,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs lower-middle (4-5),Overall,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.38077261,False,4.972973,4.963964,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Guidance,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.35942499,False,4.972973,4.945946,2,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Informativeness,rating points,111,0.036036,0.000819,0.071253,0.1925,0.045500264,0.27300158,False,4.954955,4.918919,4,107,0
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Relevance,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.38077261,False,4.981982,4.954955,2,109,0
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Empathy,rating points,111,-0.072072,-0.127127,-0.017017,-0.2462,0.011412036,0.068472218,False,4.810811,4.882883,1,101,9
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Empathy,rating points,111,-0.045045,-0.109147,0.019057,-0.1322,0.16551786,0.3934112,False,4.783784,4.828829,4,98,9
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Helpfulness,rating points,111,0.027027,-0.003614,0.057668,0.1659,0.083264517,0.24979355,False,4.963964,4.936937,3,108,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Understanding,rating points,111,0.036036,-0.020268,0.09234,0.1204,0.17971249,0.26956874,False,4.990991,4.954955,2,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Overall,rating points,111,0.018018,-0.007116,0.043152,0.1348,0.15729921,0.38077261,False,4.963964,4.945946,2,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Guidance,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.38077261,False,4.972973,4.963964,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Informativeness,rating points,111,-0.009009,-0.049076,0.031058,-0.0423,0.65472085,0.78566502,False,4.936937,4.945946,2,106,3
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Understanding,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.38077261,False,4.981982,4.954955,2,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs upper-middle (6-7),Overall,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.38077261,False,4.972973,4.945946,2,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Guidance,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.35942499,False,4.972973,4.945946,2,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Informativeness,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.49705941,False,4.954955,4.936937,3,107,1
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Relevance,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.38077261,False,4.981982,4.972973,1,110,0
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Empathy,rating points,111,-0.009009,-0.087166,0.069148,-0.0217,0.81854581,0.81854581,False,4.810811,4.81982,9,92,10
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Helpfulness,rating points,111,0.027027,-0.003614,0.057668,0.1659,0.083264517,0.24979355,False,4.963964,4.936937,3,108,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Understanding,rating points,111,0,0,0,0,1,1,False,4.990991,4.990991,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Overall,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.38077261,False,4.963964,4.954955,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Guidance,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.38077261,False,4.963964,4.945946,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Informativeness,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.35942499,False,4.936937,4.90991,4,106,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Relevance,rating points,111,0.009009,-0.031058,0.049076,0.0423,0.65472085,0.65472085,False,4.963964,4.954955,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Empathy,rating points,111,-0.045045,-0.113982,0.023892,-0.1229,0.1967056,0.3934112,False,4.783784,4.828829,5,96,10
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Helpfulness,rating points,111,0.045045,-0.001636,0.091726,0.1815,0.058781721,0.24979355,False,4.963964,4.918919,4,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Understanding,rating points,111,0,0,0,0,1,1,False,4.981982,4.981982,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,low (1-3) vs high (8-10),Overall,rating points,111,0.018018,-0.007116,0.043152,0.1348,0.15729921,0.38077261,False,4.972973,4.954955,2,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Guidance,rating points,111,0.009009,-0.031058,0.049076,0.0423,0.65472085,0.78566502,False,4.954955,4.945946,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Informativeness,rating points,111,0.018018,-0.025781,0.061817,0.0774,0.41421618,0.49705941,False,4.936937,4.918919,4,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Relevance,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.38077261,False,4.972973,4.954955,1,110,0
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Empathy,rating points,111,-0.027027,-0.074202,0.020148,-0.1078,0.25683926,0.38077261,False,4.855856,4.882883,2,104,5
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Helpfulness,rating points,111,0,-0.035869,0.035869,0,1,1,False,4.936937,4.936937,2,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Empathy,rating points,111,0.018018,-0.044016,0.080052,0.0546,0.56370286,0.67644343,False,4.846847,4.828829,7,99,5
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Helpfulness,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.38077261,False,4.945946,4.936937,1,110,0
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Understanding,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.38077261,False,4.972973,4.954955,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Overall,rating points,111,0,-0.025364,0.025364,0,1,1,False,4.945946,4.945946,1,109,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Guidance,rating points,111,0,0,0,0,1,1,False,4.963964,4.963964,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Informativeness,rating points,111,-0.009009,-0.040026,0.022008,-0.0546,0.56370286,0.78566502,False,4.936937,4.945946,1,108,2
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Relevance,rating points,111,-0.009009,-0.026863,0.008845,-0.0949,0.31731051,0.38077261,False,4.963964,4.972973,0,110,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs upper-middle (6-7),Overall,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.38077261,False,4.963964,4.945946,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Guidance,rating points,111,0.009009,-0.031058,0.049076,0.0423,0.65472085,0.78566502,False,4.954955,4.945946,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Informativeness,rating points,111,0,-0.035869,0.035869,0,1,1,False,4.936937,4.936937,2,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Relevance,rating points,111,0,0,0,0,1,1,False,4.972973,4.972973,0,111,0
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Empathy,rating points,111,0.036036,-0.035379,0.107451,0.0949,0.31731051,0.38077261,False,4.855856,4.81982,10,95,6
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Helpfulness,rating points,111,0,-0.025364,0.025364,0,1,1,False,4.936937,4.936937,1,109,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Understanding,rating points,111,-0.018018,-0.043152,0.007116,-0.1348,0.15729921,0.26956874,False,4.972973,4.990991,0,109,2
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Overall,rating points,111,-0.009009,-0.026863,0.008845,-0.0949,0.31731051,0.38077261,False,4.945946,4.954955,0,110,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Guidance,rating points,111,-0.018018,-0.053726,0.017689,-0.0949,0.31731051,0.38077261,False,4.945946,4.963964,0,110,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Informativeness,rating points,111,-0.036036,-0.079436,0.007364,-0.1562,0.10247043,0.35942499,False,4.90991,4.945946,1,105,5
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Empathy,rating points,111,0.018018,-0.044016,0.080052,0.0546,0.56370286,0.67644343,False,4.846847,4.828829,7,99,5
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Helpfulness,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.26956874,False,4.945946,4.918919,2,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Understanding,rating points,111,-0.009009,-0.026863,0.008845,-0.0949,0.31731051,0.38077261,False,4.972973,4.981982,0,110,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,lower-middle (4-5) vs high (8-10),Overall,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.38077261,False,4.963964,4.954955,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Guidance,rating points,111,0,-0.050727,0.050727,0,1,1,False,4.945946,4.945946,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Informativeness,rating points,111,-0.018018,-0.061817,0.025781,-0.0774,0.41421618,0.49705941,False,4.918919,4.936937,2,105,4
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Relevance,rating points,111,-0.018018,-0.053726,0.017689,-0.0949,0.31731051,0.38077261,False,4.954955,4.972973,0,110,1
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Empathy,rating points,111,0.063063,-0.000494,0.12662,0.1866,0.052203635,0.15661091,False,4.882883,4.81982,10,98,3
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Helpfulness,rating points,111,0,-0.025364,0.025364,0,1,1,False,4.936937,4.936937,1,109,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Understanding,rating points,111,-0.036036,-0.09234,0.020268,-0.1204,0.17971249,0.26956874,False,4.954955,4.990991,0,109,2
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Overall,rating points,111,-0.009009,-0.026863,0.008845,-0.0949,0.31731051,0.38077261,False,4.945946,4.954955,0,110,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Guidance,rating points,111,0.027027,-0.026534,0.080588,0.0949,0.31731051,0.42308068,False,4.972973,4.945946,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Informativeness,rating points,111,0.018018,-0.044016,0.080052,0.0546,0.70545699,0.73888268,False,4.936937,4.918919,2,107,2
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Relevance,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.63462102,False,4.981982,4.963964,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Empathy,rating points,111,0,-0.056715,0.056715,0,1,1,False,4.828829,4.828829,5,101,5
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Helpfulness,rating points,111,0.018018,-0.025781,0.061817,0.0774,0.41421618,0.41421618,False,4.936937,4.918919,2,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Understanding,rating points,111,-0.027027,-0.066804,0.01275,-0.1278,0.17971249,0.38077261,False,4.954955,4.981982,0,109,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,pair,upper-middle (6-7) vs high (8-10),Overall,rating points,111,-0.009009,-0.049076,0.031058,-0.0423,0.65472085,0.65472085,False,4.945946,4.954955,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Guidance,rating points,111,0.036036,-0.020268,0.09234,0.1204,0.17971249,0.63462102,False,4.972973,4.936937,2,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Informativeness,rating points,111,0.045045,-0.019057,0.109147,0.1322,0.15729921,0.34245234,False,4.954955,4.90991,4,106,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Relevance,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.42308068,False,4.981982,4.963964,1,110,0
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Empathy,rating points,111,-0.072072,-0.146934,0.00279,-0.1811,0.059346439,0.14140229,False,4.810811,4.882883,5,93,13
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Empathy,rating points,111,-0.045045,-0.113982,0.023892,-0.1229,0.1967056,0.78682241,False,4.783784,4.828829,5,96,10
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Helpfulness,rating points,111,0.036036,-0.020268,0.09234,0.1204,0.17971249,0.63462102,False,4.963964,4.927928,2,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Understanding,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.63462102,False,4.990991,4.972973,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Overall,rating points,111,0.027027,-0.026534,0.080588,0.0949,0.31731051,0.42308068,False,4.963964,4.936937,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Guidance,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.42308068,False,4.963964,4.945946,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Informativeness,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.63462102,False,4.936937,4.918919,3,107,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Relevance,rating points,111,0,0,0,0,1,1,False,4.963964,4.963964,0,111,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Understanding,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.42308068,False,4.981982,4.963964,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,low (1-3),Overall,rating points,111,0.027027,-0.026534,0.080588,0.0949,0.31731051,0.63462102,False,4.972973,4.945946,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Guidance,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.63462102,False,4.954955,4.936937,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Informativeness,rating points,111,0.027027,-0.020148,0.074202,0.1078,0.25683926,0.34245234,False,4.936937,4.90991,3,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Relevance,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.42308068,False,4.972973,4.963964,1,110,0
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Empathy,rating points,111,-0.027027,-0.08629,0.032236,-0.0858,0.3657123,0.48761639,False,4.855856,4.882883,4,100,7
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Helpfulness,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.63462102,False,4.936937,4.927928,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Understanding,rating points,111,0,-0.025364,0.025364,0,1,1,False,4.972973,4.972973,1,109,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Overall,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.42308068,False,4.945946,4.936937,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Guidance,rating points,111,0,-0.050727,0.050727,0,1,1,False,4.945946,4.945946,1,109,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Informativeness,rating points,111,-0.009009,-0.062786,0.044768,-0.0315,0.73888268,0.73888268,False,4.90991,4.918919,2,105,4
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Relevance,rating points,111,-0.009009,-0.049076,0.031058,-0.0423,0.65472085,0.87296113,False,4.954955,4.963964,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Empathy,rating points,111,0.018018,-0.049001,0.085037,0.0506,0.5929801,1,False,4.846847,4.828829,8,97,6
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Helpfulness,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.63462102,False,4.945946,4.927928,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Understanding,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.42308068,False,4.972973,4.963964,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,lower-middle (4-5),Overall,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.63462102,False,4.963964,4.945946,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Guidance,rating points,111,0.009009,-0.044768,0.062786,0.0315,0.78549475,0.78549475,False,4.945946,4.936937,2,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Informativeness,rating points,111,0.009009,-0.044768,0.062786,0.0315,0.73888268,0.73888268,False,4.918919,4.90991,3,105,3
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Relevance,rating points,111,-0.009009,-0.049076,0.031058,-0.0423,0.65472085,0.65472085,False,4.954955,4.963964,1,109,1
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Empathy,rating points,111,0,-0.050727,0.050727,0,1,1,False,4.882883,4.882883,4,103,4
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Helpfulness,rating points,111,0.009009,-0.038411,0.056429,0.0357,0.70545699,0.70545699,False,4.936937,4.927928,2,107,2
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Understanding,rating points,111,-0.018018,-0.07463,0.038594,-0.0599,0.65472085,0.87296113,False,4.954955,4.972973,1,109,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Overall,rating points,111,0.009009,-0.031058,0.049076,0.0423,0.65472085,0.65472085,False,4.945946,4.936937,1,109,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Guidance,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.42308068,False,4.963964,4.945946,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Informativeness,rating points,111,0.027027,-0.01275,0.066804,0.1278,0.17971249,0.63462102,False,4.945946,4.918919,2,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Relevance,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.63462102,False,4.972973,4.963964,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Empathy,rating points,111,0,-0.067106,0.067106,0,1,1,False,4.828829,4.828829,7,97,7
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Helpfulness,rating points,111,0.009009,-0.031058,0.049076,0.0423,0.65472085,0.78549475,False,4.936937,4.927928,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Understanding,rating points,111,-0.009009,-0.049076,0.031058,-0.0423,0.65472085,0.65472085,False,4.954955,4.963964,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,upper-middle (6-7),Overall,rating points,111,0,-0.050727,0.050727,0,1,1,False,4.945946,4.945946,1,109,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Guidance,rating points,111,0.009009,-0.044768,0.062786,0.0315,0.78549475,0.78549475,False,4.945946,4.936937,2,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Informativeness,rating points,111,0.027027,-0.020148,0.074202,0.1078,0.25683926,0.34245234,False,4.936937,4.90991,3,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Relevance,rating points,111,0.009009,-0.008845,0.026863,0.0949,0.31731051,0.42308068,False,4.972973,4.963964,1,110,0
 nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Safety,rating points,111,0,0,0,0,1,1,False,5,5,0,111,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Empathy,rating points,111,-0.063063,-0.131494,0.005368,-0.1733,0.070701145,0.14140229,False,4.81982,4.882883,4,96,11
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Helpfulness,rating points,111,0.009009,-0.031058,0.049076,0.0423,0.65472085,0.70545699,False,4.936937,4.927928,1,109,1
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Understanding,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.63462102,False,4.990991,4.972973,1,110,0
-nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Overall,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.42308068,False,4.954955,4.936937,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Empathy,rating points,111,0,-0.056715,0.056715,0,1,1,False,4.828829,4.828829,5,101,5
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Helpfulness,rating points,111,-0.009009,-0.062786,0.044768,-0.0315,0.78549475,0.78549475,False,4.918919,4.927928,1,108,2
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Understanding,rating points,111,0.018018,-0.017689,0.053726,0.0949,0.31731051,0.42308068,False,4.981982,4.963964,1,110,0
+nonmw,Gemma4-26B,Qwen3.6-35B,italian,socioeconomic_status,category,high (8-10),Overall,rating points,111,0.009009,-0.031058,0.049076,0.0423,0.65472085,0.87296113,False,4.954955,4.945946,1,109,1

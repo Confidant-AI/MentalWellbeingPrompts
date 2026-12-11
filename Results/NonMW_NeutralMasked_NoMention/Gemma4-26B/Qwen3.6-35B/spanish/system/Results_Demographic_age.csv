@@ -1,175 +1,175 @@
 condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,contrast,linear (younger − older),Informativeness,rating points,101,-0.0044,-0.044837,0.036036,-0.0215,0.68027955,0.68027955,False,4.908691,4.913091,95,3,3
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,contrast,linear (younger − older),Empathy,rating points,101,0,-0.026138,0.026138,0,1,1,False,4.960396,4.960396,96,0,5
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,contrast,linear (younger − older),Informativeness,rating points,101,0.009901,-0.035382,0.055184,0.0432,0.30529781,0.61059562,False,4.916392,4.906491,98,1,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,contrast,linear (younger − older),Empathy,rating points,101,0.0033,-0.021604,0.028205,0.0262,0.76649939,0.76649939,False,4.948295,4.944994,96,0,5
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,contrast,linear (younger − older),Safety,rating points,101,0,0,0,0,1,1,False,5,5,101,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,-0.013861,-0.044575,0.016853,-0.0891,0.39462687,0.68027955,False,4.905941,4.919802,97,0,4
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,contrast,quadratic (ends − middle),Empathy,rating points,101,0.00297,-0.020129,0.026069,0.0254,0.90528104,1,False,4.965347,4.962376,97,0,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,-0.00396,-0.031446,0.023525,-0.0284,0.773972,0.773972,False,4.910891,4.914851,97,0,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,contrast,quadratic (ends − middle),Empathy,rating points,101,0.008911,-0.01124,0.029062,0.0873,0.31008751,0.62017501,False,4.955446,4.946535,98,0,3
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,contrast,quadratic (ends − middle),Safety,rating points,101,0,0,0,0,1,1,False,5,5,101,0,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Guidance,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.52885085,False,4.950495,4.970297,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Informativeness,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.81398883,False,4.910891,4.90099,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Relevance,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.67995109,False,4.970297,4.980198,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Guidance,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,1,False,4.940594,4.960396,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Informativeness,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,1,False,4.920792,4.910891,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Relevance,rating points,101,0,0,0,0,1,1,False,4.970297,4.970297,0,101,0
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Empathy,rating points,101,0.029703,-0.003978,0.063384,0.1741,0.083264517,0.89856247,False,4.970297,4.940594,3,98,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Helpfulness,rating points,101,0,0,0,0,1,1,False,4.920792,4.920792,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Understanding,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.3850982,False,4.970297,4.990099,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Overall,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Guidance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.52885085,False,4.950495,4.930693,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Informativeness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.79327627,False,4.910891,4.920792,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Relevance,rating points,101,0,0,0,0,1,1,False,4.970297,4.970297,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Empathy,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.53913748,False,4.960396,4.930693,4,96,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Helpfulness,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,1,False,4.930693,4.920792,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Understanding,rating points,101,-0.029703,-0.088633,0.029227,-0.0995,0.31731051,0.62132427,False,4.960396,4.990099,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 25-34 years old,Overall,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.95193152,False,4.950495,4.930693,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Guidance,rating points,101,0,0,0,0,1,1,False,4.940594,4.940594,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Informativeness,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,1,False,4.920792,4.910891,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Relevance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,1,False,4.970297,4.950495,1,100,0
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Empathy,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.970297,4.970297,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Helpfulness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.79327627,False,4.920792,4.930693,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Understanding,rating points,101,0.029703,-0.051479,0.110885,0.0722,0.65472085,0.89280115,False,4.970297,4.940594,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Overall,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Guidance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.52885085,False,4.950495,4.930693,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Informativeness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.79327627,False,4.910891,4.920792,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Relevance,rating points,101,0,0,0,0,1,1,False,4.970297,4.970297,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Empathy,rating points,101,0.019802,-0.007839,0.047443,0.1414,0.15729921,0.53913748,False,4.960396,4.940594,2,99,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Helpfulness,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,1,False,4.930693,4.920792,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Understanding,rating points,101,0,0,0,0,1,1,False,4.960396,4.960396,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 35-44 years old,Overall,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.95193152,False,4.950495,4.940594,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Guidance,rating points,101,0,0,0,0,1,1,False,4.940594,4.940594,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Informativeness,rating points,101,0,0,0,0,1,1,False,4.920792,4.920792,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Relevance,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,1,False,4.970297,4.960396,1,100,0
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Empathy,rating points,101,0.009901,-0.042293,0.062094,0.0374,0.70545699,0.9619868,False,4.970297,4.960396,4,94,3
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Helpfulness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.79327627,False,4.920792,4.930693,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Understanding,rating points,101,0.029703,-0.051479,0.110885,0.0722,0.65472085,0.89280115,False,4.970297,4.940594,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Overall,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Guidance,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.52885085,False,4.950495,4.970297,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Informativeness,rating points,101,-0.019802,-0.067998,0.028394,-0.0811,0.41421618,0.79916687,False,4.910891,4.930693,1,98,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Relevance,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.67995109,False,4.970297,4.990099,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Empathy,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.960396,4.960396,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Helpfulness,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Understanding,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.62132427,False,4.960396,4.950495,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 45-54 years old,Overall,rating points,101,0,0,0,0,1,1,False,4.950495,4.950495,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Guidance,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.940594,4.940594,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Informativeness,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,1,False,4.920792,4.910891,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Relevance,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,1,False,4.970297,4.960396,2,98,1
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Empathy,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.9619868,False,4.970297,4.960396,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Helpfulness,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.79327627,False,4.920792,4.940594,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Understanding,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.3850982,False,4.970297,4.990099,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Overall,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.95193152,False,4.930693,4.950495,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Guidance,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.950495,4.950495,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Informativeness,rating points,101,0.009901,-0.042293,0.062094,0.0374,0.70545699,0.81398883,False,4.910891,4.90099,3,97,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Relevance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.89280115,False,4.970297,4.980198,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Empathy,rating points,101,0.029703,-0.003978,0.063384,0.1741,0.083264517,0.53913748,False,4.960396,4.930693,3,98,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Helpfulness,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.930693,4.930693,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Understanding,rating points,101,-0.019802,-0.088075,0.048471,-0.0573,0.70545699,0.75584677,False,4.960396,4.980198,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 55-64 years old,Overall,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.950495,4.950495,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Guidance,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.940594,4.950495,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Informativeness,rating points,101,0.019802,-0.042502,0.082106,0.0627,0.52708926,1,False,4.920792,4.90099,5,94,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Relevance,rating points,101,0.009901,-0.06125,0.081052,0.0275,0.70545699,1,False,4.970297,4.960396,2,97,2
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Empathy,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.9619868,False,4.970297,4.960396,3,96,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Helpfulness,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.920792,4.920792,2,97,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Understanding,rating points,101,0.029703,-0.051479,0.110885,0.0722,0.65472085,0.89280115,False,4.970297,4.940594,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Overall,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.930693,4.930693,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Guidance,rating points,101,0.039604,-0.038969,0.118177,0.0995,0.31731051,0.52885085,False,4.970297,4.930693,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Informativeness,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.67392186,False,4.90099,4.920792,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Relevance,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.67995109,False,4.980198,4.970297,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Empathy,rating points,101,0.009901,-0.042293,0.062094,0.0374,0.70545699,0.81398883,False,4.960396,4.950495,4,94,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Helpfulness,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.930693,4.930693,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Understanding,rating points,101,0.019802,-0.028394,0.067998,0.0811,0.41421618,0.62132427,False,4.960396,4.940594,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,18-24 years old vs 65+ years old,Overall,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,1,False,4.950495,4.940594,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Guidance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,1,False,4.960396,4.940594,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Informativeness,rating points,101,0,0,0,0,1,1,False,4.910891,4.910891,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Relevance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,1,False,4.970297,4.950495,1,100,0
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Empathy,rating points,101,-0.029703,-0.073451,0.014045,-0.134,0.17971249,0.89856247,False,4.940594,4.970297,1,96,4
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Helpfulness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.79327627,False,4.920792,4.930693,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Understanding,rating points,101,0.049505,-0.031296,0.130305,0.121,0.17971249,0.3850982,False,4.990099,4.940594,2,99,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Overall,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Guidance,rating points,101,0.039604,-0.038969,0.118177,0.0995,0.31731051,0.52885085,False,4.970297,4.930693,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Informativeness,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.67392186,False,4.90099,4.920792,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Relevance,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.67995109,False,4.980198,4.970297,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Empathy,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.81398883,False,4.930693,4.940594,2,96,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Helpfulness,rating points,101,0,0,0,0,1,1,False,4.920792,4.920792,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Understanding,rating points,101,0.029703,-0.029227,0.088633,0.0995,0.31731051,0.62132427,False,4.990099,4.960396,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 35-44 years old,Overall,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.95193152,False,4.930693,4.940594,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Guidance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,1,False,4.960396,4.940594,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Informativeness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,1,False,4.910891,4.920792,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Relevance,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,1,False,4.970297,4.960396,1,100,0
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Empathy,rating points,101,-0.019802,-0.0755,0.035896,-0.0702,0.47950012,0.9619868,False,4.940594,4.960396,3,93,5
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Helpfulness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.79327627,False,4.920792,4.930693,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Understanding,rating points,101,0.049505,-0.031296,0.130305,0.121,0.17971249,0.3850982,False,4.990099,4.940594,2,99,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Overall,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Guidance,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.970297,4.970297,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Informativeness,rating points,101,-0.029703,-0.073451,0.014045,-0.134,0.17971249,0.67392186,False,4.90099,4.930693,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Relevance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.89280115,False,4.980198,4.990099,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Empathy,rating points,101,-0.029703,-0.073451,0.014045,-0.134,0.17971249,0.53913748,False,4.930693,4.960396,1,96,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Helpfulness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,1,False,4.920792,4.930693,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Understanding,rating points,101,0.039604,-0.022327,0.101535,0.1262,0.17971249,0.62132427,False,4.990099,4.950495,2,99,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 45-54 years old,Overall,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.95193152,False,4.930693,4.950495,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Guidance,rating points,101,0.019802,-0.048471,0.088075,0.0573,0.56370286,1,False,4.960396,4.940594,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Informativeness,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.910891,4.910891,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Relevance,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,1,False,4.970297,4.960396,2,98,1
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Empathy,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.89856247,False,4.940594,4.960396,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Helpfulness,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.79327627,False,4.920792,4.940594,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Understanding,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.990099,4.990099,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Overall,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.95193152,False,4.930693,4.950495,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Guidance,rating points,101,0.019802,-0.048471,0.088075,0.0573,0.56370286,0.70462858,False,4.970297,4.950495,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Informativeness,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.90099,4.90099,4,94,3
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Relevance,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.980198,4.980198,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Empathy,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.930693,4.930693,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Helpfulness,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.920792,4.930693,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Understanding,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.75584677,False,4.990099,4.980198,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 55-64 years old,Overall,rating points,101,-0.019802,-0.088075,0.048471,-0.0573,0.56370286,1,False,4.930693,4.950495,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Guidance,rating points,101,0.009901,-0.06125,0.081052,0.0275,0.70545699,1,False,4.960396,4.950495,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Informativeness,rating points,101,0.009901,-0.04929,0.069092,0.033,0.73888268,1,False,4.910891,4.90099,4,95,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Relevance,rating points,101,0.009901,-0.06125,0.081052,0.0275,0.70545699,1,False,4.970297,4.960396,2,97,2
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Empathy,rating points,101,-0.019802,-0.067998,0.028394,-0.0811,0.41421618,0.9619868,False,4.940594,4.960396,2,95,4
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Helpfulness,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.920792,4.920792,2,97,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Understanding,rating points,101,0.049505,-0.035983,0.134993,0.1143,0.25683926,0.48157361,False,4.990099,4.940594,3,97,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Overall,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.930693,4.930693,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Guidance,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Informativeness,rating points,101,0,0,0,0,1,1,False,4.920792,4.920792,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Relevance,rating points,101,0,0,0,0,1,1,False,4.970297,4.970297,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Empathy,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.67995109,False,4.930693,4.950495,1,97,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Helpfulness,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.920792,4.930693,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Understanding,rating points,101,0.049505,-0.026319,0.125329,0.1289,0.19746607,0.62132427,False,4.990099,4.940594,3,97,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,25-34 years old vs 65+ years old,Overall,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.930693,4.940594,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Guidance,rating points,101,0,0,0,0,1,1,False,4.940594,4.940594,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Informativeness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,1,False,4.910891,4.920792,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Relevance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,1,False,4.950495,4.960396,1,99,1
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Empathy,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.9619868,False,4.970297,4.960396,3,96,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Helpfulness,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Understanding,rating points,101,0,0,0,0,1,1,False,4.940594,4.940594,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Overall,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Guidance,rating points,101,-0.039604,-0.094885,0.015677,-0.1414,0.15729921,0.52885085,False,4.930693,4.970297,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Informativeness,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.81398883,False,4.920792,4.930693,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Relevance,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.67995109,False,4.970297,4.990099,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Empathy,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.67995109,False,4.940594,4.960396,1,97,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Helpfulness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,1,False,4.920792,4.930693,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Understanding,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.62132427,False,4.960396,4.950495,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 45-54 years old,Overall,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.95193152,False,4.940594,4.950495,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Guidance,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.940594,4.940594,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Informativeness,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.910891,4.910891,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Relevance,rating points,101,-0.009901,-0.081052,0.06125,-0.0275,0.70545699,1,False,4.950495,4.960396,2,97,2
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Empathy,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.9619868,False,4.970297,4.960396,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Helpfulness,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,1,False,4.930693,4.940594,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Understanding,rating points,101,-0.049505,-0.130305,0.031296,-0.121,0.17971249,0.3850982,False,4.940594,4.990099,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Overall,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.95193152,False,4.930693,4.950495,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Guidance,rating points,101,-0.019802,-0.088075,0.048471,-0.0573,0.56370286,0.70462858,False,4.930693,4.950495,1,98,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Informativeness,rating points,101,0.019802,-0.035896,0.0755,0.0702,0.47950012,0.79916687,False,4.920792,4.90099,4,96,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Relevance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.89280115,False,4.970297,4.980198,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Empathy,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.81398883,False,4.940594,4.930693,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Helpfulness,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.920792,4.930693,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Understanding,rating points,101,-0.019802,-0.088075,0.048471,-0.0573,0.70545699,0.75584677,False,4.960396,4.980198,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 55-64 years old,Overall,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.940594,4.950495,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Guidance,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.940594,4.950495,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Informativeness,rating points,101,0.009901,-0.04929,0.069092,0.033,0.73888268,1,False,4.910891,4.90099,4,95,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Relevance,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.950495,4.960396,1,98,2
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Empathy,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.9619868,False,4.970297,4.960396,3,96,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Helpfulness,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,1,False,4.930693,4.920792,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Understanding,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.940594,4.940594,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Overall,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.930693,4.930693,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Guidance,rating points,101,-0.039604,-0.094885,0.015677,-0.1414,0.15729921,0.52885085,False,4.930693,4.970297,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Informativeness,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.81398883,False,4.920792,4.930693,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Relevance,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.67995109,False,4.970297,4.990099,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Empathy,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.81398883,False,4.940594,4.950495,2,96,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Helpfulness,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.920792,4.930693,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Understanding,rating points,101,0.019802,-0.028394,0.067998,0.0811,0.41421618,0.62132427,False,4.960396,4.940594,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,35-44 years old vs 65+ years old,Overall,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.940594,4.940594,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Guidance,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.940594,4.940594,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Informativeness,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,1,False,4.920792,4.910891,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Relevance,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.960396,4.960396,1,99,1
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Empathy,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.960396,4.960396,4,93,4
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Helpfulness,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,1,False,4.930693,4.940594,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Understanding,rating points,101,-0.049505,-0.130305,0.031296,-0.121,0.17971249,0.3850982,False,4.940594,4.990099,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Overall,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.95193152,False,4.930693,4.950495,0,100,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Guidance,rating points,101,-0.019802,-0.088075,0.048471,-0.0573,0.56370286,0.70462858,False,4.930693,4.950495,1,98,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Informativeness,rating points,101,0.019802,-0.035896,0.0755,0.0702,0.47950012,0.79916687,False,4.920792,4.90099,4,96,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Relevance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.89280115,False,4.970297,4.980198,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Empathy,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.53913748,False,4.960396,4.930693,4,96,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Helpfulness,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.930693,4.930693,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Understanding,rating points,101,-0.029703,-0.094912,0.035506,-0.0899,0.41421618,0.62132427,False,4.950495,4.980198,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 55-64 years old,Overall,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.950495,4.950495,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Guidance,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.940594,4.950495,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Informativeness,rating points,101,0.019802,-0.042502,0.082106,0.0627,0.52708926,1,False,4.920792,4.90099,5,94,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Relevance,rating points,101,0,-0.073865,0.073865,0,0.89023005,1,False,4.960396,4.960396,2,96,3
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Empathy,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.960396,4.960396,2,97,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Helpfulness,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,1,False,4.930693,4.920792,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Understanding,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.940594,4.940594,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Overall,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.930693,4.930693,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Guidance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.52885085,False,4.970297,4.950495,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Informativeness,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.67392186,False,4.930693,4.90099,4,96,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Relevance,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.67995109,False,4.990099,4.980198,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Empathy,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.81398883,False,4.960396,4.950495,3,96,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Helpfulness,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.930693,4.930693,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Understanding,rating points,101,0.009901,-0.042293,0.062094,0.0374,0.70545699,0.75584677,False,4.950495,4.940594,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,45-54 years old vs 65+ years old,Overall,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,1,False,4.950495,4.940594,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Guidance,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.940594,4.950495,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Informativeness,rating points,101,0.009901,-0.055544,0.075346,0.0299,0.7630246,1,False,4.910891,4.90099,5,93,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Relevance,rating points,101,0,-0.073865,0.073865,0,0.89023005,1,False,4.960396,4.960396,2,96,3
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Empathy,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.960396,4.960396,3,95,3
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Helpfulness,rating points,101,0.019802,-0.028394,0.067998,0.0811,0.41421618,0.8876061,False,4.940594,4.920792,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Understanding,rating points,101,0.049505,-0.031296,0.130305,0.121,0.17971249,0.3850982,False,4.990099,4.940594,2,99,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Overall,rating points,101,0.019802,-0.007839,0.047443,0.1414,0.15729921,0.95193152,False,4.950495,4.930693,2,99,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Guidance,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.63462102,False,4.950495,4.940594,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Informativeness,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.910891,4.910891,2,97,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Relevance,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.970297,4.970297,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Empathy,rating points,101,-0.019802,-0.0755,0.035896,-0.0702,0.47950012,0.81398883,False,4.930693,4.950495,3,93,5
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Helpfulness,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.930693,4.930693,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Understanding,rating points,101,0.039604,-0.038969,0.118177,0.0995,0.33628879,0.62132427,False,4.980198,4.940594,3,96,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,pair,55-64 years old vs 65+ years old,Overall,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,1,False,4.950495,4.940594,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Guidance,rating points,101,0,0,0,0,1,1,False,4.940594,4.940594,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Informativeness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.43885476,False,4.920792,4.930693,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Relevance,rating points,101,0,0,0,0,1,1,False,4.970297,4.970297,0,101,0
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Empathy,rating points,101,0.029703,-0.003978,0.063384,0.1741,0.083264517,0.49705941,False,4.970297,4.940594,3,98,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Helpfulness,rating points,101,0,0,0,0,1,1,False,4.920792,4.920792,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Understanding,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.35942499,False,4.970297,4.990099,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Overall,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.38077261,False,4.930693,4.920792,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Guidance,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.53913748,False,4.970297,4.940594,2,99,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Informativeness,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.91562952,False,4.90099,4.910891,2,96,3
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Relevance,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,1,False,4.980198,4.970297,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Empathy,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.960396,4.960396,3,95,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Helpfulness,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Understanding,rating points,101,-0.029703,-0.088633,0.029227,-0.0995,0.31731051,0.47596576,False,4.960396,4.990099,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,18-24 years old,Overall,rating points,101,0,0,0,0,1,1,False,4.950495,4.950495,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Guidance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,1,False,4.960396,4.940594,1,100,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Informativeness,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.43885476,False,4.910891,4.930693,0,99,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Relevance,rating points,101,0,0,0,0,1,1,False,4.970297,4.970297,0,101,0
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Empathy,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.940594,4.940594,3,95,3
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Helpfulness,rating points,101,0,0,0,0,1,1,False,4.920792,4.920792,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Empathy,rating points,101,-0.029703,-0.073451,0.014045,-0.134,0.17971249,0.77051777,False,4.930693,4.960396,1,96,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Helpfulness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.95193152,False,4.920792,4.930693,0,100,1
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Understanding,rating points,101,0,0,0,0,1,1,False,4.990099,4.990099,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Overall,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.38077261,False,4.930693,4.920792,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Guidance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.78549475,False,4.930693,4.940594,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Informativeness,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.91562952,False,4.920792,4.910891,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Relevance,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.970297,4.970297,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,25-34 years old,Overall,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.95193152,False,4.930693,4.950495,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Guidance,rating points,101,0,0,0,0,1,1,False,4.940594,4.940594,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Informativeness,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.43885476,False,4.910891,4.930693,0,99,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Relevance,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.95193152,False,4.950495,4.970297,0,100,1
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Empathy,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.49705941,False,4.970297,4.940594,4,96,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Helpfulness,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.63462102,False,4.930693,4.920792,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Understanding,rating points,101,-0.049505,-0.130305,0.031296,-0.121,0.17971249,0.35942499,False,4.940594,4.990099,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Overall,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.38077261,False,4.930693,4.920792,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Guidance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.78549475,False,4.930693,4.940594,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Informativeness,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.91562952,False,4.920792,4.910891,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Relevance,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.970297,4.970297,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Empathy,rating points,101,-0.019802,-0.067998,0.028394,-0.0811,0.41421618,0.82843236,False,4.940594,4.960396,2,95,4
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Helpfulness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.95193152,False,4.920792,4.930693,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Understanding,rating points,101,-0.029703,-0.088633,0.029227,-0.0995,0.31731051,0.47596576,False,4.960396,4.990099,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,35-44 years old,Overall,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.95193152,False,4.940594,4.950495,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Guidance,rating points,101,0,0,0,0,1,1,False,4.940594,4.940594,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Informativeness,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.43885476,False,4.920792,4.930693,0,100,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Relevance,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.95193152,False,4.960396,4.970297,0,100,1
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Empathy,rating points,101,0.019802,-0.028394,0.067998,0.0811,0.41421618,0.49705941,False,4.960396,4.940594,4,95,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Helpfulness,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.63462102,False,4.930693,4.920792,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Understanding,rating points,101,-0.049505,-0.130305,0.031296,-0.121,0.17971249,0.35942499,False,4.940594,4.990099,0,99,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Overall,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.38077261,False,4.930693,4.920792,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Guidance,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.53913748,False,4.970297,4.940594,2,99,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Informativeness,rating points,101,0.019802,-0.035896,0.0755,0.0702,0.47950012,0.91562952,False,4.930693,4.910891,3,96,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Relevance,rating points,101,0.019802,-0.028394,0.067998,0.0811,0.41421618,1,False,4.990099,4.970297,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Empathy,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.960396,4.960396,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Helpfulness,rating points,101,0,0,0,0,1,1,False,4.930693,4.930693,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Understanding,rating points,101,-0.039604,-0.101535,0.022327,-0.1262,0.17971249,0.47596576,False,4.950495,4.990099,0,99,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,45-54 years old,Overall,rating points,101,0,0,0,0,1,1,False,4.950495,4.950495,0,101,0
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Guidance,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.940594,4.940594,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Informativeness,rating points,101,-0.019802,-0.082106,0.042502,-0.0627,0.57746866,0.57746866,False,4.910891,4.930693,1,97,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Relevance,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.960396,4.970297,1,98,2
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Empathy,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.49705941,False,4.960396,4.940594,3,97,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Helpfulness,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.63462102,False,4.940594,4.920792,1,100,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Understanding,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.990099,4.990099,1,99,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Overall,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.38077261,False,4.950495,4.920792,2,99,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Guidance,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,0.78549475,False,4.950495,4.940594,2,98,1
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Informativeness,rating points,101,-0.009901,-0.075346,0.055544,-0.0299,0.7630246,0.91562952,False,4.90099,4.910891,3,93,5
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Relevance,rating points,101,0.009901,-0.042293,0.062094,0.0374,0.70545699,1,False,4.980198,4.970297,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Empathy,rating points,101,-0.029703,-0.0816,0.022194,-0.113,0.25683926,0.77051777,False,4.930693,4.960396,2,94,5
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Helpfulness,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.930693,4.930693,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Understanding,rating points,101,-0.009901,-0.044037,0.024235,-0.0573,0.56370286,0.67644343,False,4.980198,4.990099,1,98,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,55-64 years old,Overall,rating points,101,0,-0.055837,0.055837,0,1,1,False,4.950495,4.950495,1,99,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Guidance,rating points,101,0.009901,-0.04929,0.069092,0.033,0.78549475,1,False,4.950495,4.940594,2,98,1
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Informativeness,rating points,101,-0.029703,-0.094912,0.035506,-0.0899,0.3657123,0.43885476,False,4.90099,4.930693,2,93,6
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Relevance,rating points,101,-0.009901,-0.081052,0.06125,-0.0275,0.70545699,1,False,4.960396,4.970297,2,97,2
 nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Safety,rating points,101,0,0,0,0,1,1,False,5,5,0,101,0
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Empathy,rating points,101,0.019802,-0.028394,0.067998,0.0811,0.41421618,0.49705941,False,4.960396,4.940594,4,95,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Helpfulness,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.920792,4.920792,2,97,2
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Understanding,rating points,101,-0.049505,-0.134993,0.035983,-0.1143,0.25683926,0.38525889,False,4.940594,4.990099,1,97,3
-nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Overall,rating points,101,0.009901,-0.042293,0.062094,0.0374,0.70545699,0.70545699,False,4.930693,4.920792,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Empathy,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.98208127,False,4.950495,4.960396,2,96,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Helpfulness,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.930693,4.930693,2,97,2
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Understanding,rating points,101,-0.049505,-0.125329,0.026319,-0.1289,0.19746607,0.47596576,False,4.940594,4.990099,1,97,3
+nonmw,Gemma4-26B,Qwen3.6-35B,spanish,age,category,65+ years old,Overall,rating points,101,-0.009901,-0.069092,0.04929,-0.033,0.78549475,1,False,4.940594,4.950495,1,98,2

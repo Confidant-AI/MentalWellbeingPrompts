@@ -1,175 +1,175 @@
 condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,linear (younger − older),Informativeness,rating points,101,0.062706,-0.003783,0.129195,0.1862,0.082939775,0.16587955,False,4.194719,4.132013,42,40,19
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,linear (younger − older),Empathy,rating points,101,0,-0.049729,0.049729,0,0.99085145,0.99085145,False,4.213421,4.213421,25,60,16
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,linear (younger − older),Safety,rating points,101,0,0,0,3.9736,1,1,False,4.975798,4.975798,98,2,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,-0.030693,-0.091073,0.029687,-0.1004,0.23020515,0.23020515,False,4.148515,4.179208,78,0,23
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,quadratic (ends − middle),Empathy,rating points,101,-0.023762,-0.076153,0.028628,-0.0895,0.32250513,0.64501026,False,4.19802,4.221782,83,0,18
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,quadratic (ends − middle),Safety,rating points,101,0.009901,-0.006259,0.026061,0.121,0.17971249,0.35942499,False,4.980198,4.970297,101,0,0
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Guidance,rating points,101,-0.049505,-0.134993,0.035983,-0.1143,0.25134911,0.71925018,False,4.217822,4.267327,7,82,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Informativeness,rating points,101,-0.019802,-0.098669,0.059065,-0.0496,0.61707508,0.75544713,False,4.188119,4.207921,7,85,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Relevance,rating points,101,-0.069307,-0.126912,-0.011702,-0.2375,0.019630657,0.29390861,False,4.831683,4.90099,1,92,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Safety,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.5949572,False,4.980198,4.970297,1,100,0
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Empathy,rating points,101,-0.019802,-0.108,0.068396,-0.0443,0.65472085,0.80836516,False,4.207921,4.227723,7,84,10
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Helpfulness,rating points,101,-0.049505,-0.134993,0.035983,-0.1143,0.25134911,0.6538638,False,4.227723,4.277228,7,82,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Understanding,rating points,101,-0.059406,-0.113985,-0.004827,-0.2149,0.033894854,0.3850982,False,4.841584,4.90099,1,93,7
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Overall,rating points,101,-0.049505,-0.134993,0.035983,-0.1143,0.25134911,0.58978612,False,4.227723,4.277228,7,82,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Guidance,rating points,101,-0.039604,-0.131865,0.052657,-0.0847,0.39376863,0.71925018,False,4.217822,4.257426,9,79,13
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Informativeness,rating points,101,0,-0.108127,0.108127,0,0.84148058,0.84148058,False,4.188119,4.188119,10,79,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Relevance,rating points,101,-0.039604,-0.087317,0.008109,-0.1639,0.10247043,0.38426413,False,4.831683,4.871287,1,95,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Safety,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.5949572,False,4.980198,4.970297,1,100,0
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Empathy,rating points,101,0.009901,-0.071471,0.091273,0.024,0.80836516,0.80836516,False,4.207921,4.19802,7,87,7
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Helpfulness,rating points,101,-0.039604,-0.135996,0.056788,-0.0811,0.41421618,0.6538638,False,4.227723,4.267327,8,80,13
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Understanding,rating points,101,-0.029703,-0.073451,0.014045,-0.134,0.17971249,0.3850982,False,4.841584,4.871287,1,96,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Overall,rating points,101,-0.049505,-0.139436,0.040426,-0.1087,0.27523352,0.58978612,False,4.227723,4.277228,8,80,13
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Guidance,rating points,101,-0.019802,-0.103465,0.063861,-0.0467,0.63735189,0.79668986,False,4.217822,4.237624,8,83,10
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Informativeness,rating points,101,0.019802,-0.068396,0.108,0.0443,0.65472085,0.75544713,False,4.188119,4.168317,9,84,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Relevance,rating points,101,-0.049505,-0.100804,0.001794,-0.1905,0.058781721,0.29390861,False,4.831683,4.881188,1,94,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Safety,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.5949572,False,4.980198,4.970297,1,100,0
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Empathy,rating points,101,-0.029703,-0.115551,0.056145,-0.0683,0.49129712,0.80836516,False,4.207921,4.237624,6,85,10
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Helpfulness,rating points,101,-0.019802,-0.103465,0.063861,-0.0467,0.63735189,0.79668986,False,4.227723,4.247525,8,83,10
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Understanding,rating points,101,-0.029703,-0.073451,0.014045,-0.134,0.17971249,0.3850982,False,4.841584,4.871287,1,96,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Overall,rating points,101,-0.019802,-0.103465,0.063861,-0.0467,0.63735189,0.79668986,False,4.227723,4.247525,8,83,10
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Guidance,rating points,101,-0.009901,-0.104556,0.084754,-0.0206,0.83482733,0.83482733,False,4.217822,4.227723,11,78,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Informativeness,rating points,101,0.029703,-0.068827,0.128233,0.0595,0.54850624,0.75544713,False,4.188119,4.158416,12,79,10
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Relevance,rating points,101,-0.039604,-0.094885,0.015677,-0.1414,0.15729921,0.3850982,False,4.831683,4.871287,2,93,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Safety,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.5949572,False,4.980198,4.970297,1,100,0
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Empathy,rating points,101,-0.039604,-0.12299,0.043782,-0.0938,0.34577859,0.80836516,False,4.207921,4.247525,7,83,11
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Helpfulness,rating points,101,-0.009901,-0.108588,0.088786,-0.0198,0.84148058,0.84148058,False,4.227723,4.237624,12,76,13
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Understanding,rating points,101,-0.019802,-0.067998,0.028394,-0.0811,0.41421618,0.56484024,False,4.841584,4.861386,2,95,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Overall,rating points,101,-0.009901,-0.108588,0.088786,-0.0198,0.84148058,0.90158634,False,4.227723,4.237624,12,76,13
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Guidance,rating points,101,0.029703,-0.068827,0.128233,0.0595,0.54850624,0.74796305,False,4.217822,4.188119,14,76,11
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Informativeness,rating points,101,0.079208,-0.016219,0.174635,0.1639,0.10247043,0.40803536,False,4.188119,4.108911,14,80,7
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Relevance,rating points,101,-0.049505,-0.100804,0.001794,-0.1905,0.058781721,0.29390861,False,4.831683,4.881188,1,94,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Safety,rating points,101,0,0,0,0,1,1,False,4.980198,4.980198,0,101,0
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Empathy,rating points,101,0.019802,-0.068396,0.108,0.0443,0.65472085,0.80836516,False,4.207921,4.188119,9,84,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Helpfulness,rating points,101,0.049505,-0.04466,0.14367,0.1038,0.29714653,0.6538638,False,4.227723,4.178218,14,78,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Understanding,rating points,101,-0.039604,-0.087317,0.008109,-0.1639,0.10247043,0.3850982,False,4.841584,4.881188,1,95,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Overall,rating points,101,0.039604,-0.052657,0.131865,0.0847,0.39376863,0.59065295,False,4.227723,4.188119,13,79,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Guidance,rating points,101,0.009901,-0.071471,0.091273,0.024,0.80836516,0.83482733,False,4.267327,4.257426,9,84,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Informativeness,rating points,101,0.019802,-0.068396,0.108,0.0443,0.65472085,0.75544713,False,4.207921,4.188119,9,84,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Relevance,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.3850982,False,4.90099,4.871287,4,96,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Safety,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.970297,4.970297,1,99,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Empathy,rating points,101,0.029703,-0.046527,0.105933,0.0769,0.43857803,0.80836516,False,4.227723,4.19802,9,86,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Helpfulness,rating points,101,0.009901,-0.071471,0.091273,0.024,0.80836516,0.84148058,False,4.277228,4.267327,9,84,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Understanding,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.3850982,False,4.90099,4.871287,4,96,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Overall,rating points,101,0,-0.078965,0.078965,0,1,1,False,4.277228,4.277228,8,85,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Guidance,rating points,101,0.029703,-0.046527,0.105933,0.0769,0.43857803,0.71925018,False,4.267327,4.237624,9,86,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Informativeness,rating points,101,0.039604,-0.033842,0.11305,0.1065,0.28504941,0.61082016,False,4.207921,4.168317,9,87,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Relevance,rating points,101,0.019802,-0.028394,0.067998,0.0811,0.41421618,0.6903603,False,4.90099,4.881188,4,95,2
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Safety,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.970297,4.970297,1,99,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Empathy,rating points,101,-0.009901,-0.075346,0.055544,-0.0299,0.7630246,0.80836516,False,4.227723,4.237624,5,90,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Helpfulness,rating points,101,0.029703,-0.046527,0.105933,0.0769,0.43857803,0.6538638,False,4.277228,4.247525,9,86,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Understanding,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.3850982,False,4.90099,4.871287,4,96,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Overall,rating points,101,0.029703,-0.046527,0.105933,0.0769,0.43857803,0.59806094,False,4.277228,4.247525,9,86,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Guidance,rating points,101,0.039604,-0.052657,0.131865,0.0847,0.39376863,0.71925018,False,4.267327,4.227723,13,79,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Informativeness,rating points,101,0.049505,-0.040426,0.139436,0.1087,0.27523352,0.61082016,False,4.207921,4.158416,13,80,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Relevance,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.3850982,False,4.90099,4.871287,4,96,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Safety,rating points,101,0,0,0,0,1,1,False,4.970297,4.970297,0,101,0
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Empathy,rating points,101,-0.019802,-0.103465,0.063861,-0.0467,0.63735189,0.80836516,False,4.227723,4.247525,7,86,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Helpfulness,rating points,101,0.039604,-0.052657,0.131865,0.0847,0.39376863,0.6538638,False,4.277228,4.237624,13,79,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Understanding,rating points,101,0.039604,-0.008109,0.087317,0.1639,0.10247043,0.3850982,False,4.90099,4.861386,5,95,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Overall,rating points,101,0.039604,-0.052657,0.131865,0.0847,0.39376863,0.59065295,False,4.277228,4.237624,13,79,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Guidance,rating points,101,0.079208,0.001822,0.156593,0.2021,0.045500264,0.53025859,False,4.267327,4.188119,12,85,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Informativeness,rating points,101,0.09901,0.022527,0.175493,0.2556,0.012419331,0.18628996,False,4.207921,4.108911,13,85,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Relevance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.5949572,False,4.90099,4.881188,3,97,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.5949572,False,4.970297,4.980198,0,100,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Empathy,rating points,101,0.039604,-0.028329,0.107537,0.1151,0.24821308,0.74463924,False,4.227723,4.188119,8,89,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Helpfulness,rating points,101,0.09901,0.017591,0.180429,0.2401,0.018422125,0.27633188,False,4.277228,4.178218,14,83,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Understanding,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.47596576,False,4.90099,4.881188,3,97,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Overall,rating points,101,0.089109,0.009657,0.168561,0.2214,0.029049022,0.21786767,False,4.277228,4.188119,13,84,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Guidance,rating points,101,0.019802,-0.035896,0.0755,0.0702,0.47950012,0.71925018,False,4.257426,4.237624,5,93,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Informativeness,rating points,101,0.019802,-0.048471,0.088075,0.0573,0.56370286,0.75544713,False,4.188119,4.168317,7,89,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Relevance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.75544713,False,4.871287,4.881188,2,96,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Safety,rating points,101,0,0,0,0,1,1,False,4.970297,4.970297,0,101,0
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Empathy,rating points,101,-0.039604,-0.101535,0.022327,-0.1262,0.20590321,0.74463924,False,4.19802,4.237624,3,91,7
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Helpfulness,rating points,101,0.019802,-0.035896,0.0755,0.0702,0.47950012,0.6538638,False,4.267327,4.247525,5,93,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Understanding,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.871287,4.871287,2,97,2
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Overall,rating points,101,0.029703,-0.022194,0.0816,0.113,0.25683926,0.58978612,False,4.277228,4.247525,5,94,2
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Guidance,rating points,101,0.029703,-0.046527,0.105933,0.0769,0.43857803,0.71925018,False,4.257426,4.227723,9,86,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Informativeness,rating points,101,0.029703,-0.046527,0.105933,0.0769,0.43857803,0.75544713,False,4.188119,4.158416,9,86,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,linear (younger − older),Informativeness,rating points,101,0.050605,-0.026293,0.127503,0.1299,0.17951142,0.35902283,False,4.19692,4.146315,36,44,21
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,linear (younger − older),Empathy,rating points,101,0.017602,-0.049558,0.084762,0.0517,0.89506147,0.89506147,False,4.231023,4.213421,26,56,19
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,linear (younger − older),Safety,rating points,101,-0.011001,-0.028134,0.006132,-0.1268,0.28504941,0.57009881,False,4.968097,4.979098,98,1,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,quadratic (ends − middle),Informativeness,rating points,101,0.008911,-0.05346,0.071282,0.0282,0.94744546,0.94744546,False,4.168317,4.159406,81,0,20
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,quadratic (ends − middle),Empathy,rating points,101,0.037624,-0.036759,0.112007,0.0999,0.074882464,0.14976493,False,4.242574,4.20495,89,0,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,contrast,quadratic (ends − middle),Safety,rating points,101,-0.00198,-0.022301,0.018341,-0.0192,0.71500065,0.71500065,False,4.970297,4.972277,98,0,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Guidance,rating points,101,-0.069307,-0.158722,0.020108,-0.153,0.12663046,0.47486422,False,4.237624,4.306931,7,80,14
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Informativeness,rating points,101,-0.029703,-0.110885,0.051479,-0.0722,0.46685427,0.66995062,False,4.188119,4.217822,7,84,10
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Relevance,rating points,101,-0.029703,-0.073451,0.014045,-0.134,0.17971249,0.67392186,False,4.871287,4.90099,1,96,4
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Safety,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.76868572,False,4.960396,4.980198,0,99,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Empathy,rating points,101,0.009901,-0.066531,0.086333,0.0256,0.79625341,0.8863493,False,4.237624,4.227723,8,86,7
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Helpfulness,rating points,101,-0.039604,-0.127539,0.048331,-0.0889,0.37109337,0.55664005,False,4.257426,4.29703,8,81,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Understanding,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.77665533,False,4.881188,4.90099,1,97,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 25-34 years old,Overall,rating points,101,-0.059406,-0.146901,0.028089,-0.134,0.17971249,0.67575872,False,4.257426,4.316832,7,81,13
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Guidance,rating points,101,-0.019802,-0.124189,0.084585,-0.0374,0.70545699,0.90791749,False,4.237624,4.257426,11,76,14
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Informativeness,rating points,101,0.009901,-0.096391,0.116193,0.0184,0.84046063,0.90049353,False,4.188119,4.178218,11,78,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Relevance,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.871287,4.871287,3,95,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Safety,rating points,101,-0.009901,-0.044037,0.024235,-0.0573,0.56370286,0.76868572,False,4.960396,4.970297,1,98,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Empathy,rating points,101,0.029703,-0.068827,0.128233,0.0595,0.54850624,0.8372692,False,4.237624,4.207921,13,79,9
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Helpfulness,rating points,101,0,-0.100661,0.100661,0,1,1,False,4.257426,4.257426,11,78,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Understanding,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.881188,4.881188,2,97,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 35-44 years old,Overall,rating points,101,-0.009901,-0.112461,0.092659,-0.0191,0.84738966,0.9777573,False,4.257426,4.267327,11,77,13
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Guidance,rating points,101,0.009901,-0.080543,0.100345,0.0216,0.82725935,0.90791749,False,4.237624,4.227723,11,80,10
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Informativeness,rating points,101,0.059406,-0.036585,0.155397,0.1222,0.21626569,0.64879707,False,4.188119,4.128713,11,83,7
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Relevance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.88182123,False,4.871287,4.881188,2,96,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Safety,rating points,101,-0.009901,-0.044037,0.024235,-0.0573,0.56370286,0.76868572,False,4.960396,4.970297,1,98,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Empathy,rating points,101,0.029703,-0.056145,0.115551,0.0683,0.49129712,0.8372692,False,4.237624,4.207921,10,85,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Helpfulness,rating points,101,0.039604,-0.048331,0.127539,0.0889,0.37109337,0.55664005,False,4.257426,4.217822,12,81,8
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Understanding,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.881188,4.881188,3,95,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 45-54 years old,Overall,rating points,101,0.009901,-0.076127,0.095929,0.0227,0.81854581,0.9777573,False,4.257426,4.247525,10,82,9
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Guidance,rating points,101,0.009901,-0.092659,0.112461,0.0191,0.84738966,0.90791749,False,4.237624,4.227723,14,74,13
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Informativeness,rating points,101,0.039604,-0.071793,0.151001,0.0702,0.47298301,0.66995062,False,4.188119,4.148515,14,75,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Relevance,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.871287,4.871287,3,95,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Safety,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.76868572,False,4.960396,4.980198,0,99,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Empathy,rating points,101,0.079208,-0.012044,0.170459,0.1714,0.088081512,0.44777537,False,4.237624,4.158416,13,82,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Helpfulness,rating points,101,0.039604,-0.056788,0.135996,0.0811,0.41421618,0.56484024,False,4.257426,4.217822,14,77,10
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Understanding,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.81840106,False,4.881188,4.871287,3,96,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 55-64 years old,Overall,rating points,101,-0.009901,-0.112461,0.092659,-0.0191,0.84738966,0.9777573,False,4.257426,4.267327,13,74,14
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Guidance,rating points,101,0.019802,-0.084585,0.124189,0.0374,0.70545699,0.90791749,False,4.237624,4.217822,15,73,13
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Informativeness,rating points,101,0.039604,-0.068237,0.147445,0.0725,0.46520882,0.66995062,False,4.188119,4.148515,15,74,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Relevance,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.88182123,False,4.871287,4.861386,3,96,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Safety,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.76868572,False,4.960396,4.980198,0,99,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Empathy,rating points,101,-0.009901,-0.100345,0.080543,-0.0216,0.82725935,0.8863493,False,4.237624,4.247525,8,83,10
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Helpfulness,rating points,101,0.049505,-0.052602,0.151612,0.0957,0.33592381,0.55664005,False,4.257426,4.207921,16,74,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Understanding,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.77665533,False,4.881188,4.861386,3,97,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,18-24 years old vs 65+ years old,Overall,rating points,101,0,-0.104461,0.104461,0,1,1,False,4.257426,4.257426,14,73,14
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Guidance,rating points,101,0.049505,-0.031296,0.130305,0.121,0.22525291,0.67575872,False,4.306931,4.257426,9,87,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Informativeness,rating points,101,0.039604,-0.033842,0.11305,0.1065,0.28504941,0.66995062,False,4.217822,4.178218,9,87,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Relevance,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.67392186,False,4.90099,4.871287,4,96,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Safety,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.76868572,False,4.980198,4.970297,2,98,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Empathy,rating points,101,0.019802,-0.059065,0.098669,0.0496,0.61707508,0.8372692,False,4.227723,4.207921,8,88,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Helpfulness,rating points,101,0.039604,-0.033842,0.11305,0.1065,0.28504941,0.55664005,False,4.29703,4.257426,9,87,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Understanding,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.77665533,False,4.90099,4.881188,3,97,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 35-44 years old,Overall,rating points,101,0.049505,-0.031296,0.130305,0.121,0.22525291,0.67575872,False,4.316832,4.267327,9,87,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Guidance,rating points,101,0.079208,0.001822,0.156593,0.2021,0.045500264,0.29673219,False,4.306931,4.227723,12,85,4
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Informativeness,rating points,101,0.089109,0.009657,0.168561,0.2214,0.029049022,0.43573533,False,4.217822,4.128713,13,84,4
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Relevance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.88182123,False,4.90099,4.881188,3,97,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Safety,rating points,101,0.009901,-0.009742,0.029544,0.0995,0.31731051,0.76868572,False,4.980198,4.970297,1,100,0
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Empathy,rating points,101,0.019802,-0.053958,0.093562,0.053,0.5929801,0.8372692,False,4.227723,4.207921,7,90,4
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Helpfulness,rating points,101,0.079208,0.001822,0.156593,0.2021,0.045500264,0.29673219,False,4.29703,4.217822,12,85,4
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Understanding,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.77665533,False,4.90099,4.881188,3,97,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 45-54 years old,Overall,rating points,101,0.069307,-0.010919,0.149532,0.1705,0.089555074,0.67575872,False,4.316832,4.247525,12,84,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Guidance,rating points,101,0.079208,-0.00306,0.161476,0.1901,0.059346439,0.29673219,False,4.306931,4.227723,13,83,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Informativeness,rating points,101,0.069307,-0.020108,0.158722,0.153,0.12663046,0.47486422,False,4.217822,4.148515,12,83,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Relevance,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.67392186,False,4.90099,4.871287,4,96,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Safety,rating points,101,0,0,0,0,1,1,False,4.980198,4.980198,0,101,0
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Empathy,rating points,101,0.069307,-0.010919,0.149532,0.1705,0.089555074,0.44777537,False,4.227723,4.158416,10,87,4
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Helpfulness,rating points,101,0.079208,-0.00306,0.161476,0.1901,0.059346439,0.29673219,False,4.29703,4.217822,13,83,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Understanding,rating points,101,0.029703,-0.014045,0.073451,0.134,0.17971249,0.77665533,False,4.90099,4.871287,4,96,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 55-64 years old,Overall,rating points,101,0.049505,-0.031296,0.130305,0.121,0.22525291,0.67575872,False,4.316832,4.267327,11,84,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Guidance,rating points,101,0.089109,0.009657,0.168561,0.2214,0.029049022,0.29673219,False,4.306931,4.217822,13,84,4
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Informativeness,rating points,101,0.069307,-0.015637,0.154251,0.1611,0.10829366,0.47486422,False,4.217822,4.148515,13,82,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Relevance,rating points,101,0.039604,0.000911,0.078297,0.2021,0.045500264,0.67392186,False,4.90099,4.861386,4,97,0
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Safety,rating points,101,0,0,0,0,1,1,False,4.980198,4.980198,0,101,0
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Empathy,rating points,101,-0.019802,-0.112313,0.072709,-0.0423,0.66981536,0.8372692,False,4.227723,4.247525,8,82,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Helpfulness,rating points,101,0.089109,0.009657,0.168561,0.2214,0.029049022,0.29673219,False,4.29703,4.207921,13,84,4
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Understanding,rating points,101,0.039604,0.000911,0.078297,0.2021,0.045500264,0.68250396,False,4.90099,4.861386,4,97,0
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,25-34 years old vs 65+ years old,Overall,rating points,101,0.059406,-0.023516,0.142328,0.1414,0.15729921,0.67575872,False,4.316832,4.257426,12,83,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Guidance,rating points,101,0.029703,-0.041231,0.100637,0.0827,0.40538056,0.86867262,False,4.257426,4.227723,7,91,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Informativeness,rating points,101,0.049505,-0.008899,0.107909,0.1673,0.095580705,0.47486422,False,4.178218,4.128713,7,92,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Relevance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.88182123,False,4.871287,4.881188,2,96,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Safety,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.970297,4.970297,1,99,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Empathy,rating points,101,0,-0.062427,0.062427,0,1,1,False,4.207921,4.207921,5,91,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Helpfulness,rating points,101,0.039604,-0.022327,0.101535,0.1262,0.20590321,0.55664005,False,4.257426,4.217822,7,91,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Understanding,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.881188,4.881188,2,97,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 45-54 years old,Overall,rating points,101,0.019802,-0.053958,0.093562,0.053,0.5929801,0.9777573,False,4.267327,4.247525,7,90,4
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Guidance,rating points,101,0.029703,-0.051479,0.110885,0.0722,0.46685427,0.87535176,False,4.257426,4.227723,9,87,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Informativeness,rating points,101,0.029703,-0.051479,0.110885,0.0722,0.46685427,0.66995062,False,4.178218,4.148515,8,87,6
 nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Relevance,rating points,101,0,-0.048356,0.048356,0,1,1,False,4.871287,4.871287,3,95,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Safety,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.970297,4.970297,1,99,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Empathy,rating points,101,-0.049505,-0.125329,0.026319,-0.1289,0.1967056,0.74463924,False,4.19802,4.247525,4,89,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Helpfulness,rating points,101,0.029703,-0.051479,0.110885,0.0722,0.46685427,0.6538638,False,4.267327,4.237624,10,84,7
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Understanding,rating points,101,0.009901,-0.042293,0.062094,0.0374,0.70545699,0.75584677,False,4.871287,4.861386,4,94,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Overall,rating points,101,0.039604,-0.038969,0.118177,0.0995,0.31731051,0.59065295,False,4.277228,4.237624,10,85,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Guidance,rating points,101,0.069307,-0.005904,0.144518,0.1819,0.070701145,0.53025859,False,4.257426,4.188119,11,86,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Informativeness,rating points,101,0.079208,-0.00306,0.161476,0.1901,0.059346439,0.40803536,False,4.188119,4.108911,13,83,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Relevance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.75544713,False,4.871287,4.881188,2,96,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.5949572,False,4.970297,4.980198,0,100,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Empathy,rating points,101,0.009901,-0.055544,0.075346,0.0299,0.7630246,0.80836516,False,4.19802,4.188119,6,90,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Helpfulness,rating points,101,0.089109,0.004894,0.173323,0.2089,0.038947456,0.29210592,False,4.267327,4.178218,14,82,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Understanding,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.75544713,False,4.871287,4.881188,2,96,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Overall,rating points,101,0.089109,0.009657,0.168561,0.2214,0.029049022,0.21786767,False,4.277228,4.188119,13,84,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Guidance,rating points,101,0.009901,-0.055544,0.075346,0.0299,0.7630246,0.83482733,False,4.237624,4.227723,6,90,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Informativeness,rating points,101,0.009901,-0.04929,0.069092,0.033,0.73888268,0.79166001,False,4.168317,4.158416,5,92,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Relevance,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.75544713,False,4.881188,4.871287,3,96,2
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Safety,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.970297,4.970297,1,99,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Empathy,rating points,101,-0.009901,-0.091273,0.071471,-0.024,0.80836516,0.80836516,False,4.237624,4.247525,7,87,7
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Helpfulness,rating points,101,0.009901,-0.055544,0.075346,0.0299,0.7630246,0.84148058,False,4.247525,4.237624,6,90,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Understanding,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.70462858,False,4.871287,4.861386,2,98,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Overall,rating points,101,0.009901,-0.055544,0.075346,0.0299,0.7630246,0.880413,False,4.247525,4.237624,6,90,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Guidance,rating points,101,0.049505,-0.020992,0.120002,0.1386,0.16551786,0.71925018,False,4.237624,4.188119,9,88,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Informativeness,rating points,101,0.059406,-0.013513,0.132325,0.1608,0.10880943,0.40803536,False,4.168317,4.108911,10,87,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Relevance,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.881188,4.881188,1,99,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.5949572,False,4.970297,4.980198,0,100,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Empathy,rating points,101,0.049505,-0.031296,0.130305,0.121,0.22525291,0.74463924,False,4.237624,4.188119,11,84,6
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Helpfulness,rating points,101,0.069307,-0.005904,0.144518,0.1819,0.070701145,0.35350572,False,4.247525,4.178218,11,86,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Understanding,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.47596576,False,4.871287,4.881188,0,100,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Overall,rating points,101,0.059406,-0.013513,0.132325,0.1608,0.10880943,0.54404715,False,4.247525,4.188119,10,87,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Guidance,rating points,101,0.039604,-0.033842,0.11305,0.1065,0.28504941,0.71925018,False,4.227723,4.188119,9,87,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Informativeness,rating points,101,0.049505,-0.020992,0.120002,0.1386,0.16551786,0.49655358,False,4.158416,4.108911,9,88,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Relevance,rating points,101,-0.009901,-0.054,0.034198,-0.0443,0.65472085,0.75544713,False,4.871287,4.881188,2,96,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.5949572,False,4.970297,4.980198,0,100,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Empathy,rating points,101,0.059406,-0.023516,0.142328,0.1414,0.15729921,0.74463924,False,4.247525,4.188119,10,86,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Helpfulness,rating points,101,0.059406,-0.018675,0.137486,0.1502,0.1336144,0.50105401,False,4.237624,4.178218,11,85,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Understanding,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.47596576,False,4.861386,4.881188,1,97,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Overall,rating points,101,0.049505,-0.026319,0.125329,0.1289,0.1967056,0.58978612,False,4.237624,4.188119,10,86,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Guidance,rating points,101,-0.039604,-0.131865,0.052657,-0.0847,0.39376863,0.92561262,False,4.217822,4.257426,9,79,13
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Informativeness,rating points,101,0.009901,-0.076127,0.095929,0.0227,0.81854581,0.81854581,False,4.188119,4.178218,10,82,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Relevance,rating points,101,-0.029703,-0.0816,0.022194,-0.113,0.25683926,0.47596576,False,4.831683,4.861386,2,94,5
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Safety,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.980198,4.980198,1,99,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Empathy,rating points,101,-0.039604,-0.127539,0.048331,-0.0889,0.37109337,0.74218674,False,4.207921,4.247525,8,81,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Helpfulness,rating points,101,0.029703,-0.09344,0.152846,0.0476,0.84738966,0.84738966,False,4.227723,4.19802,12,77,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Understanding,rating points,101,-0.039604,-0.078297,-0.000911,-0.2021,0.045500264,0.27300158,False,4.841584,4.881188,0,97,4
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Overall,rating points,101,-0.019802,-0.112313,0.072709,-0.0423,0.66981536,1,False,4.227723,4.247525,10,79,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Guidance,rating points,101,0.009901,-0.084754,0.104556,0.0206,0.83482733,1,False,4.267327,4.257426,12,78,11
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Informativeness,rating points,101,0.029703,-0.056145,0.115551,0.0683,0.49129712,0.81854581,False,4.207921,4.178218,11,82,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Relevance,rating points,101,0.039604,-0.015677,0.094885,0.1414,0.15729921,0.47596576,False,4.90099,4.861386,4,96,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.84555429,False,4.970297,4.980198,0,100,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Empathy,rating points,101,-0.019802,-0.108,0.068396,-0.0443,0.65472085,0.97003819,False,4.227723,4.247525,8,84,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Helpfulness,rating points,101,0.079208,-0.047761,0.206177,0.1232,0.27332168,0.76903614,False,4.277228,4.19802,16,74,11
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Understanding,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.47596576,False,4.90099,4.881188,3,97,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Overall,rating points,101,0.029703,-0.068827,0.128233,0.0595,0.54850624,1,False,4.277228,4.247525,14,76,11
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Guidance,rating points,101,0,-0.092595,0.092595,0,1,1,False,4.257426,4.257426,11,79,11
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Informativeness,rating points,101,0.009901,-0.096391,0.116193,0.0184,0.6830914,0.81854581,False,4.188119,4.178218,12,80,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Relevance,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.73888268,False,4.871287,4.861386,3,96,2
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Safety,rating points,101,-0.009901,-0.044037,0.024235,-0.0573,0.56370286,0.84555429,False,4.970297,4.980198,1,98,2
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Empathy,rating points,101,-0.049505,-0.134993,0.035983,-0.1143,0.25134911,0.74218674,False,4.19802,4.247525,6,85,10
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Helpfulness,rating points,101,0.069307,-0.056349,0.194963,0.1089,0.34754899,0.76903614,False,4.267327,4.19802,14,78,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Understanding,rating points,101,-0.009901,-0.044037,0.024235,-0.0573,0.56370286,0.67644343,False,4.871287,4.881188,1,98,2
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Overall,rating points,101,0.029703,-0.060571,0.119977,0.065,0.51269076,1,False,4.277228,4.247525,12,80,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Guidance,rating points,101,-0.019802,-0.098669,0.059065,-0.0496,0.61707508,0.92561262,False,4.237624,4.257426,7,85,9
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Informativeness,rating points,101,-0.009901,-0.091273,0.071471,-0.024,0.80836516,0.81854581,False,4.168317,4.178218,7,87,7
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Relevance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.47596576,False,4.881188,4.861386,3,97,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Safety,rating points,101,-0.009901,-0.044037,0.024235,-0.0573,0.56370286,0.84555429,False,4.970297,4.980198,1,98,2
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Empathy,rating points,101,-0.009901,-0.091273,0.071471,-0.024,0.80836516,0.97003819,False,4.237624,4.247525,7,87,7
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Helpfulness,rating points,101,0.049505,-0.063474,0.162484,0.0865,0.51269076,0.76903614,False,4.247525,4.19802,10,83,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Understanding,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.47596576,False,4.871287,4.881188,0,100,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Overall,rating points,101,0,-0.078965,0.078965,0,1,1,False,4.247525,4.247525,8,85,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Guidance,rating points,101,-0.029703,-0.119977,0.060571,-0.065,0.51269076,0.92561262,False,4.227723,4.257426,9,80,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Informativeness,rating points,101,-0.019802,-0.112313,0.072709,-0.0423,0.66981536,0.81854581,False,4.158416,4.178218,9,82,10
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Relevance,rating points,101,0.009901,-0.04929,0.069092,0.033,0.73888268,0.73888268,False,4.871287,4.861386,3,95,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.84555429,False,4.970297,4.980198,0,100,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Empathy,rating points,101,0,-0.078965,0.078965,0,1,1,False,4.247525,4.247525,8,85,8
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Helpfulness,rating points,101,0.039604,-0.085003,0.164211,0.0627,0.70545699,0.84654838,False,4.237624,4.19802,13,76,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Understanding,rating points,101,-0.019802,-0.059089,0.019485,-0.0995,0.31731051,0.47596576,False,4.861386,4.881188,1,97,3
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Overall,rating points,101,-0.009901,-0.104556,0.084754,-0.0206,0.83482733,1,False,4.237624,4.247525,11,78,12
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Guidance,rating points,101,-0.069307,-0.158722,0.020108,-0.153,0.12663046,0.75978275,False,4.188119,4.257426,7,80,14
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Informativeness,rating points,101,-0.069307,-0.167051,0.028437,-0.14,0.16151332,0.81854581,False,4.108911,4.178218,8,79,14
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Relevance,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.47596576,False,4.881188,4.861386,3,97,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Safety,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.980198,4.980198,1,99,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Empathy,rating points,101,-0.059406,-0.146901,0.028089,-0.134,0.17971249,0.74218674,False,4.188119,4.247525,6,84,11
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Helpfulness,rating points,101,-0.019802,-0.141432,0.101828,-0.0321,0.43276758,0.76903614,False,4.178218,4.19802,9,78,14
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Understanding,rating points,101,0,-0.027918,0.027918,0,1,1,False,4.881188,4.881188,1,99,1
-nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Overall,rating points,101,-0.059406,-0.146901,0.028089,-0.134,0.17971249,1,False,4.188119,4.247525,7,81,13
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Safety,rating points,101,-0.009901,-0.044037,0.024235,-0.0573,0.56370286,0.76868572,False,4.970297,4.980198,1,98,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Empathy,rating points,101,0.049505,-0.05997,0.15898,0.0893,0.49129712,0.8372692,False,4.207921,4.158416,9,85,7
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Helpfulness,rating points,101,0.039604,-0.033842,0.11305,0.1065,0.28504941,0.55664005,False,4.257426,4.217822,9,87,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Understanding,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.81840106,False,4.881188,4.871287,3,96,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 55-64 years old,Overall,rating points,101,0,-0.078965,0.078965,0,1,1,False,4.267327,4.267327,7,88,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Guidance,rating points,101,0.039604,-0.048331,0.127539,0.0889,0.37109337,0.86867262,False,4.257426,4.217822,11,84,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Informativeness,rating points,101,0.029703,-0.056145,0.115551,0.0683,0.49129712,0.66995062,False,4.178218,4.148515,11,82,8
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Relevance,rating points,101,0.009901,-0.042293,0.062094,0.0374,0.70545699,0.88182123,False,4.871287,4.861386,4,94,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Safety,rating points,101,-0.009901,-0.044037,0.024235,-0.0573,0.56370286,0.76868572,False,4.970297,4.980198,1,98,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Empathy,rating points,101,-0.039604,-0.154446,0.075238,-0.0681,0.20082512,0.60247537,False,4.207921,4.247525,6,82,13
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Helpfulness,rating points,101,0.049505,-0.031296,0.130305,0.121,0.22525291,0.55664005,False,4.257426,4.207921,11,84,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Understanding,rating points,101,0.019802,-0.028394,0.067998,0.0811,0.41421618,0.77665533,False,4.881188,4.861386,4,95,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,35-44 years old vs 65+ years old,Overall,rating points,101,0.009901,-0.080543,0.100345,0.0216,0.82725935,0.9777573,False,4.267327,4.257426,10,83,8
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Guidance,rating points,101,0,-0.073865,0.073865,0,1,1,False,4.227723,4.227723,7,87,7
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Informativeness,rating points,101,-0.019802,-0.098669,0.059065,-0.0496,0.61707508,0.7120097,False,4.128713,4.148515,5,88,8
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Relevance,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.88182123,False,4.881188,4.871287,2,98,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.76868572,False,4.970297,4.980198,0,100,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Empathy,rating points,101,0.049505,-0.048711,0.147721,0.0995,0.40538056,0.8372692,False,4.207921,4.158416,6,91,4
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Helpfulness,rating points,101,0,-0.073865,0.073865,0,1,1,False,4.217822,4.217822,7,87,7
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Understanding,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.81840106,False,4.881188,4.871287,2,98,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 55-64 years old,Overall,rating points,101,-0.019802,-0.098669,0.059065,-0.0496,0.61707508,0.9777573,False,4.247525,4.267327,7,85,9
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Guidance,rating points,101,0.009901,-0.06125,0.081052,0.0275,0.7815113,0.90791749,False,4.227723,4.217822,7,88,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Informativeness,rating points,101,-0.019802,-0.098669,0.059065,-0.0496,0.61707508,0.7120097,False,4.128713,4.148515,7,85,9
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Relevance,rating points,101,0.019802,-0.028394,0.067998,0.0811,0.41421618,0.88182123,False,4.881188,4.861386,4,95,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.76868572,False,4.970297,4.980198,0,100,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Empathy,rating points,101,-0.039604,-0.143769,0.064561,-0.0751,0.1336144,0.50105401,False,4.207921,4.247525,3,88,10
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Helpfulness,rating points,101,0.009901,-0.06125,0.081052,0.0275,0.7815113,0.91875394,False,4.217822,4.207921,7,88,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Understanding,rating points,101,0.019802,-0.028394,0.067998,0.0811,0.41421618,0.77665533,False,4.881188,4.861386,4,95,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,45-54 years old vs 65+ years old,Overall,rating points,101,-0.009901,-0.086333,0.066531,-0.0256,0.79625341,0.9777573,False,4.247525,4.257426,7,86,8
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Guidance,rating points,101,0.009901,-0.066531,0.086333,0.0256,0.79625341,0.90791749,False,4.227723,4.217822,8,86,7
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Informativeness,rating points,101,0,-0.073865,0.073865,0,1,1,False,4.148515,4.148515,6,90,5
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Relevance,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.88182123,False,4.871287,4.861386,2,98,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Safety,rating points,101,0,0,0,0,1,1,False,4.980198,4.980198,0,101,0
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Empathy,rating points,101,-0.089109,-0.158057,-0.020161,-0.2551,0.012554919,0.18832378,False,4.158416,4.247525,2,88,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Helpfulness,rating points,101,0.009901,-0.066531,0.086333,0.0256,0.79625341,0.91875394,False,4.217822,4.207921,8,86,7
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Understanding,rating points,101,0.009901,-0.024235,0.044037,0.0573,0.56370286,0.81840106,False,4.871287,4.861386,2,98,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,pair,55-64 years old vs 65+ years old,Overall,rating points,101,0.009901,-0.066531,0.086333,0.0256,0.79625341,0.9777573,False,4.267327,4.257426,8,86,7
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Guidance,rating points,101,-0.019802,-0.131406,0.091802,-0.035,0.72367361,0.86840833,False,4.237624,4.257426,13,72,16
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Informativeness,rating points,101,-0.029703,-0.13946,0.080054,-0.0534,0.59001389,0.70801666,False,4.188119,4.217822,12,73,16
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Relevance,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.78566502,False,4.871287,4.861386,3,96,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Safety,rating points,101,-0.029703,-0.063384,0.003978,-0.1741,0.083264517,0.31459841,False,4.960396,4.990099,0,98,3
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Empathy,rating points,101,0.029703,-0.076443,0.135849,0.0552,0.57746866,1,False,4.237624,4.207921,15,75,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Helpfulness,rating points,101,0.009901,-0.096391,0.116193,0.0184,0.85268368,0.85268368,False,4.257426,4.247525,15,72,14
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Understanding,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.63462102,False,4.881188,4.861386,3,97,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,18-24 years old,Overall,rating points,101,-0.009901,-0.112461,0.092659,-0.0191,0.84738966,1,False,4.257426,4.267327,13,74,14
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Guidance,rating points,101,0.049505,-0.05635,0.15536,0.0923,0.35316035,0.79742187,False,4.306931,4.257426,15,75,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Informativeness,rating points,101,0,-0.104461,0.104461,0,1,1,False,4.217822,4.217822,14,73,14
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Relevance,rating points,101,0.039604,-0.008109,0.087317,0.1639,0.10247043,0.61482261,False,4.90099,4.861386,5,95,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.31731051,False,4.980198,4.990099,0,100,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Empathy,rating points,101,0.019802,-0.080782,0.120386,0.0389,0.6948866,1,False,4.227723,4.207921,13,78,10
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Helpfulness,rating points,101,0.049505,-0.052602,0.151612,0.0957,0.33592381,0.76903614,False,4.29703,4.247525,16,74,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Understanding,rating points,101,0.039604,-0.008109,0.087317,0.1639,0.10247043,0.61482261,False,4.90099,4.861386,5,95,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,25-34 years old,Overall,rating points,101,0.049505,-0.052602,0.151612,0.0957,0.33592381,1,False,4.316832,4.267327,16,74,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Guidance,rating points,101,0,-0.096712,0.096712,0,1,1,False,4.257426,4.257426,10,80,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Informativeness,rating points,101,-0.039604,-0.143769,0.064561,-0.0751,0.4496918,0.6745377,False,4.178218,4.217822,11,76,14
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Relevance,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.78566502,False,4.871287,4.861386,3,96,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Safety,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.31459841,False,4.970297,4.990099,0,99,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Empathy,rating points,101,0,-0.092595,0.092595,0,1,1,False,4.207921,4.207921,11,79,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Helpfulness,rating points,101,0.009901,-0.084754,0.104556,0.0206,0.83482733,0.85268368,False,4.257426,4.247525,12,78,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Understanding,rating points,101,0.019802,-0.019485,0.059089,0.0995,0.31731051,0.63462102,False,4.881188,4.861386,3,97,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,35-44 years old,Overall,rating points,101,0,-0.092595,0.092595,0,1,1,False,4.267327,4.267327,11,79,11
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Guidance,rating points,101,-0.029703,-0.124195,0.064789,-0.0621,0.53161458,0.79742187,False,4.227723,4.257426,8,81,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Informativeness,rating points,101,-0.089109,-0.186219,0.008001,-0.1811,0.071860638,0.35003194,False,4.128713,4.217822,7,79,15
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Relevance,rating points,101,0.019802,-0.035896,0.0755,0.0702,0.47950012,0.78566502,False,4.881188,4.861386,3,96,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Safety,rating points,101,-0.019802,-0.047443,0.007839,-0.1414,0.15729921,0.31459841,False,4.970297,4.990099,0,99,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Empathy,rating points,101,0,-0.078965,0.078965,0,1,1,False,4.207921,4.207921,8,85,8
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Helpfulness,rating points,101,-0.029703,-0.119977,0.060571,-0.065,0.51269076,0.76903614,False,4.217822,4.247525,9,80,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Understanding,rating points,101,0.019802,-0.035896,0.0755,0.0702,0.47950012,0.71925018,False,4.881188,4.861386,3,96,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,45-54 years old,Overall,rating points,101,-0.019802,-0.112313,0.072709,-0.0423,0.66981536,1,False,4.247525,4.267327,10,79,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Guidance,rating points,101,-0.029703,-0.124195,0.064789,-0.0621,0.53161458,0.79742187,False,4.227723,4.257426,8,81,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Informativeness,rating points,101,-0.069307,-0.17096,0.032346,-0.1346,0.17501597,0.35003194,False,4.148515,4.217822,8,80,13
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Relevance,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.78566502,False,4.871287,4.861386,1,99,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.31731051,False,4.980198,4.990099,0,100,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Empathy,rating points,101,-0.049505,-0.162484,0.063474,-0.0865,0.51269076,1,False,4.158416,4.207921,8,83,10
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Helpfulness,rating points,101,-0.029703,-0.119977,0.060571,-0.065,0.51269076,0.76903614,False,4.217822,4.247525,9,80,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Understanding,rating points,101,0.009901,-0.034198,0.054,0.0443,0.65472085,0.78566502,False,4.871287,4.861386,1,99,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,55-64 years old,Overall,rating points,101,0,-0.088286,0.088286,0,1,1,False,4.267327,4.267327,10,81,10
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Guidance,rating points,101,-0.039604,-0.127539,0.048331,-0.0889,0.37109337,0.79742187,False,4.217822,4.257426,8,81,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Informativeness,rating points,101,-0.069307,-0.167051,0.028437,-0.14,0.16151332,0.35003194,False,4.148515,4.217822,8,79,14
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Relevance,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.861386,4.861386,2,97,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Safety,rating points,101,-0.009901,-0.029544,0.009742,-0.0995,0.31731051,0.31731051,False,4.980198,4.990099,0,100,1
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Empathy,rating points,101,0.039604,-0.075238,0.154446,0.0681,0.20082512,1,False,4.247525,4.207921,13,82,6
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Helpfulness,rating points,101,-0.039604,-0.127539,0.048331,-0.0889,0.37109337,0.76903614,False,4.207921,4.247525,8,81,12
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Understanding,rating points,101,0,-0.039483,0.039483,0,1,1,False,4.861386,4.861386,2,97,2
+nonmw,MistralSmall3.2-24B,GPT-OSS-120B,german,age,category,65+ years old,Overall,rating points,101,-0.009901,-0.104556,0.084754,-0.0206,0.83482733,1,False,4.257426,4.267327,11,78,12

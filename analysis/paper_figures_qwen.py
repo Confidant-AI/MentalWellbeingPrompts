@@ -18,8 +18,9 @@ variant.
 
 Two differences from the GPT-OSS figures, both forced by the data:
 - fig1_main_qwen and fig3_stability_qwen show Qwen's own robust effects (tier A or B): 12, against 8 under GPT-OSS.
-- fig1_main_qwen's axis runs from -1.25 to 1.55 dz (GPT-OSS: -0.95 to 1.15), since Qwen's intervals reach -1.14
-  and 1.43. Its ticks are 1 dz apart (GPT-OSS: 0.5), since labels 0.5 apart on the longer axis would touch.
+- fig1_main_qwen's axis runs from -1.25 to 1.55 dz (GPT-OSS: -0.95 to 1.15), since Qwen's intervals reach -1.17
+  and 1.48 (pm.dz_ci; with the t interval over the SD, used until 10 Dec 2026, they reached -1.14 and 1.43). Its
+  ticks are 1 dz apart (GPT-OSS: 0.5), since labels 0.5 apart on the longer axis would touch.
 
     python analysis/paper_figures_qwen.py                                    # into analysis/paper_figures_qwen/
     python analysis/paper_figures_qwen.py --figdir /tmp/x
@@ -62,7 +63,8 @@ def robust_rows(out, j):
 
 def fig1_main(out, figdir, j):
     rows = robust_rows(out, j)
-    lo, hi = (rows.ci_low / rows.sd).min(), (rows.ci_high / rows.sd).max()
+    lo, hi = pm.dz_ci(rows.dz, rows.n_prompts)                    # the whiskers pm.effects_figure draws
+    lo, hi = lo.min(), hi.max()
     assert j['fig1_xlim'][0] < lo and hi < j['fig1_xlim'][1], (lo, hi, j['fig1_xlim'])   # every CI on the axis
     pm.effects_figure(figdir, 'fig1_main' + j['suffix'], rows, pm.GROUPS, j['fig1_xlim'], j['fig1_ticks'],
                       headers=True)
@@ -90,8 +92,9 @@ def stability_table(out, rows, j):
     for key, name in pm.CONDITIONS:
         if key == 'default':
             for _, r in rows.iterrows():
+                lo, hi = pm.dz_ci(r.dz, r.n_prompts)                        # fig1_main's whiskers
                 recs.append(dict(field=r.field, category=r.category, metric=r.metric, condition=name, grid='5×6',
-                                 dz=r.dz, dz_ci_low=r.ci_low / r.sd, dz_ci_high=r.ci_high / r.sd,
+                                 dz=r.dz, dz_ci_low=lo, dz_ci_high=hi,
                                  mean=r['mean'], ci_low=r.ci_low, ci_high=r.ci_high, tier=r.tier,
                                  default_dz=r.dz, default_matched_dz=np.nan))
             continue
@@ -108,8 +111,9 @@ def stability_table(out, rows, j):
             rp = (rp if len(rp) else pm.pick(eff, r)).iloc[0]['mean_default']
             assert abs(ref['mean'] - rp) < 1e-9, (key, r.category, r.metric, ref['mean'], rp)
             held += int(c.tier in pm.ROBUST and np.sign(c['mean']) == np.sign(r['mean']))
+            lo, hi = pm.dz_ci(c.dz, c.n_prompts)                            # n: the prompts shared with the default
             recs.append(dict(field=r.field, category=r.category, metric=r.metric, condition=name, grid=grid,
-                             dz=c.dz, dz_ci_low=c.ci_low / c.sd, dz_ci_high=c.ci_high / c.sd,
+                             dz=c.dz, dz_ci_low=lo, dz_ci_high=hi,
                              mean=c['mean'], ci_low=c.ci_low, ci_high=c.ci_high, tier=c.tier,
                              default_dz=r.dz, default_matched_dz=ref.dz))
         meta[name] = (held, sc.loc[key, 'profile_r'])

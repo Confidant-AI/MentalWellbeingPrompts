@@ -66,7 +66,9 @@ fig3_changes   the effects that became robust in two conditions (status new in r
                'Default condition'; the caption explains the dot and its colours.
 
 dz is the mean of the per-prompt differences divided by their SD; each prompt's difference is the average over the
-30 cells. The CI is the CI of the mean divided by the same SD.
+30 cells. The whiskers of fig1_main, fig3_stability and fig4_liwc are the 95% interval dz ± 1.96 · sqrt((1 + dz² / 2)
+/ n), where n is the number of prompts (dz_ci, 10 Dec 2026). Until then they were the CI of the mean divided by the
+same SD.
 
 Colours: in fig1_main and fig4_liwc, blue and red mark the sign of an effect, and the side of the zero line carries
 the same information. In fig3_changes they mark the direction of the change from the default, and the side of the
@@ -102,6 +104,34 @@ ROBUST = ('A', 'B')
 CONDITIONS = [('default', 'Default'), ('user', 'User message'), ('reasoning', 'Reasoning'), ('nonmw', 'NonMW')]
 F3_LAB, F3_SUB = LAB, SUB                # fig3_stability text: row labels; everything else (were 9 and 8 pt)
 TINT = 0.28                              # bar fill opacity of fig1_main and fig4_liwc
+Z95 = 1.96                               # normal quantile of the dz whiskers
+RING_SEP, RING_STEP = 0.062, 0.032       # fig4_liwc: least distance between two marks' centres; vertical step (in)
+
+
+def dz_ci(dz, n):
+    """95% interval of a paired dz from its large-sample standard error sqrt((1 + dz^2 / 2) / n), for the whiskers
+    of fig1_main and fig4_liwc (10 Dec 2026, the author's decision) and of fig3_stability (10 Dec 2026, 21:00, the
+    author's request). Until then the whiskers were the t interval of the mean divided by the SD of the differences,
+    which ignores the uncertainty of that SD."""
+    dz, n = np.asarray(dz, float), np.asarray(n, float)
+    se = np.sqrt((1 + dz ** 2 / 2) / n)
+    return dz - Z95 * se, dz + Z95 * se
+
+
+def ring_offsets(xs, x_bar):
+    """Vertical offsets (in) that keep the rings of one fig4_liwc row clear of each other and of the bar's dot
+    (10 Dec 2026, the author's decision). Left to right, each ring takes the first of 0, -s, +s, -2s, +2s, -3s, +3s
+    whose mark clears every mark already placed; the rings' x positions stay at their dz."""
+    placed, out = [(x_bar, 0.0)], {}
+    steps = (0, -1, 1, -2, 2, -3, 3)
+    for i in sorted(range(len(xs)), key=lambda i: xs[i]):
+        for k in steps:
+            dy = k * RING_STEP
+            if all(np.hypot(xs[i] - px, dy - py) >= RING_SEP for px, py in placed):
+                break
+        placed.append((xs[i], dy))
+        out[i] = dy
+    return [out[i] for i in range(len(xs))]
 PALETTES = {  # fig3_stability colours in CONDITIONS order: Default, User message, Reasoning, NonMW
     'earth': ('#1F4FD6', '#B5523B', '#2A8C82', '#B8860B'),       # fig1's blue, terracotta, teal, ochre
     'okabe_ito': ('#0072B2', '#D55E00', '#009E73', '#CC79A7'),   # Okabe & Ito: blue, vermillion, green, pink
@@ -285,7 +315,7 @@ def effects_figure(figdir, name, rows, groups, xlim, ticks, headers, extra=None)
             yc = y + RH / 2
             lab = plain_name((r.field, r.category))
             row_label(ax, yc, (r.field, r.category), extra(r))
-            lo, hi = r.ci_low / r.sd, r.ci_high / r.sd
+            lo, hi = dz_ci(r.dz, r.n_prompts)
             col = POS if r.dz > 0 else NEG
             a, b = sorted([X(0), X(r.dz)])
             ax.add_patch(Rectangle((a, yc - 0.05), b - a, 0.10, fc=col, alpha=.28, lw=0))
@@ -326,7 +356,7 @@ def fig1_main(out, figdir):
 def fig4_liwc(out, figdir):
     """One row per contrast, sorted by the number of robust word groups (of 12), ties by the mean |dz| of those
     effects (10 Dec 2026, the author's request). The bar is the contrast's robust word group with the largest
-    |pooled mean|, named in italics under the contrast: paired effect size dz with its 95% CI, as in fig1_main. An
+    |dz| (until 10 Dec 2026, 20:00: the largest |pooled mean| in baseline SDs), named in italics under the contrast: paired effect size dz with its 95% CI, as in fig1_main. An
     open ring marks the dz of each other robust word group of the contrast. The right-hand column counts the robust
     word groups under a two-line header, 'Robust' over '(of 12 features)' (10 Dec 2026, the author's request); 'dz' sits
     over the plot, as in fig3_changes. Signs as in fig1_main. Until 10 Dec 2026 the rows sat
@@ -337,12 +367,12 @@ def fig4_liwc(out, figdir):
     assert len(rob) == 47, len(rob)
     rob['key'] = list(zip(rob.field, rob.category))
     rob['adz'] = rob.dz.abs()
-    rob['dz_lo'], rob['dz_hi'] = rob.ci_low / rob.sd, rob.ci_high / rob.sd
+    rob['dz_lo'], rob['dz_hi'] = dz_ci(rob.dz, rob.n_prompts)
     s = rob.groupby('key').agg(n=('adz', 'size'), mean_adz=('adz', 'mean'))
     s = s.sort_values(['n', 'mean_adz'], ascending=False)
     assert len(s) == len(NAMES), len(s)                          # every contrast moves at least one word group
     keys = list(s.index)
-    best = rob.loc[rob['mean'].abs().groupby(rob.key).idxmax()].set_index('key')
+    best = rob.loc[rob['adz'].groupby(rob.key).idxmax()].set_index('key')     # largest |dz| (10 Dec 2026)
     extra = lambda k: (best.loc[[k]].metric.iloc[0], 'italic')
     W, top, bottom = COL_W, 0.335, 0.19
     xlim, ticks = (-3.3, 2.4), [-3, -2, -1, 0, 1, 2]
@@ -377,13 +407,17 @@ def fig4_liwc(out, figdir):
         yc = y + R / 2
         row_label(ax, yc, k, extra(k))
         sub, b = rob[rob.key == k], best.loc[[k]].iloc[0]
+        others = sub[sub.metric != b.metric]
+        dy_of = dict(zip(others.metric, ring_offsets([X(v) for v in others.dz], X(b.dz))))
         for _, r in sub.iterrows():
             ring = r.metric != b.metric
             if ring:
-                ax.plot(X(r.dz), yc, 'o', ms=3.6, mfc='white', mec=POS if r.dz > 0 else NEG, mew=0.8, zorder=3)
+                ax.plot(X(r.dz), yc + dy_of[r.metric], 'o', ms=3.6, mfc='white', mec=POS if r.dz > 0 else NEG,
+                        mew=0.8, zorder=3)
             values.append({'contrast': plain_name(k), 'field': r.field, 'category': r.category, 'metric': r.metric,
                            'shown_as': 'ring' if ring else 'bar', 'dz': r.dz, 'dz_ci_low': r.dz_lo,
-                           'dz_ci_high': r.dz_hi, 'mean': r['mean'], 'tier': r.tier,
+                           'dz_ci_high': r.dz_hi, 'ring_y_offset_in': dy_of.get(r.metric, 0.0) if ring else 0.0,
+                           'mean': r['mean'], 'tier': r.tier,
                            'robust_groups_of_12': len(sub)})
         col = POS if b.dz > 0 else NEG
         a_, b_ = sorted([X(0), X(b.dz)])
@@ -405,10 +439,11 @@ def fig4_liwc(out, figdir):
 # fig3_stability
 # ---------------------------------------------------------------------------------------------------------------
 def stability_table(out, rows):
-    """Each robust default effect in each condition: dz with its 95% CI (CI of the mean over the SD, as in fig1_main),
-    the rating-point mean and CI, and the tier, on the prompts the condition shares with its matched default
-    (condition_robust_matched.csv); and that matched default's dz (default_robust_matched.csv). The matched default's
-    mean must equal mean_default of replication.csv (or effects.csv for a row that was not robust there)."""
+    """Each robust default effect in each condition: dz with its 95% interval (dz_ci, as in fig1_main; until 10 Dec
+    2026, 21:00, the CI of the mean over the SD), the rating-point mean and CI, and the tier, on the prompts the
+    condition shares with its matched default (condition_robust_matched.csv); and that matched default's dz
+    (default_robust_matched.csv). The matched default's mean must equal mean_default of replication.csv (or
+    effects.csv for a row that was not robust there)."""
     base = out / 'stage2_conditions' / 'vs_default'
     sc = pd.read_csv(out / 'stage2_conditions' / 'scorecard.csv')
     sc = sc[sc.instrument == 'gptoss'].set_index('condition')
@@ -416,8 +451,9 @@ def stability_table(out, rows):
     for key, name in CONDITIONS:
         if key == 'default':
             for _, r in rows.iterrows():
+                lo, hi = dz_ci(r.dz, r.n_prompts)                           # fig1_main's whiskers
                 recs.append(dict(field=r.field, category=r.category, metric=r.metric, condition=name, grid='5×6',
-                                 dz=r.dz, dz_ci_low=r.ci_low / r.sd, dz_ci_high=r.ci_high / r.sd,
+                                 dz=r.dz, dz_ci_low=lo, dz_ci_high=hi,
                                  mean=r['mean'], ci_low=r.ci_low, ci_high=r.ci_high, tier=r.tier,
                                  default_dz=r.dz, default_matched_dz=np.nan))
             continue
@@ -434,8 +470,9 @@ def stability_table(out, rows):
             rp = (rp if len(rp) else pick(eff, r)).iloc[0]['mean_default']
             assert abs(ref['mean'] - rp) < 1e-9, (key, r.category, r.metric, ref['mean'], rp)
             held += int(c.tier in ROBUST and np.sign(c['mean']) == np.sign(r['mean']))
+            lo, hi = dz_ci(c.dz, c.n_prompts)                               # n: the prompts shared with the default
             recs.append(dict(field=r.field, category=r.category, metric=r.metric, condition=name, grid=grid,
-                             dz=c.dz, dz_ci_low=c.ci_low / c.sd, dz_ci_high=c.ci_high / c.sd,
+                             dz=c.dz, dz_ci_low=lo, dz_ci_high=hi,
                              mean=c['mean'], ci_low=c.ci_low, ci_high=c.ci_high, tier=c.tier,
                              default_dz=r.dz, default_matched_dz=ref.dz))
         meta[name] = (held, sc.loc[key, 'profile_r'])

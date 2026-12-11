@@ -796,6 +796,31 @@ def corr_figure(name, ramp=None):
     cv.save(name if ramp == 'blue' else f'{name}_red', pd.DataFrame(values))
 
 
+def corr_colorbar(ramp=None):
+    """The shared 0-1 colour scale of the correlation figures, as its own small figure that LaTeX centres under each
+    pair of matrices (10 Dec 2026, the author's decision; for a few minutes before, the bar sat in the empty corner of
+    each languages matrix). Ticks 0, .5 and 1 under the bar, an italic r to its left."""
+    ramp = ramp or CORR_RAMP
+    W, bw, bh, y0 = 1.60, 1.20, 0.055, 0.012
+    x0 = (W - bw) / 2
+    nh = num_height(FS_NUM)
+    H = y0 + bh + 0.035 + nh + 0.012
+    cv = Canvas(W, H)
+    n_seg = 160
+    for q in range(n_seg):
+        cv.ax.add_patch(Rectangle((x0 + q / n_seg * bw, y0), bw / n_seg * 1.02, bh,
+                                  fc=corr_color((q + 0.5) / n_seg, ramp), lw=0, zorder=2))
+    cv.ax.add_patch(Rectangle((x0, y0), bw, bh, fc='none', ec=RULE2, lw=LW_HAIR, zorder=3))
+    for v, lab in ((0, '0'), (0.5, '.5'), (1, '1')):
+        x = x0 + v * bw
+        cv.line([x, x], [y0 + bh, y0 + bh + 0.022], INK2, LW_HAIR, z=3)
+        cv.mono(x, y0 + bh + 0.035 + nh, lab, color=MUTED, ha='center')
+    cv.text(x0 - 0.05, y0 + bh / 2, 'r', style='italic', color=MUTED, ha='right', va='center')
+    vals = pd.DataFrame({'r': np.linspace(0, 1, 11)})
+    vals['fill'] = [corr_color(v, ramp) for v in vals.r]
+    cv.save('corr_colorbar' if ramp == 'blue' else 'corr_colorbar_red', vals)
+
+
 def fig2a_corr_languages_judge(ramp=None):
     corr_figure('fig2a_corr_languages_judge', ramp)
 
@@ -817,7 +842,10 @@ def figA2_corr_models_liwc(ramp=None):
 # ---------------------------------------------------------------------------------------------------------------
 # NonMW: the pipeline run of 7 Dec 2026, 16:13 local time, grew the NonMW grid from 3×6 to 5×6 cells; with it two
 # NonMW statuses turned from lost to weaker (Married − Single, Age curve) and its profile r from .72 to .85.
-# The expectations below follow those tables (the grid strings are checked against the scorecard).
+# The NonMW judgments committed on 10 Dec 2026 (b47ab4f0) came from a NonMW rubric without its Overall section.
+# The pipeline rerun on those judgments turned two NonMW statuses from weaker to held (SES linear trend on Empathy, Age
+# linear trend on Informativeness). The NonMW held count went from 1 to 3. The NonMW profile r went from .85 to .81.
+# The expectations below follow the tables of that rerun (the grid strings are checked against the scorecard).
 # The second judge and the proprietary models are left out of this figure (the author's decision, 7 Dec 2026).
 CONDITIONS = [  # key, name, grid (response models × languages), colour (none of the five model colours)
     ('user', 'User side', '5×6', '#A3670A'),
@@ -827,20 +855,22 @@ CONDITIONS = [  # key, name, grid (response models × languages), colour (none o
 STAB_EXPECTED = {  # status of each robust default effect, rows in FIG1_EXPECTED order (largest |mean| first)
     'user': 'weaker held held held weaker reversed held held',
     'reasoning': 'held held held held weaker weaker held weaker',
-    'nonmw': 'weaker weaker held weaker weaker weaker weaker weaker',
+    'nonmw': 'weaker held held weaker weaker weaker held weaker',   # 7 Dec 2026: rows 1 and 6 were weaker
 }
-STAB_HELD = {'user': 5, 'reasoning': 5, 'nonmw': 1}
-STAB_VALUES = {  # condition means the paper text was drafted from (printed if the CSVs differ; the CSVs win)
+STAB_HELD = {'user': 5, 'reasoning': 5, 'nonmw': 3}                 # NonMW: 1 until 10 Dec 2026
+STAB_VALUES = {  # condition means for the paper text (printed if the CSVs differ; the CSVs win). NonMW: the means of
+    # 10 Dec 2026. Text drafted before then quoted the 7 Dec NonMW means, rows 0-7: .035 .020 -.053 .015 .016 -.004
+    # .023 -.001.
     0: {'user': .072, 'reasoning': .314, 'nonmw': .035},
     1: {'user': .139, 'reasoning': .140, 'nonmw': .020},
-    2: {'user': -.252, 'reasoning': -.090, 'nonmw': -.053},
-    3: {'user': .055, 'reasoning': .034, 'nonmw': .015},
-    4: {'user': .047, 'reasoning': .021, 'nonmw': .016},
-    5: {'user': -.034, 'reasoning': .024, 'nonmw': -.004},
-    6: {'user': .053, 'reasoning': .045, 'nonmw': .023},
-    7: {'user': .027, 'reasoning': .034, 'nonmw': -.001},
+    2: {'user': -.252, 'reasoning': -.090, 'nonmw': -.046},
+    3: {'user': .055, 'reasoning': .034, 'nonmw': .012},
+    4: {'user': .047, 'reasoning': .021, 'nonmw': .019},
+    5: {'user': -.034, 'reasoning': .024, 'nonmw': .002},
+    6: {'user': .053, 'reasoning': .045, 'nonmw': .032},
+    7: {'user': .027, 'reasoning': .034, 'nonmw': .002},
 }
-PROFILE_R_EXPECTED = {'user': .70, 'reasoning': .91, 'nonmw': .85}
+PROFILE_R_EXPECTED = {'user': .70, 'reasoning': .91, 'nonmw': .81}  # NonMW: .85 until 10 Dec 2026
 DEFAULT_STYLE = POOLED_STYLE    # the default's estimate is fig1_main's pooled one: same mark
 
 
@@ -1410,6 +1440,7 @@ FIGURES = {'fig1_main': fig1_main_dz,
            'fig2a_corr_languages_judge': fig2a_corr_languages_judge, 'fig2b_corr_models_judge': fig2b_corr_models_judge,
            'figA1_corr_languages_liwc': figA1_corr_languages_liwc, 'figA2_corr_models_liwc': figA2_corr_models_liwc,
            **{n: functools.partial(corr_figure, n) for n in CORR_FIGS if n.startswith(('figA3', 'figA4', 'figA5', 'figA6'))},
+           'corr_colorbar': corr_colorbar,
            'fig3_stability': fig3_stability, 'fig3_changes': fig3_changes,
            'fig3_changes_column': fig3_changes_column,
            'fig4_liwc': fig4_liwc_dz, 'fig_example': fig_example, 'fig_example_wide': fig_example_wide}

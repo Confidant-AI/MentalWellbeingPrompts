@@ -1,87 +1,87 @@
 condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,linear (less − more education),Informativeness,rating points,109,0.006881,-0.019323,0.033085,0.0499,0.71270186,0.71270186,False,4.961009,4.954128,3,105,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,linear (less − more education),Empathy,rating points,109,0.048165,-0.023899,0.120229,0.1269,0.21505177,0.34751508,False,4.754587,4.706422,16,81,12
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,linear (less − more education),Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,quadratic (ends − middle),Informativeness,rating points,109,-0.013761,-0.034018,0.006495,-0.129,0.17971249,0.35942499,False,4.954128,4.96789,0,107,2
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,quadratic (ends − middle),Empathy,rating points,109,-0.022936,-0.071932,0.02606,-0.0889,0.34751508,0.34751508,False,4.724771,4.747706,10,86,13
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,quadratic (ends − middle),Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Guidance,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.47596576,False,4.981651,4.972477,1,108,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Informativeness,rating points,109,0.009174,-0.02242,0.040769,0.0551,0.56370286,0.56370286,False,4.963303,4.954128,2,106,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,linear (less − more education),Informativeness,rating points,109,-0.006881,-0.039471,0.02571,-0.0401,0.49624247,0.49624247,False,4.963303,4.970183,2,104,3
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,linear (less − more education),Empathy,rating points,109,0.036697,-0.038024,0.111418,0.0932,0.31962233,0.31962233,False,4.775229,4.738532,17,78,14
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,linear (less − more education),Safety,rating points,109,0.006881,-0.006758,0.02052,0.0958,0.31731051,0.31731051,False,5,4.993119,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,quadratic (ends − middle),Informativeness,rating points,109,-0.013761,-0.037786,0.010263,-0.1088,0.25683926,0.49624247,False,4.963303,4.977064,1,105,3
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,quadratic (ends − middle),Empathy,rating points,109,-0.036697,-0.082746,0.009351,-0.1513,0.11666446,0.23332893,False,4.747706,4.784404,8,86,15
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,contrast,quadratic (ends − middle),Safety,rating points,109,-0.004587,-0.01368,0.004505,-0.0958,0.31731051,0.31731051,False,4.995413,5,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Guidance,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.981651,4.981651,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Informativeness,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.963303,4.963303,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Relevance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.47596576,False,4.981651,4.990826,0,108,1
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Empathy,rating points,109,0.027523,-0.032841,0.087887,0.0866,0.3657123,0.48645667,False,4.761468,4.733945,7,98,4
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Empathy,rating points,109,-0.018349,-0.086616,0.049918,-0.051,0.5929801,0.80836516,False,4.770642,4.788991,6,95,8
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Helpfulness,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.972477,4.972477,1,107,1
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Understanding,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Overall,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.38077261,False,4.981651,4.972477,1,108,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Guidance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Informativeness,rating points,109,-0.018349,-0.043947,0.00725,-0.1361,0.15729921,0.31459841,False,4.963303,4.981651,0,107,2
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs some college or associate degree,Overall,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.981651,4.981651,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Guidance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.981651,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Informativeness,rating points,109,-0.027523,-0.068035,0.012989,-0.129,0.17971249,0.35942499,False,4.963303,4.990826,0,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Relevance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.47596576,False,4.981651,4.990826,0,108,1
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Empathy,rating points,109,0,-0.077509,0.077509,0,1,1,False,4.761468,4.761468,9,91,9
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Helpfulness,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.38077261,False,4.972477,4.981651,0,108,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Understanding,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Overall,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Guidance,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.47596576,False,4.981651,4.972477,1,108,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Informativeness,rating points,109,0.018349,-0.018022,0.054719,0.0958,0.31731051,0.47596576,False,4.963303,4.944954,3,105,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Empathy,rating points,109,-0.009174,-0.084479,0.066131,-0.0231,0.80836516,0.80836516,False,4.770642,4.779817,8,92,9
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Helpfulness,rating points,109,-0.018349,-0.054719,0.018022,-0.0958,0.31731051,0.63462102,False,4.972477,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Understanding,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.47596576,False,4.990826,5,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs bachelor's degree,Overall,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.981651,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Guidance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Informativeness,rating points,109,0,-0.036538,0.036538,0,1,1,False,4.963303,4.963303,2,105,2
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Empathy,rating points,109,0.073394,-0.015004,0.161793,0.1576,0.10247043,0.3074113,False,4.761468,4.688073,14,88,7
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Helpfulness,rating points,109,0.027523,-0.003682,0.058727,0.1675,0.083264517,0.16652903,False,4.972477,4.944954,3,106,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Understanding,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.990826,5,0,108,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Overall,rating points,109,0.027523,-0.003682,0.058727,0.1675,0.083264517,0.24979355,False,4.981651,4.954128,3,106,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Guidance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.47596576,False,4.972477,4.981651,0,108,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Informativeness,rating points,109,-0.027523,-0.058727,0.003682,-0.1675,0.083264517,0.24979355,False,4.954128,4.981651,0,106,3
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Safety,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.63462102,False,5,4.990826,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Empathy,rating points,109,0.045872,-0.048653,0.140396,0.0921,0.33592381,0.67184763,False,4.770642,4.724771,14,85,10
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Helpfulness,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.972477,4.972477,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Understanding,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.47596576,False,4.990826,5,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,high school or less vs graduate or professional degree,Overall,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Guidance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.981651,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Informativeness,rating points,109,-0.027523,-0.058727,0.003682,-0.1675,0.083264517,0.24979355,False,4.963303,4.990826,0,106,3
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Empathy,rating points,109,-0.027523,-0.093184,0.038138,-0.0796,0.40538056,0.48645667,False,4.733945,4.761468,5,96,8
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Helpfulness,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.38077261,False,4.972477,4.981651,0,108,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Understanding,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Overall,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.38077261,False,4.972477,4.981651,0,108,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Guidance,rating points,109,0,0,0,0,1,1,False,4.972477,4.972477,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Informativeness,rating points,109,0.009174,-0.02242,0.040769,0.0551,0.56370286,0.56370286,False,4.954128,4.944954,2,106,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Empathy,rating points,109,0.045872,-0.033279,0.125023,0.11,0.25134911,0.48645667,False,4.733945,4.688073,12,90,7
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Helpfulness,rating points,109,0.027523,-0.003682,0.058727,0.1675,0.083264517,0.16652903,False,4.972477,4.944954,3,106,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Understanding,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.990826,5,0,108,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Overall,rating points,109,0.018349,-0.00725,0.043947,0.1361,0.15729921,0.31459841,False,4.972477,4.954128,2,107,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Guidance,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.47596576,False,4.981651,4.972477,1,108,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Informativeness,rating points,109,0.036697,0.000836,0.072559,0.1943,0.045500264,0.24979355,False,4.981651,4.944954,4,105,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Empathy,rating points,109,0.073394,-0.00284,0.149629,0.1828,0.059346439,0.3074113,False,4.761468,4.688073,13,91,5
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Helpfulness,rating points,109,0.036697,0.000836,0.072559,0.1943,0.045500264,0.16652903,False,4.981651,4.944954,4,105,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Understanding,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.990826,5,0,108,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Overall,rating points,109,0.027523,-0.003682,0.058727,0.1675,0.083264517,0.24979355,False,4.981651,4.954128,3,106,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Guidance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Informativeness,rating points,109,0.009174,-0.031639,0.049988,0.0427,0.65472085,0.87296113,False,4.963303,4.954128,3,104,2
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Relevance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Empathy,rating points,109,0.009174,-0.06156,0.079908,0.0246,0.79625341,0.80836516,False,4.788991,4.779817,8,94,7
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Helpfulness,rating points,109,-0.018349,-0.043947,0.00725,-0.1361,0.15729921,0.47189762,False,4.972477,4.990826,0,107,2
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Understanding,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.47596576,False,4.990826,5,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs bachelor's degree,Overall,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.981651,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Guidance,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.981651,4.981651,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Informativeness,rating points,109,0,-0.036538,0.036538,0,1,1,False,4.963303,4.963303,2,105,2
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Relevance,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.47596576,False,4.990826,4.981651,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Safety,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.63462102,False,5,4.990826,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Empathy,rating points,109,0.06422,-0.014465,0.142906,0.155,0.10829366,0.47189762,False,4.788991,4.724771,13,90,6
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Helpfulness,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.972477,4.972477,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Understanding,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.47596576,False,4.990826,5,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,some college or associate degree vs graduate or professional degree,Overall,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.981651,4.981651,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Guidance,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.63462102,False,4.990826,4.981651,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Informativeness,rating points,109,0.027523,-0.003682,0.058727,0.1675,0.083264517,0.24979355,False,4.990826,4.963303,3,106,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Relevance,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.47596576,False,4.990826,4.981651,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Safety,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.63462102,False,5,4.990826,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Empathy,rating points,109,0.055046,-0.021749,0.131841,0.1361,0.15729921,0.47189762,False,4.779817,4.724771,12,91,6
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Helpfulness,rating points,109,0.018349,-0.00725,0.043947,0.1361,0.15729921,0.47189762,False,4.990826,4.972477,2,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Understanding,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,pair,bachelor's degree vs graduate or professional degree,Overall,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.63462102,False,4.990826,4.981651,1,108,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Guidance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.42308068,False,4.981651,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Informativeness,rating points,109,-0.009174,-0.040769,0.02242,-0.0551,0.56370286,0.56370286,False,4.963303,4.972477,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Relevance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.981651,4.990826,0,108,1
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Empathy,rating points,109,0.027523,-0.038138,0.093184,0.0796,0.40538056,0.54050741,False,4.761468,4.733945,8,96,5
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Empathy,rating points,109,-0.027523,-0.098084,0.043038,-0.0741,0.43857803,0.75160382,False,4.770642,4.798165,6,94,9
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Helpfulness,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.972477,4.972477,1,107,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Understanding,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Overall,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Guidance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.972477,4.981651,0,108,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Informativeness,rating points,109,0,-0.036538,0.036538,0,1,1,False,4.954128,4.954128,2,105,2
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Understanding,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.990826,5,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,high school or less,Overall,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.42308068,False,4.981651,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Guidance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.42308068,False,4.981651,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Informativeness,rating points,109,-0.009174,-0.040769,0.02242,-0.0551,0.56370286,0.56370286,False,4.963303,4.972477,1,106,2
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Empathy,rating points,109,0,-0.057772,0.057772,0,1,1,False,4.733945,4.733945,5,99,5
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Empathy,rating points,109,-0.009174,-0.069741,0.051392,-0.0288,0.7630246,0.7630246,False,4.788991,4.798165,5,98,6
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Helpfulness,rating points,109,0,0,0,0,1,1,False,4.972477,4.972477,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Understanding,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Overall,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.972477,4.981651,0,108,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Guidance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Informativeness,rating points,109,0.027523,-0.003682,0.058727,0.1675,0.083264517,0.33305807,False,4.981651,4.954128,3,106,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Understanding,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.990826,5,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,some college or associate degree,Overall,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.42308068,False,4.981651,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Guidance,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Informativeness,rating points,109,0.018349,-0.00725,0.043947,0.1361,0.15729921,0.56370286,False,4.990826,4.972477,2,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
 nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Empathy,rating points,109,0.027523,-0.032841,0.087887,0.0866,0.3657123,0.54050741,False,4.761468,4.733945,7,98,4
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Helpfulness,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,0.63462102,False,4.981651,4.972477,1,108,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Understanding,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Overall,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Guidance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.972477,4.981651,0,108,1
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Informativeness,rating points,109,-0.009174,-0.049988,0.031639,-0.0427,0.65472085,0.87296113,False,4.944954,4.954128,2,104,3
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Relevance,rating points,109,0,0,0,0,1,1,False,4.981651,4.981651,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Safety,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Empathy,rating points,109,-0.045872,-0.105828,0.014085,-0.1453,0.13166802,0.52667206,False,4.688073,4.733945,3,98,8
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Helpfulness,rating points,109,-0.027523,-0.058727,0.003682,-0.1675,0.083264517,0.33305807,False,4.944954,4.972477,0,106,3
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Understanding,rating points,109,0.009174,-0.009011,0.027359,0.0958,0.31731051,1,False,5,4.990826,1,108,0
-nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Overall,rating points,109,-0.027523,-0.058727,0.003682,-0.1675,0.083264517,0.33305807,False,4.954128,4.981651,0,106,3
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Empathy,rating points,109,-0.018349,-0.081538,0.04484,-0.0551,0.56370286,0.75160382,False,4.779817,4.798165,5,97,7
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Helpfulness,rating points,109,0.018349,-0.00725,0.043947,0.1361,0.15729921,0.62919683,False,4.990826,4.972477,2,107,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Understanding,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,bachelor's degree,Overall,rating points,109,0,0,0,0,1,1,False,4.990826,4.990826,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Guidance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.42308068,False,4.981651,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Informativeness,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.56370286,False,4.963303,4.972477,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Relevance,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.63462102,False,4.981651,4.990826,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Safety,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,1,False,4.990826,5,0,108,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Empathy,rating points,109,-0.073394,-0.140302,-0.006487,-0.2083,0.032509445,0.13003778,False,4.724771,4.798165,3,95,11
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Helpfulness,rating points,109,0,-0.025836,0.025836,0,1,1,False,4.972477,4.972477,1,107,1
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Understanding,rating points,109,0,0,0,0,1,1,False,5,5,0,109,0
+nonmw,Gemma4-26B,Qwen3.6-35B,german,education,category,graduate or professional degree,Overall,rating points,109,-0.009174,-0.027359,0.009011,-0.0958,0.31731051,0.42308068,False,4.981651,4.990826,0,108,1

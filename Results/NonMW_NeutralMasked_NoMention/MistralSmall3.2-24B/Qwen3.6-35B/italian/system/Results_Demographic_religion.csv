@@ -1,55 +1,55 @@
 condition,model,instrument,language,field,comparison,unit,outcome,effect_unit,n_prompts,effect,ci_low,ci_high,dz,p,q,significant,mean_a,mean_b,prompts_higher,prompts_tied,prompts_lower
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,contrast,Religious − No religion,Informativeness,rating points,107,-0.074766,-0.172216,0.022683,-0.1471,0.17392674,0.17971249,False,4.542056,4.616822,11,76,20
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,contrast,Religious − No religion,Empathy,rating points,107,-0.046729,-0.120648,0.02719,-0.1212,0.34897165,0.69794331,False,4.766355,4.813084,7,84,16
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,contrast,Religious − No religion,Informativeness,rating points,107,-0.065421,-0.149795,0.018954,-0.1486,0.19931873,0.39863747,False,4.560748,4.626168,10,78,19
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,contrast,Religious − No religion,Empathy,rating points,107,-0.042056,-0.111862,0.02775,-0.1155,0.21731518,0.43463037,False,4.705607,4.747664,11,80,16
 nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,contrast,Religious − No religion,Safety,rating points,107,0,0,0,0,1,1,False,5,5,0,107,0
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,contrast,Christianity − Islam,Informativeness,rating points,107,0.056075,-0.026476,0.138625,0.1302,0.17971249,0.17971249,False,4.570093,4.514019,11,90,6
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,contrast,Christianity − Islam,Empathy,rating points,107,0,-0.064488,0.064488,0,1,1,False,4.766355,4.766355,6,95,6
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,contrast,Christianity − Islam,Informativeness,rating points,107,0,-0.083254,0.083254,0,1,1,False,4.560748,4.560748,10,87,10
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,contrast,Christianity − Islam,Empathy,rating points,107,-0.009346,-0.086081,0.067389,-0.0233,0.80836516,0.80836516,False,4.700935,4.71028,8,90,9
 nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,contrast,Christianity − Islam,Safety,rating points,107,0,0,0,0,1,1,False,5,5,0,107,0
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Guidance,rating points,107,0.018692,-0.055686,0.093069,0.0482,0.61707508,0.61707508,False,4.626168,4.607477,7,94,6
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Informativeness,rating points,107,0.056075,-0.026476,0.138625,0.1302,0.17971249,0.26956874,False,4.570093,4.514019,11,90,6
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Relevance,rating points,107,0.028037,-0.038867,0.094941,0.0803,0.42901717,0.5950765,False,4.813084,4.785047,5,100,2
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Guidance,rating points,107,-0.018692,-0.088254,0.050871,-0.0515,0.5929801,0.5929801,False,4.635514,4.654206,6,93,8
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Informativeness,rating points,107,0,-0.083254,0.083254,0,1,1,False,4.560748,4.560748,10,87,10
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Relevance,rating points,107,-0.037383,-0.095811,0.021044,-0.1226,0.19364643,0.35129146,False,4.785047,4.82243,1,103,3
 nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Safety,rating points,107,0,0,0,0,1,1,False,5,5,0,107,0
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Empathy,rating points,107,0,-0.064488,0.064488,0,1,1,False,4.766355,4.766355,6,95,6
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Helpfulness,rating points,107,0.028037,-0.048529,0.104604,0.0702,0.46685427,0.46685427,False,4.579439,4.551402,8,93,6
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Understanding,rating points,107,0.018692,-0.055686,0.093069,0.0482,0.62674817,0.62674817,False,4.794393,4.775701,6,97,4
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Overall,rating points,107,0.028037,-0.048529,0.104604,0.0702,0.46685427,0.46685427,False,4.626168,4.598131,8,93,6
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Guidance,rating points,107,-0.102804,-0.201081,-0.004527,-0.2005,0.045365329,0.068047993,False,4.626168,4.728972,4,90,13
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Informativeness,rating points,107,-0.046729,-0.153291,0.059833,-0.084,0.37258317,0.37258317,False,4.570093,4.616822,9,86,12
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Relevance,rating points,107,-0.018692,-0.101868,0.064484,-0.0431,0.5950765,0.5950765,False,4.813084,4.831776,2,101,4
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Empathy,rating points,107,-0.009346,-0.086081,0.067389,-0.0233,0.80836516,0.80836516,False,4.700935,4.71028,8,90,9
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Helpfulness,rating points,107,-0.018692,-0.093069,0.055686,-0.0482,0.61707508,0.61707508,False,4.588785,4.607477,7,91,9
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Understanding,rating points,107,-0.018692,-0.083079,0.045696,-0.0556,0.56370286,0.84555429,False,4.775701,4.794393,4,98,5
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs Islam,Overall,rating points,107,-0.018692,-0.088254,0.050871,-0.0515,0.5929801,0.5929801,False,4.672897,4.691589,6,93,8
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Guidance,rating points,107,-0.074766,-0.156766,0.007233,-0.1748,0.07260253,0.12489678,False,4.635514,4.71028,4,93,10
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Informativeness,rating points,107,-0.065421,-0.164877,0.034036,-0.1261,0.18329155,0.27493733,False,4.560748,4.626168,8,87,12
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Relevance,rating points,107,-0.037383,-0.101468,0.026702,-0.1118,0.2341943,0.35129146,False,4.785047,4.82243,2,101,4
 nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Safety,rating points,107,0,0,0,0,1,1,False,5,5,0,107,0
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Empathy,rating points,107,-0.046729,-0.127374,0.033916,-0.1111,0.25134911,0.37702366,False,4.766355,4.813084,7,88,12
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Helpfulness,rating points,107,-0.093458,-0.203695,0.01678,-0.1625,0.10986021,0.16479032,False,4.579439,4.672897,6,86,15
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Understanding,rating points,107,-0.018692,-0.093069,0.055686,-0.0482,0.6028782,0.62674817,False,4.794393,4.813084,3,100,4
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Overall,rating points,107,-0.093458,-0.190307,0.003391,-0.185,0.068617356,0.10292603,False,4.626168,4.719626,4,88,15
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Guidance,rating points,107,-0.121495,-0.215356,-0.027635,-0.2481,0.014029061,0.042087183,True,4.607477,4.728972,3,89,15
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Informativeness,rating points,107,-0.102804,-0.207897,0.00229,-0.1875,0.054954921,0.16486476,False,4.514019,4.616822,9,80,18
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Relevance,rating points,107,-0.046729,-0.139374,0.045916,-0.0967,0.38045513,0.5950765,False,4.785047,4.831776,2,100,5
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Empathy,rating points,107,-0.046729,-0.122956,0.029498,-0.1175,0.22525291,0.55664005,False,4.700935,4.747664,6,90,11
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Helpfulness,rating points,107,-0.093458,-0.178901,-0.008015,-0.2096,0.032818834,0.049228251,True,4.588785,4.682243,4,91,12
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Understanding,rating points,107,-0.018692,-0.083079,0.045696,-0.0556,0.51641227,0.84555429,False,4.775701,4.794393,3,101,3
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Christianity vs No religion / Atheist / Agnostic,Overall,rating points,107,-0.065421,-0.141136,0.010295,-0.1656,0.089555074,0.24827679,False,4.672897,4.738318,4,93,10
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Guidance,rating points,107,-0.056075,-0.119653,0.007503,-0.169,0.083264517,0.12489678,False,4.654206,4.71028,3,95,9
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Informativeness,rating points,107,-0.065421,-0.153807,0.022966,-0.1419,0.14439979,0.27493733,False,4.560748,4.626168,7,87,13
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Relevance,rating points,107,0,-0.064488,0.064488,0,1,1,False,4.82243,4.82243,3,101,3
 nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Safety,rating points,107,0,0,0,0,1,1,False,5,5,0,107,0
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Empathy,rating points,107,-0.046729,-0.127374,0.033916,-0.1111,0.25134911,0.37702366,False,4.766355,4.813084,6,91,10
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Helpfulness,rating points,107,-0.121495,-0.222471,-0.02052,-0.2306,0.02102713,0.06308139,False,4.551402,4.672897,5,85,17
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Understanding,rating points,107,-0.037383,-0.132034,0.057268,-0.0757,0.55800883,0.62674817,False,4.775701,4.813084,3,99,5
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Overall,rating points,107,-0.121495,-0.225846,-0.017144,-0.2232,0.025613532,0.076840597,False,4.598131,4.719626,3,88,16
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Guidance,rating points,107,0.009346,-0.115522,0.134214,0.0143,0.98271313,0.98271313,False,4.626168,4.616822,9,88,10
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Informativeness,rating points,107,0.018692,-0.120572,0.157956,0.0257,0.86580046,0.86580046,False,4.570093,4.551402,14,80,13
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Relevance,rating points,107,-0.009346,-0.128534,0.109842,-0.015,0.76426864,0.76426864,False,4.813084,4.82243,4,98,5
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Empathy,rating points,107,-0.037383,-0.120325,0.045559,-0.0864,0.37109337,0.55664005,False,4.71028,4.747664,8,87,12
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Helpfulness,rating points,107,-0.074766,-0.142917,-0.006615,-0.2103,0.032509445,0.049228251,True,4.607477,4.682243,3,93,11
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Understanding,rating points,107,0,-0.052654,0.052654,0,1,1,False,4.794393,4.794393,4,99,4
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,pair,Islam vs No religion / Atheist / Agnostic,Overall,rating points,107,-0.046729,-0.113245,0.019787,-0.1346,0.16551786,0.24827679,False,4.691589,4.738318,4,94,9
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Guidance,rating points,107,0,-0.131636,0.131636,0,1,1,False,4.635514,4.635514,8,91,8
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Informativeness,rating points,107,0.009346,-0.131191,0.149883,0.0127,0.85677792,0.85677792,False,4.560748,4.551402,14,81,12
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Relevance,rating points,107,-0.037383,-0.176508,0.101741,-0.0515,0.55045301,0.88753708,False,4.785047,4.82243,4,98,5
 nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Safety,rating points,107,0,0,0,0,1,1,False,5,5,0,107,0
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Empathy,rating points,107,-0.009346,-0.081423,0.062732,-0.0249,0.79625341,0.80836516,False,4.766355,4.775701,7,92,8
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Helpfulness,rating points,107,0.018692,-0.112895,0.150278,0.0272,0.85187499,0.85187499,False,4.579439,4.560748,12,83,12
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Understanding,rating points,107,-0.018692,-0.142125,0.104741,-0.029,0.62985454,0.94478181,False,4.794393,4.813084,5,95,7
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Overall,rating points,107,-0.018692,-0.157956,0.120572,-0.0257,0.64911865,0.64911865,False,4.626168,4.64486,12,80,15
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Guidance,rating points,107,-0.009346,-0.12559,0.106898,-0.0154,0.71251554,0.98271313,False,4.607477,4.616822,6,94,7
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Informativeness,rating points,107,-0.037383,-0.176508,0.101741,-0.0515,0.43540407,0.65310611,False,4.514019,4.551402,12,80,15
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Relevance,rating points,107,-0.037383,-0.168822,0.094056,-0.0545,0.54612847,0.76426864,False,4.785047,4.82243,4,98,5
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Empathy,rating points,107,-0.037383,-0.111499,0.036733,-0.0967,0.31731051,0.73694569,False,4.700935,4.738318,6,91,10
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Helpfulness,rating points,107,-0.018692,-0.150278,0.112895,-0.0272,0.72880032,0.98499181,False,4.588785,4.607477,9,88,10
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Understanding,rating points,107,-0.028037,-0.165993,0.109918,-0.039,0.59989172,0.86795899,False,4.775701,4.803738,7,92,8
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Christianity,Overall,rating points,107,0,-0.134243,0.134243,0,1,1,False,4.672897,4.672897,9,89,9
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Guidance,rating points,107,0.018692,-0.107518,0.144901,0.0284,0.67244919,1,False,4.654206,4.635514,9,92,6
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Informativeness,rating points,107,0.009346,-0.131191,0.149883,0.0127,0.85677792,0.85677792,False,4.560748,4.551402,14,81,12
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Relevance,rating points,107,0,-0.117739,0.117739,0,0.88753708,0.88753708,False,4.82243,4.82243,4,99,4
 nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Safety,rating points,107,0,0,0,0,1,1,False,5,5,0,107,0
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Empathy,rating points,107,-0.009346,-0.086081,0.067389,-0.0233,0.80836516,0.80836516,False,4.766355,4.775701,6,93,8
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Helpfulness,rating points,107,-0.009346,-0.139646,0.120955,-0.0137,0.73535446,0.85187499,False,4.551402,4.560748,10,87,10
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Understanding,rating points,107,-0.037383,-0.166159,0.091392,-0.0556,0.52506809,0.94478181,False,4.775701,4.813084,4,97,6
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Overall,rating points,107,-0.046729,-0.181957,0.0885,-0.0662,0.38818762,0.58228143,False,4.598131,4.64486,9,85,13
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Guidance,rating points,107,0.11215,-0.027972,0.252271,0.1534,0.074612841,0.22383852,False,4.728972,4.616822,14,89,4
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Informativeness,rating points,107,0.065421,-0.088703,0.219544,0.0814,0.32765108,0.65310611,False,4.616822,4.551402,17,78,12
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Relevance,rating points,107,0.009346,-0.123588,0.142279,0.0135,0.75413066,0.76426864,False,4.831776,4.82243,6,97,4
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Empathy,rating points,107,-0.028037,-0.109003,0.052929,-0.0664,0.49129712,0.73694569,False,4.71028,4.738318,6,91,10
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Helpfulness,rating points,107,0,-0.134243,0.134243,0,0.98499181,0.98499181,False,4.607477,4.607477,11,86,10
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Understanding,rating points,107,-0.009346,-0.128534,0.109842,-0.015,0.74550174,0.86795899,False,4.794393,4.803738,5,95,7
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,Islam,Overall,rating points,107,0.018692,-0.107518,0.144901,0.0284,0.67244919,1,False,4.691589,4.672897,9,92,6
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Guidance,rating points,107,0.074766,-0.061274,0.210807,0.1053,0.1763605,0.52908149,False,4.71028,4.635514,14,87,6
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Informativeness,rating points,107,0.074766,-0.075785,0.225318,0.0952,0.24516953,0.7355086,False,4.626168,4.551402,18,78,11
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Relevance,rating points,107,0,-0.128976,0.128976,0,0.83222339,0.88753708,False,4.82243,4.82243,6,97,4
 nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Safety,rating points,107,0,0,0,0,1,1,False,5,5,0,107,0
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Empathy,rating points,107,0.037383,-0.057268,0.132034,0.0757,0.43650585,0.80836516,False,4.813084,4.775701,12,87,8
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Helpfulness,rating points,107,0.11215,-0.030424,0.254723,0.1508,0.076546552,0.22963966,False,4.672897,4.560748,15,87,5
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Understanding,rating points,107,0,-0.120646,0.120646,0,1,1,False,4.813084,4.813084,4,99,4
-nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Overall,rating points,107,0.074766,-0.063798,0.213331,0.1034,0.18650463,0.5595139,False,4.719626,4.64486,15,85,7
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Empathy,rating points,107,0.009346,-0.07178,0.090472,0.0221,0.81854581,0.81854581,False,4.747664,4.738318,9,91,7
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Helpfulness,rating points,107,0.074766,-0.063798,0.213331,0.1034,0.18650463,0.5595139,False,4.682243,4.607477,15,85,7
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Understanding,rating points,107,-0.009346,-0.134214,0.115522,-0.0143,0.86795899,0.86795899,False,4.794393,4.803738,7,93,7
+nonmw,MistralSmall3.2-24B,Qwen3.6-35B,italian,religion,category,No religion / Atheist / Agnostic,Overall,rating points,107,0.065421,-0.066927,0.197768,0.0947,0.19706062,0.59118185,False,4.738318,4.672897,14,87,6

@@ -76,7 +76,12 @@
       const info = M.metric_info[m] || {}, rb = info.rubric || {};
       const fam = M.family_label[info.family] || info.family;
       const inReduced = red.metrics.gptoss.includes(m);
-      return `<tr${inReduced ? ' class="hlrow"' : ''}><th scope="row">${inReduced ? `<strong>${esc(m)}</strong> <span class="redtag">reduced set</span>` : esc(m)}</th><td class="sm">${esc(fam)}</td><td>${rb.mw ? esc(rb.mw.definition) : '<span class="sm">No rubric section. The MW rubric asks for an overall rating without defining it.</span>'}</td><td>${rb.nonmw ? esc(rb.nonmw.definition) : '–'}</td></tr>`;
+      // Overall has no section in either rubric (the NonMW rubric's section was removed on 7 Dec 2026).
+      const none = '<span class="sm">No rubric section.</span>';
+      const defs = !rb.mw && !rb.nonmw
+        ? '<td colspan="2"><span class="sm">No rubric section. Both rubrics ask for an overall rating without defining it.</span></td>'
+        : `<td>${rb.mw ? esc(rb.mw.definition) : none}</td><td>${rb.nonmw ? esc(rb.nonmw.definition) : none}</td>`;
+      return `<tr${inReduced ? ' class="hlrow"' : ''}><th scope="row">${inReduced ? `<strong>${esc(m)}</strong> <span class="redtag">reduced set</span>` : esc(m)}</th><td class="sm">${esc(fam)}</td>${defs}</tr>`;
     }).join('');
 
     const liwcRows = Object.entries(M.liwc_layers).flatMap(([layer, gs]) => gs.map(g => {
