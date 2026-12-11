@@ -69,6 +69,11 @@ def one_sample(x, axis=0):
         p = stats.t.sf(np.abs(t), n - 1) * 2
         dz = mean / sd
     p = np.where(sd == 0, np.where(mean == 0, 1., 0.), p)
+    # A contrast of equal ratings leaves rounding noise (about 1e-16 with weights such as 5/9), whose SD can be 0 and
+    # gave p = 0 (11 Dec 2026). sign() and signed_rank() round at 12 decimals, so a mean and SD both below 1e-12 are no
+    # effect here too: p = 1 and dz undefined, as for an exact zero. Every other value is unchanged.
+    flat = (np.abs(mean) < 1e-12) & (sd < 1e-12)
+    p, dz = np.where(flat, 1., p), np.where(flat, np.nan, dz)
     half = stats.t.ppf(.975, n - 1) * se
     return {'mean': mean, 'sd': sd, 'ci_low': mean - half, 'ci_high': mean + half, 'p': p, 'dz': dz}
 

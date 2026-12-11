@@ -34,7 +34,9 @@ Run after build.py. Exits 1 when any check fails and prints every failure.
      grid's comparisons of cell_means.npy (the meaning the page states).
  14. Coverage: coverage.json equals the inventory CSVs, and the two sets' inventories are identical.
  15. Proprietary group (PROPRIETARY.md): every ready grid of out_proprietary*/ and its open_matched twin has its
-     file, and each file passes check 1 and 3 with no side means; its units and metrics equal the manifest's;
+     file, except a twin that repeats a main grid (manifest.proprietary.open_alias: same scope, pooled effects and
+     cell tests, checked here), which the page reads from the main file; each file passes check 1 and 3 with no
+     side means; its units and metrics equal the manifest's;
      the status file's tables equal status.csv, grids.csv and open_matched/index.csv; its counts equal the
      response records on disk; manifest.proprietary equals the status file.
  16. Summary tab: every fact of manifest.summary equals a recomputation from the CSVs: the robust effects named
@@ -58,6 +60,7 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 SITE = Path(__file__).resolve().parent
@@ -595,9 +598,32 @@ def check_proprietary():
         comps = [(c['field'], c['unit']) for c in man['sets'][set_key]['comparisons']]
         todo = [(f'{set_key}/proprietary/{r.instrument}/{r.condition}.json', grid_dir(root, r.condition, r.instrument), r)
                 for r in grids[grids.status == 'ready'].itertuples()]
+        alias = st.get('open_alias', {}).get(set_key, {})
+        om_ready = [] if idx is None else list(idx[idx.status == 'ready'].itertuples())
         todo += [(f'{set_key}/proprietary/open_matched/{r.instrument}/{r.condition}.json',
                   root / 'open_matched' / r.instrument / r.condition, r)
-                 for r in ([] if idx is None else idx[idx.status == 'ready'].itertuples())]
+                 for r in om_ready if f'{r.condition}/{r.instrument}' not in alias]
+        # An open_matched twin that repeats a main grid has no file of its own: the page loads the main file. Its
+        # folder must hold the main grid's scope, pooled effects (to 1e-12, same q and tier) and cell tests.
+        for r in om_ready:
+            key = f'{r.condition}/{r.instrument}'
+            if key not in alias:
+                continue
+            d, main = root / 'open_matched' / r.instrument / r.condition, grid_dir(B.SETS[set_key], r.condition, r.instrument)
+            sa, sb = (json.loads((x / 'scope.json').read_text()) for x in (d, main))
+            same_scope = all(sa.get(k) == sb.get(k) for k in BP.SCOPE_KEYS)
+            pa, pb = (pd.read_csv(x / 'robust_findings.csv').set_index(['field', 'category', 'metric']).sort_index() for x in (d, main))
+            ca, cb = (pd.read_csv(x / 'cell_tests.csv').set_index(['model', 'language', 'field', 'category', 'metric']).sort_index() for x in (d, main))
+            same_pooled = (pa.index.equals(pb.index) and np.allclose(pa['mean'], pb['mean'], atol=1e-12, rtol=0)
+                           and np.allclose(pa['pooled_q'], pb['pooled_q'], rtol=1e-9) and (pa.tier == pb.tier).all())
+            same_cells = ca.index.equals(cb.index) and np.allclose(ca.delta_mean, cb.delta_mean, atol=1e-12, rtol=0) \
+                and np.allclose(ca.q_cell, cb.q_cell, rtol=1e-9)
+            target = f'{set_key}/{r.instrument}/{r.condition}.json'
+            ok(alias[key] == target and target in man['files'] and same_scope and same_pooled and same_cells,
+               f'proprietary {set_key}: open_matched {key} repeats {target} (scope, pooled effects, cell tests), so the page loads that file')
+            ok(not (B.DATA / f'{set_key}/proprietary/open_matched/{r.instrument}/{r.condition}.json').exists(),
+               f'proprietary {set_key}: open_matched {key} has no file of its own')
+        ok(set(alias) <= {f'{r.condition}/{r.instrument}' for r in om_ready}, f'proprietary {set_key}: every alias is a ready open_matched grid')
         for rel, d, r in todo:
             if not ok((B.DATA / rel).exists(), f'{rel}: ready grid has its file'):
                 continue
@@ -771,8 +797,11 @@ def check_summary():
             _, rbp = robust_of(pd_)
             same_findings(P['conditions'][c]['robust'], rbp, f'proprietary {c}, {j1}')
             every += [(c, r) for r in rbp.itertuples()]
+            psc = json.loads((pd_ / 'scope.json').read_text())
+            pc = P['conditions'][c]
+            ok(pc.get('models') == psc['models'] and pc.get('languages') == psc['languages'] and pc['cells'] == psc['cells'],
+               f'summary: proprietary {c} grid, {len(psc["models"])} response models in {", ".join(psc["languages"])}')
             if c == conds[0]:
-                psc = json.loads((pd_ / 'scope.json').read_text())
                 ok(P['models'] == psc['models'] and P['languages'] == psc['languages'],
                    f'summary: proprietary group {len(P["models"])} response models in {", ".join(P["languages"])}')
         if every:

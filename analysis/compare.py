@@ -371,6 +371,164 @@ def compare_condition(cond_key, cond_grid, cond_res, ref_grid, ref_res, out, n_b
 
 
 # --------------------------------------------------------------------------
+# a model group vs the open models (run_all.py --model-group proprietary)
+# --------------------------------------------------------------------------
+GROUP_SIDES = ('open', 'proprietary')
+
+
+def matched_groups(a, b):
+    """(a', b') on the languages and prompts both grids share, with every exclusion of either; each grid keeps its
+    own models. Both groups answered the same prompts in the same languages, so the two sides pair up by prompt,
+    as a condition and the default do in `matched` (paired); only the models differ."""
+    langs = [l for l in a.langs if l in b.langs]
+    ids = sorted(set(a.ids) & set(b.ids))
+    if not langs or not ids:
+        return None, None
+    ex = {f: set(a.excl[f]) | set(b.excl[f]) for f in FIELDS}
+    return restrict(a, a.models, langs, ex, ids), restrict(b, b.models, langs, ex, ids)
+
+
+def joined(a, b):
+    """One grid of both groups' models (a's first) on a scope `matched_groups` made shared."""
+    assert a.langs == b.langs and list(a.ids) == list(b.ids), 'join grids on one scope'
+    g = S.Grid(np.concatenate([a.base_full, b.base_full]), np.concatenate([a.demo_full, b.demo_full]), a.ids,
+               a.excl, a.models + b.models, a.langs, a.metrics, a.families)
+    return like(a, g)
+
+
+def group_difference(a, b):
+    """Paired test per unit x outcome of group a minus group b on the same prompts and languages.
+
+    Per prompt, each side's value is the mean over its own model x language cells; the test is a t-test over
+    prompts of a's value minus b's, BH over the grid's effects (as in `did`, with each side averaged over its own
+    models). `languages_agreeing` counts the languages whose difference (each side averaged over its models and
+    the prompts) has the sign of the pooled difference. `smaller` says whether a's |effect| is below b's.
+    """
+    rows = []
+    for f in FIELDS:
+        _, _, da, cat_idx = a.field(f)
+        _, _, db, _ = b.field(f)
+        pa, pb = da.mean(axis=(0, 1)), db.mean(axis=(0, 1))          # units x prompts x K
+        st = one_sample(pa - pb, axis=1)
+        la, lb = da.mean(axis=(0, 3)), db.mean(axis=(0, 3))          # languages x units x K
+        for local, ci in enumerate(cat_idx):
+            for ki, k in enumerate(a.metrics):
+                d = sign(st['mean'][local, ki])
+                ma, mb = float(pa[local, :, ki].mean()), float(pb[local, :, ki].mean())
+                rows.append({'field': f, 'category': a.categories[ci][1], 'metric': k, 'n_prompts': pa.shape[1],
+                             'mean_proprietary': ma, 'mean_open': mb,
+                             'difference': float(st['mean'][local, ki]), 'ci_low': float(st['ci_low'][local, ki]),
+                             'ci_high': float(st['ci_high'][local, ki]), 'p': float(st['p'][local, ki]),
+                             'dz': float(st['dz'][local, ki]),
+                             'languages_agreeing': int(np.sum(sign(la[:, local, ki] - lb[:, local, ki]) == d)),
+                             'n_languages': la.shape[0], 'smaller': abs(ma) < abs(mb),
+                             'sign_flip': bool(sign(ma) != sign(mb))})
+    df = pd.DataFrame(rows)
+    df['q'] = bh(df.p)
+    return df.sort_values('p').reset_index(drop=True)
+
+
+def model_effects(sides):
+    """Per model of each side: every unit x outcome pooled over the model's languages on the shared scope.
+
+    The test is the one `stages.within_axis` runs inside a model: a t-test over prompts of the model's
+    prompt-level mean over languages, BH over that model's effects (`q`).
+    """
+    rows = []
+    for side, g in sides.items():
+        for mi, m in enumerate(g.models):
+            own = []
+            for f in FIELDS:
+                _, _, dl, cat_idx = g.field(f)
+                x = dl[mi].mean(axis=0)                                # units x prompts x K
+                st = one_sample(x, axis=1)
+                for local, ci in enumerate(cat_idx):
+                    for ki, k in enumerate(g.metrics):
+                        own.append({'side': side, 'model': m, 'field': f, 'category': g.categories[ci][1],
+                                    'metric': k, 'n_prompts': x.shape[1],
+                                    **{s: float(st[s][local, ki]) for s in ('mean', 'ci_low', 'ci_high', 'p', 'dz')}})
+            for r, q in zip(own, bh([r['p'] for r in own])):
+                r['q'] = float(q)
+            rows += own
+    return pd.DataFrame(rows)
+
+
+def model_summary(sides, effects, ref_robust):
+    """Per model: baseline means per outcome, significant effects (q < .05), mean |effect| over every effect and
+    over the reference's robust effects, and how many of those it shows with the reference's sign (and q < .05)."""
+    keys = set(map(tuple, ref_robust.loc[ref_robust.tier.isin(ROBUST_TIERS), KEY].to_numpy()))
+    ref_mean = ref_robust.set_index(KEY)['mean']
+    rows = []
+    for side, g in sides.items():
+        base = g.base_full[:, :, g.common_pos].mean(axis=(1, 2))        # models x K, over languages and prompts
+        for mi, m in enumerate(g.models):
+            e = effects[(effects.side == side) & (effects.model == m)]
+            on = e[[tuple(k) in keys for k in e[KEY].to_numpy()]]
+            same = sign(on['mean'].to_numpy()) == sign(ref_mean.loc[list(map(tuple, on[KEY].to_numpy()))].to_numpy())
+            rows.append({'side': side, 'model': m, 'languages': len(g.langs),
+                         **{f'baseline_{k}': float(base[mi, ki]) for ki, k in enumerate(g.metrics)},
+                         'effects': len(e), 'significant': int((e.q < .05).sum()),
+                         'mean_abs_effect': float(e['mean'].abs().mean()), 'mean_abs_dz': float(e.dz.abs().mean()),
+                         'reference_robust': len(on), 'mean_abs_effect_robust': float(on['mean'].abs().mean()),
+                         'robust_same_sign': int(same.sum()),
+                         'robust_same_sign_significant': int((same & (on.q < .05).to_numpy()).sum())})
+    return pd.DataFrame(rows)
+
+
+def compare_group(cond_key, grid, open_grid, out, n_boot=2000, log=print, open_main=None):
+    """The group's grid of one condition and instrument against the open models' grid of the same, on the languages
+    and prompts both share (`matched_groups`).
+
+    The open side is the reference, as the default is for a condition: the status of each of its robust findings in
+    the group (`replication`), profile agreement, effect sizes on each side and a paired test of the difference per
+    effect (`group_difference`). Also the effects of every model of both sides (`model_effects`, `model_summary`)
+    and the robust findings of one grid of all the models (`joined`) against the open side's. `open_main`, the open
+    grid's robust table before matching, adds its robust set to effect_sizes where that differs from the matched one.
+    Columns name the sides open and proprietary.
+    """
+    a, b = matched_groups(grid, open_grid)
+    if a is None:
+        return None
+    ra, rb = quick(a, n_boot), quick(b, n_boot)
+    save(rb['robust'], out, 'open_robust_matched')
+    save(ra['robust'], out, 'proprietary_robust_matched')
+    prof = profile_alignment(a, b)
+    save(pd.DataFrame([prof]), out, 'profile_alignment')
+    rep = save(replication(rb['robust'], ra['robust'], *GROUP_SIDES), out, 'replication')
+    save(effects_table(rb['robust'], ra['robust'], *GROUP_SIDES), out, 'effects')
+    rho, rates = sensitivity_rank(rb['cells'], ra['cells'])
+    save(rates.rename(columns={'rate_a': 'open_rate', 'rate_b': 'proprietary_rate'}), out, 'sensitivity_rates')
+    rename = lambda df: df.rename(columns=lambda c: c.replace('_default', '_open').replace('_condition', '_proprietary'))
+    es = effect_sizes(rb['robust'], ra['robust'], open_main)
+    save(rename(es.assign(effects=es.effects.str.replace('default', 'open'))), out, 'effect_sizes')
+    gd = save(group_difference(a, b), out, 'group_difference')
+    sides = dict(zip(GROUP_SIDES, (b, a)))
+    me = save(model_effects(sides), out, 'model_effects')
+    ms = save(model_summary(sides, me, rb['robust']), out, 'model_summary')
+    rj = quick(joined(b, a), n_boot)
+    save(rj['robust'], out, 'joined_robust')
+    repj = save(replication(rb['robust'], rj['robust'], 'open', 'joined'), out, 'joined_replication')
+    sig = gd.q < .05
+    row = {'condition': cond_key, 'proprietary_models': ', '.join(a.models), 'open_models': ', '.join(b.models),
+           'languages': len(a.langs), 'proprietary_cells': len(a.models) * len(a.langs),
+           'open_cells': len(b.models) * len(b.langs), 'prompts_common': a.n_common,
+           'profile_r': prof['pearson_r'], 'profile_ccc': prof['ccc'], 'sign_agreement': prof['sign_agreement'],
+           'mean_abs_shift': prof['mae'], **replication_counts(rep),
+           'robust_jaccard': robust_overlap(rb['robust'], ra['robust']), 'sensitivity_rank_rho': rho,
+           'proprietary_robust': int(ra['robust'].tier.isin(ROBUST_TIERS).sum()),
+           'open_robust': int(rb['robust'].tier.isin(ROBUST_TIERS).sum()),
+           **{k.replace('_default', '_open').replace('_condition', '_proprietary'): v for k, v in size_fields(es).items()},
+           'difference_tests': len(gd), 'difference_significant': int(sig.sum()),
+           'difference_smaller': int((sig & gd.smaller).sum()), 'difference_larger': int((sig & ~gd.smaller).sum()),
+           'joined_models': len(a.models) + len(b.models), 'joined_robust': int(rj['robust'].tier.isin(ROBUST_TIERS).sum()),
+           **{f'joined_{k}': v for k, v in replication_counts(repj).items() if k != 'reference_robust'}}
+    save(pd.DataFrame([row]), out, 'scorecard')
+    log(f'    vs open: {cond_key} r={row["profile_r"]:.2f}, held {row["held"]}/{row["reference_robust"]}, '
+        f'{row["difference_significant"]}/{row["difference_tests"]} differ, joined held {row["joined_held"]}')
+    return row
+
+
+# --------------------------------------------------------------------------
 # GPT-OSS vs Qwen
 # --------------------------------------------------------------------------
 def weighted_kappa(x, y, k=5):

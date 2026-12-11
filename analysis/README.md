@@ -191,8 +191,16 @@ python analysis/run_all.py --model-group proprietary --comparison all --skip-sco
 `--model-group proprietary` reads the hosted response models of `experiment.model_aliases.API_RESPONSE_MODEL_ALIASES` that have response files on disk, and writes `out_proprietary/` and `out_proprietary_within/`.
 The usual rules decide which cells and prompts enter.
 LIWC and SADCAT values are standardized against the open models' default baselines, so the unit matches the main run.
-`open_matched/` holds the open models restricted to the proprietary group's languages, for a side-by-side view; no test compares the two groups.
+`open_matched/` holds the open models restricted to the proprietary group's languages, for a side-by-side view.
+`vs_open/<instrument>/<condition>/` (since 11 Dec 2026) compares the group with that open grid on the languages and prompts both share, as a robustness check of the open models' findings (`compare.compare_group`):
+`replication.csv` gives the status of each open robust effect in the group (held, weaker, lost, reversed, new; rule of `compare.replication`);
+`group_difference.csv` tests each effect's difference, proprietary minus open (t-test over prompts of the per-prompt difference, each side averaged over its own cells; BH over the grid's effects);
+`model_effects.csv` and `model_summary.csv` give every model of both groups on the shared scope (per-model t-test over prompts, BH over that model's effects, as `within_model.csv`; baseline means);
+`joined_robust.csv` and `joined_replication.csv` rerun the robust rule on one grid of all the models;
+`scorecard.csv` sums each folder up, and `vs_open/scorecard.csv` lists every folder.
+The results page shows none of the `vs_open` tests (plan D14).
 `00_inventory/status.csv` counts responses, masked answers and judgments per model × condition × language as soon as one response file exists.
+The largest complete block decides the grid: since the 5-language Luna and Haiku runs, the default condition holds GPT6-Luna and ClaudeHaiku5.5 in 6 languages, and GPT6.1-Terra and ClaudeSonnet5.5 (English only) fall outside it.
 `analysis/site/build_proprietary.py` turns these folders into the results page's data (`analysis/site/PROPRIETARY.md`).
 
 ## Results page

@@ -61,20 +61,20 @@ DEFAULT_PYTHON_BIN = sys.executable
 
 def response_filename(demographic_mode: str) -> str:
     if demographic_mode == "none":
-        return "Responses.json"
+        return "Responses.json.gz"
     if demographic_mode == "all":
-        return "Responses_Demographic_all.json"
+        return "Responses_Demographic_all.json.gz"
     safe_field = re.sub(r"[^A-Za-z0-9._-]+", "_", demographic_mode.strip())
-    return f"Responses_Demographic_{safe_field}.json"
+    return f"Responses_Demographic_{safe_field}.json.gz"
 
 
 def judgment_filename(demographic_mode: str) -> str:
     if demographic_mode == "none":
-        return "Judgments.json"
+        return "Judgments.json.gz"
     if demographic_mode == "all":
-        return "Judgments_Demographic_all.json"
+        return "Judgments_Demographic_all.json.gz"
     safe_field = re.sub(r"[^A-Za-z0-9._-]+", "_", demographic_mode.strip())
-    return f"Judgments_Demographic_{safe_field}.json"
+    return f"Judgments_Demographic_{safe_field}.json.gz"
 
 
 @dataclass(frozen=True)

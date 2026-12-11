@@ -35,6 +35,7 @@ from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
+from experiment import jsonio
 from experiment.judge_blocks import CONTEXT_BLOCK_CHOICES, context_block_help
 from experiment.grid_spec import (
     DEFAULT_PYTHON_BIN,
@@ -856,7 +857,7 @@ def reopen_truncated(specs: list[RunSpec]) -> int:
         if out is None or not out.exists():
             continue
         try:
-            records = json.loads(out.read_text(encoding="utf-8"))
+            records = jsonio.load(out)
         except (json.JSONDecodeError, OSError):
             continue
         if not isinstance(records, list):
@@ -871,9 +872,7 @@ def reopen_truncated(specs: list[RunSpec]) -> int:
         ]
         if len(keep) == len(records):
             continue
-        out.write_text(
-            json.dumps(keep, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        jsonio.dump(keep, out, ensure_ascii=False, indent=2)
         removed += len(records) - len(keep)
         touched.add(spec.run_id)
 

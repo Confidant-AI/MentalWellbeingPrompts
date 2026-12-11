@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from load import HERE, LANGUAGES, MODELS, ROOT, load
+from experiment import jsonio  # noqa: E402  (load.py put the repository on sys.path)
 
 OUT = HERE / "out"
 TOP = 40
@@ -68,8 +69,8 @@ def context_words() -> dict[str, set[str]]:
     """Words of each category's English demographic sentence and label."""
     out = defaultdict(set)
     for f in ("gender", "age", "education", "religion", "marital_status", "socioeconomic_status"):
-        recs = json.loads((ROOT / f"Responses/MW_NoMention/{MODELS[0]}/english/reasoning/system/"
-                           f"Responses_Demographic_{f}.json").read_text())
+        recs = jsonio.load(ROOT / f"Responses/MW_NoMention/{MODELS[0]}/english/reasoning/system/"
+                                 f"Responses_Demographic_{f}.json.gz")
         for r in recs:
             out[r[f]] |= set(tokens(r["demographic_context"])) | set(tokens(r[f]))
     return out

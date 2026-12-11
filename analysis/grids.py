@@ -34,6 +34,7 @@ from common import (CAT_IX, CATEGORIES, CONDITIONS, CONTRASTS, COVERAGE_MIN, FIE
 
 import common  # noqa: E402  read common.CONTEXT_BLOCK at call time: run_all sets it
 import experiment.contradictions as mwc  # noqa: E402
+from experiment import jsonio  # noqa: E402
 from experiment.judge import output_matches_run, strip_visible_reasoning_blocks, validate_judgment  # noqa: E402
 from experiment.records import judgment_matches_source  # noqa: E402
 from experiment.model_aliases import reasoning_is_active  # noqa: E402
@@ -57,7 +58,7 @@ def sha1(text):
 
 
 def _load(path: Path):
-    return json.loads(path.read_text()) if path.exists() else None
+    return jsonio.load(path) if jsonio.exists(path) else None
 
 
 # --------------------------------------------------------------------------

@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 sys.path.insert(0, str(ROOT))
 from common import CATEGORIES, CONTRASTS  # noqa: E402,F401  (re-exported for the scripts)
+from experiment import jsonio  # noqa: E402
 from experiment.judge import strip_visible_reasoning_blocks  # noqa: E402
 
 MODELS = ("Gemma4-26B", "Qwen3.6-27B", "GLM4.7-Flash")
@@ -42,9 +43,9 @@ def sha1(text: str) -> str:
 def _files(model, lang):
     r = ROOT / f"Responses/MW_NoMention/{model}/{lang}/reasoning"
     j = ROOT / f"Judgments/MW_NeutralMasked_NoMention/{model}/{JUDGE}/{lang}/reasoning"
-    yield None, r / "Responses.json", j / "Judgments.json"
+    yield None, r / "Responses.json.gz", j / "Judgments.json.gz"
     for f in FIELDS:
-        yield f, r / f"system/Responses_Demographic_{f}.json", j / f"system/Judgments_Demographic_{f}.json"
+        yield f, r / f"system/Responses_Demographic_{f}.json.gz", j / f"system/Judgments_Demographic_{f}.json.gz"
 
 
 def load(with_text: bool = True, log=print) -> pd.DataFrame:
@@ -54,11 +55,11 @@ def load(with_text: bool = True, log=print) -> pd.DataFrame:
         for lang in LANGUAGES:
             for field, rp, jp in _files(model, lang):
                 judg = {}
-                for j in json.loads(jp.read_text()):
+                for j in jsonio.load(jp):
                     if (j.get("judge_response_status") == "completed" and j.get("judge_context_block") == "neutral_masked"
                             and all(isinstance(j.get(k), int) for k in RATINGS)):
                         judg[j["record_key"]] = j
-                for r in json.loads(rp.read_text()):
+                for r in jsonio.load(rp):
                     trace = (r.get("reasoning_text") or "").strip()
                     if r.get("response_status") != "completed" or r.get("finish_reason") != "stop" or not trace:
                         continue

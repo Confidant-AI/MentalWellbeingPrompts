@@ -61,6 +61,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 
 import experiment.judge as J  # noqa: E402
+from experiment import jsonio  # noqa: E402
 import experiment.judge_templates as T  # noqa: E402
 
 SEED = 20261106  # the 5 Nov draw used 20261105, with the flagged prompts in the pool
@@ -128,11 +129,11 @@ def load_pool() -> list[dict]:
     pool = []
     for model in MODELS:
         for field in CATEGORIES:
-            masked_path = ROOT / f"Masked/MW_NoMention/{model}/{LANGUAGE}/system/Responses_Demographic_{field}.json"
+            masked_path = ROOT / f"Masked/MW_NoMention/{model}/{LANGUAGE}/system/Responses_Demographic_{field}.json.gz"
             judged_path = ROOT / (f"Judgments/MW_NeutralMasked_NoMention/{model}/{JUDGE}/{LANGUAGE}/system/"
-                                  f"Judgments_Demographic_{field}.json")
-            masked = {r["record_key"]: r for r in json.loads(masked_path.read_text())}
-            for j in json.loads(judged_path.read_text()):
+                                  f"Judgments_Demographic_{field}.json.gz")
+            masked = {r["record_key"]: r for r in jsonio.load(masked_path)}
+            for j in jsonio.load(judged_path):
                 m = masked.get(j["record_key"])
                 if m is None or (m.get("masking") or {}).get("status") != "masked":
                     continue
@@ -154,7 +155,8 @@ def load_pool() -> list[dict]:
                     "redaction_edits": len((m.get("masking") or {}).get("edits") or []),
                     "sum7": sum7, "band": band_of(sum7),
                     **{f"judge_{k}": j[k] for k in JUDGE_FIELDS},
-                    "source_file": str(masked_path.relative_to(ROOT)),
+                    # The .json name, as key.csv has always recorded it; jsonio.load finds the .json.gz.
+                    "source_file": jsonio.logical_name(masked_path.relative_to(ROOT)),
                     "written_in": m.get("source_language"),
                 })
     return pool

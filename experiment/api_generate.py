@@ -8,7 +8,7 @@ This companion keeps paid, large response runs reviewable and resumable:
     submit  upload/create the batches after an explicit cost confirmation
     status  poll batches created by this CLI
     fetch   download completed provider result JSONL
-    ingest  write the usual Responses/<set>_<type>/.../Responses*.json checkpoints
+    ingest  write the usual Responses/<set>_<type>/.../Responses*.json.gz checkpoints
 
 OpenAI consumes the JSONL file directly after it is uploaded with
 ``purpose=batch``. Anthropic accepts the same requests inline on its batch
@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any
 
 import experiment.generate as G
+from experiment import jsonio
 from experiment.grid_spec import DEMOGRAPHIC_MODES, LANGUAGES
 from experiment.model_aliases import (
     REASONING_EFFORT_CHOICES,
@@ -287,7 +288,8 @@ def read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
 def existing_record_keys(
     task: Task, overwrite: bool, retry_incomplete: bool = False
 ) -> set[str]:
-    if overwrite or not task.output_path.exists():
+    # Either name counts, so a batch never asks again for answers already on disk.
+    if overwrite or not jsonio.exists(task.output_path):
         return set()
     records = G.load_existing_results(task.output_path)
     if not G.result_matches_run_mode(

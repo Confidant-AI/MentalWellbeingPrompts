@@ -18,6 +18,7 @@ from collections import Counter
 import pandas as pd
 
 from common import CONDITIONS, FIELDS, INSTRUMENTS, JUDGES, LANGS, NC
+from experiment import jsonio
 from experiment.prompt_sets import MASKING_FIELD
 from experiment.records import source_response_fingerprint
 from grids import HOLES, _load
@@ -111,11 +112,11 @@ def status_rows(root, stores, prompts):
                 masked = cond.masked_files(root, m, lang)
                 row = {'condition': ck, 'model': m, 'language': lang, 'prompts': n_prompts,
                        'design': None if n_prompts is None else (1 + NC) * n_prompts, 'files_design': len(resp),
-                       'response_files': sum(p.exists() for p in resp.values()),
+                       'response_files': sum(jsonio.exists(p) for p in resp.values()),
                        'response_records': 0 if st is None else
                        sum(st.files.get(('responses', None, m, lang, part)) or 0 for part in resp),
                        'responses': 0 if mi is None else int((st.rcode[mi, li] == 1).sum()),
-                       'masked_files': sum(p.exists() for p in masked.values()),
+                       'masked_files': sum(jsonio.exists(p) for p in masked.values()),
                        'masked': sum(masked_count(resp[part], masked[part]) for part in resp)}
                 for jk in JUDGES:
                     row[f'judgment_files_{jk}'] = 0 if st is None else sum(

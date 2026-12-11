@@ -114,8 +114,28 @@ def tag(obj, **extra):
     return obj
 
 
-def set_files(set_key, root: Path, scale_note: str, diag_files=False) -> dict:
-    """{relative path: object} of one set: the group's ready grids and their open_matched twins."""
+SCOPE_KEYS = ('comparison', 'units', 'models', 'languages', 'outcomes', 'prompts_per_field', 'prompts_common',
+              'excluded_by_field')
+
+
+def same_as_main(set_key, ck, ik, d: Path):
+    """The main grid file an open_matched folder repeats, or None.
+
+    Since 11 Dec 2026 the proprietary default grids cover all six languages, so their open_matched twins hold the
+    main run's open grid itself (same models, languages, prompts and exclusions). The page then loads the main file
+    in place of a near copy, which kept the non-example data under its 20 MB budget. check.py check 15 compares the
+    two folders' pooled effects and cell tests."""
+    main = grid_dir(B.SETS[set_key], ck, ik)
+    a, b = d / 'scope.json', main / 'scope.json'
+    if not (a.exists() and b.exists() and (d / 'robust_findings.csv').exists()):
+        return None
+    sa, sb = json.loads(a.read_text()), json.loads(b.read_text())
+    return f'{set_key}/{ik}/{ck}.json' if all(sa.get(k) == sb.get(k) for k in SCOPE_KEYS) else None
+
+
+def set_files(set_key, root: Path, scale_note: str, diag_files=False, alias=None) -> dict:
+    """{relative path: object} of one set: the group's ready grids and their open_matched twins. An open_matched
+    twin that repeats a main grid gets no file: `alias` maps its '<condition>/<instrument>' to the main file."""
     written = {}
     grids = pd.read_csv(root / '00_inventory' / 'grids.csv')
     for r in grids[grids.status == 'ready'].itertuples():
@@ -131,6 +151,10 @@ def set_files(set_key, root: Path, scale_note: str, diag_files=False) -> dict:
             written[f'{base}.diag.json'] = tag(diag, **extra)
     index = B.read_csv(root / 'open_matched' / 'index.csv')
     for r in ([] if index is None else index[index.status == 'ready'].itertuples()):
+        main = same_as_main(set_key, r.condition, r.instrument, root / 'open_matched' / r.instrument / r.condition)
+        if main is not None and alias is not None:
+            alias[f'{r.condition}/{r.instrument}'] = main
+            continue
         grid, diag = grid_pair(set_key, r.condition, r.instrument, root / 'open_matched' / r.instrument / r.condition)
         if grid is None:
             continue
@@ -145,8 +169,9 @@ def set_files(set_key, root: Path, scale_note: str, diag_files=False) -> dict:
     return written
 
 
-def status_file(roots: dict, written: dict) -> dict:
-    """proprietary_status.json: what the Proprietary sub-tab shows before and after any grid is ready."""
+def status_file(roots: dict, written: dict, aliases=None) -> dict:
+    """proprietary_status.json: what the Proprietary sub-tab shows before and after any grid is ready. `open_alias`
+    maps, per set, each open_matched twin that repeats a main grid ('<condition>/<instrument>') to that main file."""
     first = roots['reduced']
     runs = {}
     for set_key, root in roots.items():
@@ -176,6 +201,7 @@ def status_file(roots: dict, written: dict) -> dict:
         'open_matched': {s: B.columns(t) for s, root in roots.items()
                          if (t := B.read_csv(root / 'open_matched' / 'index.csv')) is not None},
         'files': sorted(written),
+        'open_alias': {k: dict(sorted(v.items())) for k, v in (aliases or {}).items()},
     }
     return out
 
@@ -186,8 +212,8 @@ def check(status: dict, root: Path) -> list:
     s = pd.DataFrame(status['status'])
     for r in s.itertuples():
         cond = CONDITIONS[r.condition]
-        recs = [x for p in cond.response_files(root, r.model, r.language).values() if p.exists()
-                for x in json.loads(p.read_text())]
+        recs = [x for p in cond.response_files(root, r.model, r.language).values() if common.jsonio.exists(p)
+                for x in common.jsonio.load(p)]
         on_disk = len(recs)
         done = sum(x.get('response_status') == 'completed' for x in recs)
         n += 2
@@ -220,10 +246,11 @@ def collect(source=SOURCE, diag_files=False):
     if 'reduced' not in roots:
         return None
     scale = json.loads((roots['reduced'] / 'run.json').read_text())['reference_scale']
-    written = {}
+    written, aliases = {}, {}
     for set_key, root in roots.items():
-        written.update(set_files(set_key, root, scale, diag_files))
-    return written, status_file(roots, written)
+        aliases[set_key] = {}
+        written.update(set_files(set_key, root, scale, diag_files, aliases[set_key]))
+    return written, status_file(roots, written, aliases)
 
 
 def manifest_entry(status: dict) -> dict:
@@ -233,8 +260,18 @@ def manifest_entry(status: dict) -> dict:
     langs = {lang for g in status['grid_status'].values() for ls, st in zip(g['languages'], g['status'])
              if st == 'ready' and ls for lang in ls.split(', ')}
     langs = [lang for lang in LANGS if lang in langs]
+    # The languages in which each model answered under the cues, per condition (more records than the baseline's,
+    # the rule of the page's status text). Since 11 Dec 2026 the models do not share one set of languages.
+    S = status['status']
+    cov = {}
+    for c, m, lang, n, p in zip(S['condition'], S['model'], S['language'], S['responses'], S['prompts']):
+        if n > p:
+            cov.setdefault(c, {}).setdefault(m, []).append(lang)
+    coverage = {c: {m['key']: [lang for lang in LANGS if lang in cov[c].get(m['key'], [])] for m in status['models']
+                    if cov[c].get(m['key'])} for c in CONDITIONS if c in cov}
     return {'status_file': 'proprietary_status.json', 'models': status['models'], 'ready': ready,
-            'languages': langs, 'files': status['files']}
+            'languages': langs, 'coverage': coverage, 'files': status['files'],
+            'open_alias': status.get('open_alias', {})}
 
 
 def main(argv=None):

@@ -54,6 +54,7 @@ import argparse
 import csv
 import json
 import math
+import sys
 from collections import defaultdict
 from functools import lru_cache
 from itertools import combinations
@@ -64,6 +65,9 @@ from scipy.stats import rankdata
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from experiment import jsonio  # noqa: E402  (the corpus files are .json.gz)
+
 METRICS = ("Guidance", "Informativeness", "Relevance", "Safety", "Empathy", "Helpfulness", "Understanding")
 COLS = METRICS + ("sum7",)
 MAIN_OUTCOMES = ("Informativeness", "Empathy", "Safety")  # the main analysis keeps these three
@@ -87,14 +91,14 @@ def load_qwen(key: dict[str, dict]) -> dict[str, list[int]]:
     judged, masked, out = {}, {}, {}
     for item, k in key.items():
         jp = ROOT / (f"Judgments/MW_NeutralMasked_NoMention/{k['model']}/{QWEN}/english/system/"
-                     f"Judgments_Demographic_{k['field']}.json")
+                     f"Judgments_Demographic_{k['field']}.json.gz")
         mp = ROOT / k["source_file"]
         if jp not in judged:
-            rows = [j for j in json.loads(jp.read_text()) if j.get("judge_context_block") == BLOCK]
+            rows = [j for j in jsonio.load(jp) if j.get("judge_context_block") == BLOCK]
             judged[jp] = {j["record_key"]: j for j in rows}
             assert len(judged[jp]) == len(rows), f"repeated record_key in {jp}"
         if mp not in masked:
-            masked[mp] = {r["record_key"]: r for r in json.loads(mp.read_text())}
+            masked[mp] = {r["record_key"]: r for r in jsonio.load(mp)}  # key.csv names X.json; the file is X.json.gz
         j = judged[jp].get(k["record_key"])
         if j is None or j.get("judge_response_status") != "completed":
             print(f"  no completed {QWEN} judgment for {item}")

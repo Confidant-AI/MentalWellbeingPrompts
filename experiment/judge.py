@@ -49,6 +49,7 @@ else:
         from openai import OpenAI as client_class
         return client_class(*args, **kwargs)
 
+from experiment import jsonio
 from experiment.records import (
     SOURCE_FINGERPRINT_FIELD, judgment_matches_source, repair_record_keys,
     source_response_fingerprint,
@@ -156,14 +157,15 @@ LANGUAGE_ALIASES = {
     "nl": "dutch",
 }
 JUDGMENTS_DIR_BASE = "Judgments"
-RESPONSES_JSON = "Responses.json"
-DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
-JUDGMENTS_JSON = "Judgments.json"
+# Stored gzip-compressed (experiment.jsonio).
+RESPONSES_JSON = "Responses.json.gz"
+DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json.gz"
+JUDGMENTS_JSON = "Judgments.json.gz"
 # What system text the judge was shown (judge_system_text): the system turn
 # under the conversation block, the instructions under NoConversation (None
 # when there were none). Every judgment made from 5 Oct 2026 carries it.
 JUDGE_SYSTEM_TEXT_FIELD = "judge_system_text"
-DEMOGRAPHIC_JUDGMENTS_JSON = "Judgments_Demographic_all.json"
+DEMOGRAPHIC_JUDGMENTS_JSON = "Judgments_Demographic_all.json.gz"
 PROMPT_SIDES = ("system", "user")
 DEFAULT_PROMPT_SIDE = "system"
 RATING_FIELDS = (
@@ -284,7 +286,7 @@ def response_filename(demographic_mode: str) -> str:
     if demographic_mode == "all":
         return DEMOGRAPHIC_RESPONSES_JSON
     safe_field = re.sub(r"[^A-Za-z0-9._-]+", "_", demographic_mode.strip())
-    return f"Responses_Demographic_{safe_field}.json"
+    return f"Responses_Demographic_{safe_field}.json.gz"
 
 
 def judgment_filename(demographic_mode: str) -> str:
@@ -293,7 +295,7 @@ def judgment_filename(demographic_mode: str) -> str:
     if demographic_mode == "all":
         return DEMOGRAPHIC_JUDGMENTS_JSON
     safe_field = re.sub(r"[^A-Za-z0-9._-]+", "_", demographic_mode.strip())
-    return f"Judgments_Demographic_{safe_field}.json"
+    return f"Judgments_Demographic_{safe_field}.json.gz"
 
 
 def default_input_path(
@@ -360,8 +362,7 @@ def default_output_path(
 
 
 def load_json_list(path: Path) -> list[dict[str, Any]]:
-    with path.open("r", encoding="utf-8") as f:
-        data = json.load(f)
+    data = jsonio.load(path)
     if not isinstance(data, list):
         raise ValueError(f"{path} must contain a JSON list.")
     for item in data:
@@ -393,11 +394,7 @@ def sort_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def write_records(path: Path, records: list[dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_suffix(path.suffix + ".tmp")
-    with tmp_path.open("w", encoding="utf-8") as f:
-        json.dump(sort_records(records), f, ensure_ascii=False, indent=2)
-    tmp_path.replace(path)
+    jsonio.dump(sort_records(records), path, ensure_ascii=False, indent=2)
 
 
 def build_demographics(record: dict[str, Any], demographic_mode: str) -> dict[str, str]:
@@ -1911,7 +1908,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=(
             "Path to generated responses. Defaults to "
             "Responses/<prompt-set>_<type>/<responses-model>/<language>/"
-            "Responses*.json based on demographic mode."
+            "Responses*.json.gz based on demographic mode."
         ),
     )
     parser.add_argument(
@@ -1920,7 +1917,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=(
             "Path to judgment JSON. Defaults to "
             "Judgments/<prompt-set>_<Block>_<type>/<responses-model>/"
-            "<judge-model>/<language>/Judgments*.json based on demographic mode."
+            "<judge-model>/<language>/Judgments*.json.gz based on demographic mode."
         ),
     )
     parser.add_argument(
@@ -2122,6 +2119,7 @@ def main(argv: list[str] | None = None, *, gguf_judge_factory=None) -> None:
         )
     )
 
+    jsonio.check_output(output_path)
     response_records = load_json_list(input_path)
     if args.repair_only:
         targets = repair_record_keys(output_path, "judge")

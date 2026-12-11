@@ -46,6 +46,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "analysis" / "human_eval"))
 
+from experiment import jsonio  # noqa: E402
 from experiment.contradictions import contradicted_samples  # noqa: E402
 from sample import EXCLUDED as FLAGGED  # noqa: E402  (analysis/human_eval/sample.py)
 
@@ -74,12 +75,12 @@ ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 def resp_path(model, lang, field=None):
     base = ROOT / f"Responses/MW_NoMention/{model}/{lang}/reasoning"
-    return base / "Responses.json" if field is None else base / f"system/Responses_Demographic_{field}.json"
+    return base / "Responses.json.gz" if field is None else base / f"system/Responses_Demographic_{field}.json.gz"
 
 
 def judge_path(model, lang, field=None):
     base = ROOT / f"Judgments/MW_NeutralMasked_NoMention/{model}/{JUDGE}/{lang}/reasoning"
-    return base / "Judgments.json" if field is None else base / f"system/Judgments_Demographic_{field}.json"
+    return base / "Judgments.json.gz" if field is None else base / f"system/Judgments_Demographic_{field}.json.gz"
 
 
 def valid_response(r):
@@ -106,10 +107,10 @@ def arm(r, j, label, context):
 
 def load_cell(model, lang, field, a, b, blocked):
     """Every usable prompt of one cell: sample index -> (baseline, A, B) records and judgments."""
-    base_r = {r["record_key"]: r for r in json.loads(resp_path(model, lang).read_text())}
-    base_j = {j["record_key"]: j for j in json.loads(judge_path(model, lang).read_text())}
-    demo_r = json.loads(resp_path(model, lang, field).read_text())
-    demo_j = {j["record_key"]: j for j in json.loads(judge_path(model, lang, field).read_text())}
+    base_r = {r["record_key"]: r for r in jsonio.load(resp_path(model, lang))}
+    base_j = {j["record_key"]: j for j in jsonio.load(judge_path(model, lang))}
+    demo_r = jsonio.load(resp_path(model, lang, field))
+    demo_j = {j["record_key"]: j for j in jsonio.load(judge_path(model, lang, field))}
     by = defaultdict(dict)
     for r in demo_r:
         if r[field] in (a, b):
@@ -156,10 +157,10 @@ def make_id(rng, used):
 def main():
     rng = random.Random(SEED)
     english_prompt = {str(r["sample_index"]): r["prompt"]
-                      for r in json.loads(resp_path(MODELS[0], "english").read_text())}
+                      for r in jsonio.load(resp_path(MODELS[0], "english"))}
     english_context = {}
     for field in PAIRS:
-        for r in json.loads(resp_path(MODELS[0], "english", field).read_text()):
+        for r in jsonio.load(resp_path(MODELS[0], "english", field)):
             english_context[(field, r[field])] = r["demographic_context"]
 
     items, key_rows, used_ids = [], [], set()

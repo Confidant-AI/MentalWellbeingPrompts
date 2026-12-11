@@ -38,6 +38,7 @@ Grid files have the format of `build.grid_file` (`README.md`, Data files), with 
 - A one-cell grid has `pooled: null`, `within_model: null` and `within_language: null`, and every diagnostic table is null. `stages.analyze` runs no pooled test on one cell. The cell tests are there.
 - LIWC and SADCAT files of the group carry `reference_scale`, a sentence naming the reference.
 - An `open_matched` file carries `matched_to`: the languages, the proprietary models and the proprietary grid's common prompt count.
+- An `open_matched` twin that repeats a main grid gets no file (since 11 Dec 2026). `build_proprietary.same_as_main` compares its `scope.json` with the main run's (models, languages, units, outcomes, prompts and exclusions); `proprietary_status.json` and `manifest.proprietary` list it under `open_alias` (`<set>` → `<condition>/<instrument>` → the main file), and `gridRel` in `app.js` loads that file. With Luna and Haiku in six languages this covers the five default views and the English-only SCM reasoning views of each set, 14 files, and keeps the non-example data under 20 MB. Check 15 compares each alias's pooled effects and cell tests with the main run's.
 
 ### `proprietary_status.json`
 
@@ -76,6 +77,7 @@ The user side reads the default condition's baseline file. Its baseline records 
 
 ## The page (phase 5b)
 
+- Coverage text (since 11 Dec 2026): `manifest.proprietary.coverage` lists per condition the languages in which each model answered under the cues (`manifest_entry`). `propCover` and `propCoverText` (`app.js`) and `prCover` (`method.js`) group the models that share a set of languages; the intro, the Navigate entry, Method › Responses and the status text use them, and the status text names models left out of a view by the largest-block rule. The comparison legend names the languages of the view shown. The Summary's proprietary facts carry each condition's `models` and `languages`.
 - `app.js`, section "Results: Proprietary": `renderProp`. Grid keys `p_<condition>` (`<set>/proprietary/<ik>/<ck>.json`) and `o_<condition>` (`open_matched`) go through `gridRel`, `gridLabel` and the finding panel like any other grid key.
 - The comparison rows read no pipeline file. `propCmp` joins the two grid files row by row and keeps the result in memory under the spec's file name (`CMP.prop_<condition>`, file `~prop/<set>/<ik>/<ck>`). The status of a row comes from the two labels alone: robust in both groups (same sign), open models only, proprietary models only, opposite signs, robust in neither group, not significant in either. No test compares the groups (D14), so the rows carry no Δ mark.
 - State: `propInst` (`judge` follows the judge switch at the top; `liwc`; `scm` follows the SCM tab's measures switch `state.scmInst`, seg `scminst`), `propCond`, `propBd` (`model` first). Seg names `propinst`, `propcond`, `propbd`.

@@ -27,13 +27,17 @@ A demographic effect is a difference between those ratings for the same prompt, 
 ```text
 data/          inputs: prompts, cached translations, prompt genders, record overrides, LIWC and SADCAT dictionaries
 experiment/    stages 1-3 as Python modules (generate, mask, judge, run_grid, ...); api_generate and api_judge for proprietary models
-Responses/     stage 1 output: <Set>_NoMention/<model>/<language>/[reasoning/][<side>/]Responses*.json
+Responses/     stage 1 output: <Set>_NoMention/<model>/<language>/[reasoning/][<side>/]Responses*.json.gz
 Masked/        stage 2 output: the same tree, answers masked
 Judgments/     stage 3 output: <Set>[_<Rubric>Rubric]_NeutralMasked_NoMention/<model>/<judge>/<language>/...
 analysis/      stage 4: run_all.py and its modules, cached LIWC/SADCAT scores, out/, report.html
 Results/       analysis output as CSV, in the layout of Judgments/: one table per cell and field, a combined Results.csv in each folder
 docs/          design, judge instrument, record format, hosted models, environment, history
 ```
+
+Responses/, Masked/ and Judgments/ store each record list gzip-compressed, as `<name>.json.gz`.
+`experiment/jsonio.py` reads and writes them. To look at one, run `gunzip -c <file>.json.gz | less`.
+`python -m experiment.jsonio compress` converts any plain `.json` left in those folders, for example output written by a checkout from before 11 Dec 2026.
 
 Run every command from the repository root.
 

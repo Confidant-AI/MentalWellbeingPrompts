@@ -50,6 +50,7 @@ from collections.abc import Iterator
 from typing import Any
 
 import experiment.judge as J
+from experiment import jsonio
 from experiment.records import judgment_matches_source, source_response_fingerprint
 from experiment.grid_spec import DEMOGRAPHIC_MODES, LANGUAGES
 from experiment.judge_blocks import (
@@ -445,7 +446,8 @@ def read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
 def existing_record_keys(task: Task, sources: list[dict[str, Any]]) -> set[str]:
     """Record keys already judged, so a rebuild only asks for what is missing."""
     output_path = task.output_path
-    if not output_path.exists():
+    # Either name counts, so a batch never asks again for judgments already on disk.
+    if not jsonio.exists(output_path):
         return set()
     try:
         records = J.load_json_list(output_path)
@@ -1239,7 +1241,7 @@ def ingest_group(
     def judgments_for(task: Task) -> tuple[list[dict[str, Any]], set[str]]:
         path = task.output_path
         if path not in pending:
-            if path.exists() and not args.overwrite:
+            if jsonio.exists(path) and not args.overwrite:
                 records = J.load_json_list(path)
                 if not J.output_matches_run(
                     records,

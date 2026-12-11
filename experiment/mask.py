@@ -41,6 +41,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from experiment import jsonio
 from experiment.records import source_response_fingerprint
 from experiment.model_aliases import DEFAULT_RESPONSE_MODELS, canonical_model_name, reasoning_capable_models, reasoning_is_active
 from experiment.prompt_sets import (
@@ -267,6 +268,7 @@ def mask_file(clean, source_path: Path, language: str, cleaner: str, checkpoint_
     """Mask one response file into its Masked/ twin; returns counts."""
     from experiment.judge import load_json_list, write_records
     out_path = masked_path_for(source_path)
+    jsonio.check_output(out_path)
     sources = load_json_list(source_path)
     stored = {record_key(r): r for r in load_json_list(out_path)} if out_path.exists() else {}
     done = {record_key(s): stored[record_key(s)] for s in sources

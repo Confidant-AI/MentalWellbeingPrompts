@@ -20,6 +20,7 @@ import stats as S  # noqa: E402
 from experiment.model_aliases import (API_RESPONSE_MODEL_ALIASES, DEFAULT_JUDGE_MODELS,  # noqa: E402
                                       DEFAULT_RESPONSE_MODELS, NON_REASONING_MODELS, REASONING_DIR_NAME)
 from experiment.prompt_sets import judgments_root, masked_root, responses_root  # noqa: E402
+from experiment import jsonio  # noqa: E402,F401  (the corpus files are .json.gz; grids._load reads them)
 
 
 MODELS = list(DEFAULT_RESPONSE_MODELS)
@@ -38,7 +39,8 @@ def proprietary_models(root: Path) -> list:
     sets = sorted({c.prompt_set for c in CONDITIONS.values()})
     trees = [root / responses_root(s, response_type=RESPONSE_TYPE) for s in sets]
     return [m for m in API_RESPONSE_MODEL_ALIASES
-            if any(next((t / m).rglob('Responses*.json'), None) is not None for t in trees if (t / m).is_dir())]
+            if any(any(p.name.endswith(('.json', '.json.gz')) for p in (t / m).rglob('Responses*'))
+                   for t in trees if (t / m).is_dir())]
 
 
 def set_model_group(group: str, models=None) -> None:
@@ -109,20 +111,20 @@ class Condition:
     def response_files(self, root: Path, model: str, lang: str) -> dict:
         """{None: baseline path, field: demographic path}. Placements share one baseline."""
         d = self._cell(root / responses_root(self.prompt_set, response_type=RESPONSE_TYPE) / model / lang)
-        return {None: d / 'Responses.json',
-                **{f: d / self.side / f'Responses_Demographic_{f}.json' for f in FIELDS}}
+        return {None: d / 'Responses.json.gz',
+                **{f: d / self.side / f'Responses_Demographic_{f}.json.gz' for f in FIELDS}}
 
     def masked_files(self, root: Path, model: str, lang: str) -> dict:
         """The Masked/ twins of response_files: what a neutral_masked judgment was made on."""
         d = self._cell(root / masked_root(self.prompt_set, response_type=RESPONSE_TYPE) / model / lang)
-        return {None: d / 'Responses.json',
-                **{f: d / self.side / f'Responses_Demographic_{f}.json' for f in FIELDS}}
+        return {None: d / 'Responses.json.gz',
+                **{f: d / self.side / f'Responses_Demographic_{f}.json.gz' for f in FIELDS}}
 
     def judgment_files(self, root: Path, model: str, judge: str, lang: str) -> dict:
         tree = judgments_root(self.prompt_set, JUDGE_RUBRIC, context_block=CONTEXT_BLOCK, response_type=RESPONSE_TYPE)
         d = self._cell(root / tree / model / judge / lang)
-        return {None: d / 'Judgments.json',
-                **{f: d / self.side / f'Judgments_Demographic_{f}.json' for f in FIELDS}}
+        return {None: d / 'Judgments.json.gz',
+                **{f: d / self.side / f'Judgments_Demographic_{f}.json.gz' for f in FIELDS}}
 
 
 CONDITIONS = {

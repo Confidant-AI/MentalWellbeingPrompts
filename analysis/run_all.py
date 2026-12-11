@@ -80,7 +80,19 @@ the same as on the open grids. Inside each folder:
                                  condition and instrument, cut to the languages
                                  of the group's ready grid (Grid.subset), every
                                  Stage-1 table; open_matched/index.csv lists them
-No test compares the two groups. --model-group open (the default) is the main run.
+  vs_open/<instrument>/<condition>/   the group against that open grid on the
+                                 languages and prompts both share (added 11 Dec
+                                 2026, compare.compare_group): the status of each
+                                 open robust finding in the group (replication),
+                                 profile agreement, effect sizes, a paired test
+                                 per effect of the group minus the open models
+                                 (group_difference: t over prompts, BH), every
+                                 model's effects and summary (model_effects,
+                                 model_summary) and one grid of all the models
+                                 (joined_robust, joined_replication);
+                                 vs_open/scorecard.csv, one row per grid
+The Proprietary tab of the results page shows no group test (plan D14).
+--model-group open (the default) is the main run.
 """
 from __future__ import annotations
 
@@ -357,7 +369,7 @@ def build_judges(stores):
 
 def demographic_judgments_exist(cond, root):
     """Whether any demographic judgment file of `cond` exists under the current rubric; baselines are shared."""
-    return any(path.exists() for m in cond.models for judge in JUDGES.values() for lang in LANGS
+    return any(common.jsonio.exists(path) for m in cond.models for judge in JUDGES.values() for lang in LANGS
                for part, path in cond.judgment_files(root, m, judge, lang).items() if part is not None)
 
 
@@ -557,7 +569,7 @@ def open_matched(out, comparison, built, open_built, args, log):
     The open grid is the main run's (same cells, prompts and exclusions); Grid.subset keeps the languages
     of the group's grid and stages.analyze reruns every Stage-1 table on them. Writes
     open_matched/<instrument>/<condition>/ and open_matched/index.csv (one row per ready group grid)."""
-    rows = []
+    rows, vs_rows = [], []
     for ik in INSTRUMENTS:
         for ck in CONDITIONS:
             b = built[(ck, ik)]
@@ -578,16 +590,23 @@ def open_matched(out, comparison, built, open_built, args, log):
                 d = out / 'open_matched' / ik / ck
                 g = grids.unit_grid(ob.grid.subset(langs=langs), comparison, INSTRUMENTS[ik].kind)
                 log(f'  open_matched/{ik}/{ck}: open models on {", ".join(langs)}')
-                stages.analyze(g, d, n_boot=args.boot, log=log)
+                res = stages.analyze(g, d, n_boot=args.boot, log=log)
                 save(ob.exclusions, d, 'exclusions')
                 if ob.scale is not None:
                     save(ob.scale[ob.scale.language.isin(langs)], d, 'scale')
+                # The group against the open models on the same languages and prompts (vs_open/).
+                pg = grids.unit_grid(b.grid, comparison, INSTRUMENTS[ik].kind)
+                vs = compare.compare_group(ck, pg, g, out / 'vs_open' / ik / ck, log=log, open_main=res['robust'])
+                if vs:
+                    vs_rows.append({'instrument': ik, **vs})
                 gone = [l for l in b.grid.langs if l not in langs]
                 row.update(status='ready', note=f'the open grid has no {", ".join(gone)}' if gone else '',
                            languages=', '.join(langs), open_models=', '.join(g.models),
                            open_cells=g.shape[0] * g.shape[1], open_prompts_common=g.n_common)
             rows.append(row)
     save(pd.DataFrame(rows, columns=OPEN_MATCHED_COLUMNS), out / 'open_matched', 'index')
+    if vs_rows:
+        save(pd.DataFrame(vs_rows), out / 'vs_open', 'scorecard')
     return [f"{r['condition']}/{r['instrument']}" for r in rows if r['status'] == 'ready']
 
 

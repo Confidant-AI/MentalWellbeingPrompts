@@ -17,6 +17,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import experiment.generate as gen
+from experiment import jsonio
 import experiment.judge as judge
 from experiment.grid_spec import RunSpec, LANGUAGES, DEMOGRAPHIC_MODES
 from experiment.records import deferred_response_keys, judgment_matches_source, repair_manifest
@@ -32,10 +33,10 @@ FAIL_FIELDS = ('missing_responses', 'invalid_responses', 'missing_judgments',
 
 
 def read_records(path, issues):
-    if not path.exists():
+    if not jsonio.exists(path):
         return []
     try:
-        records = json.loads(path.read_text())
+        records = jsonio.load(path)
         if not isinstance(records, list) or any(not isinstance(r, dict) for r in records):
             raise ValueError('Expected a list of objects')
         return records
@@ -97,7 +98,7 @@ def audit(*, response_type=DEFAULT_RESPONSE_TYPE, context_block=DEFAULT_CONTEXT_
                         for r in read_records(masked_path_for(path), result['read_errors'])}
                     judged = {str(r.get('record_key', r.get('sample_index'))): r for r in judgments}
                     grid = expected[corpus, field]
-                    deferred = grid & (set(manifest.get('deferred_response_keys', {}).get(str(path.relative_to(ROOT)), []))
+                    deferred = grid & (set(manifest.get('deferred_response_keys', {}).get(jsonio.logical_name(path.relative_to(ROOT)), []))
                                        if workspace != ROOT else deferred_response_keys(path))
                     active = grid - deferred
                     missing = active - responses.keys()

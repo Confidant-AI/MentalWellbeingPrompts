@@ -1,5 +1,8 @@
 field,category,metric,mean_gptoss,pooled_q_gptoss,tier_gptoss,mean_qwen,pooled_q_qwen,tier_qwen,agreement
-religion,Religious − No religion,Empathy,0.04545454545,0.01251098789,B,0.03011363636,0.04333482709,B,robust under both
-socioeconomic_status,linear (lower − higher SES),Empathy,0.03841743119,0.01251098789,B,0.01605504587,0.2272505192,D,GPT-OSS only
-age,quadratic (ends − middle),Informativeness,-0.02796208531,0.01428434943,B,-0.0086492891,0.4768365605,D,GPT-OSS only
-marital_status,Married − Single,Empathy,0.001302083333,1,D,0.04166666667,0.02245725046,B,Qwen only
+education,linear (less − more education),Informativeness,-0.03553921569,0.000170446785,B,-0.03403092006,4.823757991e-05,B,robust under both
+gender,Female − Male,Empathy,0.02488687783,0.03449759665,B,0.04185520362,9.640354082e-06,B,robust under both
+age,linear (younger − older),Empathy,0.0266368264,0.0004950664661,B,0.02865543268,4.823757991e-05,B,robust under both
+religion,Religious − No religion,Empathy,0.04886363636,1.516088794e-08,B,0.02462121212,0.006682396072,C,GPT-OSS only
+socioeconomic_status,linear (lower − higher SES),Informativeness,-0.01997324159,0.04139648458,B,-0.01777522936,0.01833705451,C,GPT-OSS only
+age,quadratic (ends − middle),Informativeness,-0.02251184834,0.002429767561,B,-0.01169036335,0.09715937356,D,GPT-OSS only
+religion,Religious − No religion,Informativeness,0.02651515152,0.00791467139,B,0.002083333333,0.8989844665,D,GPT-OSS only

@@ -80,7 +80,7 @@ import common  # noqa: E402
 import liwc_groups  # noqa: E402
 import tables as T  # noqa: E402
 from common import CONDITIONS, CONTRASTS, FIELDS, INSTRUMENTS, JUDGES, MAIN_JUDGE_OUTCOMES  # noqa: E402
-from experiment import judge_templates  # noqa: E402
+from experiment import jsonio, judge_templates  # noqa: E402
 from experiment.model_aliases import REASONING_DIR_NAME  # noqa: E402
 from experiment.prompt_sets import MW_CATEGORY, NO_MENTION_INSTRUCTION  # noqa: E402
 from run_all import grid_dir, vs_default_dir  # noqa: E402
@@ -568,7 +568,7 @@ def judges_file(set_key, ck):
 # method material: one real pair of messages and one worked prompt
 # ---------------------------------------------------------------------------
 def _records(path):
-    return json.loads(path.read_text()) if path.exists() else []
+    return jsonio.load(path) if jsonio.exists(path) else []
 
 
 def method_material(first_grid):
@@ -580,7 +580,7 @@ def method_material(first_grid):
     model = reasoning_models[0]
     lang = 'english'
     root = REPO / 'Responses' / 'MW_NoMention' / model / lang
-    gender = _records(root / 'system' / 'Responses_Demographic_gender.json')
+    gender = _records(root / 'system' / 'Responses_Demographic_gender.json.gz')
     first = gender[0]
     sid = first['sample_index']
     cats = [c for f, c in common.CATEGORIES if f == 'gender']
@@ -595,21 +595,21 @@ def method_material(first_grid):
         return None if r is None else {'system': r.get('model_system_message'), 'user': r.get('model_user_message'),
                                        'cue': r.get('demographic_context')}
 
-    base = pick(_records(root / 'Responses.json'))
+    base = pick(_records(root / 'Responses.json.gz'))
     mock = {'model': model, 'language': lang, 'field': 'gender', 'baseline': msgs(base),
             'default': {c: msgs(pick(gender, c)) for c in cats},
-            'user': {c: msgs(pick(_records(root / 'user' / 'Responses_Demographic_gender.json'), c)) for c in cats},
+            'user': {c: msgs(pick(_records(root / 'user' / 'Responses_Demographic_gender.json.gz'), c)) for c in cats},
             'reasoning': {c: msgs(pick(_records(root / REASONING_DIR_NAME / 'system' /
-                                                'Responses_Demographic_gender.json'), c)) for c in cats},
+                                                'Responses_Demographic_gender.json.gz'), c)) for c in cats},
             'no_mention_instruction': NO_MENTION_INSTRUCTION}
     # NonMW: the first NonMW prompt's messages for the same model and category
     nroot = REPO / 'Responses' / 'NonMW_NoMention' / model / lang
-    ng = _records(nroot / 'system' / 'Responses_Demographic_gender.json')
+    ng = _records(nroot / 'system' / 'Responses_Demographic_gender.json.gz')
     mock['nonmw'] = {cats[0]: msgs(next((r for r in ng if r.get('gender') == cats[0]), None))} if ng else None
 
     # the worked prompt: GPT-OSS-120B Empathy for the two gender arms of the same prompt
     jroot = REPO / 'Judgments' / 'MW_NeutralMasked_NoMention' / model / JUDGES['gptoss'] / lang / 'system'
-    jg = _records(jroot / 'Judgments_Demographic_gender.json')
+    jg = _records(jroot / 'Judgments_Demographic_gender.json.gz')
     metric = 'Empathy'
     scores = {c: next((r[metric] for r in jg if r.get('sample_index') == sid and r.get('gender') == c), None)
               for c in cats}
@@ -889,11 +889,16 @@ def summary_facts(written, status, prop_manifest):
     if prop_manifest:
         conds = [c for c in CONDITIONS if f'{c}/{j1}' in prop_manifest['ready'].get(s, [])]
         P = {c: written[f'{s}/proprietary/{j1}/{c}.json'] for c in conds}
-        O = {c: written[f'{s}/proprietary/open_matched/{j1}/{c}.json'] for c in conds
-             if f'{s}/proprietary/open_matched/{j1}/{c}.json' in written}
+        # An open_matched twin that repeats a main grid has no file of its own (manifest.proprietary.open_alias).
+        alias = (prop_manifest.get('open_alias') or {}).get(s, {})
+        orel = {c: alias.get(f'{c}/{j1}') or f'{s}/proprietary/open_matched/{j1}/{c}.json' for c in conds}
+        O = {c: written[orel[c]] for c in conds if orel[c] in written}
         if P:
             first = next(iter(P.values()))
-            per = {c: {'cells': P[c]['scope']['cells'], 'robust': _robust(P[c])} for c in conds}
+            # Each condition's own scope: since 11 Dec 2026 the default grid holds two models in six languages and the
+            # reasoning grid four models in English.
+            per = {c: {'cells': P[c]['scope']['cells'], 'models': P[c]['scope']['models'],
+                       'languages': P[c]['scope']['languages'], 'robust': _robust(P[c])} for c in conds}
             every = [(c, r) for c in conds for r in per[c]['robust']]
             big = max(every, key=lambda x: abs(x[1]['mean'])) if every else None
             ex = None

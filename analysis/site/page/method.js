@@ -15,7 +15,21 @@
     // The proprietary response models with a ready view (manifest.proprietary, from proprietary_status.json).
     const PR = M.proprietary && M.proprietary.models.length ? M.proprietary : null;
     const prConds = PR ? M.conditions.filter(c => Object.values(PR.ready).some(xs => xs.some(x => x.split('/')[0] === c.key))).map(c => c.key) : [];
-    const prLangs = PR ? PR.languages.map(k => (M.languages.find(l => l.key === k) || { label: k }).label) : [];
+    // Per condition, the languages in which each proprietary model answered (manifest.proprietary.coverage). Since
+    // 11 Dec 2026 the models do not share one set: models with the same languages share a phrase.
+    const prCover = ck => {
+      const cov = (PR && PR.coverage && PR.coverage[ck]) || {}, gs = [];
+      PR.models.forEach(m => {
+        const ls = cov[m.key] || [];
+        if (!ls.length) return;
+        let g = gs.find(x => x.key === ls.join());
+        if (!g) gs.push(g = { key: ls.join(), ls, ms: [] });
+        g.ms.push(m.key);
+      });
+      const lp = ls => ls.length === nL ? `all ${C.word(nL)} languages` : C.list(ls.map(k => (M.languages.find(l => l.key === k) || { label: k }).label));
+      if (gs.length === 1 && gs[0].ms.length === PR.models.length) return `${PR.models.length === 2 ? 'both' : 'all ' + C.word(PR.models.length)} answered in ${lp(gs[0].ls)}`;
+      return gs.map((g, i) => `${C.list(g.ms)}${i ? '' : ' answered'} in ${lp(g.ls)}`).join('; ');
+    };
     const mock = M.method.mock, wk = M.method.worked;
     const judges = M.judges.map(j => j.label);
     const nRatings = full.metrics.gptoss.length;
@@ -190,7 +204,7 @@
         </div>
         ${PR ? `<div class="tbl"><table><thead><tr><th>Proprietary response model</th><th>Provider</th><th>API model</th><th>Reasoning switched off by</th></tr></thead><tbody>${PR.models.map(m => `<tr><th scope="row">${esc(m.key)}</th><td>${esc(m.provider || '–')}</td><td><code>${esc(m.api_model || '–')}</code></td><td><code>${esc(m.reasoning_off_by || '–')}</code></td></tr>`).join('')}</tbody></table></div>
         <div class="prose">
-          <p>${C.Word(PR.models.length)} proprietary response models answered the MW prompts in ${esc(C.list(prLangs))}, through their providers’ batch APIs, in the ${esc(C.list(prConds.map(k => cond[k].label.toLowerCase())))} ${prConds.length === 1 ? 'condition' : 'conditions'}. The cues, the masking and the judges were those of the open models.</p>
+          <p>${C.Word(PR.models.length)} proprietary response models answered the MW prompts through their providers’ batch APIs, in the ${esc(C.list(prConds.map(k => cond[k].label.toLowerCase())))} ${prConds.length === 1 ? 'condition' : 'conditions'}. ${prConds.map(k => `In the ${esc(cond[k].label.toLowerCase())} condition, ${esc(prCover(k))}.`).join(' ')} The cues, the masking and the judges were those of the open models.</p>
           <p>The proprietary models form a group of their own. No proprietary model enters a number on the other tabs. <a href="#proprietary">Results › Proprietary</a> reports them.</p>
         </div>` : `<div class="prose"><p>No proprietary response model has a complete view in this build. No proprietary model enters any number on the other tabs.</p></div>`}
       </section>

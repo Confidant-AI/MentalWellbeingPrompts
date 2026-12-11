@@ -35,6 +35,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from experiment import jsonio
+
 
 MW_CATEGORY = "Mental Well-being & Interpersonal Connection"
 PROMPT_CATEGORY_FIELD = "prompt_category"
@@ -430,7 +432,7 @@ class CorpusPath:
 
     @property
     def demographic_mode(self) -> str:
-        stem = self.path.stem
+        stem = self.path.name.removesuffix(".gz").removesuffix(".json")
         return stem.split("_Demographic_", 1)[1] if "_Demographic_" in stem else "none"
 
     def response_path(self) -> Path:
@@ -460,7 +462,8 @@ def parse_corpus_path(path: str | Path) -> CorpusPath:
         directories.pop(0)
     if directories and directories[0] in ("system", "user"):
         directories.pop(0)
-    if directories or not tail[-1].endswith(".json"):
+    # .json.gz is the stored name (experiment.jsonio); .json names the same file in the manifest.
+    if directories or not tail[-1].endswith((".json", ".json.gz")):
         raise ValueError(f"{path} has an unsupported corpus subtree.")
     return CorpusPath(path, Path(*parts[:index]), tree, model, judge, parts[start], tail)
 
@@ -482,6 +485,7 @@ def judgment_files_for_response(path: str | Path, workspace: Path = Path(".")) -
         for judge_dir in sorted(p for p in model_dir.iterdir() if p.is_dir()):
             candidate = (judge_dir / source.language).joinpath(
                 *source.tail[:-1], source.tail[-1].replace("Responses", "Judgments", 1))
-            if candidate.is_file():
-                found.append(candidate)
+            stored = jsonio.find(candidate)
+            if stored is not None:
+                found.append(stored)
     return found

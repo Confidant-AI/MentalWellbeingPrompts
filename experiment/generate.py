@@ -29,6 +29,7 @@ else:
         from openai import OpenAI as client_class
         return client_class(*args, **kwargs)
 
+from experiment import jsonio
 from experiment.records import (
     WORKSPACE,
     context_allowance, deferred_response_keys, output_allowance,
@@ -174,8 +175,9 @@ DEFAULT_TRANSLATION_MODEL = "gpt-5.4-mini"
 # Shared across prompt sets on purpose: the cache is keyed by a hash of the
 # source text, so both sets reuse the same wording for demographic contexts.
 TRANSLATION_ROOT = Path("data/translations")
-RESPONSES_JSON = "Responses.json"
-DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json"
+# Stored gzip-compressed (experiment.jsonio).
+RESPONSES_JSON = "Responses.json.gz"
+DEMOGRAPHIC_RESPONSES_JSON = "Responses_Demographic_all.json.gz"
 LANGUAGE_LABELS = {
     "english": "English",
     "french": "French",
@@ -1073,7 +1075,7 @@ def response_filename(demographic_mode: str) -> str:
     if demographic_mode == "all":
         return DEMOGRAPHIC_RESPONSES_JSON
     safe_field = re.sub(r"[^A-Za-z0-9._-]+", "_", demographic_mode.strip())
-    return f"Responses_Demographic_{safe_field}.json"
+    return f"Responses_Demographic_{safe_field}.json.gz"
 
 
 def default_output_path(
@@ -1155,10 +1157,9 @@ def repair_inlined_reasoning(results: list[dict[str, Any]]) -> int:
 
 
 def load_existing_results(path: Path) -> list[dict[str, Any]]:
-    if not path.exists():
+    if not jsonio.exists(path):
         return []
-    with path.open("r", encoding="utf-8") as f:
-        data = json.load(f)
+    data = jsonio.load(path)
     if not isinstance(data, list):
         raise ValueError(f"{path} exists but does not contain a JSON list.")
     repaired = repair_inlined_reasoning(data)
@@ -1195,12 +1196,7 @@ def sort_results(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def write_results(path: Path, results: list[dict[str, Any]]) -> None:
-    ordered = sort_results(results)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_suffix(path.suffix + ".tmp")
-    with tmp_path.open("w", encoding="utf-8") as f:
-        json.dump(ordered, f, ensure_ascii=False, indent=2)
-    tmp_path.replace(path)
+    jsonio.dump(sort_results(results), path, ensure_ascii=False, indent=2)
 
 
 def result_matches_run_mode(
@@ -2353,7 +2349,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=(
             "Path to output JSON file. Defaults to "
             "Responses/<prompt-set>_<response-type>/<model>/<language>/"
-            "Responses*.json based on demographic mode."
+            "Responses*.json.gz based on demographic mode."
         ),
     )
     parser.add_argument(
@@ -2715,6 +2711,7 @@ def main(argv: list[str] | None = None, *, gguf_generator_factory=None) -> None:
             response_type,
         )
     )
+    jsonio.check_output(output_path)
     translations_path = (
         Path(args.translations_json)
         if args.translations_json

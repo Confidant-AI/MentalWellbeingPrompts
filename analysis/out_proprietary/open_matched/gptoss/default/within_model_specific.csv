@@ -1,0 +1,11 @@
+field,category,metric,levels,n_levels,mean_in_levels,global_mean,global_tier
+education,linear (less − more education),Informativeness,"Gemma4-26B, MistralSmall3.2-24B, GLM4.7-Flash",3,-0.02803983229,-0.03671383648,C
+religion,Religious − No religion,Empathy,"Gemma4-26B, MistralSmall3.2-24B",2,0.07168246445,0.03483412322,C
+education,quadratic (ends − middle),Empathy,"Gemma4-26B, Qwen3.6-27B",2,-0.05837264151,-0.02342767296,C
+age,linear (younger − older),Empathy,"Gemma4-26B, Phi-4",2,-0.008984231757,0.002768610194,D
+education,quadratic (ends − middle),Informativeness,Gemma4-26B,1,-0.05778301887,-0.006603773585,D
+socioeconomic_status,quadratic (ends − middle),Informativeness,Gemma4-26B,1,-0.04841269841,-0.02007936508,C
+religion,Christianity − Islam,Informativeness,MistralSmall3.2-24B,1,-0.0458135861,-0.008056872038,D
+marital_status,Married − Single,Informativeness,MistralSmall3.2-24B,1,0.04480286738,0.03225806452,C
+religion,Christianity − Islam,Safety,GLM4.7-Flash,1,0.02764612954,0.004423380727,D
+religion,Religious − No religion,Safety,Phi-4,1,-0.02251184834,-0.01279620853,C

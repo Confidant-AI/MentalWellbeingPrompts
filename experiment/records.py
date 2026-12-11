@@ -14,6 +14,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from experiment import jsonio
 from experiment.model_aliases import is_reasoning_dir, reasoning_is_active
 
 WORKSPACE = Path(__file__).resolve().parents[1]
@@ -29,8 +30,13 @@ def repair_manifest() -> dict:
 
 
 def relative_output(path: Path) -> str:
+    """An output's key in the manifest and the sidecars: its workspace path, named .json.
+
+    The corpus files are stored as .json.gz (experiment.jsonio); the manifest and
+    the sidecar names keep the .json names they were written under.
+    """
     try:
-        return str(path.resolve().relative_to(WORKSPACE))
+        return jsonio.logical_name(path.resolve().relative_to(WORKSPACE))
     except ValueError:
         return ""  # Custom outputs outside the corpus do not inherit repairs.
 
@@ -171,8 +177,7 @@ def effort_from_records(path: Path) -> str:
     every reasoning run before then was launched with.
     """
     try:
-        with path.open("r", encoding="utf-8") as handle:
-            records = json.load(handle)
+        records = jsonio.load(path)
     except (OSError, ValueError):
         records = []
     for record in records or []:
@@ -203,7 +208,8 @@ def spec_for_output(path: str, python_bin: str | None = None):
                    response_type=tree.response_type,
                    python_bin=python_bin or DEFAULT_PYTHON_BIN,
                    extra_args=("--repair-only",))
-    if spec.output_path(WORKSPACE).resolve() != (WORKSPACE / path).resolve():
+    # A manifest key names X.json; the file on disk is X.json.gz.
+    if jsonio.logical_name(spec.output_path(WORKSPACE).resolve()) != jsonio.logical_name((WORKSPACE / path).resolve()):
         raise ValueError(f"Invalid repair output path: {path}")
     return spec
 

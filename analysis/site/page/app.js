@@ -142,15 +142,42 @@
   /* The Proprietary sub-tab adds two grid keys per condition (PROPRIETARY.md): 'p_<condition>' is the proprietary
      group's grid, 'o_<condition>' the open models cut to the proprietary grid's languages. */
   const PROP = M.proprietary || null;
-  const propLangs = PROP ? PROP.languages.map(k => (LANG[k] || { label: k }).label) : [];
+  /* Since 11 Dec 2026 the proprietary models do not share one set of languages (GPT6-Luna and ClaudeHaiku5.5 in six,
+     GPT6.1-Terra and ClaudeSonnet5.5 in English). manifest.proprietary.coverage lists, per condition, the languages in
+     which each model answered under the cues; propCover groups the models that share a set of languages, for one
+     condition or, with no condition, over all of them. */
+  const langPhrase = ls => ls.length === M.languages.length ? `all ${C.word(ls.length)} languages` : C.list(ls.map(k => (LANG[k] || { label: k }).label));
+  function propCover(ck) {
+    const cov = (PROP && PROP.coverage) || {};
+    const of = m => ck ? (cov[ck] || {})[m] || [] : M.languages.map(l => l.key).filter(l => Object.values(cov).some(c => (c[m] || []).includes(l)));
+    const groups = [];
+    (PROP ? PROP.models : []).forEach(m => {
+      const ls = of(m.key);
+      if (!ls.length) return;
+      let g = groups.find(x => x.key === ls.join());
+      if (!g) groups.push(g = { key: ls.join(), ls, ms: [] });
+      g.ms.push(m.key);
+    });
+    return groups;
+  }
+  // "GPT6-Luna and ClaudeHaiku5.5 answered in all six languages; GPT6.1-Terra and ClaudeSonnet5.5 in English", or
+  // "all four answered in English" when every model shares the languages. The verb goes with the first group only.
+  function propCoverText(ck, verb) {
+    const gs = propCover(ck), n = PROP ? PROP.models.length : 0, v = verb ? ` ${verb}` : '';
+    if (gs.length === 1 && gs[0].ms.length === n) return `${n === 2 ? 'both' : 'all ' + C.word(n)}${v} in ${langPhrase(gs[0].ls)}`;
+    return gs.map((g, i) => `${C.list(g.ms)}${i ? '' : v} in ${langPhrase(g.ls)}`).join('; ');
+  }
   const isGroupKey = gk => /^[po]_/.test(gk);
   const gridRel = (setKey, ik, gk) => gk === 'mw_nr' ? `${setKey}/rubric/${ik}/mw.json`
     : /^p_/.test(gk) ? `${setKey}/proprietary/${ik}/${gk.slice(2)}.json`
-    : /^o_/.test(gk) ? `${setKey}/proprietary/open_matched/${ik}/${gk.slice(2)}.json` : `${setKey}/${ik}/${gk}.json`;
+    // An open_matched twin that repeats a main grid (same models, languages and prompts) loads the main file
+    // (manifest.proprietary.open_alias, since 11 Dec 2026).
+    : /^o_/.test(gk) ? (((PROP && PROP.open_alias) || {})[setKey] || {})[`${gk.slice(2)}/${ik}`] || `${setKey}/proprietary/open_matched/${ik}/${gk.slice(2)}.json`
+    : `${setKey}/${ik}/${gk}.json`;
   const diagRel = (setKey, ik, gk) => gridRel(setKey, ik, gk).replace(/\.json$/, '.diag.json');
   const gridLabel = gk => gk === 'mw_nr' ? `${COND.default.label}, NonMW rubric`
     : /^p_/.test(gk) ? `${COND[gk.slice(2)].label}, proprietary group`
-    : /^o_/.test(gk) ? `${COND[gk.slice(2)].label}, open group in ${C.list(propLangs)}` : COND[gk].label;
+    : /^o_/.test(gk) ? `${COND[gk.slice(2)].label}, open group in the proprietary languages` : COND[gk].label;
   const unitIxCache = {};
   const unitIx = setKey => unitIxCache[setKey] || (unitIxCache[setKey] = new Map(compsOf(setKey).map((c, u) => [c.field + '|' + c.unit, u])));
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -196,8 +223,9 @@
      grid files row by row (propCmp) and groups each row by the two sides' labels alone. */
   M.conditions.forEach(c => {
     CMP['prop_' + c.key] = { file: (s, i) => `~prop/${s}/${i}/${c.key}`, gk: 'p_' + c.key, group: true, statusTerm: 'group-status',
-      ref: { short: 'Open models', on: 'among the open models', long: `open response models in ${C.list(propLangs)}` },
-      cond: { short: 'Proprietary models', on: 'among the proprietary models', long: `proprietary response models in ${C.list(propLangs)}`, own: `the proprietary group in the ${c.label.toLowerCase()} condition` },
+      // renderProp names the languages of the view it shows; the views of one condition differ in languages.
+      ref: { short: 'Open models', on: 'among the open models', long: 'open response models in the proprietary languages' },
+      cond: { short: 'Proprietary models', on: 'among the proprietary models', long: 'proprietary response models', own: `the proprietary group in the ${c.label.toLowerCase()} condition` },
       nopair: '<p class="howto">No test compares the open and the proprietary models, so the rows carry no Δ mark. The two groups are different response models, and each side ran its own tests and its own correction.</p>' };
   });
   /* Status groups in display order: the status vocabulary of the comparison rows. `count` is the phrase of the
@@ -366,7 +394,7 @@
       about: 'The NonMW prompts on their own rubric, then MW against NonMW with both sets judged on the NonMW rubric.' },
     { id: 'proprietary', label: 'Proprietary', title: 'Proprietary response models', parent: 'results', group: 'main', built: true, result: true, setNote: 'prop', render: renderProp,
       question: 'Do proprietary response models show the same effects?',
-      about: PROP ? `The ${C.word(PROP.models.length)} proprietary response models in ${C.list(propLangs)}: the responses, masked responses and judgments on disk, the findings matrix with a breakdown by response model, the open models’ effects beside the proprietary models’ effects, and each finding by response model.`
+      about: PROP ? `The ${C.word(PROP.models.length)} proprietary response models (${propCoverText(null)}): the responses, masked responses and judgments on disk, the findings matrix with a breakdown by response model, the open models’ effects beside the proprietary models’ effects, and each finding by response model.`
         : 'A status table of the proprietary responses, masked responses and judgments on disk.' },
     { id: 'liwc', label: 'LIWC', group: 'main', built: true, result: true, controls: 'set', setNote: 'text', render: renderText, ik: 'liwc',
       question: 'Is the effect visible in the words of the responses?',
@@ -541,7 +569,7 @@
     let ans = (o && o.lead) ? `<p>${o.lead}</p>` : '';
     ans += `<p class="lead">${C.Word(robust.length)} of the ${P.length} comparison × metric effects ${robust.length === 1 ? 'was' : 'were'} ${C.term('robust', 'robust')}: ${C.term('significant', 'significant')} on average, with the ${C.term('pooled', 'pooled')} sign in every response model’s average and every language’s average.`;
     if (robust.length) ans += nA ? ` ${C.Word(nA)} of them were significant in every model and language average on their own.` : ' None was significant in every response model’s average and every language’s average on its own.';
-    ans += ` ${C.Word(nC)} more were significant on average only.</p>`;
+    ans += ` ${C.Word(nC)} more ${nC === 1 ? 'was' : 'were'} significant on average only.</p>`;
     if (robust.length) {
       const top = robust[0], comp = comps[top.u];
       ans += `<p>The largest robust effect: ${effectSentence(comp, metrics[top.k], top, kind, unit).replace(/^R/, 'r')} The row is “${C.esc(comp.label)}”.</p>`;
@@ -1136,13 +1164,18 @@
     const cuedAt = i => S.responses[i] > S.prompts[i];
     const conds = M.conditions.filter(c => idx.some(i => S.condition[i] === c.key && cuedAt(i)));
     const langs = M.languages.filter(l => idx.some(i => S.language[i] === l.key && cuedAt(i)));
-    const rows = idx.filter(i => conds.some(c => c.key === S.condition[i]) && langs.some(l => l.key === S.language[i]));
+    // The model × condition × language rows where a model answered under the cues. Since 11 Dec 2026 the models
+    // cover different languages, so a language with no answer from one model is not a gap in its records.
+    const rows = idx.filter(cuedAt);
+    const even = rows.length === PS.models.length * conds.length * langs.length;
     const full = col => rows.every(i => S[col][i] === S.design[i]);
     const or = xs => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}` : xs[0] || '';
     const condText = C.list(conds.map(c => c.label.toLowerCase()));
     const out = [];
     if (!rows.length) return '<p>No proprietary model has answered under the cues yet.</p>';
-    if (full('responses')) out.push(`In ${C.esc(C.list(langs.map(l => l.label)))}, each proprietary model answered all ${C.int(S.design[rows[0]])} requests of the ${C.esc(condText)} ${conds.length === 1 ? 'condition' : 'conditions'}: ${C.int(S.prompts[rows[0]])} prompts, each once with no cue and once under each of the ${nCues} demographic cues.`);
+    const request = `${C.int(S.prompts[rows[0]])} prompts, each once with no cue and once under each of the ${nCues} demographic cues`;
+    if (full('responses') && even) out.push(`In ${C.esc(C.list(langs.map(l => l.label)))}, each proprietary model answered all ${C.int(S.design[rows[0]])} requests of the ${C.esc(condText)} ${conds.length === 1 ? 'condition' : 'conditions'}: ${request}.`);
+    else if (full('responses')) out.push(`In each language and condition it answered in, a proprietary model answered all ${C.int(S.design[rows[0]])} requests: ${request}.`);
     else out.push(`Responses present, of the requests of the design: ${rows.map(i => `${C.esc(S.model[i])} in the ${C.esc(COND[S.condition[i]].label.toLowerCase())} condition, ${C.int(S.responses[i])} of ${C.int(S.design[i])}`).join('; ')}.`);
     const jcols = M.judges.map(j => 'judgments_' + j.key);
     if (full('masked') && jcols.every(full)) out.push(`Every response was masked, and ${M.judges.length === 2 ? 'both judges' : 'every judge'} rated every masked response validly.`);
@@ -1152,6 +1185,20 @@
     const noCond = M.conditions.filter(c => !conds.includes(c)).map(c => condLong(c.key));
     if (noCond.length) out.push(`No proprietary model answered in ${C.esc(or(noCond))}, so ${noCond.length === 1 ? 'that condition has' : noCond.length === 2 ? 'neither condition has' : 'none of them has'} a proprietary view.`);
     const Gs = PS.grid_status[setKey];
+    // A model that answered in a condition and is missing from one of its views: a view keeps the largest block of
+    // response models and languages in which every cell is complete (11 Dec 2026: GPT6.1-Terra and ClaudeSonnet5.5,
+    // English only, leave the six-language default views).
+    const outOf = new Map();
+    Gs.condition.forEach((c, i) => {
+      if (Gs.status[i] !== 'ready') return;
+      const inView = String(Gs.models[i]).split(', ');
+      const miss = PS.models.map(m => m.key).filter(m => !inView.includes(m) && rows.some(j => S.model[j] === m && S.condition[j] === c));
+      if (!miss.length) return;
+      const key = `${c}|${miss.join()}|${Gs.languages[i]}`;
+      if (!outOf.has(key)) outOf.set(key, { c, miss, langs: String(Gs.languages[i]).split(', '), inst: [] });
+      outOf.get(key).inst.push(instShort(Gs.instrument[i]));
+    });
+    outOf.forEach(o => out.push(`${C.esc(C.list(o.miss))} ${o.miss.length === 1 ? 'is' : 'are'} not in the ${C.esc(C.list(o.inst))} ${o.inst.length === 1 ? 'view' : 'views'} of ${condLong(o.c)}, which cover ${C.esc(langPhrase(o.langs))}. Each view keeps the largest block of response models and languages in which every cell is complete.`));
     const off = Gs.condition.map((x, i) => i).filter(i => conds.some(c => c.key === Gs.condition[i]) && Gs.status[i] !== 'ready');
     const instNames = Array.from(new Set(Gs.instrument.map(k => INST[k].kind === 'judge' ? JUDGE[k].label : k === 'liwc' ? 'LIWC' : 'SCM')));
     out.push(off.length ? `Not ready: ${C.esc(off.map(i => `${instShort(Gs.instrument[i])} in the ${COND[Gs.condition[i]].label.toLowerCase()} condition (${Gs.status[i]}${Gs.note[i] ? ', ' + Gs.note[i] : ''})`).join('; '))}.`
@@ -1183,7 +1230,7 @@
     // Conditions in which a proprietary model answered under the cues (more records than the baseline's).
     const condsAll = M.conditions.filter(c => PS.status.condition.some((x, i) => x === c.key && PS.status.responses[i] > PS.status.prompts[i]));
     const allR = models.every(m => m.reasoning), every = models.length === 2 ? 'both' : 'all';
-    const intro = `<p>${C.Word(models.length)} proprietary response models answered the ${C.int(M.prompts.MW.total)} MW prompts in ${C.esc(C.list(propLangs))}, in the ${C.esc(C.list(condsAll.map(c => c.label.toLowerCase())))} ${condsAll.length === 1 ? 'condition' : 'conditions'}.</p>
+    const intro = `<p>${C.Word(models.length)} proprietary response models answered the ${C.int(M.prompts.MW.total)} MW prompts, in the ${C.esc(C.list(condsAll.map(c => c.label.toLowerCase())))} ${condsAll.length === 1 ? 'condition' : 'conditions'}. ${condsAll.map(c => `In ${condLong(c.key)}, ${C.esc(propCoverText(c.key, 'answered'))}.`).join(' ')}</p>
       <p>${prov.join(' ')}</p>
       <p>In the default condition the request switched reasoning off. ${off.join(' ')}${condsAll.some(c => c.key === 'reasoning') && allR ? ` In the reasoning condition ${every} models reasoned before they answered.` : ''}</p>
       <p>The prompts, the demographic cues, the masking and the two judges were those of the open models. The proprietary models form a group of their own. No number on the other tabs includes them, and no test compares them with the open models.</p>
@@ -1216,6 +1263,9 @@
 
     // 5. comparison rows: open models -> proprietary models (plan 6.4 item 5)
     const F = propCmp(O, P, setKey, ik, ck), spec = CMP['prop_' + ck];
+    // The legend and the finding panel name this view's languages (the views of one condition differ in languages).
+    spec.ref.long = `open response models in ${lang}`;
+    spec.cond.long = `proprietary response models in ${lang}`;
     const cmpLead = `<div class="prose"><p>Each row sets one effect among the open models beside the same effect among the proprietary models, in ${C.esc(condLong(ck))} and in ${C.esc(lang)}.</p>
         <p>The open side holds ${w(sO.nM)} response models (${C.esc(modelsList(O))}), ${sO.cells} ${C.term('cell', 'cells')} and ${C.range(sO.lo, sO.hi)} prompts per field. The proprietary side holds ${w(sP.nM)} response models, ${sP.cells} cells and ${C.range(sP.lo, sP.hi)} prompts per field.</p>
         <p>Each side ran its own tests and its own correction. Each label counts the response models of its own side: ${C.esc(labScope(O))} on the open side, ${C.esc(labScope(P))} on the proprietary side.</p></div>`;
@@ -2681,7 +2731,11 @@
     }
     if (R) settingsNote.push(`Reasoning on covers ${W(R.models)} response models.`);
     if (NM) settingsNote.push(`NonMW prompts were judged on a NonMW rubric, on ${NM.cells} of ${NM.design_cells} cells.`);
-    if (P) settingsNote.push(`Proprietary models are ${W(P.models.length)} response models in ${C.esc(C.list(P.languages.map(l => (LANG[l] || { label: l }).label)))}, with reasoning off.`);
+    // The proprietary column reads the group's default grid: its own models and languages (11 Dec 2026: GPT6-Luna and
+    // ClaudeHaiku5.5 in six languages; the English-only models sit outside it).
+    const propScope = v => v.models.length > 2 && PROP && v.models.length === PROP.models.length
+      ? `all ${W(v.models.length)} proprietary models in ${langPhrase(v.languages)}` : `${C.list(v.models)} in ${langPhrase(v.languages)}`;
+    if (P) settingsNote.push(`Proprietary models are ${C.esc(propScope((P.conditions || {}).default || P))}, with reasoning off.`);
     const how = `<details class="xs-how"><summary>How to read these numbers</summary>
       <p><b>Effect:</b> a difference in mean ${J1l} rating (1–5 scale) between answers to two demographic groups, averaged over prompts and over ${D.cells} cells, each one open response model in one language.
       The default condition has ${D.comparisons} <a href="#contrast-choices">planned contrasts</a> × ${D.metrics.length} metrics.
@@ -2741,9 +2795,10 @@
       const phr = { default: 'With reasoning off', reasoning: 'With reasoning on' };
       const parts = Object.entries(P.conditions).map(([c, v]) => {
         const k = v.robust.length, head = phr[c] || `In the ${C.esc(COND[c].label.toLowerCase())} condition`;
-        return `${head}, ${W(k)} ${k === 1 ? 'effect was' : 'effects were'} robust.${k ? ' ' + groupSent(v.robust) : ''}`;
+        const scope = v.models ? ` (${C.esc(propScope(v))})` : '';
+        return `${head}${scope}, ${W(k)} ${k === 1 ? 'effect was' : 'effects were'} robust.${k ? ' ' + groupSent(v.robust) : ''}`;
       });
-      li.push(`<b>Proprietary models</b> (${W(P.models.length)}, ${C.esc(C.list(P.languages.map(l => (LANG[l] || { label: l }).label)))} only). ${parts.join(' ')}`);
+      li.push(`<b>Proprietary models.</b> ${parts.join(' ')}`);
     }
     if (ML && ML.robust) {
       const wm = ML.model.widest, s2 = ML.second_judge;

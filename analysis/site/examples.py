@@ -76,6 +76,7 @@ import common  # noqa: E402
 from common import (CAT_IX, CATEGORIES, CONDITIONS, CONTRASTS, FIELDS, JUDGE_METRICS, JUDGES, LANGS,  # noqa: E402
                     MAIN_JUDGE_OUTCOMES, REPO, RESPONSE_TYPE)
 import grids  # noqa: E402
+from experiment import jsonio  # noqa: E402
 from experiment.judge import strip_visible_reasoning_blocks  # noqa: E402
 from experiment.prompt_sets import responses_root  # noqa: E402
 
@@ -175,7 +176,7 @@ def log(msg):
 
 
 def load(path: Path):
-    return json.loads(path.read_text()) if path.exists() else None
+    return jsonio.load(path) if jsonio.exists(path) else None
 
 
 def rkey(r):
@@ -202,7 +203,7 @@ def english_prompts(prompt_set):
     """{sample index: English prompt text}, from the English baselines of the open models."""
     out, differ = {}, set()
     for model in common.MODELS:
-        recs = load(REPO / responses_root(prompt_set, response_type=RESPONSE_TYPE) / model / 'english' / 'Responses.json')
+        recs = load(REPO / responses_root(prompt_set, response_type=RESPONSE_TYPE) / model / 'english' / 'Responses.json.gz')
         for r in recs or []:
             pid, text = int(r['sample_index']), r.get('prompt')
             if pid in out and out[pid] != text:
